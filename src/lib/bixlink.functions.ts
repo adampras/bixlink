@@ -546,6 +546,14 @@ export const setLeaderAccess = createServerFn({ method: 'POST' }).middleware([re
     return { ok: true };
   });
 
+export const extendLeader30d = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((data: { userId: string }) => z.object({ userId: z.string().uuid() }).strict().parse(data))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc('bix_leader_extend_30d' as never, { p_user: data.userId } as never);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 export const getConditionalLeaderAccess = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data, error } = await context.supabase.rpc('bix_in_owner1_network');
   if (error) return { allowed: false };

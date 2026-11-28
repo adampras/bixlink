@@ -5193,6 +5193,7 @@ export type Database = {
         Returns: Json
       }
       bix_leader_challenge_status: { Args: never; Returns: Json }
+      bix_leader_extend_30d: { Args: { p_user: string }; Returns: Json }
       bix_leader_set_access: {
         Args: { p_access: string; p_note?: string; p_user: string }
         Returns: Json

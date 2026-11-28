@@ -1646,6 +1646,13 @@
       "when": 1795849740148,
       "tag": "0234_admin2_stakes_attributed_owner1",
       "breakpoints": true
+    },
+    {
+      "idx": 235,
+      "version": "7",
+      "when": 1795880943002,
+      "tag": "0235_leader_unlimited_quota_and_extend",
+      "breakpoints": true
     }
   ]
 }

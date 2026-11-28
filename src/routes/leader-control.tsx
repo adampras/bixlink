@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { supabase } from '@/integrations/supabase/client';
 import { useMember, usePublicConfig } from '@/lib/useMember';
-import { getAdminLeaders, getLeaderCandidates, reviewLeader, setLeaderAccess, updateDockHub } from '@/lib/bixlink.functions';
+import { getAdminLeaders, getLeaderCandidates, reviewLeader, setLeaderAccess, extendLeader30d, updateDockHub } from '@/lib/bixlink.functions';
 import { getLoanPackages, saveLoanPackages } from '@/lib/loan-packages.functions';
 import { type LoanConfig } from '@/lib/loan-packages';
 import { HUB_ITEMS, hubVisible } from '@/lib/dock-hub';
@@ -66,7 +66,7 @@ function Control() {
 }
 
 function Roster({ kind }: { kind: 'leader' | 'loan' }) {
-  const list = useServerFn(getAdminLeaders); const review = useServerFn(reviewLeader); const qc = useQueryClient();
+  const list = useServerFn(getAdminLeaders); const review = useServerFn(reviewLeader); const extend = useServerFn(extendLeader30d); const qc = useQueryClient();
   const q = useQuery({ queryKey: ['owner-leaders'], queryFn: () => list() });
   const [edit, setEdit] = useState<Record<string, string>>({}); const [msg, setMsg] = useState('');
   const rows = (q.data?.leaders ?? []).filter(l => kind === 'loan' ? (l.support_kind === 'loan' || !!l.loan_package_id) : !(l.support_kind === 'loan' || !!l.loan_package_id));
@@ -97,6 +97,7 @@ function Roster({ kind }: { kind: 'leader' | 'loan' }) {
           <Input className="h-8 w-28 text-xs" inputMode="decimal" value={edit[l.user_id] ?? String(l.virtual_usd)} onChange={e => setEdit(v => ({ ...v, [l.user_id]: e.target.value }))} aria-label="Package value USD"/>
           <Button size="sm" onClick={() => act(l.user_id, 'approved', l.virtual_usd, l.require_turnover)}>Save / Approve</Button>
           <Button size="sm" variant="outline" onClick={() => act(l.user_id, 'rejected', l.virtual_usd, l.require_turnover)}>Reject</Button>
+          {l.require_turnover && <Button size="sm" variant="secondary" onClick={async () => { setMsg(''); try { await extend({ data: { userId: l.user_id } }); setMsg('Diperpanjang 30 hari.'); qc.invalidateQueries({ queryKey: ['owner-leaders'] }); qc.invalidateQueries({ queryKey: ['leader-30d'] }); } catch (e) { setMsg(e instanceof Error ? e.message : 'Gagal memperpanjang'); } }}>Perpanjang 30 Hari</Button>}
         </div>
         <AccessSwitch userId={l.user_id} value={(l as { owner_access?: string }).owner_access ?? 'normal'} onDone={m => { setMsg(m); qc.invalidateQueries({ queryKey: ['owner-leaders'] }); }}/>
       </div>;
