@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Room, RoomEvent, Track, type RemoteTrack, type Participant } from 'livekit-client';
 import { useServerFn } from '@tanstack/react-start';
-import { Users, Mic, MicOff, Video, VideoOff, PhoneOff, Copy, Check, Hand, AudioLines, UserPlus, MoreHorizontal, ShieldCheck, Crown } from 'lucide-react';
+import { Users, Mic, MicOff, Video, VideoOff, PhoneOff, Copy, Check, Hand, AudioLines, UserPlus, MoreHorizontal, ShieldCheck, Crown, MessageSquare, Search, Send } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getBixRoomToken } from '@/lib/bix-call.functions';
 import { copyText } from '@/lib/copy-text';
@@ -66,6 +66,9 @@ export function MeetingStage({ code, me, onLeave }: { code: string; me: string; 
   const audioBox = useRef<HTMLDivElement>(null);
   const [lux, setLux] = useState(false); const [t0] = useState(() => Date.now()); const [now, setNow] = useState(() => Date.now());
   const [more, setMore] = useState(false);
+  const [panel, setPanel] = useState<'people' | 'chat' | null>(null); const [q, setQ] = useState('');
+  const [chat, setChat] = useState<{ id: string; who: string; name: string; text: string }[]>([]); const [draft, setDraft] = useState('');
+  const [unread, setUnread] = useState(0); const panelRef = useRef(panel); panelRef.current = panel;
   useEffect(() => { setLux(document.documentElement.hasAttribute('data-bc-lux')); const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
 
   useEffect(() => {
@@ -79,10 +82,12 @@ export function MeetingStage({ code, me, onLeave }: { code: string; me: string; 
         room.on(RoomEvent.ParticipantConnected, sync).on(RoomEvent.ParticipantDisconnected, sync)
           .on(RoomEvent.TrackMuted, sync).on(RoomEvent.TrackUnmuted, sync).on(RoomEvent.LocalTrackPublished, sync).on(RoomEvent.TrackUnsubscribed, sync)
           .on(RoomEvent.TrackSubscribed, (t: RemoteTrack) => { if (t.kind === Track.Kind.Audio) { const el = t.attach(); el.volume = 0.8; audioBox.current?.appendChild(el); } sync(); })
-          .on(RoomEvent.DataReceived, (p, who) => { try { const m = JSON.parse(new TextDecoder().decode(p)) as { hand?: boolean; muteAll?: boolean }; if (m.muteAll) { void room?.localParticipant.setMicrophoneEnabled(false); setMic(false); } if (who && typeof m.hand === 'boolean') setHands(h => ({ ...h, [who.identity]: m.hand! })); } catch { /* ignore */ } });
+          .on(RoomEvent.DataReceived, (p, who) => { try { const m = JSON.parse(new TextDecoder().decode(p)) as { hand?: boolean; muteAll?: boolean; lower?: string; chat?: { id: string; text: string } }; if (m.lower && m.lower === room?.localParticipant.identity) setHands(h => ({ ...h, [m.lower!]: false })); if (who && m.chat && typeof m.chat.text === 'string') { const c = { id: String(m.chat.id), who: who.identity, name: who.name || 'Member', text: m.chat.text.slice(0, 300) }; setChat(l => l.some(x => x.id === c.id) ? l : [...l, c].slice(-200)); if (panelRef.current !== 'chat') setUnread(n => n + 1); } if (m.muteAll) { void room?.localParticipant.setMicrophoneEnabled(false); setMic(false); } if (who && typeof m.hand === 'boolean') setHands(h => ({ ...h, [who.identity]: m.hand! })); } catch { /* ignore */ } });
         await room.connect(res.url, res.token);
         try { const vs = await openVoiceShield(); shield.current = vs; await room.localParticipant.publishTrack(vs.track, { source: Track.Source.Microphone, dtx: true, red: true }); }
         catch { await room.localParticipant.setMicrophoneEnabled(true, { echoCancellation: true, noiseSuppression: true, autoGainControl: true }); }
+        // Mute on join: only the host starts live, so hundreds of joiners never collide on audio.
+        if (!res.isHost) { await room.localParticipant.getTrackPublication(Track.Source.Microphone)?.track?.mute(); setMic(false); }
         sync();
       } catch (e) { setErr(e instanceof Error ? e.message : 'Failed to join room'); }
     })();
@@ -93,6 +98,9 @@ export function MeetingStage({ code, me, onLeave }: { code: string; me: string; 
   const toggleMic = async () => { const n = !mic; const pub = roomRef.current?.localParticipant.getTrackPublication(Track.Source.Microphone); if (pub?.track) { if (n) await pub.track.unmute(); else await pub.track.mute(); } setMic(n); };
   const toggleCam = async () => { const n = !cam; await roomRef.current?.localParticipant.setCameraEnabled(n, { resolution: { width: 640, height: 480, frameRate: 24 } }); setCam(n); };
   const hand = () => { const n = !hands[me]; setHands(h => ({ ...h, [me]: n })); send({ hand: n }); };
+  const sendChat = () => { const t = draft.trim().slice(0, 300); if (!t) return; const id = `${me}-${Date.now()}`; send({ chat: { id, text: t } }); setChat(l => [...l, { id, who: me, name: 'Anda', text: t }].slice(-200)); setDraft(''); };
+  const lower = (id: string) => { setHands(h => ({ ...h, [id]: false })); send({ lower: id }); };
+  const openPanel = (k: 'people' | 'chat') => { setPanel(v => v === k ? null : k); if (k === 'chat') setUnread(0); };
   const close = async () => { if (info) await supabase.from('bix_call_rooms').update({ status: 'closed' }).eq('id', info.id); onLeave(); };
 
   if (lux && !err) {
@@ -125,6 +133,15 @@ export function MeetingStage({ code, me, onLeave }: { code: string; me: string; 
         {info?.isHost && <button type="button" onClick={() => send({ muteAll: true })}><MicOff size={16}/> Mute semua</button>}
         <button type="button" onClick={onLeave}><PhoneOff size={16}/> Keluar ruangan</button>
         {info?.isHost && <button type="button" className="is-danger" onClick={() => void close()}><PhoneOff size={16}/> Tutup ruangan</button>}
+      </div>}
+      <div className="bbr-tabs"><button type="button" className={panel === 'people' ? 'is-on' : ''} onClick={() => openPanel('people')}><Users size={15}/> Peserta ({people.length})</button><button type="button" className={panel === 'chat' ? 'is-on' : ''} onClick={() => openPanel('chat')}><MessageSquare size={15}/> Chat{unread > 0 && <em>{unread > 99 ? '99+' : unread}</em>}</button></div>
+      {panel === 'people' && <div className="bbr-card bbr-roster">
+        <label className="bbr-find"><Search size={14}/><input aria-label="Cari peserta" placeholder="Cari nama peserta" value={q} onChange={e => setQ(e.target.value)}/></label>
+        <ul>{people.filter(p => (p.name || 'Member').toLowerCase().includes(q.trim().toLowerCase())).sort((a, b) => Number(!!hands[b.identity]) - Number(!!hands[a.identity])).slice(0, 300).map(p => { const off = p.getTrackPublication(Track.Source.Microphone)?.isMuted ?? true; return <li key={p.identity}><span className="bbr-av">{(p.name || 'M').slice(0, 1).toUpperCase()}</span><b>{nm(p)}</b>{hands[p.identity] ? <span className="bbr-tag">✋</span> : <span/>}{off ? <MicOff size={14} className="bbr-dim"/> : <Mic size={14} className="bbr-hot"/>}{info?.isHost && hands[p.identity] && p.identity !== me ? <button type="button" onClick={() => lower(p.identity)}>Turunkan</button> : <span/>}</li>; })}</ul>
+      </div>}
+      {panel === 'chat' && <div className="bbr-card bbr-chat">
+        <ol>{chat.length === 0 ? <li className="bbr-empty">Belum ada pesan. Tulis pertanyaan tanpa menyela pembicara.</li> : chat.map(c => <li key={c.id} className={c.who === me ? 'is-me' : ''}><b>{c.who === me ? 'Anda' : c.name}</b><span>{c.text}</span></li>)}</ol>
+        <form onSubmit={e => { e.preventDefault(); sendChat(); }}><input aria-label="Pesan chat ruangan" placeholder="Tulis pesan…" maxLength={300} value={draft} onChange={e => setDraft(e.target.value)}/><button type="submit" aria-label="Kirim pesan"><Send size={15}/></button></form>
       </div>}
       <div className="bbr-card"><div className="bbr-card-h"><Crown size={14}/><b>Leader Boardroom</b><span className="bbr-live"><i/>Live</span></div>
         <dl className="bbr-stats"><div><dt>Members</dt><dd>{people.length}</dd></div><div><dt>Mic aktif</dt><dd>{unmuted}</dd></div><div><dt>Audience</dt><dd>{audience.length}</dd></div><div><dt>Duration</dt><dd>{dur}</dd></div></dl></div>

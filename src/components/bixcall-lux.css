@@ -216,6 +216,24 @@ html[data-bc-lux] .bcs-ring{box-shadow:0 0 0 2px var(--bcl-gold-deep),0 0 22px c
 .bbr-empty{font-size:.74rem;color:color-mix(in oklab,var(--foreground) 55%,transparent)}
 .bbr-secure{display:flex;align-items:center;gap:10px}.bbr-secure>svg{color:var(--bcl-violet)}.bbr-secure div{flex:1;display:grid}.bbr-secure b{font-size:.82rem}.bbr-secure small{font-size:.68rem;color:color-mix(in oklab,var(--foreground) 55%,transparent)}
 .bbr-secure button{padding:8px;border-radius:999px;border:1px solid var(--bcl-line)}
+/* Boardroom 100+ : roster & room chat */
+.bbr-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bbr-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:14px;font-size:.78rem;background:var(--bcl-glass);border:1px solid var(--bcl-line)}
+.bbr-tabs button.is-on{border-color:var(--bcl-gold);color:var(--bcl-gold)}
+.bbr-tabs em{font-style:normal;font-size:.62rem;min-width:18px;padding:1px 5px;border-radius:999px;background:var(--bcl-violet);color:var(--foreground)}
+.bbr-find{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;border:1px solid var(--bcl-line);margin-bottom:8px}
+.bbr-find input,.bbr-chat input{flex:1;min-width:0;background:transparent;font-size:.8rem;outline:none}
+.bbr-roster ul{display:grid;gap:6px;max-height:320px;overflow-y:auto;overscroll-behavior:contain}
+.bbr-roster li{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto auto;align-items:center;gap:8px;font-size:.8rem}
+.bbr-roster b{min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bbr-roster li button{font-size:.66rem;padding:4px 8px;border-radius:999px;border:1px solid var(--bcl-gold);color:var(--bcl-gold)}
+.bbr-dim{color:color-mix(in oklab,var(--foreground) 40%,transparent)}.bbr-hot{color:var(--bcl-gold)}
+.bbr-chat ol{display:grid;gap:6px;max-height:300px;overflow-y:auto;overscroll-behavior:contain;margin-bottom:8px}
+.bbr-chat li{display:grid;font-size:.78rem;padding:6px 9px;border-radius:12px;background:oklch(0.2 0.015 290);overflow-wrap:anywhere}
+.bbr-chat li b{font-size:.66rem;color:var(--bcl-gold)}.bbr-chat li.is-me{background:color-mix(in oklab,var(--bcl-violet) 25%,transparent)}
+.bbr-chat li.bbr-empty{background:transparent}
+.bbr-chat form{display:flex;gap:6px;padding:6px 6px 6px 10px;border-radius:14px;border:1px solid var(--bcl-line)}
+.bbr-chat form button{padding:7px;border-radius:999px;background:var(--bcl-gold);color:var(--bcl-ink)}
 @media (max-width:360px){.bbr-orbit{height:300px}.bbr-seat{transform:translate(-50%,-50%) rotate(var(--a)) translateX(122px) rotate(calc(-1 * var(--a)))}}
 @media (prefers-reduced-motion:reduce){.bbr-live i,.bbr-wave i,.bbr-face{animation:none!important}}
 
