@@ -74,7 +74,6 @@ function RealUsdtTransfer({ userId, enabled }: { userId: string | undefined; ena
         <b className="numeric mt-1 block text-xl">{money(b === 'deposit' ? q.data?.deposit ?? 0 : q.data?.profit ?? 0)}</b>
       </button>)}
     </div>
-    <p className="mt-2 text-[11px] text-muted-foreground">Staking profit USDT can only go to your Admin 1-approved leader, their uplines and their whole downline. Deposit USDT can go to any member. Amounts are capped by your real withdrawable USDT ({money(q.data?.real ?? 0)}).</p>
     {!enabled ? <div className="mt-6 flex items-center gap-3 rounded-[20px] border border-chart-3 bg-chart-3/10 p-5 text-sm font-bold text-chart-3"><Lock size={18}/> USDT transfers are currently closed by Admin 1.</div> :
     <form onSubmit={submit} className="register-panel mt-6 space-y-4">
       <label className="block text-xs font-bold text-muted-foreground">RECIPIENT CODE<input required value={code} onChange={e => { const c = e.target.value.toUpperCase(); setCode(c); void lookup(c); }} className="form-input numeric mt-2 uppercase" placeholder="BIX-123456"/></label>
