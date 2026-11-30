@@ -20,7 +20,7 @@ import { getFiatRates } from '@/lib/market.functions';
 import { getMyDepositWallets, createDepositIntent, checkDepositIntent, claimDepositIntent, verifyDeposit } from '@/lib/deposit.functions';
 import { dateTime, money, number } from '@/lib/bixlink';
 import { confirmPin, getFiatCodes, txFeedback } from '@/components/TxFeedback';
-import { pickWalletSkin } from '@/lib/wallet-skin';
+import { pickWalletSkin, getMemberCardColor, type MemberCardColor } from '@/lib/wallet-skin';
 import { WalletFinanceMotion } from '@/components/WalletFinanceMotion';
 import { Wallet, ArrowDownToLine, ArrowUpFromLine, Gift, Copy, QrCode, X, ArrowLeftRight, Lock, Inbox, CheckCircle2, Clock, Eye, EyeOff, Send, RotateCw } from 'lucide-react';
 import { CoinMark, networkName } from '@/components/deposit/CoinBadge';
@@ -57,6 +57,9 @@ function WalletPage() {
   const [modal, setModal] = useState<'deposit' | 'withdraw' | null>(null);
   const [depMode, setDepMode] = useState<'copy' | 'qr'>('copy');
   const [amount, setAmount] = useState(''); const [field, setField] = useState('');
+  const [cardColor, setCardColor] = useState<MemberCardColor | undefined>(undefined);
+  useEffect(() => { const sync = () => setCardColor(getMemberCardColor()); sync(); window.addEventListener('bixlink-card-theme', sync); window.addEventListener('storage', sync); return () => { window.removeEventListener('bixlink-card-theme', sync); window.removeEventListener('storage', sync); }; }, []);
+  const skin = cardColor ?? pickWalletSkin(cfg?.readiness.walletColors);
   const [notice, setNotice] = useState(''); const [walletCode, setWalletCode] = useState(''); const [success, setSuccess] = useState<{ amount: number; walletCode: string; network: string; txHash: string } | null>(null); const [busy, setBusy] = useState(false);
   const [intent, setIntent] = useState<{ id: string; amount: number; network: string; address: string; walletCode: string } | null>(null); const [matched, setMatched] = useState(false);
   const [swapDirection, setSwapDirection] = useState<'USDT_TO_BIX'|'BIX_TO_USDT'>('USDT_TO_BIX'); const [swapAmount, setSwapAmount] = useState('');
@@ -114,7 +117,7 @@ function WalletPage() {
   return <BixShell><main className="obsidian-page mx-auto max-w-5xl px-5 py-10 md:px-8">
     <MemberGate ready={ready} signedIn={!!user} title="WALLET">
       <div className={`wallet-flip${flipped ? ' is-flipped' : ''}`}><div className="wallet-flip-inner">
-      <div data-sov-color={cfg?.readiness.walletCard && !pickWalletSkin(cfg?.readiness.walletColors) ? (cfg?.readiness.walletCardColor ?? 'onyx') : undefined} data-wallet-skin={pickWalletSkin(cfg?.readiness.walletColors)} className={`wallet-face wallet-summary wallet-vault auric-card wallet-face--front relative overflow-hidden rounded-[20px] border p-5${cfg?.readiness.walletCard ? ' wallet-sovereign' : ''}${cfg?.readiness.walletCard && cfg?.readiness.walletCardModel === 'elite' ? ' wallet-elite' : ''}`}>
+      <div data-sov-color={cfg?.readiness.walletCard && !skin ? (cfg?.readiness.walletCardColor ?? 'onyx') : undefined} data-wallet-skin={skin} className={`wallet-face wallet-summary wallet-vault auric-card wallet-face--front relative overflow-hidden rounded-[20px] border p-5${cfg?.readiness.walletCard ? ' wallet-sovereign' : ''}${cfg?.readiness.walletCard && cfg?.readiness.walletCardModel === 'elite' ? ' wallet-elite' : ''}`}>
         {cfg?.readiness.walletCard ? <><span className="sov-sheen" aria-hidden/>{cfg?.readiness.walletCardModel === 'elite' && <><span className="elite-grid" aria-hidden/><span className="elite-orbs" aria-hidden><i/><i/></span></>}</> : <WalletFinanceMotion settings={cfg?.readiness}/>}
         {(cfg?.readiness.walletCard || chrono) && <CardEmblem chrono={chrono} onAction={a => a === 'pay' ? navigate({ to: '/pay' }) : setModal(a)}/>}
         <div className="wallet-balance-block">
@@ -125,7 +128,7 @@ function WalletPage() {
 </>}
         <div className="wallet-actions wallet-actions--inside wallet-actions--card"><button type="button" className="wallet-action wallet-action--in" onClick={() => setModal('deposit')}><span><ArrowDownToLine size={18}/></span><b>Deposit</b></button><button type="button" className="wallet-action wallet-action--out" onClick={() => setModal('withdraw')}><span><ArrowUpFromLine size={18}/></span><b>Withdraw</b></button><Link to="/pay" className="wallet-action wallet-action--in"><span><QrCode size={18}/></span><b>BIX PAY</b></Link></div>
       </div>
-      <div data-sov-color={cfg?.readiness.walletCard && !pickWalletSkin(cfg?.readiness.walletColors) ? (cfg?.readiness.walletCardColor ?? 'onyx') : undefined} data-wallet-skin={pickWalletSkin(cfg?.readiness.walletColors)} className={`wallet-face wallet-face--back wallet-summary wallet-vault auric-card overflow-hidden rounded-[20px] border p-5${cfg?.readiness.walletCard ? ' wallet-sovereign' : ''}${cfg?.readiness.walletCard && cfg?.readiness.walletCardModel === 'elite' ? ' wallet-elite' : ''}`} aria-hidden={!flipped}>
+      <div data-sov-color={cfg?.readiness.walletCard && !skin ? (cfg?.readiness.walletCardColor ?? 'onyx') : undefined} data-wallet-skin={skin} className={`wallet-face wallet-face--back wallet-summary wallet-vault auric-card overflow-hidden rounded-[20px] border p-5${cfg?.readiness.walletCard ? ' wallet-sovereign' : ''}${cfg?.readiness.walletCard && cfg?.readiness.walletCardModel === 'elite' ? ' wallet-elite' : ''}`} aria-hidden={!flipped}>
         <WalletCardBack userId={user?.id} onFlip={() => setFlipped(false)}/>
       </div>
       </div></div>
