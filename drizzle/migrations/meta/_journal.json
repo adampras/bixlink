@@ -1702,6 +1702,13 @@
       "when": 1796023156502,
       "tag": "0242_leader_loan_free_duration_with_real_deposit",
       "breakpoints": true
+    },
+    {
+      "idx": 243,
+      "version": "7",
+      "when": 1796024144596,
+      "tag": "0243_open_access_releases_pending_bonuses",
+      "breakpoints": true
     }
   ]
 }
