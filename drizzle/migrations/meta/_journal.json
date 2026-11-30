@@ -1695,6 +1695,13 @@
       "when": 1796016462766,
       "tag": "0241_verify_leader_deposit_source_safety",
       "breakpoints": true
+    },
+    {
+      "idx": 242,
+      "version": "7",
+      "when": 1796023156502,
+      "tag": "0242_leader_loan_free_duration_with_real_deposit",
+      "breakpoints": true
     }
   ]
 }
