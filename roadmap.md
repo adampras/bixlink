@@ -1,3 +1,8 @@
+## Deposit-triggered sponsored bonus safety
+- [x] Prevent recipient deposits from bypassing source checks for every loan/sponsored leader; shared insert/release gate preserves real-source access, original qualification and owner exceptions.
+- [x] Restore Pitun's 141 assistance-source bonuses (209.339 USDT + 418.678 BIX) to pending with audit snapshots; approved 100 USDT deposit and stake unchanged. Owner-authenticated canonical readback confirms Wallet and withdrawable USDT both 100, BIX 0; reported 409 was not reproduced.
+- [x] Run rollback regression assertions for loan/virtual, 100 deposit, real/mixed bonuses, 1000 capital lock, future matching, idempotency, Closed/Open; two existing unit tests pass, automatic build OK. Pitun's personal screen and physical-device refresh not independently verified; canonical readback used Admin1 access.
+
 ## Admin 2 sponsored leaders and withdrawal alerts
 - [x] Add permission-gated Admin 2 creation of 5× sponsored leaders within its own downline, preserving pool and funding locks; requested Admin 2 Leader permission activated with other permissions unchanged.
 - [x] Add shared scoped pending-WD badges, new-request popups and gesture-enabled chime for both admins; existing WD reviews and settlement unchanged.

@@ -1681,6 +1681,20 @@
       "when": 1796013145548,
       "tag": "0239_finish_admin_operations_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 240,
+      "version": "7",
+      "when": 1796016417008,
+      "tag": "0240_source_safe_leader_deposit_bonus_release",
+      "breakpoints": true
+    },
+    {
+      "idx": 241,
+      "version": "7",
+      "when": 1796016462766,
+      "tag": "0241_verify_leader_deposit_source_safety",
+      "breakpoints": true
     }
   ]
 }

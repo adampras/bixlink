@@ -1149,6 +1149,30 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_network_bonus_reversals: {
+        Row: {
+          bonus_id: string
+          corrected_at: string
+          original_bonus: Json
+          reason: string
+          user_id: string
+        }
+        Insert: {
+          bonus_id: string
+          corrected_at?: string
+          original_bonus: Json
+          reason: string
+          user_id: string
+        }
+        Update: {
+          bonus_id?: string
+          corrected_at?: string
+          original_bonus?: Json
+          reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bix_network_leaders: {
         Row: {
           assigned_by: string
@@ -5257,6 +5281,10 @@ export type Database = {
       bix_mining_status: { Args: never; Returns: Json }
       bix_my_deposit_wallets: { Args: never; Returns: Json }
       bix_network_bix_metrics: { Args: never; Returns: Json }
+      bix_network_bonus_can_release: {
+        Args: { p_member: string; p_stake: string; p_user: string }
+        Returns: boolean
+      }
       bix_network_bonus_split: {
         Args: { p_total: number }
         Returns: Record<string, unknown>
