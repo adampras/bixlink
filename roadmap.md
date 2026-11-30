@@ -1,3 +1,7 @@
+## Shared transaction PIN recovery
+- [x] Fix PIN focus/layer conflicts for all existing transaction callers with a shared Radix body portal, fail-closed missing host, single-flight protection and cancellation cleanup; balances, bonus rules and staking terms unchanged.
+- [x] Eleven focused regressions pass; signed-in 384px/1280px checks confirm focused visible PIN, wrong-PIN rejection, outside-tap protection, cancellation/retry and correct-PIN transition to submission. All test POSTs blocked; no new stakes persisted; automatic build OK. Actual financial completion and physical member phones are not verified.
+
 ## Deposit-triggered sponsored bonus safety
 - [x] Prevent recipient deposits from bypassing source checks for every loan/sponsored leader; shared insert/release gate preserves real-source access, original qualification and owner exceptions.
 - [x] Restore Pitun's 141 assistance-source bonuses (209.339 USDT + 418.678 BIX) to pending with audit snapshots; approved 100 USDT deposit and stake unchanged. Owner-authenticated canonical readback confirms Wallet and withdrawable USDT both 100, BIX 0; reported 409 was not reproduced.

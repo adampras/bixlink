@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { CheckCircle2, Clock3, ShieldCheck, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,8 @@ export function StakeConfirmation({ pkg, usdt, bix, reference, close, submit }: 
   const [mode, setMode] = useState<'usdt' | 'hybrid'>('usdt');
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [awaitingPin, setAwaitingPin] = useState(false);
+  const submitting = useRef(false);
   const [error, setError] = useState('');
   const [receipt, setReceipt] = useState<{ id: string; status: string; at?: number } | null>(null);
   const price = Number(pkg.price_usd);
@@ -30,13 +32,22 @@ export function StakeConfirmation({ pkg, usdt, bix, reference, close, submit }: 
       <Button asChild><Link to="/wallet"><Wallet size={16}/> Open wallet</Link></Button><Button variant="outline" onClick={close}>View staking history</Button>
     </> : <>
       <strong className="numeric text-3xl text-foreground">{money(price)}</strong>
-      <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Payment method">{(['usdt', 'hybrid'] as const).map(m => <Button key={m} variant="outline" role="radio" aria-checked={m === mode} className={`h-auto min-h-16 whitespace-normal px-3 py-3 text-left ${m === mode ? 'border-primary bg-primary/10' : ''}`} onClick={() => { setMode(m); setAgree(false); }}>{m === 'usdt' ? '100% USDT' : '70% USDT · 30% BIX'}</Button>)}</div>
+      <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Payment method">{(['usdt', 'hybrid'] as const).map(m => <Button key={m} disabled={busy} variant="outline" role="radio" aria-checked={m === mode} className={`h-auto min-h-16 whitespace-normal px-3 py-3 text-left ${m === mode ? 'border-primary bg-primary/10' : ''}`} onClick={() => { setMode(m); setAgree(false); }}>{m === 'usdt' ? '100% USDT' : '70% USDT · 30% BIX'}</Button>)}</div>
       <dl className="grid grid-cols-2 gap-4 border-y border-border py-4 text-xs"><div><dt className="text-muted-foreground">Daily projection</dt><dd className="mt-1 text-lg font-bold text-primary">{money(price * pkg.apy / 100 / 365)}</dd></div><div><dt className="text-muted-foreground">Profit · {pkg.lock_days} days</dt><dd className="mt-1 text-lg font-bold text-primary">{money(profit)}</dd></div><div><dt className="text-muted-foreground">Principal + projected yield</dt><dd className="mt-1 text-xl font-bold">{money(price + profit)}</dd></div><div><dt className="text-muted-foreground">Annual rate snapshot</dt><dd className="mt-1 text-lg font-bold">{number(pkg.apy)}%</dd></div></dl>
       <p className="text-xs text-muted-foreground">Required: {money(usdtNeed)} USDT{bixNeed > 0 ? ` + ${number(bixNeed, { maximumFractionDigits: 2 })} BIX at internal reference ${number(reference, { maximumFractionDigits: 6 })}` : ''}. Available: {money(usdt)} USDT · {number(bix, { maximumFractionDigits: 2 })} BIX. Internal ledger only, not a blockchain payment.</p>
       {insufficient && <p role="alert" className="text-xs text-destructive">Insufficient balance for this payment method.</p>}
       <label className="flex items-start gap-3 text-xs leading-5"><input type="checkbox" checked={agree} disabled={busy} onChange={e => setAgree(e.target.checked)} className="mt-1"/>I accept the lock period, estimated yield and early-unstake penalties. At completion, certificate and settlement terms apply; no guaranteed cash return.</label>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <Button disabled={busy || !agree || insufficient} onClick={async () => { if (busy) return; setBusy(true); setError(''); try { if (!(await confirmPin())) return; { const r = await submit(mode); setReceipt({ ...r, at: Date.now() }); } } catch (e) { setError(e instanceof Error ? e.message : 'Request failed. Please retry.'); } finally { setBusy(false); } }}>{busy ? <><Clock3 size={16}/> Pending confirmation…</> : 'Confirm staking request'}</Button>
+      <Button disabled={busy || !agree || insufficient} onClick={async () => {
+        if (submitting.current || !agree || insufficient) return;
+        submitting.current = true; setBusy(true); setAwaitingPin(true); setError('');
+        try {
+          if (!(await confirmPin())) { setError('Confirmation cancelled. No staking request was sent.'); return; }
+          setAwaitingPin(false);
+          const r = await submit(mode); setReceipt({ ...r, at: Date.now() });
+        } catch (e) { setError(e instanceof Error ? e.message : 'Request failed. Please retry.'); }
+        finally { submitting.current = false; setAwaitingPin(false); setBusy(false); }
+      }}>{busy ? <><Clock3 size={16}/>{awaitingPin ? 'Awaiting PIN…' : 'Submitting request…'}</> : 'Confirm staking request'}</Button>
       <p className="text-[11px] text-muted-foreground">Non-custodial request. APY is a projection, not a guarantee.</p>
     </>}
   </DialogContent></Dialog>;
