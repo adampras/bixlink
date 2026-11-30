@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Crown, Landmark, UserPlus, LayoutGrid, Wallet, Trophy } from 'lucide-react';
+import { ArrowLeft, Crown, Landmark, UserPlus, LayoutGrid, Wallet, Trophy, Search, X } from 'lucide-react';
 import { ChallengeReview } from '@/components/ChallengeReview';
 import { WdMatchingPanel } from '@/components/WdMatchingPanel';
 import { BixShell } from '@/components/BixShell';
@@ -17,6 +17,7 @@ import { getLoanPackages, saveLoanPackages } from '@/lib/loan-packages.functions
 import { type LoanConfig } from '@/lib/loan-packages';
 import { HUB_ITEMS, hubVisible } from '@/lib/dock-hub';
 import { AdminHubMenu } from '@/components/AdminHubMenu';
+import { matchesLeaderSearch } from '@/lib/leader-search';
 
 export const Route = createFileRoute('/leader-control')({
   head: () => ({ meta: [
@@ -69,7 +70,9 @@ function Roster({ kind }: { kind: 'leader' | 'loan' }) {
   const list = useServerFn(getAdminLeaders); const review = useServerFn(reviewLeader); const extend = useServerFn(extendLeader30d); const qc = useQueryClient();
   const q = useQuery({ queryKey: ['owner-leaders'], queryFn: () => list() });
   const [edit, setEdit] = useState<Record<string, string>>({}); const [msg, setMsg] = useState('');
-  const rows = (q.data?.leaders ?? []).filter(l => kind === 'loan' ? (l.support_kind === 'loan' || !!l.loan_package_id) : !(l.support_kind === 'loan' || !!l.loan_package_id));
+  const [search, setSearch] = useState('');
+  const accounts = (q.data?.leaders ?? []).filter(l => kind === 'loan' ? (l.support_kind === 'loan' || !!l.loan_package_id) : !(l.support_kind === 'loan' || !!l.loan_package_id));
+  const rows = accounts.filter(l => matchesLeaderSearch(l, search));
   const act = async (id: string, status: 'approved' | 'rejected', cur: number, req: boolean) => {
     setMsg('');
     try { await review({ data: { userId: id, status, virtualUsd: Number(edit[id] ?? cur), requireTurnover: req } }); setMsg('Saved.'); qc.invalidateQueries({ queryKey: ['owner-leaders'] }); }
@@ -79,15 +82,21 @@ function Roster({ kind }: { kind: 'leader' | 'loan' }) {
   if (q.error) return <p className="text-sm text-destructive">{(q.error as Error).message}</p>;
   return <div className="space-y-2">
     <p className="text-xs text-muted-foreground">{kind === 'leader' ? 'Target 3× of personal real staking turnover.' : 'Target 5× of L1 team real staking turnover.'} Kunci 360 hari. Hangus otomatis bila dalam 30 hari omset riil kurang dari 10% nilai paket. Akun virtual, clone dan loan lain tidak dihitung.</p>
+    <div className="relative">
+      <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/>
+      <Input type="search" aria-label="Cari ID BIX atau username" placeholder="Cari ID BIX / username…" value={search} onChange={e => setSearch(e.target.value)} className="h-11 pl-9 pr-11"/>
+      {search && <Button type="button" size="icon" variant="ghost" aria-label="Hapus pencarian" title="Hapus pencarian" className="absolute right-1 top-1/2 size-9 -translate-y-1/2" onClick={() => setSearch('')}><X size={16}/></Button>}
+    </div>
+    <p className="text-xs text-muted-foreground" role="status">{rows.length} dari {accounts.length} akun</p>
     {msg && <p className="text-xs text-primary">{msg}</p>}
-    {rows.length === 0 && <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">No accounts yet.</p>}
+    {rows.length === 0 && <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">{search.trim() ? 'ID atau username tidak ditemukan di tab ini.' : 'No accounts yet.'}</p>}
     {rows.map(l => {
       const s = l.stats; const base = Number(s?.base ?? l.virtual_usd); const mult = kind === 'leader' ? 3 : 5;
       const done = kind === 'leader' ? Number(s?.own_stake ?? 0) : Number(s?.turnover ?? 0); const target = base * mult;
       const pct = target > 0 ? Math.min(100, (done / target) * 100) : 0;
       return <div key={l.user_id} className="rounded-2xl border border-border bg-card/70 p-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0"><div className="truncate text-sm font-bold">{l.username || l.full_name || l.user_id.slice(0, 8)}</div><div className="text-[11px] text-muted-foreground">Paket {usd(base)}{l.loan_package_id ? ` · ${l.loan_package_id}` : ''}</div></div>
+          <div className="min-w-0"><div className="truncate text-sm font-bold">{l.username || l.full_name || l.user_id.slice(0, 8)}</div>{l.code && <div className="text-[11px] text-muted-foreground">{l.code}</div>}<div className="text-[11px] text-muted-foreground">Paket {usd(base)}{l.loan_package_id ? ` · ${l.loan_package_id}` : ''}</div></div>
           <span className={`rounded-full px-2 py-0.5 text-[10px] font-black ${s?.qualified ? 'bg-chart-2/15 text-chart-2' : l.status === 'approved' ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'}`}>{s?.qualified ? 'QUALIFIED' : l.status.toUpperCase()}</span>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{ width: `${pct}%` }}/></div>

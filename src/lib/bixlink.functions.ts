@@ -620,10 +620,14 @@ export const getAdminLeaders = createServerFn({ method: 'GET' }).middleware([req
     context.supabase.from('app_settings').select('value').eq('key', 'leader_pool').maybeSingle(),
   ]);
   if (leaders.error) throw leaders.error;
+  const leaderIds = (leaders.data ?? []).map(l => l.user_id);
+  const codes = leaderIds.length ? await context.supabase.from('referral_codes').select('user_id, code').in('user_id', leaderIds).limit(leaderIds.length) : null;
+  if (codes?.error) throw codes.error;
+  const codeByUser = new Map((codes?.data ?? []).map(r => [r.user_id, r.code]));
   const rows = await Promise.all((leaders.data ?? []).map(async l => {
     const { data: s } = await context.supabase.rpc('bix_leader_status', { p_user: l.user_id });
     const p = profiles.data?.find(x => x.user_id === l.user_id);
-    return { ...l, full_name: p?.full_name ?? '', username: p?.username ?? '', stats: s as unknown as LeaderStatus };
+    return { ...l, code: codeByUser.get(l.user_id) ?? '', full_name: p?.full_name ?? '', username: p?.username ?? '', stats: s as unknown as LeaderStatus };
   }));
   return { leaders: rows, poolUsd: Number((pool.data?.value as { poolUsd?: number } | null)?.poolUsd ?? 1000000) };
 });
