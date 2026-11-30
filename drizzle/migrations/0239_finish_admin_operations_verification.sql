@@ -1,0 +1,5 @@
+COMMENT ON FUNCTION public.bix_pending_withdraw_alerts() IS 'Read-only pending withdrawal count and bounded latest requests, scoped to verified Owner 1 or permitted reviewer downline; never approves or settles withdrawals.';
+DELETE FROM public.bix_leaders WHERE user_id='04ded493-ae89-4e5e-8c39-8e1ef6c666ad' AND created_by='c6a3df99-b91b-483a-a201-4c99475fcc3c';
+DELETE FROM public.referral_codes WHERE user_id='04ded493-ae89-4e5e-8c39-8e1ef6c666ad' AND code='TEST-UI-LEADER' AND referred_by='c6a3df99-b91b-483a-a201-4c99475fcc3c';
+DELETE FROM public.user_roles WHERE user_id='c6a3df99-b91b-483a-a201-4c99475fcc3c' AND role='reviewer';
+UPDATE public.app_settings SET value=jsonb_set(value,'{users}',COALESCE(value->'users','{}'::jsonb)-'c6a3df99-b91b-483a-a201-4c99475fcc3c',true) WHERE key='reviewer_permissions' AND value->'users' ? 'c6a3df99-b91b-483a-a201-4c99475fcc3c';

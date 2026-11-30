@@ -31,6 +31,7 @@ import { I18nProvider } from "../lib/i18n";
 import { isStalePageError, recoverStalePage } from '../lib/stale-page-recovery';
 import { usePageErrorRecovery } from '@/hooks/use-page-error-recovery';
 import { Button } from '@/components/ui/button';
+import { AdminWithdrawAlertHost } from '@/components/AdminWithdrawAlerts';
 
 function NotFoundComponent() {
   return (
@@ -158,6 +159,7 @@ function RootComponent() {
         <SupportFloat />
         <SurpriseQuiz />
         <BixCallHost />
+        <AdminWithdrawAlertHost />
         <InteractionComfort />
         <PowerSaver />
         <NativeFeel />

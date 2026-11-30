@@ -1660,6 +1660,27 @@
       "when": 1795997102458,
       "tag": "0236_deposit_route_explicit_override",
       "breakpoints": true
+    },
+    {
+      "idx": 237,
+      "version": "7",
+      "when": 1796012365184,
+      "tag": "0237_reviewer_sponsored_leaders_and_withdraw_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 238,
+      "version": "7",
+      "when": 1796012815942,
+      "tag": "0238_verify_admin2_leader_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 239,
+      "version": "7",
+      "when": 1796013145548,
+      "tag": "0239_finish_admin_operations_verification",
+      "breakpoints": true
     }
   ]
 }

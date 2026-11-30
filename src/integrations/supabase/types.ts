@@ -779,6 +779,7 @@ export type Database = {
       bix_leaders: {
         Row: {
           created_at: string
+          created_by: string | null
           expired_at: string | null
           loan_package_id: string | null
           owner_access: string
@@ -796,6 +797,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          created_by?: string | null
           expired_at?: string | null
           loan_package_id?: string | null
           owner_access?: string
@@ -813,6 +815,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          created_by?: string | null
           expired_at?: string | null
           loan_package_id?: string | null
           owner_access?: string
@@ -5345,6 +5348,7 @@ export type Database = {
         Args: { p_amount: number; p_code: string; p_note: string }
         Returns: string
       }
+      bix_pending_withdraw_alerts: { Args: never; Returns: Json }
       bix_presale_buy: { Args: { p_usd: number }; Returns: Json }
       bix_presale_buy_flex: { Args: { p_usd: number }; Returns: Json }
       bix_presale_buy_strategy: {
@@ -5453,6 +5457,7 @@ export type Database = {
         Returns: undefined
       }
       bix_reviewer_can: { Args: { p_section: string }; Returns: boolean }
+      bix_reviewer_downline: { Args: { p_reviewer: string }; Returns: string[] }
       bix_reviewer_save_wallet: { Args: { p_wallet: Json }; Returns: undefined }
       bix_reviewer_update_setting: {
         Args: { p_key: string; p_value: Json }
@@ -6016,6 +6021,10 @@ export type Database = {
       request_bix_withdraw: {
         Args: { p_address: string; p_amount: number }
         Returns: string
+      }
+      reviewer_create_bix_leader: {
+        Args: { p_code: string; p_virtual: number }
+        Returns: Json
       }
     }
     Enums: {

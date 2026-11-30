@@ -1,0 +1,55 @@
+-- Run using the managed privileged test connection; every fixture is rolled back.
+DO $$
+DECLARE owner_id uuid; reviewer_id uuid; member_id uuid:=gen_random_uuid(); outside_id uuid:=gen_random_uuid();
+ clone_id uuid:=gen_random_uuid(); result jsonb; denied boolean; before_count integer; before_stakes bigint;
+BEGIN
+ BEGIN
+ SELECT user_id INTO owner_id FROM public.user_roles WHERE public.bix_is_owner1_user(user_id) LIMIT 1;
+ SELECT u.user_id INTO reviewer_id FROM public.user_roles u JOIN auth.users a ON a.id=u.user_id WHERE u.role='reviewer' AND a.email_confirmed_at IS NOT NULL LIMIT 1;
+ IF owner_id IS NULL OR reviewer_id IS NULL THEN RAISE EXCEPTION 'Verified owner/reviewer test prerequisites missing'; END IF;
+ PERFORM set_config('request.jwt.claim.sub',owner_id::text,true);
+ UPDATE public.app_settings SET value=jsonb_set(value,ARRAY['users',reviewer_id::text],'{"leaders":true,"wallet":true}'::jsonb,true) WHERE key='reviewer_permissions';
+ INSERT INTO public.referral_codes(user_id,code,referred_by) VALUES(member_id,'TEST-LEADER-5X',reviewer_id),(outside_id,'TEST-OUTSIDE-5X',owner_id),(clone_id,'TEST-CLONE-5X',reviewer_id);
+ INSERT INTO public.bix_clone_accounts(user_id,email,label,created_by) VALUES(clone_id,'rollback-leader@example.invalid','Rollback leader test',owner_id);
+ SELECT count(*) INTO before_stakes FROM public.stakes;
+ PERFORM set_config('request.jwt.claim.sub',reviewer_id::text,true);
+ denied:=false;
+ BEGIN PERFORM public.reviewer_create_bix_leader('TEST-OUTSIDE-5X',100); EXCEPTION WHEN OTHERS THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'FAIL: outside-network creation'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.reviewer_create_bix_leader('TEST-CLONE-5X',100); EXCEPTION WHEN OTHERS THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'FAIL: clone creation'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.reviewer_create_bix_leader('TEST-LEADER-5X',10000); EXCEPTION WHEN OTHERS THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'FAIL: delegated seed limit'; END IF;
+ result:=public.reviewer_create_bix_leader('TEST-LEADER-5X',1000);
+ IF (result->>'seedUsd')::numeric<>1000 OR (result->>'multiple')::numeric<>5 OR NOT (result->>'requireTurnover')::boolean OR result->>'status'<>'approved' THEN RAISE EXCEPTION 'FAIL: saved 1000/5x/required/approved values'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.bix_leaders WHERE user_id=member_id AND support_kind='loan' AND scope='local' AND created_by=reviewer_id AND owner_access='normal') THEN RAISE EXCEPTION 'FAIL: assistance audit or locks'; END IF;
+ IF (SELECT count(*) FROM public.stakes)<>before_stakes THEN RAISE EXCEPTION 'FAIL: creation changed staking funds'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.reviewer_create_bix_leader('TEST-LEADER-5X',500); EXCEPTION WHEN OTHERS THEN denied:=true; END;
+ IF NOT denied OR (SELECT virtual_usd FROM public.bix_leaders WHERE user_id=member_id)<>1000 THEN RAISE EXCEPTION 'FAIL: duplicate changed existing assistance'; END IF;
+ before_count:=(public.bix_pending_withdraw_alerts()->>'count')::integer;
+ INSERT INTO public.wallet_transactions(user_id,type,amount_usd,net_usd,status) VALUES(member_id,'withdraw',250,250,'pending'),(outside_id,'withdraw',350,350,'pending'),(clone_id,'withdraw',450,450,'pending');
+ result:=public.bix_pending_withdraw_alerts();
+ IF (result->>'count')::integer<>before_count+1 THEN RAISE EXCEPTION 'FAIL: reviewer WD scope/count'; END IF;
+ IF EXISTS(SELECT 1 FROM jsonb_array_elements(result->'items') i WHERE (i->>'amount_usd')::numeric IN(350,450) AND i->>'member' IN('TEST-OUTSIDE-5X','TEST-CLONE-5X')) THEN RAISE EXCEPTION 'FAIL: reviewer leaked other WD'; END IF;
+ PERFORM set_config('request.jwt.claim.sub',owner_id::text,true);
+ result:=public.bix_pending_withdraw_alerts();
+ IF NOT (result->>'owner')::boolean OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(result->'items') i WHERE i->>'member'='TEST-OUTSIDE-5X') THEN RAISE EXCEPTION 'FAIL: owner global WD visibility'; END IF;
+ UPDATE public.app_settings SET value=jsonb_set(value,ARRAY['users',reviewer_id::text],'{"leaders":false,"wallet":false}'::jsonb,true) WHERE key='reviewer_permissions';
+ PERFORM set_config('request.jwt.claim.sub',reviewer_id::text,true);
+ result:=public.bix_pending_withdraw_alerts();
+ IF (result->>'allowed')::boolean OR (result->>'count')::integer<>0 THEN RAISE EXCEPTION 'FAIL: wallet permission denial'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.reviewer_create_bix_leader('TEST-LEADER-5X',100); EXCEPTION WHEN OTHERS THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'FAIL: disabled Leader permission'; END IF;
+ PERFORM set_config('request.jwt.claim.sub',outside_id::text,true);
+ denied:=false;
+ BEGIN PERFORM public.bix_pending_withdraw_alerts(); EXCEPTION WHEN OTHERS THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'FAIL: ordinary member admin WD access'; END IF;
+ RAISE NOTICE 'PASS: own-network 5x/1000 saved, assistance locks, duplicate/clone/outside/permission rejection, owner/global and reviewer/scoped WD counts';
+ RAISE EXCEPTION USING ERRCODE='ZX001', MESSAGE='Rollback regression fixtures';
+ EXCEPTION WHEN SQLSTATE 'ZX001' THEN NULL;
+ END;
+END $$;

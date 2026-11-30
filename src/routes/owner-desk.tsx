@@ -6,6 +6,9 @@ import { getAdminWallet, reviewWalletTx, reviewSwap } from '@/lib/bixlink.functi
 import { dateTime, money, number } from '@/lib/bixlink';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Check, X, Zap } from 'lucide-react';
+import { AdminWithdrawBadge } from '@/components/AdminWithdrawAlerts';
+import { useMember } from '@/lib/useMember';
+import { useWithdrawAlerts } from '@/lib/use-withdraw-alerts';
 
 export const Route = createFileRoute('/owner-desk')({
   head: () => ({ meta: [
@@ -22,6 +25,8 @@ export const Route = createFileRoute('/owner-desk')({
 const BUYBACK = 0.25;
 
 function OwnerDesk() {
+  const { user } = useMember();
+  const withdraws = useWithdrawAlerts(user?.id, Boolean(user));
   const fetchData = useServerFn(getAdminWallet); const review = useServerFn(reviewWalletTx); const reviewEx = useServerFn(reviewSwap);
   const qc = useQueryClient(); const [busy, setBusy] = useState<string | null>(null); const [msg, setMsg] = useState('');
   const q = useQuery({ queryKey: ['admin-wallet'], queryFn: () => fetchData(), refetchInterval: 30000 });
@@ -37,21 +42,21 @@ function OwnerDesk() {
   const act = async (id: string, status: 'approved' | 'rejected', swap = false) => {
     if (!window.confirm(status === 'approved' ? 'Approve this request?' : 'Reject this request?')) return;
     setBusy(id); setMsg('');
-    try { swap ? await reviewEx({ data: { id, status } }) : await review({ data: { id, status } }); await qc.invalidateQueries({ queryKey: ['admin-wallet'] }); setMsg(status === 'approved' ? 'Approved.' : 'Rejected.'); }
+    try { swap ? await reviewEx({ data: { id, status } }) : await review({ data: { id, status } }); await Promise.all([qc.invalidateQueries({ queryKey: ['admin-wallet'] }), qc.invalidateQueries({ queryKey: ['admin-pending-withdraws'] })]); setMsg(status === 'approved' ? 'Approved.' : 'Rejected.'); }
     catch { setMsg('Failed to process.'); } finally { setBusy(null); }
   };
   const Actions = ({ id, swap }: { id: string; swap?: boolean }) => <div className="flex gap-2">
     <Button size="sm" disabled={busy === id} onClick={() => act(id, 'approved', swap)}><Check/>Approve</Button>
     <Button size="sm" variant="destructive" disabled={busy === id} onClick={() => act(id, 'rejected', swap)}><X/>Reject</Button></div>;
   return <main className="mx-auto max-w-3xl space-y-6 p-4 pb-24 text-foreground">
-    <div className="flex items-center justify-between"><Link to="/profile" className="flex items-center gap-1 text-sm text-muted-foreground"><ArrowLeft size={16}/>Profile</Link><h1 className="font-display text-lg font-black">Owner Desk</h1></div>
+    <div className="flex flex-wrap items-center justify-between gap-2"><Link to="/profile" className="flex items-center gap-1 text-sm text-muted-foreground"><ArrowLeft size={16}/>Profile</Link><h1 className="font-display text-lg font-black">Owner Desk</h1><AdminWithdrawBadge userId={user?.id} enabled={Boolean(user)}/></div>
     {msg && <p role="status" className="text-sm text-chart-2">{msg}</p>}
     <section className="grid grid-cols-3 gap-2 text-center">
       {[['Real deposit', dep, 'text-chart-2'], ['WD approved', wd, 'text-destructive'], ['Net kas', dep - wd, 'text-chart-3']].map(([l, v, c]) => <div key={l as string} className="rounded-xl border border-border bg-card p-3"><span className="text-[10px] text-muted-foreground">{l}</span><b className={`numeric mt-1 block text-sm ${c}`}>{money(v as number)}</b></div>)}
     </section>
     <p className="text-[11px] text-muted-foreground">Omset real = deposit USDT disetujui dengan TxID on-chain ({real.length} transaksi).</p>
 
-    <section><h2 className="mb-2 font-bold">Antrean WD · {pendingWd.length}</h2><div className="space-y-2">
+    <section className="border-t border-chart-3 pt-4"><h2 className="mb-2 font-bold text-chart-3">Antrean WD · {withdraws.data?.count ?? pendingWd.length}</h2><div className="space-y-2">
       {pendingWd.map(t => <div key={t.id} className="rounded-xl border border-border bg-card p-3 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2"><b className="numeric text-base">{money(Number(t.amount_usd))}</b><span className="text-muted-foreground">{dateTime(t.created_at)}</span></div>
         {Number(t.fee_usd) > 0 && <p className="text-muted-foreground">Kirim bersih {money(Number(t.net_usd))}</p>}

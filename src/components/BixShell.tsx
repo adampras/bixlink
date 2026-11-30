@@ -29,6 +29,7 @@ import { DockHub } from '@/components/DockHub';
 import { useMatrix } from '@/lib/dock-hub';
 import { useDesignAccess, lockedEcosystem } from '@/lib/design-release';
 import { useAixAccess } from '@/lib/aix-design';
+import { AdminWithdrawBadge } from '@/components/AdminWithdrawAlerts';
 
 const NAV = [
   { to: '/', label: 'HOME', icon: Home },
@@ -130,6 +131,7 @@ export function BixShell({ children }: { children: React.ReactNode }) {
         <Link to="/trade" className={`nav-link ${path === '/trade' ? 'active' : ''}`}><TrendingUp size={15}/>TRADE</Link>
       </nav>}
       <div className="header-tools">
+        {user && <AdminWithdrawBadge userId={user.id} enabled={Boolean(publicConfig?.isAdmin || reviewerRole.data)}/>}
         {user && reviewerRole.data && <Button asChild title="ADMIN PANEL BIX" variant="outline" size="sm" className="header-reviewer"><Link to="/review" aria-label="ADMIN PANEL BIX"><ClipboardCheck/><span>ADMIN PANEL BIX</span></Link></Button>}
         {user && marketEnabled && <Button asChild title="Market & Updates" variant="ghost" size="icon" className="header-icon"><Link to="/market" aria-label="Market & Updates"><TrendingUp/></Link></Button>}
         <div className="header-search-slot hidden md:contents"><SiteSearch member={Boolean(user)}/></div>

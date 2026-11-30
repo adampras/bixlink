@@ -1,0 +1,44 @@
+COMMENT ON FUNCTION public.reviewer_create_bix_leader(text,numeric) IS 'Delegated five-times-turnover assistance; no real deposit or staking credit is created.';
+DO $$
+DECLARE o uuid; r uuid; m uuid:=gen_random_uuid(); x uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); j jsonb; n int; denied boolean;
+BEGIN
+ BEGIN
+ SELECT user_id INTO o FROM public.user_roles WHERE public.bix_is_owner1_user(user_id) LIMIT 1;
+ SELECT u.user_id INTO r FROM public.user_roles u JOIN auth.users a ON a.id=u.user_id WHERE u.role='reviewer' AND a.email_confirmed_at IS NOT NULL LIMIT 1;
+ IF o IS NULL OR r IS NULL THEN RAISE EXCEPTION 'Verified administrator test prerequisites required'; END IF;
+ PERFORM set_config('request.jwt.claim.sub',o::text,true);
+ UPDATE public.app_settings SET value=jsonb_set(value,ARRAY['users',r::text],'{"leaders":true,"wallet":true}',true) WHERE key='reviewer_permissions';
+ INSERT INTO public.referral_codes(user_id,code,referred_by) VALUES(m,'TEST-5X-M',r),(x,'TEST-5X-X',o),(c,'TEST-5X-C',r);
+ INSERT INTO public.bix_clone_accounts(user_id,email,label,created_by) VALUES(c,'test5x@example.invalid','Rollback only',o);
+ PERFORM set_config('request.jwt.claim.sub',r::text,true);
+ denied:=false; BEGIN PERFORM public.reviewer_create_bix_leader('TEST-5X-X',100); EXCEPTION WHEN OTHERS THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'FAIL outside network'; END IF;
+ denied:=false; BEGIN PERFORM public.reviewer_create_bix_leader('TEST-5X-C',100); EXCEPTION WHEN OTHERS THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'FAIL clone'; END IF;
+ denied:=false; BEGIN PERFORM public.reviewer_create_bix_leader('TEST-5X-M',10000); EXCEPTION WHEN OTHERS THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'FAIL seed restriction'; END IF;
+ j:=public.reviewer_create_bix_leader('TEST-5X-M',1000);
+ IF j->>'status'<>'approved' OR (j->>'seedUsd')::numeric<>1000 OR (j->>'multiple')::numeric<>5 OR NOT (j->>'requireTurnover')::boolean THEN RAISE EXCEPTION 'FAIL canonical creation %',j; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.bix_leaders WHERE user_id=m AND owner_access='normal' AND support_kind='loan' AND created_by=r AND reviewed_at>now()-interval '1 minute') THEN RAISE EXCEPTION 'FAIL assistance locks and audit'; END IF;
+ denied:=false; BEGIN PERFORM public.reviewer_create_bix_leader('TEST-5X-M',500); EXCEPTION WHEN OTHERS THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'FAIL duplicate'; END IF;
+ n:=(public.bix_pending_withdraw_alerts()->>'count')::integer;
+ INSERT INTO public.wallet_transactions(user_id,type,amount_usd,net_usd,status) VALUES(m,'withdraw',250,250,'pending'),(x,'withdraw',350,350,'pending'),(c,'withdraw',450,450,'pending');
+ j:=public.bix_pending_withdraw_alerts();
+ IF (j->>'count')::int<>n+1 THEN RAISE EXCEPTION 'FAIL scoped count %',j; END IF;
+ PERFORM set_config('request.jwt.claim.sub',o::text,true);
+ j:=public.bix_pending_withdraw_alerts();
+ IF NOT (j->>'owner')::boolean OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(j->'items') a WHERE a->>'member'='TEST-5X-X') THEN RAISE EXCEPTION 'FAIL owner global scope'; END IF;
+ UPDATE public.app_settings SET value=jsonb_set(value,ARRAY['users',r::text],'{"leaders":false,"wallet":false}',true) WHERE key='reviewer_permissions';
+ PERFORM set_config('request.jwt.claim.sub',r::text,true);
+ IF (public.bix_pending_withdraw_alerts()->>'allowed')::boolean THEN RAISE EXCEPTION 'FAIL disabled wallet'; END IF;
+ denied:=false; BEGIN PERFORM public.reviewer_create_bix_leader('TEST-5X-M',100); EXCEPTION WHEN OTHERS THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'FAIL disabled leader'; END IF;
+ PERFORM set_config('request.jwt.claim.sub',x::text,true);
+ denied:=false; BEGIN PERFORM public.bix_pending_withdraw_alerts(); EXCEPTION WHEN OTHERS THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'FAIL ordinary member'; END IF;
+ RAISE NOTICE 'PASS: 1000 seed, 5x target, approved locked assistance, duplicate/clone/network/permission guards, owner global and reviewer scoped WD';
+ RAISE EXCEPTION USING ERRCODE='ZX001',MESSAGE='Rollback test data';
+ EXCEPTION WHEN SQLSTATE 'ZX001' THEN NULL;
+ END;
+END $$;

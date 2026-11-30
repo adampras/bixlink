@@ -1,3 +1,9 @@
+## Admin 2 sponsored leaders and withdrawal alerts
+- [x] Add permission-gated Admin 2 creation of 5× sponsored leaders within its own downline, preserving pool and funding locks; requested Admin 2 Leader permission activated with other permissions unchanged.
+- [x] Add shared scoped pending-WD badges, new-request popups and gesture-enabled chime for both admins; existing WD reviews and settlement unchanged.
+- [x] Verify authorization with rollback assertions and signed-in temporary reviewer creation/readback (1000 assistance / 5000 target), header WD→Wallet navigation and phone/desktop fit; 12 unit regressions pass, automatic build OK, temporary leader/network/permissions removed.
+- [ ] Verify audible new-WD alert on actual admin phones — requires a new authorized withdrawal and a prior tap in an open app; closed-app/locked-screen delivery is not implemented.
+
 - [x] Extend switched Chronograph presentation to NETWORK and BIX PAY with quartz/carbon frames, crimson actions and four-color dock; signed-in Team/Bonus and Pay/Receive QR checked at 384px/1280px without overflow or runtime errors, no funds moved.
 - [x] Apply reference Deep Teal staking design; signed-in All/Focus, existing 360D account restriction, confirmation/cancel and mobile/desktop dark/light readability verified; three package calculation tests passed, no funds moved.
 - [x] Add staking detail confirmation and authoritative pending/receipt states, shared automatic wallet staking notifications, scoped matcha/orange polish and independent manifest-only wallet installation; signed-in confirmation/cancel and 24 wallet staking records verified at phone/desktop sizes, tests passed; no funds moved.

@@ -70,7 +70,7 @@ async function reviewerScope(admin: any, reviewerId: string): Promise<string[]> 
 
 export const getReviewerQueue = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   if (!(await isReviewer(context))) return { reviewer: false as const, items: [] };
-  if (!(await readPermissions()).wallet) return { reviewer: true as const, items: [] };
+  if (!(await readPermissions(context.userId)).wallet) return { reviewer: true as const, items: [] };
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const scope = await reviewerScope(supabaseAdmin, context.userId);
   if (!scope.length) return { reviewer: true as const, items: [] };
@@ -85,7 +85,7 @@ export const reviewerDecide = createServerFn({ method: 'POST' }).middleware([req
   .inputValidator((d: { id: string; status: 'approved' | 'rejected' }) => z.object({ id: z.string().uuid(), status: z.enum(['approved', 'rejected']) }).parse(d))
   .handler(async ({ context, data }) => {
     if (!(await isReviewer(context))) throw new Error('Owner 2 access required');
-    if (!(await readPermissions()).wallet) throw new Error('This Owner 2 section is turned off');
+    if (!(await readPermissions(context.userId)).wallet) throw new Error('This Owner 2 section is turned off');
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const scope = await reviewerScope(supabaseAdmin, context.userId);
     if (!scope.length) throw new Error('Transaction outside your network.');
