@@ -1,6 +1,7 @@
 ## Admin 2 detailed withdrawal popup
-- [ ] Display full incoming-WD details using existing scoped operations; omit the network label in Admin 2 only, preserve Admin 1 and all financial rules.
-- [ ] Verify popup, queue navigation and phone/desktop layout without approving a real withdrawal.
+- [x] Display full incoming-WD details using existing scoped operations; omit the network label in Admin 2 only, preserve Admin 1 and all financial rules.
+- [x] Verify signed-in Admin 2 queue and recorded-WD popup at 384px/1280px; full identity, net amount/address and completed status fit without runtime errors. Owner 1 readback retains Jaringan: Admin 2; six notification tests and automatic build pass; no transaction changed.
+- [ ] Verify automatic popup on the next real incoming Admin 2 WD — no pending WD available during testing; recorded approved WD used for visual checks, no new financial request created.
 
 ## Shared transaction PIN recovery
 - [x] Fix PIN focus/layer conflicts for all existing transaction callers with a shared Radix body portal, fail-closed missing host, single-flight protection and cancellation cleanup; balances, bonus rules and staking terms unchanged.
