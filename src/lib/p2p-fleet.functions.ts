@@ -104,7 +104,7 @@ export const saveFleetConfig = createServerFn({ method: 'POST' }).middleware([re
   .inputValidator((d: FleetConfig) => z.object({ enabled: z.boolean(), total: z.number().int().min(50).max(100), activePct: z.number().min(1).max(100), minPrice: z.number().min(0.01).max(100), maxPrice: z.number().min(0.01).max(100), minUsdt: z.number().min(1).max(100000) }).refine(v => v.maxPrice >= v.minPrice, 'Max price must be ≥ min price').parse(d))
   .handler(async ({ context, data }) => {
     await assertOwner1(context.supabase);
-    const { error } = await context.supabase.from('app_settings').upsert({ key: 'p2p_fleet', value: data as unknown as Json });
+    const { error } = await context.supabase.from('app_settings').upsert({ key: 'p2p_fleet', value: data as unknown as NonNullable<Json> });
     if (error) throw new Error(error.message);
     return { ok: true };
   });

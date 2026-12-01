@@ -152,7 +152,7 @@ async function readPermissions(userId?: string): Promise<ReviewerPermissions> { 
 async function writeUserPermissions(userId: string, perms: ReviewerPermissions) {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const store = await readStore();
-  const { error } = await supabaseAdmin.from('app_settings').upsert({ key: 'reviewer_permissions', value: { ...store, users: { ...(store.users ?? {}), [userId]: perms } } as unknown as Json });
+  const { error } = await supabaseAdmin.from('app_settings').upsert({ key: 'reviewer_permissions', value: { ...store, users: { ...(store.users ?? {}), [userId]: perms } } as unknown as NonNullable<Json> });
   if (error) throw error;
 }
 export const getReviewerPermissions = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {

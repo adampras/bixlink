@@ -275,7 +275,7 @@ export const updateSetting = createServerFn({ method: 'POST' }).middleware([requ
     }
     const { error } = access === 'reviewer'
       ? await context.supabase.rpc('bix_reviewer_update_setting', { p_key: data.key, p_value: data.value as Json })
-      : await context.supabase.from('app_settings').upsert({ key: data.key, value: data.value as Json });
+      : await context.supabase.from('app_settings').upsert({ key: data.key, value: data.value as NonNullable<Json> });
     if (error) throw error;
     const { data: saved, error: readError } = await context.supabase.from('app_settings').select('value').eq('key', data.key).single();
     const savedOk = data.key === 'bix_market'
@@ -292,7 +292,7 @@ export const updatePresentationTheme = createServerFn({ method: 'POST' }).middle
     const { data: current, error: readError } = await context.supabase.from('app_settings').select('value').eq('key', 'readiness').maybeSingle();
     if (readError) throw readError;
     const value = { ...(current?.value && typeof current.value === 'object' && !Array.isArray(current.value) ? current.value : {}), presentationTheme: data.theme };
-    const { error } = await context.supabase.from('app_settings').upsert({ key: 'readiness', value: value as Json });
+    const { error } = await context.supabase.from('app_settings').upsert({ key: 'readiness', value: value as NonNullable<Json> });
     if (error) throw error;
     const { data: saved, error: verifyError } = await context.supabase.from('app_settings').select('value').eq('key', 'readiness').single();
     if (verifyError || (saved?.value as Record<string, unknown> | undefined)?.['presentationTheme'] !== data.theme) throw new Error('Could not confirm the saved theme.');
@@ -315,7 +315,7 @@ export const updateInternalMovement = createServerFn({ method: 'POST' }).middlew
     const value = { ...current, movement };
     const { error: writeError } = access === 'reviewer'
       ? await context.supabase.rpc('bix_reviewer_update_setting', { p_key: 'bix_market', p_value: value as Json })
-      : await context.supabase.from('app_settings').update({ value: value as Json }).eq('key', 'bix_market');
+      : await context.supabase.from('app_settings').update({ value: value as NonNullable<Json> }).eq('key', 'bix_market');
     if (writeError) throw writeError;
     const { data: saved, error: verifyError } = await context.supabase.from('app_settings').select('value').eq('key', 'bix_market').single();
     if (verifyError || canonicalJson((saved?.value as Record<string, unknown> | null)?.['movement']) !== canonicalJson(movement)) throw new Error('Could not confirm movement settings.');
@@ -519,7 +519,7 @@ export const allocateBix = createServerFn({ method: 'POST' }).middleware([requir
     return { ok: true };
   });
 
-type LeaderStatus = { status: string | null; virtual_usd: number; require_turnover: boolean; multiple: number; own_stake: number; turnover: number; target: number; qualified: boolean; kind?: 'loan' | 'virtual' | null; base?: number; escrow_usd?: number };
+type LeaderStatus = { status: string | null; virtual_usd: number; require_turnover: boolean; multiple: number; own_stake: number; turnover: number; target: number; qualified: boolean; kind?: 'loan' | 'virtual' | null; base?: number; escrow_usd?: number; owner_access?: string; exempt?: string | null };
 
 export const getMyLeader = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data, error } = await context.supabase.rpc('bix_leader_status', { p_user: context.userId });
@@ -665,7 +665,7 @@ export const updateDockHub = createServerFn({ method: 'POST' }).middleware([requ
     const { data: current, error: readError } = await context.supabase.from('app_settings').select('value').eq('key', 'readiness').maybeSingle();
     if (readError) throw readError;
     const value = { ...(current?.value && typeof current.value === 'object' && !Array.isArray(current.value) ? current.value : {}), dockHub: data.dockHub, ...(data.dockOrder ? { dockOrder: data.dockOrder } : {}), ...(data.dockModel ? { dockModel: data.dockModel } : {}) };
-    const { error } = await context.supabase.from('app_settings').upsert({ key: 'readiness', value: value as Json });
+    const { error } = await context.supabase.from('app_settings').upsert({ key: 'readiness', value: value as NonNullable<Json> });
     if (error) throw error;
     const { data: saved } = await context.supabase.from('app_settings').select('value').eq('key', 'readiness').single();
     if (canonicalJson((saved?.value as Record<string, unknown> | undefined)?.['dockHub']) !== canonicalJson(data.dockHub)) throw new Error('Could not confirm saved HUB menu.');

@@ -17,15 +17,16 @@ export type Database = {
       app_settings: {
         Row: {
           key: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -36,6 +37,7 @@ export type Database = {
           enabled: boolean
           singleton: boolean
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           changed_by?: string | null
@@ -65,6 +67,7 @@ export type Database = {
           tier: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           commitment_usd: number
@@ -104,6 +107,7 @@ export type Database = {
           note: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_bix: number
           created_at?: string
@@ -132,6 +136,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           category?: string
@@ -159,17 +164,18 @@ export type Database = {
           created_at: string
           review_note: string | null
           reviewed_by: string | null
-          source: Json
+          source: NonNullable<Json>
           swap_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contact_method: string
           contact_value: string
           created_at?: string
           review_note?: string | null
           reviewed_by?: string | null
-          source?: Json
+          source?: NonNullable<Json>
           swap_id: string
           user_id: string
         }
@@ -179,7 +185,7 @@ export type Database = {
           created_at?: string
           review_note?: string | null
           reviewed_by?: string | null
-          source?: Json
+          source?: NonNullable<Json>
           swap_id?: string
           user_id?: string
         }
@@ -203,6 +209,7 @@ export type Database = {
           title: string
           video: boolean
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -235,6 +242,7 @@ export type Database = {
           rang_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           answered_at?: string | null
           callee_id: string
@@ -266,6 +274,7 @@ export type Database = {
           typing_to: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           last_seen?: string
           typing_at?: string | null
@@ -288,6 +297,7 @@ export type Database = {
           label: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -314,6 +324,7 @@ export type Database = {
           tx_hash: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -341,6 +352,7 @@ export type Database = {
           locked_by: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -362,6 +374,7 @@ export type Database = {
           max_direct: number
           sponsor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -382,6 +395,7 @@ export type Database = {
           note: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           note?: string | null
@@ -410,6 +424,7 @@ export type Database = {
           user_id: string
           wallet_code: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           bix?: number
@@ -450,6 +465,7 @@ export type Database = {
           last_seen_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           group_id: string
           is_admin?: boolean
@@ -483,6 +499,7 @@ export type Database = {
           id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -520,6 +537,7 @@ export type Database = {
           id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body?: string
@@ -561,6 +579,7 @@ export type Database = {
           id: string
           note: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           asset: string
@@ -598,6 +617,7 @@ export type Database = {
           proposal_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           choice: boolean
           created_at?: string
@@ -635,6 +655,7 @@ export type Database = {
           name: string
           owner_id: string
         }
+        ComputedFields: never
         Insert: {
           about?: string
           admins_only?: boolean
@@ -680,6 +701,7 @@ export type Database = {
           updated_at: string
           window_minutes: number
         }
+        ComputedFields: never
         Insert: {
           activity_enabled?: boolean
           circuit_enabled?: boolean
@@ -722,6 +744,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           birth_date?: string | null
@@ -754,6 +777,7 @@ export type Database = {
           unlocked_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -782,6 +806,7 @@ export type Database = {
           user_id: string
           verified_count: number
         }
+        ComputedFields: never
         Insert: {
           challenge?: string
           created_at?: string
@@ -825,6 +850,7 @@ export type Database = {
           user_id: string
           virtual_usd: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -874,6 +900,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_label?: string
@@ -914,6 +941,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -964,13 +992,14 @@ export type Database = {
           meta: Json | null
           pinned_at: string | null
           pinned_by: string | null
-          reactions: Json
+          reactions: NonNullable<Json>
           read_at: string | null
           recipient_id: string
           reply_body: string | null
           reply_to: string | null
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -984,7 +1013,7 @@ export type Database = {
           meta?: Json | null
           pinned_at?: string | null
           pinned_by?: string | null
-          reactions?: Json
+          reactions?: NonNullable<Json>
           read_at?: string | null
           recipient_id: string
           reply_body?: string | null
@@ -1004,7 +1033,7 @@ export type Database = {
           meta?: Json | null
           pinned_at?: string | null
           pinned_by?: string | null
-          reactions?: Json
+          reactions?: NonNullable<Json>
           read_at?: string | null
           recipient_id?: string
           reply_body?: string | null
@@ -1019,6 +1048,7 @@ export type Database = {
           started_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           settled_at?: string
           started_at?: string
@@ -1041,6 +1071,7 @@ export type Database = {
           user_id: string
           vbix_per_bix: number
         }
+        ComputedFields: never
         Insert: {
           allocation_id: string
           amount_bix: number
@@ -1081,6 +1112,7 @@ export type Database = {
           units: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           hashrate_th: number
@@ -1126,6 +1158,7 @@ export type Database = {
           sort: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           enabled?: boolean
           hashrate_th: number
@@ -1161,6 +1194,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           installation_id: string
@@ -1183,21 +1217,22 @@ export type Database = {
         Row: {
           bonus_id: string
           corrected_at: string
-          original_bonus: Json
+          original_bonus: NonNullable<Json>
           reason: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bonus_id: string
           corrected_at?: string
-          original_bonus: Json
+          original_bonus: NonNullable<Json>
           reason: string
           user_id: string
         }
         Update: {
           bonus_id?: string
           corrected_at?: string
-          original_bonus?: Json
+          original_bonus?: NonNullable<Json>
           reason?: string
           user_id?: string
         }
@@ -1212,6 +1247,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_by: string
           created_at?: string
@@ -1240,6 +1276,7 @@ export type Database = {
           new_sponsor: string | null
           old_sponsor: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -1280,6 +1317,7 @@ export type Database = {
           user_id: string
           value_usd: number
         }
+        ComputedFields: never
         Insert: {
           artwork_id?: string | null
           artwork_image_path?: string | null
@@ -1333,6 +1371,7 @@ export type Database = {
           created_at: string
           event_key: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_key: string
@@ -1349,7 +1388,7 @@ export type Database = {
           asset: string
           code: string
           enabled: boolean
-          extra_wallets: Json
+          extra_wallets: NonNullable<Json>
           label: string
           network: string
           owner_id: string
@@ -1361,12 +1400,13 @@ export type Database = {
           unique_network: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           asset?: string
           code: string
           enabled?: boolean
-          extra_wallets?: Json
+          extra_wallets?: NonNullable<Json>
           label?: string
           network?: string
           owner_id: string
@@ -1383,7 +1423,7 @@ export type Database = {
           asset?: string
           code?: string
           enabled?: boolean
-          extra_wallets?: Json
+          extra_wallets?: NonNullable<Json>
           label?: string
           network?: string
           owner_id?: string
@@ -1410,6 +1450,7 @@ export type Database = {
           tx_id: string
           wallet_code: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           amount_usd: number
@@ -1449,6 +1490,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_bix: number
           created_at?: string
@@ -1494,6 +1536,7 @@ export type Database = {
           status: string
           total_idr: number
         }
+        ComputedFields: never
         Insert: {
           ad_id: string
           amount_bix: number
@@ -1551,6 +1594,7 @@ export type Database = {
           seller_id: string
           total_usd: number
         }
+        ComputedFields: never
         Insert: {
           amount_bix: number
           buyer_id: string
@@ -1593,6 +1637,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_bix: number
           created_at?: string
@@ -1626,6 +1671,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bank_account?: string
           bank_holder?: string
@@ -1661,6 +1707,7 @@ export type Database = {
           usdt_amount: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           base_usd: number
           bix_amount: number
@@ -1712,6 +1759,7 @@ export type Database = {
           strategy: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bix_amount: number
           bonus_bix?: number
@@ -1752,6 +1800,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1771,16 +1820,19 @@ export type Database = {
           id: string
           price_usd: number
           profit_usd: number
+          source: string
           stake_id: string
           usdt_amount: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bix_amount: number
           created_at?: string
           id?: string
           price_usd: number
           profit_usd: number
+          source?: string
           stake_id: string
           usdt_amount: number
           user_id: string
@@ -1791,6 +1843,7 @@ export type Database = {
           id?: string
           price_usd?: number
           profit_usd?: number
+          source?: string
           stake_id?: string
           usdt_amount?: number
           user_id?: string
@@ -1813,6 +1866,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -1838,6 +1892,7 @@ export type Database = {
           quest_key: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_vbix: number
           created_at?: string
@@ -1869,6 +1924,7 @@ export type Database = {
           stake_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount_bix: number
           created_at?: string
@@ -1916,6 +1972,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_bix: number
           created_at?: string
@@ -1950,7 +2007,7 @@ export type Database = {
           courier: string
           created_at: string
           id: string
-          items: Json
+          items: NonNullable<Json>
           phone: string
           postal_code: string
           recipient: string
@@ -1962,6 +2019,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           city: string
@@ -1969,7 +2027,7 @@ export type Database = {
           courier: string
           created_at?: string
           id?: string
-          items: Json
+          items: NonNullable<Json>
           phone: string
           postal_code: string
           recipient: string
@@ -1988,7 +2046,7 @@ export type Database = {
           courier?: string
           created_at?: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           phone?: string
           postal_code?: string
           recipient?: string
@@ -2013,6 +2071,7 @@ export type Database = {
           stake_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_bix: number
           amount_usdt?: number
@@ -2050,6 +2109,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           paid_bix: number
           tier_usd: number
@@ -2076,6 +2136,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_bix: number
           apy: number
@@ -2111,6 +2172,7 @@ export type Database = {
           media_path: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bg?: string
           caption?: string | null
@@ -2139,6 +2201,7 @@ export type Database = {
           viewed_at: string
           viewer_id: string
         }
+        ComputedFields: never
         Insert: {
           story_id: string
           viewed_at?: string
@@ -2161,36 +2224,37 @@ export type Database = {
       }
       bix_studio_config: {
         Row: {
-          costs: Json
+          costs: NonNullable<Json>
           credit_usd: number
           daily_limit: number
           enabled: boolean
-          features: Json
+          features: NonNullable<Json>
           id: number
           members_enabled: boolean
-          prices: Json
+          prices: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          costs?: Json
+          costs?: NonNullable<Json>
           credit_usd?: number
           daily_limit?: number
           enabled?: boolean
-          features?: Json
+          features?: NonNullable<Json>
           id?: number
           members_enabled?: boolean
-          prices?: Json
+          prices?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
-          costs?: Json
+          costs?: NonNullable<Json>
           credit_usd?: number
           daily_limit?: number
           enabled?: boolean
-          features?: Json
+          features?: NonNullable<Json>
           id?: number
           members_enabled?: boolean
-          prices?: Json
+          prices?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -2209,6 +2273,7 @@ export type Database = {
           ref_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cost_credits?: number
           created_at?: string
@@ -2243,6 +2308,7 @@ export type Database = {
           added_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           added_at?: string
@@ -2267,6 +2333,7 @@ export type Database = {
           round: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           answered_at?: string | null
@@ -2295,19 +2362,20 @@ export type Database = {
         Row: {
           answer: number
           id: number
-          options: Json
+          options: NonNullable<Json>
           q: string
         }
+        ComputedFields: never
         Insert: {
           answer: number
           id?: number
-          options: Json
+          options: NonNullable<Json>
           q: string
         }
         Update: {
           answer?: number
           id?: number
-          options?: Json
+          options?: NonNullable<Json>
           q?: string
         }
         Relationships: []
@@ -2324,6 +2392,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -2361,6 +2430,7 @@ export type Database = {
           sender_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount_bix: number
           created_at?: string
@@ -2399,6 +2469,7 @@ export type Database = {
           sender_code: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_usd: number
           bucket: string
@@ -2440,6 +2511,7 @@ export type Database = {
           usdt_amount: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           base_usd: number
           bix_amount: number
@@ -2492,6 +2564,7 @@ export type Database = {
           source_user: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_vbix: number
           created_at?: string
@@ -2527,6 +2600,7 @@ export type Database = {
           team_sales_usd: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_bix: number
           created_at?: string
@@ -2568,6 +2642,7 @@ export type Database = {
           note: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_usd: number
           created_at?: string
@@ -2603,6 +2678,7 @@ export type Database = {
           referral_code: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           address: string
           consumed_at?: string | null
@@ -2636,6 +2712,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           chain_id?: number
@@ -2661,6 +2738,7 @@ export type Database = {
           usdt_amount: number
           withdraw_id: string
         }
+        ComputedFields: never
         Insert: {
           base_usd: number
           created_at?: string
@@ -2694,6 +2772,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_bix: number
           created_at?: string
@@ -2729,6 +2808,7 @@ export type Database = {
           updated_at: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           enabled?: boolean
           id?: number
@@ -2767,7 +2847,7 @@ export type Database = {
           fee_usdt: number
           held_at: string | null
           id: string
-          items: Json
+          items: NonNullable<Json>
           merchant_bix: number
           merchant_id: string
           merchant_usdt: number
@@ -2791,6 +2871,7 @@ export type Database = {
           status: string
           total_idr: number
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           completed_at?: string | null
@@ -2802,7 +2883,7 @@ export type Database = {
           fee_usdt?: number
           held_at?: string | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           merchant_bix?: number
           merchant_id: string
           merchant_usdt?: number
@@ -2837,7 +2918,7 @@ export type Database = {
           fee_usdt?: number
           held_at?: string | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           merchant_bix?: number
           merchant_id?: string
           merchant_usdt?: number
@@ -2896,6 +2977,7 @@ export type Database = {
           review_note: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           accept_bix?: boolean
           accept_usdt?: boolean
@@ -2958,6 +3040,7 @@ export type Database = {
           price_idr: number
           unit: string
         }
+        ComputedFields: never
         Insert: {
           available?: boolean
           created_at?: string
@@ -3045,6 +3128,7 @@ export type Database = {
           user_id: string
           vehicle: string
         }
+        ComputedFields: never
         Insert: {
           cancel_note?: string | null
           cancel_reason?: string | null
@@ -3163,6 +3247,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accuracy: number
           lat: number
@@ -3207,6 +3292,7 @@ export type Database = {
           vehicle_model: string
           vehicle_type: string
         }
+        ComputedFields: never
         Insert: {
           accept_bank?: boolean
           accept_bix?: boolean
@@ -3281,6 +3367,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           city: string
           created_at?: string
@@ -3325,6 +3412,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           allocation_id: string
           amount_bix: number
@@ -3349,6 +3437,7 @@ export type Database = {
           id: boolean
           reward_bix: number
         }
+        ComputedFields: never
         Insert: {
           budget_bix?: number
           daily_limit?: number
@@ -3387,6 +3476,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           allocation_id?: string | null
           category: string
@@ -3452,6 +3542,7 @@ export type Database = {
           price_idr: number
           sort: number
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -3492,7 +3583,7 @@ export type Database = {
           buyer_id: string
           created_at: string
           id: string
-          items: Json
+          items: NonNullable<Json>
           merchant_id: string
           note: string
           pay_method: string
@@ -3500,12 +3591,13 @@ export type Database = {
           subtotal_idr: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           buyer_id: string
           created_at?: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           merchant_id: string
           note?: string
           pay_method?: string
@@ -3518,7 +3610,7 @@ export type Database = {
           buyer_id?: string
           created_at?: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           merchant_id?: string
           note?: string
           pay_method?: string
@@ -3559,6 +3651,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           banner_path?: string | null
@@ -3613,6 +3706,7 @@ export type Database = {
           sender_id: string
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -3646,6 +3740,7 @@ export type Database = {
           user_id: string
           video_id: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string
           body: string
@@ -3689,19 +3784,19 @@ export type Database = {
           comm_voice_min_usd: number
           creator_share_pct: number
           enabled: boolean
-          features: Json
+          features: NonNullable<Json>
           gifts_enabled: boolean
           host_gifts: boolean
           id: number
           link_slots: number
-          live_backdrops: Json
+          live_backdrops: NonNullable<Json>
           live_cta: boolean
           live_enabled: boolean
           live_host_min_stake_usd: number
           live_max_minutes: number
           live_min_stake_usd: number
           max_links: number
-          menus: Json
+          menus: NonNullable<Json>
           owner2_isolation: boolean
           pk_bix_weight: number
           pk_enabled: boolean
@@ -3717,6 +3812,7 @@ export type Database = {
           updated_at: string
           withdraw_min_bix: number
         }
+        ComputedFields: never
         Insert: {
           auto_follow_back?: boolean
           backdrops_enabled?: boolean
@@ -3733,19 +3829,19 @@ export type Database = {
           comm_voice_min_usd?: number
           creator_share_pct?: number
           enabled?: boolean
-          features?: Json
+          features?: NonNullable<Json>
           gifts_enabled?: boolean
           host_gifts?: boolean
           id?: number
           link_slots?: number
-          live_backdrops?: Json
+          live_backdrops?: NonNullable<Json>
           live_cta?: boolean
           live_enabled?: boolean
           live_host_min_stake_usd?: number
           live_max_minutes?: number
           live_min_stake_usd?: number
           max_links?: number
-          menus?: Json
+          menus?: NonNullable<Json>
           owner2_isolation?: boolean
           pk_bix_weight?: number
           pk_enabled?: boolean
@@ -3777,19 +3873,19 @@ export type Database = {
           comm_voice_min_usd?: number
           creator_share_pct?: number
           enabled?: boolean
-          features?: Json
+          features?: NonNullable<Json>
           gifts_enabled?: boolean
           host_gifts?: boolean
           id?: number
           link_slots?: number
-          live_backdrops?: Json
+          live_backdrops?: NonNullable<Json>
           live_cta?: boolean
           live_enabled?: boolean
           live_host_min_stake_usd?: number
           live_max_minutes?: number
           live_min_stake_usd?: number
           max_links?: number
-          menus?: Json
+          menus?: NonNullable<Json>
           owner2_isolation?: boolean
           pk_bix_weight?: number
           pk_enabled?: boolean
@@ -3813,6 +3909,7 @@ export type Database = {
           followee_id: string
           follower_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           followee_id: string
@@ -3840,6 +3937,7 @@ export type Database = {
           sender_id: string
           video_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           claimed_at?: string | null
@@ -3881,6 +3979,7 @@ export type Database = {
           price: number
           sort: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
@@ -3913,6 +4012,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -3947,6 +4047,7 @@ export type Database = {
           schedule_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           schedule_id: string
@@ -3977,6 +4078,7 @@ export type Database = {
           status: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -4015,6 +4117,7 @@ export type Database = {
           status: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           backdrop?: string | null
           cam_off?: boolean
@@ -4058,6 +4161,7 @@ export type Database = {
           display_name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           added_by?: string | null
           created_at?: string
@@ -4081,6 +4185,7 @@ export type Database = {
           user_id: string
           video_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_vbix?: number
           created_at?: string
@@ -4110,6 +4215,7 @@ export type Database = {
           sort: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           artist?: string
           audio_url: string
@@ -4141,6 +4247,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -4186,9 +4293,10 @@ export type Database = {
           poster_url: string | null
           sort: number
           source_kind: string
-          text_style: Json
+          text_style: NonNullable<Json>
           video_url: string
         }
+        ComputedFields: never
         Insert: {
           allow_gifts?: boolean
           caption?: string
@@ -4207,7 +4315,7 @@ export type Database = {
           poster_url?: string | null
           sort?: number
           source_kind?: string
-          text_style?: Json
+          text_style?: NonNullable<Json>
           video_url: string
         }
         Update: {
@@ -4228,7 +4336,7 @@ export type Database = {
           poster_url?: string | null
           sort?: number
           source_kind?: string
-          text_style?: Json
+          text_style?: NonNullable<Json>
           video_url?: string
         }
         Relationships: []
@@ -4242,6 +4350,7 @@ export type Database = {
           user_id: string
           video_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_vbix?: number
           created_at?: string
@@ -4274,6 +4383,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_usd: number
           created_at?: string
@@ -4331,6 +4441,7 @@ export type Database = {
           strategy: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           buy_price: number
           buy_venue: string
@@ -4389,6 +4500,7 @@ export type Database = {
           strategy: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           amount_usd: number
@@ -4437,6 +4549,7 @@ export type Database = {
           user_id: string
           wallet_code: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           amount_exact: number
@@ -4477,6 +4590,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           amount_usd?: number
           category: string
@@ -4509,6 +4623,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           country: string
           created_at?: string
@@ -4548,6 +4663,7 @@ export type Database = {
           owner_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           balance_bix?: number
           generated_at?: string
@@ -4567,18 +4683,19 @@ export type Database = {
           apy: number
           clone_of: string | null
           daily_profit_enabled: boolean
-          duration_apys: Json
+          duration_apys: NonNullable<Json>
           enabled: boolean
           id: string
           lock_days: number
           price_usd: number
           retired: boolean
         }
+        ComputedFields: never
         Insert: {
           apy: number
           clone_of?: string | null
           daily_profit_enabled?: boolean
-          duration_apys?: Json
+          duration_apys?: NonNullable<Json>
           enabled?: boolean
           id: string
           lock_days: number
@@ -4589,7 +4706,7 @@ export type Database = {
           apy?: number
           clone_of?: string | null
           daily_profit_enabled?: boolean
-          duration_apys?: Json
+          duration_apys?: NonNullable<Json>
           enabled?: boolean
           id?: string
           lock_days?: number
@@ -4614,6 +4731,7 @@ export type Database = {
           whatsapp: string | null
           whatsapp_public: boolean
         }
+        ComputedFields: never
         Insert: {
           avatar_path?: string | null
           bixcall_avatar_path?: string | null
@@ -4653,6 +4771,7 @@ export type Database = {
           referred_by: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -4691,6 +4810,7 @@ export type Database = {
           wallet_auto_debit: boolean
           wallet_debit_preserved: boolean
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string | null
           amount_usd: number
@@ -4760,6 +4880,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_in: number
           amount_out: number
@@ -4791,6 +4912,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           role: string
           user_id: string
@@ -4812,6 +4934,7 @@ export type Database = {
           sender_code: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_usd: number
           created_at?: string
@@ -4854,6 +4977,7 @@ export type Database = {
           verified_at: string | null
           wallet_code: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           amount_usd: number
@@ -4925,16 +5049,22 @@ export type Database = {
         }
         Returns: undefined
       }
-      apply_bix_leader: { Args: never; Returns: undefined }
+      apply_bix_leader: { Args: Record<PropertyKey, never>; Returns: undefined }
       assign_bix_referrer: { Args: { p_code: string }; Returns: boolean }
       bix_active_bonus_access: { Args: { p_user: string }; Returns: boolean }
-      bix_active_bonus_auto_admin: { Args: never; Returns: Json }
+      bix_active_bonus_auto_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bix_active_bonus_auto_set: { Args: { p_enabled: boolean }; Returns: Json }
       bix_active_bonus_real_source: {
         Args: { p_member: string; p_stake: string }
         Returns: boolean
       }
-      bix_admin_scope_ids: { Args: never; Returns: string[] }
+      bix_admin_scope_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       bix_agency_apply: {
         Args: {
           p_city: string
@@ -4945,16 +5075,19 @@ export type Database = {
         }
         Returns: string
       }
-      bix_agency_config: { Args: never; Returns: Json }
+      bix_agency_config: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_agency_review: {
         Args: { p_id: string; p_note: string; p_status: string }
         Returns: Json
       }
       bix_agency_save: { Args: { p_config: Json }; Returns: Json }
-      bix_aix_access: { Args: never; Returns: Json }
+      bix_aix_access: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_aix_set: { Args: { p_mode: string }; Returns: Json }
-      bix_arena_admin_config: { Args: never; Returns: Json }
-      bix_arena_config: { Args: never; Returns: Json }
+      bix_arena_admin_config: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      bix_arena_config: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_arena_save: { Args: { p_config: Json }; Returns: undefined }
       bix_arena_streak: { Args: { p_user: string }; Returns: number }
       bix_assert_bix_unlocked: {
@@ -4978,7 +5111,10 @@ export type Database = {
       bix_bixgo_usdt_delta: { Args: { p_user: string }; Returns: number }
       bix_bixtrade_usdt_delta: { Args: { p_user: string }; Returns: number }
       bix_bonus_qualified: { Args: { p_user: string }; Returns: boolean }
-      bix_booster_withdraw_config: { Args: never; Returns: Json }
+      bix_booster_withdraw_config: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bix_buyback_request: {
         Args: { p_amount: number; p_contact: string; p_method: string }
         Returns: string
@@ -4999,7 +5135,7 @@ export type Database = {
         Args: { p_id: string; p_status: string }
         Returns: string
       }
-      bix_call_settings: { Args: never; Returns: Json }
+      bix_call_settings: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_call_settings_save: {
         Args: { p_permission: string; p_public: boolean; p_whatsapp: string }
         Returns: undefined
@@ -5008,13 +5144,19 @@ export type Database = {
         Args: { p_callee: string; p_kind: string }
         Returns: string
       }
-      bix_can_manage_packages: { Args: never; Returns: boolean }
+      bix_can_manage_packages: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       bix_challenge_verified_team: { Args: { p_user: string }; Returns: number }
       bix_chat_delete: {
         Args: { p_everyone?: boolean; p_id: string }
         Returns: Json
       }
-      bix_chat_delivered: { Args: never; Returns: undefined }
+      bix_chat_delivered: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       bix_chat_guard: {
         Args: { p_me: string; p_to: string }
         Returns: undefined
@@ -5075,14 +5217,18 @@ export type Database = {
         Args: { p_peer?: string; p_typing?: boolean }
         Returns: Json
       }
-      bix_chat_threads: { Args: never; Returns: Json }
+      bix_chat_threads: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_claim_conditional_leader: {
         Args: { p_days: number; p_package: string }
         Returns: Json
       }
-      bix_claim_stake_profit: { Args: never; Returns: Json }
+      bix_claim_stake_profit: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      bix_claim_stake_profit_src: { Args: { p_source: string }; Returns: Json }
       bix_claim_vip: { Args: { p_level: number }; Returns: string }
-      bix_comm_me: { Args: never; Returns: Json }
+      bix_comm_me: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_comm_tier: { Args: { p_uid: string }; Returns: Json }
       bix_consume_wallet_challenge: {
         Args: {
@@ -5111,7 +5257,7 @@ export type Database = {
         }
       }
       bix_content_published: { Args: { p_name: string }; Returns: boolean }
-      bix_deposit_lock_list: { Args: never; Returns: Json }
+      bix_deposit_lock_list: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_deposit_lock_owner1: {
         Args: { p_code: string; p_lock: boolean }
         Returns: Json
@@ -5121,7 +5267,10 @@ export type Database = {
         Returns: Json
       }
       bix_deposit_owner: { Args: { p_user: string }; Returns: string }
-      bix_deposit_quota_list: { Args: never; Returns: Json }
+      bix_deposit_quota_list: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bix_deposit_quota_set: {
         Args: { p_code: string; p_max: number; p_on: boolean }
         Returns: Json
@@ -5130,9 +5279,9 @@ export type Database = {
         Args: { p_max: number; p_q: string }
         Returns: Json
       }
-      bix_design_access: { Args: never; Returns: Json }
-      bix_design_admin: { Args: never; Returns: Json }
-      bix_design_cfg: { Args: never; Returns: Json }
+      bix_design_access: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_design_admin: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_design_cfg: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_design_in_scope: { Args: { p_user: string }; Returns: boolean }
       bix_design_save: {
         Args: { p_locked: Json; p_mode: string; p_owner2_design: boolean }
@@ -5153,7 +5302,10 @@ export type Database = {
         }
         Returns: undefined
       }
-      bix_expire_conditional_leaders: { Args: never; Returns: number }
+      bix_expire_conditional_leaders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       bix_feature_enabled: { Args: { p_feature: string }; Returns: boolean }
       bix_find_user_by_email: { Args: { p_email: string }; Returns: string }
       bix_grant_welcome: { Args: { p_user: string }; Returns: undefined }
@@ -5162,7 +5314,7 @@ export type Database = {
         Returns: string
       }
       bix_group_can_manage: { Args: { p_group: string }; Returns: boolean }
-      bix_group_candidates: { Args: never; Returns: Json }
+      bix_group_candidates: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_group_delete_message: { Args: { p_id: string }; Returns: undefined }
       bix_group_feed: {
         Args: { p_group: string }
@@ -5223,25 +5375,31 @@ export type Database = {
         Returns: undefined
       }
       bix_growth_excluded: { Args: { p_user: string }; Returns: boolean }
-      bix_growth_radar: { Args: never; Returns: Json }
-      bix_growth_scope_report: { Args: never; Returns: Json }
-      bix_growth_snapshot: { Args: never; Returns: Json }
+      bix_growth_radar: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_growth_scope_report: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      bix_growth_snapshot: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_has_real_verified_email: {
         Args: { p_user: string }
         Returns: boolean
       }
-      bix_hub_float_access: { Args: never; Returns: Json }
+      bix_hub_float_access: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_hub_float_set: { Args: { p_mode: string }; Returns: Json }
-      bix_hub_orbit_access: { Args: never; Returns: Json }
-      bix_hub_orbit_mode: { Args: never; Returns: string }
+      bix_hub_orbit_access: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_hub_orbit_mode: { Args: Record<PropertyKey, never>; Returns: string }
       bix_hub_orbit_set: { Args: { p_mode: string }; Returns: Json }
       bix_in_leader_line: {
         Args: { p_leader: string; p_user: string }
         Returns: boolean
       }
-      bix_in_owner1_network: { Args: never; Returns: boolean }
+      bix_in_owner1_network: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       bix_is_owner1:
-        | { Args: never; Returns: boolean }
+        | { Args: Record<PropertyKey, never>; Returns: boolean }
         | { Args: { p_user: string }; Returns: boolean }
       bix_is_owner1_user: { Args: { p_user: string }; Returns: boolean }
       bix_is_sponsored_source: {
@@ -5250,13 +5408,22 @@ export type Database = {
       }
       bix_kyc_try_unlock: { Args: { p_user: string }; Returns: undefined }
       bix_leader_30d_progress: { Args: { p_user: string }; Returns: Json }
-      bix_leader_challenge_claim: { Args: never; Returns: Json }
-      bix_leader_challenge_list: { Args: never; Returns: Json }
+      bix_leader_challenge_claim: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      bix_leader_challenge_list: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bix_leader_challenge_review: {
         Args: { p_approve: boolean; p_id: string; p_note?: string }
         Returns: Json
       }
-      bix_leader_challenge_status: { Args: never; Returns: Json }
+      bix_leader_challenge_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bix_leader_extend_30d: { Args: { p_user: string }; Returns: Json }
       bix_leader_set_access: {
         Args: { p_access: string; p_note?: string; p_user: string }
@@ -5283,15 +5450,21 @@ export type Database = {
         Returns: Json
       }
       bix_loan_device_reset: { Args: { p_user: string }; Returns: undefined }
-      bix_loan_package_config: { Args: never; Returns: Json }
+      bix_loan_package_config: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bix_loan_package_save: { Args: { p_config: Json }; Returns: Json }
       bix_loan_quota: { Args: { p_sponsor: string }; Returns: Json }
       bix_lock_exempt_reason: { Args: { p_user: string }; Returns: string }
       bix_locked_bonus_bix: { Args: { p_user: string }; Returns: number }
       bix_member_shop_slots: { Args: { p_user: string }; Returns: number }
       bix_merchant_tier: { Args: { p_user: string }; Returns: string }
-      bix_mining_conversion_status: { Args: never; Returns: Json }
-      bix_mining_convert: { Args: never; Returns: Json }
+      bix_mining_conversion_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      bix_mining_convert: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_mining_preorder: {
         Args: { p_rig: string; p_units: number }
         Returns: string
@@ -5313,11 +5486,17 @@ export type Database = {
         }
         Returns: undefined
       }
-      bix_mining_settle: { Args: never; Returns: Json }
-      bix_mining_start: { Args: never; Returns: Json }
-      bix_mining_status: { Args: never; Returns: Json }
-      bix_my_deposit_wallets: { Args: never; Returns: Json }
-      bix_network_bix_metrics: { Args: never; Returns: Json }
+      bix_mining_settle: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_mining_start: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_mining_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_my_deposit_wallets: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      bix_network_bix_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bix_network_bonus_can_release: {
         Args: { p_member: string; p_stake: string; p_user: string }
         Returns: boolean
@@ -5345,7 +5524,7 @@ export type Database = {
       }
       bix_nft_sell: { Args: { p_card: string }; Returns: Json }
       bix_nft_tier: { Args: { p_days: number; p_usd: number }; Returns: string }
-      bix_owner_vault: { Args: never; Returns: Json }
+      bix_owner_vault: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_owner_wallet_save: {
         Args: {
           p_address: string
@@ -5374,7 +5553,10 @@ export type Database = {
         Returns: string
       }
       bix_p2p_fiat_close: { Args: { p_ad: string }; Returns: undefined }
-      bix_p2p_fiat_expire: { Args: never; Returns: undefined }
+      bix_p2p_fiat_expire: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       bix_p2p_fiat_payee: { Args: { p_order: string }; Returns: Json }
       bix_p2p_fiat_post: {
         Args: {
@@ -5389,7 +5571,7 @@ export type Database = {
         Args: { p_ad: string; p_amount: number; p_method: string }
         Returns: string
       }
-      bix_p2p_market_pulse: { Args: never; Returns: Json }
+      bix_p2p_market_pulse: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_p2p_post: {
         Args: { p_amount: number; p_price: number; p_side: string }
         Returns: string
@@ -5413,25 +5595,43 @@ export type Database = {
         Args: { p_amount: number; p_code: string; p_note: string }
         Returns: string
       }
-      bix_pending_withdraw_alerts: { Args: never; Returns: Json }
+      bix_pending_withdraw_alerts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bix_presale_buy: { Args: { p_usd: number }; Returns: Json }
       bix_presale_buy_flex: { Args: { p_usd: number }; Returns: Json }
       bix_presale_buy_strategy: {
         Args: { p_strategy: string; p_usd: number }
         Returns: Json
       }
-      bix_presale_claim_released: { Args: never; Returns: Json }
-      bix_presale_claimed_total: { Args: never; Returns: number }
-      bix_presale_config: { Args: never; Returns: Json }
+      bix_presale_claim_released: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      bix_presale_claimed_total: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      bix_presale_config: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_presale_dividend: { Args: { p_user: string }; Returns: number }
-      bix_presale_owner1_wallets: { Args: never; Returns: boolean }
+      bix_presale_owner1_wallets: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       bix_presale_paid: { Args: { p_user: string }; Returns: number }
       bix_presale_save: { Args: { p_config: Json }; Returns: Json }
-      bix_presale_status: { Args: never; Returns: Json }
+      bix_presale_status: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_presale_test_buy: { Args: { p_usd: number }; Returns: Json }
       bix_presale_test_set: { Args: { p_on: boolean }; Returns: Json }
-      bix_presale_test_state: { Args: never; Returns: Json }
-      bix_presale_wallet_ids_list: { Args: never; Returns: Json }
+      bix_presale_test_state: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      bix_presale_wallet_ids_list: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bix_presale_wallet_ids_set: {
         Args: { p_on: boolean; p_query: string }
         Returns: Json
@@ -5441,17 +5641,36 @@ export type Database = {
         Returns: Json
       }
       bix_profile_card: { Args: { p_user: string }; Returns: Json }
-      bix_profile_me: { Args: never; Returns: Json }
+      bix_profile_me: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_profile_set_app_avatar: {
         Args: { p_app: string; p_path: string }
         Returns: undefined
       }
       bix_profile_set_avatar: { Args: { p_path: string }; Returns: undefined }
       bix_profile_set_status: { Args: { p_status: string }; Returns: undefined }
+      bix_profit_claim_core: {
+        Args: { p_source: string; p_user: string }
+        Returns: Json
+      }
       bix_profit_claimed: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           profit_usd: number
+          stake_id: string
+        }[]
+      }
+      bix_profit_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          claimed_usd: number
+          source: string
+          stake_id: string
+        }[]
+      }
+      bix_profit_sources: {
+        Args: { p_user: string }
+        Returns: {
+          source: string
           stake_id: string
         }[]
       }
@@ -5460,7 +5679,7 @@ export type Database = {
         Returns: undefined
       }
       bix_public_activity: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           amount_usd: number
           created_at: string
@@ -5469,18 +5688,18 @@ export type Database = {
           member: string
         }[]
       }
-      bix_public_home_stats: { Args: never; Returns: Json }
+      bix_public_home_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_quest_claim: {
         Args: { p_answer?: number; p_key: string }
         Returns: Json
       }
-      bix_quest_status: { Args: never; Returns: Json }
+      bix_quest_status: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_quota_overflow: {
         Args: { p_child: string; p_parent: string }
         Returns: boolean
       }
       bix_referral_tree: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           depth: number
           parent_id: string
@@ -5488,7 +5707,7 @@ export type Database = {
         }[]
       }
       bix_referral_tree_metrics: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           depth: number
           full_name: string
@@ -5523,7 +5742,7 @@ export type Database = {
       }
       bix_reviewer_can: { Args: { p_section: string }; Returns: boolean }
       bix_reviewer_downline: { Args: { p_reviewer: string }; Returns: string[] }
-      bix_reviewer_finance: { Args: never; Returns: Json }
+      bix_reviewer_finance: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_reviewer_members: {
         Args: { p_limit?: number; p_q?: string }
         Returns: Json
@@ -5556,8 +5775,14 @@ export type Database = {
         Returns: string
       }
       bix_stake_tier_award: { Args: { p_user: string }; Returns: undefined }
-      bix_staking_skin_admin: { Args: never; Returns: Json }
-      bix_staking_skin_for_me: { Args: never; Returns: boolean }
+      bix_staking_skin_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      bix_staking_skin_for_me: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       bix_staking_skin_save: {
         Args: { p_codes: string[]; p_enabled: boolean }
         Returns: Json
@@ -5568,7 +5793,7 @@ export type Database = {
       }
       bix_story_can_view_path: { Args: { p_name: string }; Returns: boolean }
       bix_story_delete: { Args: { p_id: string }; Returns: string }
-      bix_story_feed: { Args: never; Returns: Json }
+      bix_story_feed: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_story_mark_view: { Args: { p_id: string }; Returns: undefined }
       bix_story_post: {
         Args: {
@@ -5590,10 +5815,10 @@ export type Database = {
         Returns: string
       }
       bix_studio_refund: { Args: { p_entry: string }; Returns: undefined }
-      bix_studio_report: { Args: never; Returns: Json }
+      bix_studio_report: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_studio_save: { Args: { p: Json }; Returns: undefined }
       bix_studio_spend: { Args: { p_feature: string }; Returns: Json }
-      bix_studio_status: { Args: never; Returns: Json }
+      bix_studio_status: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_support_inbox: { Args: { p_op: string }; Returns: Json }
       bix_support_operator_set: {
         Args: {
@@ -5604,7 +5829,10 @@ export type Database = {
         }
         Returns: undefined
       }
-      bix_support_operators_list: { Args: never; Returns: Json }
+      bix_support_operators_list: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bix_support_reply: {
         Args: { p_body: string; p_op: string; p_peer: string }
         Returns: Json
@@ -5613,15 +5841,15 @@ export type Database = {
         Args: { p_op: string; p_peer: string }
         Returns: Json
       }
-      bix_surprise_admin: { Args: never; Returns: Json }
+      bix_surprise_admin: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_surprise_answer:
         | { Args: { p_answers: number[]; p_attempt: string }; Returns: Json }
         | {
             Args: { p_answers: number[]; p_attempt: string; p_device: string }
             Returns: Json
           }
-      bix_surprise_cfg: { Args: never; Returns: Json }
-      bix_surprise_open: { Args: never; Returns: Json }
+      bix_surprise_cfg: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_surprise_open: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_surprise_save: {
         Args: {
           p_enabled: boolean
@@ -5631,7 +5859,7 @@ export type Database = {
         }
         Returns: Json
       }
-      bix_surprise_status: { Args: never; Returns: Json }
+      bix_surprise_status: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_team_leader: { Args: { p_user: string }; Returns: string }
       bix_team_sales_usd: { Args: { p_user: string }; Returns: number }
       bix_team_size: { Args: { p_root: string }; Returns: number }
@@ -5676,9 +5904,9 @@ export type Database = {
           sales: number
         }[]
       }
-      bix_vip_status: { Args: never; Returns: Json }
+      bix_vip_status: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_vip_tiers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           level: number
           reward_bix: number
@@ -5691,30 +5919,33 @@ export type Database = {
         Returns: Json
       }
       bix_vusdt_component: { Args: { p_user: string }; Returns: number }
-      bix_vusdt_recipients: { Args: never; Returns: Json }
+      bix_vusdt_recipients: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_vusdt_send: {
         Args: { p_amount: number; p_code: string; p_note: string }
         Returns: string
       }
       bix_wallet_balance: { Args: { p_user: string }; Returns: number }
       bix_wallet_balance_internal: { Args: { p_user: string }; Returns: number }
-      bix_wd_matching_config: { Args: never; Returns: Json }
+      bix_wd_matching_config: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bix_wd_matching_save: { Args: { p_config: Json }; Returns: Json }
       bix_withdraw_identities: { Args: { p_ids: string[] }; Returns: Json }
       bix_withdraw_stake_profit: {
         Args: { p_asset: string; p_stake: string }
         Returns: Json
       }
-      bix_zoom_admin: { Args: never; Returns: Json }
+      bix_zoom_admin: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_zoom_claim: { Args: { p_code: string }; Returns: string }
-      bix_zoom_public: { Args: never; Returns: Json }
+      bix_zoom_public: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_zoom_review: {
         Args: { p_approve: boolean; p_claim: string }
         Returns: undefined
       }
       bix_zoom_save: { Args: { p: Json }; Returns: undefined }
       bixcare_bix_delta: { Args: { p_user: string }; Returns: number }
-      bixcare_config: { Args: never; Returns: Json }
+      bixcare_config: { Args: Record<PropertyKey, never>; Returns: Json }
       bixcare_order_paid: {
         Args: { p_id: string; p_ref: string }
         Returns: Json
@@ -5742,7 +5973,7 @@ export type Database = {
         Returns: Json
       }
       bixcare_outlet_ratings: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avg_rating: number
           outlet_id: string
@@ -5757,8 +5988,8 @@ export type Database = {
           review: string
         }[]
       }
-      bixcare_owner1_id: { Args: never; Returns: string }
-      bixcare_partner_gate: { Args: never; Returns: Json }
+      bixcare_owner1_id: { Args: Record<PropertyKey, never>; Returns: string }
+      bixcare_partner_gate: { Args: Record<PropertyKey, never>; Returns: Json }
       bixcare_rate_order: {
         Args: { p_id: string; p_rating: number; p_review: string }
         Returns: undefined
@@ -5829,7 +6060,7 @@ export type Database = {
         }
         Returns: string
       }
-      bixgo_driver_jobs: { Args: never; Returns: Json }
+      bixgo_driver_jobs: { Args: Record<PropertyKey, never>; Returns: Json }
       bixgo_driver_location: {
         Args: { p_id: string; p_lat: number; p_lng: number }
         Returns: undefined
@@ -5863,15 +6094,18 @@ export type Database = {
         Args: { p_adj: number; p_bix: boolean; p_cash: boolean }
         Returns: undefined
       }
-      bixgo_fast_track_enabled: { Args: never; Returns: boolean }
+      bixgo_fast_track_enabled: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       bixgo_fast_track_set: { Args: { p_enabled: boolean }; Returns: boolean }
       bixgo_jastip_cancel: { Args: { _id: string }; Returns: undefined }
       bixgo_jastip_set_status: {
         Args: { _id: string; _status: string }
         Returns: undefined
       }
-      bixgo_map_claim: { Args: never; Returns: Json }
-      bixgo_map_pool_used: { Args: never; Returns: number }
+      bixgo_map_claim: { Args: Record<PropertyKey, never>; Returns: Json }
+      bixgo_map_pool_used: { Args: Record<PropertyKey, never>; Returns: number }
       bixgo_map_review: {
         Args: { p_action: string; p_id: string; p_note?: string }
         Returns: Json
@@ -5897,7 +6131,7 @@ export type Database = {
           name: string
         }[]
       }
-      bixgo_map_settings: { Args: never; Returns: Json }
+      bixgo_map_settings: { Args: Record<PropertyKey, never>; Returns: Json }
       bixgo_map_submit: {
         Args: {
           p_category: string
@@ -5911,7 +6145,7 @@ export type Database = {
         }
         Returns: string
       }
-      bixgo_map_summary: { Args: never; Returns: Json }
+      bixgo_map_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       bixgo_merchant_order_place: {
         Args: {
           p_address: string
@@ -5936,7 +6170,7 @@ export type Database = {
         Args: { p_id: string; p_note: string; p_rating: number }
         Returns: undefined
       }
-      bixgo_ref_stats: { Args: never; Returns: Json }
+      bixgo_ref_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       bixgo_trip_chat_access: { Args: { p_trip: string }; Returns: boolean }
       bixgo_trip_chat_send: {
         Args: { p_body: string; p_id: string; p_trip: string }
@@ -5949,10 +6183,10 @@ export type Database = {
         Returns: undefined
       }
       bixgo_trip_payee: { Args: { p_id: string }; Returns: Json }
-      bixtok_am_official: { Args: never; Returns: boolean }
-      bixtok_am_owner1: { Args: never; Returns: boolean }
-      bixtok_can_bypass: { Args: never; Returns: boolean }
-      bixtok_claim_earnings: { Args: never; Returns: Json }
+      bixtok_am_official: { Args: Record<PropertyKey, never>; Returns: boolean }
+      bixtok_am_owner1: { Args: Record<PropertyKey, never>; Returns: boolean }
+      bixtok_can_bypass: { Args: Record<PropertyKey, never>; Returns: boolean }
+      bixtok_claim_earnings: { Args: Record<PropertyKey, never>; Returns: Json }
       bixtok_creator_search: {
         Args: { p_q: string }
         Returns: {
@@ -5994,8 +6228,8 @@ export type Database = {
         }[]
       }
       bixtok_media_published: { Args: { p_name: string }; Returns: boolean }
-      bixtok_my_earnings: { Args: never; Returns: Json }
-      bixtok_my_stake_usd: { Args: never; Returns: number }
+      bixtok_my_earnings: { Args: Record<PropertyKey, never>; Returns: Json }
+      bixtok_my_stake_usd: { Args: Record<PropertyKey, never>; Returns: number }
       bixtok_official_add: {
         Args: { p_code: string; p_name: string }
         Returns: string
@@ -6013,7 +6247,10 @@ export type Database = {
         Args: { p_a: string; p_b: string; p_live: string; p_minutes: number }
         Returns: Json
       }
-      bixtok_post_reward_claim: { Args: never; Returns: Json }
+      bixtok_post_reward_claim: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bixtok_publish: {
         Args: {
           p_allow_gifts: boolean
@@ -6047,7 +6284,7 @@ export type Database = {
         Returns: string
       }
       bixtok_reminder_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           n: number
           schedule_id: string
@@ -6074,7 +6311,7 @@ export type Database = {
         Args: { p_seconds: number; p_video: string }
         Returns: Json
       }
-      bixtok_watch_status: { Args: never; Returns: Json }
+      bixtok_watch_status: { Args: Record<PropertyKey, never>; Returns: Json }
       bixtrade_admin_virtual_deposit: {
         Args: { p_amount: number; p_strategy?: string }
         Returns: Json
@@ -6087,8 +6324,11 @@ export type Database = {
         Args: { p_id: string; p_note?: string; p_status: string }
         Returns: Json
       }
-      ensure_bix_profile: { Args: never; Returns: undefined }
-      is_bix_admin: { Args: never; Returns: boolean }
+      ensure_bix_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      is_bix_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       request_bix_deposit: {
         Args: { p_amount: number; p_tx_hash: string }
         Returns: string

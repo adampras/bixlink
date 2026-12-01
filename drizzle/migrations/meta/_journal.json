@@ -1744,6 +1744,13 @@
       "when": 1796106200941,
       "tag": "0248_deposit_manual_approval_lock",
       "breakpoints": true
+    },
+    {
+      "idx": 249,
+      "version": "7",
+      "when": 1796117732989,
+      "tag": "0249_profit_split_real_vs_assistance",
+      "breakpoints": true
     }
   ]
 }

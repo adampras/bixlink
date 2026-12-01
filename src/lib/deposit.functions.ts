@@ -34,7 +34,7 @@ export const saveDepositWallets = createServerFn({ method: 'POST' }).middleware(
   .handler(async ({ context, data }) => {
     const { data: admin } = await context.supabase.rpc('is_bix_admin');
     if (!admin) throw new Error('Owner access required');
-    const { error } = await context.supabase.from('app_settings').upsert({ key: 'deposit_wallets', value: data as unknown as Json });
+    const { error } = await context.supabase.from('app_settings').upsert({ key: 'deposit_wallets', value: data as unknown as NonNullable<Json> });
     if (error) throw error;
     return { ok: true };
   });
