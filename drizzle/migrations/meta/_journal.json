@@ -1751,6 +1751,13 @@
       "when": 1796117732989,
       "tag": "0249_profit_split_real_vs_assistance",
       "breakpoints": true
+    },
+    {
+      "idx": 250,
+      "version": "7",
+      "when": 1796118627939,
+      "tag": "0250_release_onchain_real_bonuses",
+      "breakpoints": true
     }
   ]
 }

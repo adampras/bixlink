@@ -15,3 +15,8 @@ export function profitGate(source: ProfitSource, leader: ProfitLeader): ProfitGa
   if (source === 'bantuan' && leader.status === 'approved' && !leader.qualified) return 'target';
   return 'open';
 }
+
+/** Assistance profit is shown only to accounts that received support: an approved leader or any assistance stake. */
+export function showsAssistance(assistanceStakes: number, leader: ProfitLeader): boolean {
+  return assistanceStakes > 0 || leader?.status === 'approved';
+}

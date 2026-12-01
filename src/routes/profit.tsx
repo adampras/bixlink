@@ -10,7 +10,7 @@ import { money, number } from '@/lib/bixlink';
 import { useMember, usePublicConfig } from '@/lib/useMember';
 import { getMyLeader } from '@/lib/bixlink.functions';
 import { supabase } from '@/integrations/supabase/client';
-import { profitGate, profitSourceOf, type ProfitSource } from '@/lib/profit-source';
+import { profitGate, profitSourceOf, showsAssistance, type ProfitSource } from '@/lib/profit-source';
 
 export const Route = createFileRoute('/profit')({
   head: () => ({ meta: [
@@ -74,7 +74,7 @@ function ProfitPage() {
   }), [active, bixPrice, now, splitBix, splitUsdt, overview]);
   const sum = (list: typeof rows) => list.reduce((acc, row) => ({ accrued: acc.accrued + row.accrued, usdt: acc.usdt + row.usdt, bix: acc.bix + row.bix, daily: acc.daily + row.daily, minute: acc.minute + row.minute }), { accrued: 0, usdt: 0, bix: 0, daily: 0, minute: 0 });
   const totals = sum(rows);
-  const groups = PROFIT_GROUPS.map(group => { const list = rows.filter(row => row.source === group.source); return { ...group, count: list.length, totals: sum(list) }; });
+  const groups = PROFIT_GROUPS.map(group => { const list = rows.filter(row => row.source === group.source); return { ...group, count: list.length, totals: sum(list) }; }).filter(group => group.source === 'real' || showsAssistance(group.count, leader));
   const withdraw = async (source: ProfitSource) => {
     setBusy(source); setMsg(null);
     const { data: r, error } = await supabase.rpc('bix_claim_stake_profit_src', { p_source: source });
@@ -100,7 +100,7 @@ function ProfitPage() {
         <div className="profit-metric profit-metric--daily"><Clock3/><span>Daily profit</span><strong className="numeric">{money(totals.daily)}</strong><small>+{money(totals.minute)} each minute</small></div>
       </section>
 
-      <section aria-label="Withdraw profit" className="profit-source-grid mt-5">
+      <section aria-label="Withdraw profit" className="profit-source-grid mt-5" data-single={groups.length === 1 || undefined}>
         {groups.map(group => {
           const gate = profitGate(group.source, leader);
           const Icon = group.icon;
@@ -131,7 +131,7 @@ function ProfitPage() {
         {!rows.length && <div className="profit-empty"><ShieldCheck/><h3>No active staking profit yet</h3><p>Activate a staking package to start the one-minute profit projection.</p><Button asChild className="mt-5 rounded-full"><Link to="/stake">Choose a package <ArrowUpRight/></Link></Button></div>}
       </section>
       <p className="mt-6 flex items-start gap-2 text-xs leading-5 text-muted-foreground"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-chart-3"/>Profit values are live internal projections, not paid or withdrawable balances. They stop increasing when a stake ends or is unstaked.</p>
-      <p className="mt-2 text-xs leading-5 text-muted-foreground">Real profit and assistance profit are recorded separately in your main wallet.</p>
+      {groups.length > 1 && <p className="mt-2 text-xs leading-5 text-muted-foreground">Real profit and assistance profit are recorded separately in your main wallet.</p>}
     </MemberGate>
   </main></BixShell>;
 }

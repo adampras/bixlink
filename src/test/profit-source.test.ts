@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { profitGate, profitSourceOf } from '@/lib/profit-source';
+import { profitGate, profitSourceOf, showsAssistance } from '@/lib/profit-source';
 
 const unqualified = { status: 'approved', qualified: false, owner_access: 'normal', exempt: null };
 
@@ -24,5 +24,11 @@ describe('profit split: real vs assistance', () => {
     expect(profitSourceOf(undefined, true)).toBe('bantuan');
     expect(profitSourceOf(undefined, false)).toBe('real');
     expect(profitSourceOf('real', true)).toBe('real');
+  });
+  it('hides assistance profit from new members without support', () => {
+    expect(showsAssistance(0, null)).toBe(false);
+    expect(showsAssistance(0, { status: null })).toBe(false);
+    expect(showsAssistance(0, { status: 'approved' })).toBe(true);
+    expect(showsAssistance(1, null)).toBe(true);
   });
 });
