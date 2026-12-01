@@ -1,3 +1,7 @@
+## Admin 2 detailed withdrawal popup
+- [ ] Display full incoming-WD details using existing scoped operations; omit the network label in Admin 2 only, preserve Admin 1 and all financial rules.
+- [ ] Verify popup, queue navigation and phone/desktop layout without approving a real withdrawal.
+
 ## Shared transaction PIN recovery
 - [x] Fix PIN focus/layer conflicts for all existing transaction callers with a shared Radix body portal, fail-closed missing host, single-flight protection and cancellation cleanup; balances, bonus rules and staking terms unchanged.
 - [x] Eleven focused regressions pass; signed-in 384px/1280px checks confirm focused visible PIN, wrong-PIN rejection, outside-tap protection, cancellation/retry and correct-PIN transition to submission. All test POSTs blocked; no new stakes persisted; automatic build OK. Actual financial completion and physical member phones are not verified.

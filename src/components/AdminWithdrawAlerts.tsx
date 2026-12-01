@@ -4,8 +4,9 @@ import { BellRing, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useMember, usePublicConfig, useReviewerAccess } from '@/lib/useMember';
 import { useWithdrawAlerts } from '@/lib/use-withdraw-alerts';
-import { nextWithdrawNotices, type WithdrawSeen } from '@/lib/admin-operations';
+import { nextWithdrawNotices, type WithdrawSeen, type WithdrawNotice } from '@/lib/admin-operations';
 import { money } from '@/lib/bixlink';
+import { ReviewerWithdrawPopup } from '@/components/ReviewerWithdrawPopup';
 
 export function AdminWithdrawBadge({ userId, enabled }: { userId: string | undefined; enabled: boolean }) {
   const q = useWithdrawAlerts(userId, enabled);
@@ -21,7 +22,7 @@ export function AdminWithdrawAlertHost() {
   const reviewer = useReviewerAccess(user?.id);
   const enabled = Boolean(config?.isAdmin || reviewer.data);
   const q = useWithdrawAlerts(user?.id, enabled);
-  const [notice, setNotice] = useState<{ owner: boolean; body: string } | null>(null);
+  const [notice, setNotice] = useState<{ owner: boolean; body: string; items: WithdrawNotice[] } | null>(null);
   const audio = useRef<AudioContext | null>(null);
   const seen = useRef<WithdrawSeen | null>(null);
   const navigate = useNavigate();
@@ -52,7 +53,7 @@ export function AdminWithdrawAlertHost() {
     try { sessionStorage.setItem(`bix-wd-seen:${user.id}`, JSON.stringify(next.seen)); } catch { /* optional */ }
     const item = next.fresh[0];
     if (!item) return;
-    setNotice({ owner: q.data.owner, body: next.fresh.length === 1 ? `${money(Number(item.amount_usd))} · ${item.member}` : `${next.fresh.length} permintaan baru · ${q.data.count} menunggu` });
+    setNotice(previous => ({ owner: q.data.owner, items: [...new Map([...(previous?.items ?? []), ...next.fresh].map(row => [row.id, row])).values()], body: next.fresh.length === 1 ? `${money(Number(item.amount_usd))} · ${item.member}` : `${next.fresh.length} permintaan baru · ${q.data.count} menunggu` }));
     const ctx = audio.current;
     if (ctx?.state === 'running') {
       [880, 1174].forEach((frequency, index) => {
@@ -66,6 +67,7 @@ export function AdminWithdrawAlertHost() {
   }, [q.data, user?.id, enabled]);
 
   if (!notice) return null;
+  if (!notice.owner && user?.id) return <ReviewerWithdrawPopup userId={user.id} items={notice.items} onClose={() => setNotice(null)} onQueue={() => { sessionStorage.setItem('bix-review-wallet-tab', 'yes'); window.dispatchEvent(new Event('bix-review-open-wallet')); void navigate({ to: '/review' }); setNotice(null); }}/>;
   return <aside aria-live="polite" className="fixed right-4 bottom-24 left-4 z-50 mx-auto max-w-sm rounded-lg border border-chart-3 bg-popover p-4 text-popover-foreground shadow-lg md:right-6 md:left-auto">
     <div className="flex items-center justify-between gap-2"><b className="flex items-center gap-2 text-sm"><BellRing size={17} className="text-chart-3"/>Penarikan Baru Menunggu</b><Button size="icon" variant="ghost" aria-label="Tutup notifikasi WD" onClick={() => setNotice(null)}><X size={16}/></Button></div>
     <p className="mt-1 break-words text-sm">{notice.body}</p><Button size="sm" className="mt-3 w-full" onClick={() => { if (!notice.owner) { sessionStorage.setItem('bix-review-wallet-tab', 'yes'); window.dispatchEvent(new Event('bix-review-open-wallet')); } void navigate({ to: notice.owner ? '/owner-desk' : '/review' }); setNotice(null); }}>Buka Antrean WD</Button>
