@@ -9630,3 +9630,13 @@ nav.glass-dock .mobile-nav-on::before { display: none !important; }
 html .wallet-summary[data-wallet-skin="obsidian"], .wallet-swatch[data-skin="obsidian"] { --skin-a: oklch(0.3 0.01 270); --skin-b: oklch(0.12 0.005 270); --wallet-on: oklch(0.97 0.01 85); }
 html .wallet-summary[data-wallet-skin="obsidian"] { border-color: oklch(0.75 0.01 260 / 35%) !important; }
 .card-theme-dot { display: inline-block; width: 1.25rem; height: 1.25rem; flex-shrink: 0; border-radius: 9999px; background: linear-gradient(135deg, var(--skin-a), var(--skin-b)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 30%), 0 0 0 1px oklch(1 0 0 / 15%); }
+
+/* Deposit address shield — hold to reveal, never painted while idle, stamped with the member's own code */
+.secure-reveal { position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; user-select: none; -webkit-touch-callout: none; }
+.secure-reveal__body { min-height: 2.25rem; }
+.secure-reveal[data-open="false"] .secure-reveal__body { visibility: hidden; }
+.secure-reveal__veil { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 8px; border: 1px dashed color-mix(in oklab, var(--chart-3) 60%, transparent); border-radius: inherit; background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--card) 92%, var(--chart-3)) 0 10px, var(--card) 10px 20px); color: var(--chart-3); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; touch-action: none; user-select: none; }
+.secure-reveal[data-open="true"] .secure-reveal__veil { background: transparent; border-color: transparent; color: transparent; }
+.secure-reveal__veil:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.secure-reveal__mark { position: absolute; inset: -40%; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; transform: rotate(-24deg); pointer-events: none; mix-blend-mode: difference; color: oklch(1 0 0 / 34%); font: 700 10px/1 ui-monospace, monospace; letter-spacing: .08em; white-space: nowrap; }
+@media print { .secure-reveal { display: none !important; } }

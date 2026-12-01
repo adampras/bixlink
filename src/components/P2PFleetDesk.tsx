@@ -5,6 +5,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { toast } from 'sonner';
 import { BadgeCheck, CheckCircle2, ClipboardPaste, Clock, Copy, ShieldCheck, Wallet, X, XCircle } from 'lucide-react';
 import { getFleetDesk, submitFleetBuy, recheckMyFleetOrder } from '@/lib/p2p-fleet.functions';
+import { SecureReveal } from '@/components/SecureReveal';
 
 const TX_RE = /^0x[0-9a-fA-F]{64}$/;
 
@@ -81,7 +82,7 @@ export function P2PFleetDesk() {
           <span className="flex items-center gap-1 font-semibold"><Wallet size={14} />2 · Kirim tepat <b className="text-primary">{amt || 0} USDT</b> ke alamat ini</span>
           <small className="text-muted-foreground">Wallet resmi merchant ini · kode {pick.wallet.code} · {d.walletCount} wallet resmi aktif</small>
           <span className="w-fit rounded bg-chart-3/15 px-2 py-0.5 text-[10px] font-bold text-chart-3">JARINGAN: BNB SMART CHAIN (BEP-20) SAJA</span>
-          <code className="break-all rounded-lg bg-card p-2 text-sm select-text">{pick.wallet.address}</code>
+          <SecureReveal hint="Tahan untuk melihat"><code className="block break-all rounded-lg bg-card p-2 text-sm">{pick.wallet.address}</code></SecureReveal>
           <div className="flex gap-2">
             <button className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-border py-2 font-semibold active:scale-95" onClick={() => copy(pick.wallet!.address, 'Alamat')}><Copy size={14} />Salin alamat</button>
             <button className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-border py-2 font-semibold active:scale-95" onClick={() => copy(String(amt), 'Jumlah')}><Copy size={14} />Salin jumlah</button>

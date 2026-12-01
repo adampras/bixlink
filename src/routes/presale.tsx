@@ -9,6 +9,7 @@ import { useMember } from '@/lib/useMember';
 import { buyPresaleFlex, getPresaleStatus, claimPresaleReleased, getPresaleClaimed } from '@/lib/presale.functions';
 import { getPresaleWallets, payPresaleTx } from '@/lib/presale-pay.functions';
 import { QRCodeSVG } from 'qrcode.react';
+import { SecureReveal } from '@/components/SecureReveal';
 import { presaleReleased } from '@/lib/presale';
 import { supabase } from '@/integrations/supabase/client';
 import { PHASE1, bixFor, clampUsd, countdown } from '@/lib/presale-phase';
@@ -114,8 +115,9 @@ function PresalePage() {
               <div className="rounded-xl border border-border p-3"><p className="text-[11px] font-black text-chart-3">STEP 1 · Choose an official wallet</p>
                 {wallets.length > 1 && <div className="mt-2 grid grid-cols-5 gap-1.5">{wallets.map((x, i) => <button key={x.code} type="button" onClick={() => { setWi(i); setSent(false); }} aria-label={`Official wallet ending ${x.address.slice(-4)}`} className={`numeric rounded-xl border py-2 font-mono text-[10px] font-bold ${i === wi ? 'border-chart-3 bg-chart-3/15 text-chart-3' : 'border-border'}`}>…{x.address.slice(-4)}</button>)}</div>}
                 {w && <><p className="mt-2 text-center text-[11px] font-bold">Official BIXLINK wallet · BEP-20</p>
-                <div className="mx-auto mt-2 w-fit rounded-2xl bg-[var(--color-foreground,#fff)] p-3"><QRCodeSVG value={w.address} size={140}/></div>
-                <button type="button" onClick={() => { navigator.clipboard?.writeText(w.address); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="mt-2 flex w-full items-center gap-2 rounded-xl border border-border px-3 py-2 text-left"><span className="min-w-0 flex-1 break-all font-mono text-[11px]">{w.address}</span><Copy size={14} className="shrink-0 text-chart-3"/><span className="text-[10px] font-bold">{copied ? 'Copied' : 'Copy'}</span></button></>}
+                <SecureReveal className="mx-auto mt-2 w-fit rounded-2xl"><div className="rounded-2xl bg-[var(--color-foreground,#fff)] p-3"><QRCodeSVG value={w.address} size={140} level="H"/></div></SecureReveal>
+                <SecureReveal className="mt-2"><p className="break-all rounded-xl border border-border px-3 py-2 font-mono text-[11px]">{w.address}</p></SecureReveal>
+                <button type="button" onClick={() => { navigator.clipboard?.writeText(w.address); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-border px-3 py-2"><Copy size={14} className="shrink-0 text-chart-3"/><span className="text-[10px] font-bold">{copied ? 'Copied' : 'Copy address'}</span></button></>}
               </div>
               <div className={`rounded-xl border p-3 ${step >= 2 ? 'border-border' : 'border-border opacity-50'}`}><p className="text-[11px] font-black text-chart-3">STEP 2 · Transfer USDT</p>
                 <p className="mt-1 text-xs">Send exactly <b className="numeric text-chart-3">${usd} USDT</b> on <b>BNB Smart Chain (BEP-20)</b>. Sending from an exchange? Add the withdrawal fee so the full amount arrives.</p>
