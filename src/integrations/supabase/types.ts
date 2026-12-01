@@ -5110,6 +5110,7 @@ export type Database = {
       bix_bixgo_bix_delta: { Args: { p_user: string }; Returns: number }
       bix_bixgo_usdt_delta: { Args: { p_user: string }; Returns: number }
       bix_bixtrade_usdt_delta: { Args: { p_user: string }; Returns: number }
+      bix_bonus_lanes: { Args: { p_user?: string }; Returns: Json }
       bix_bonus_qualified: { Args: { p_user: string }; Returns: boolean }
       bix_booster_withdraw_config: {
         Args: Record<PropertyKey, never>
@@ -5430,6 +5431,7 @@ export type Database = {
         Returns: Json
       }
       bix_leader_status: { Args: { p_user: string }; Returns: Json }
+      bix_leader_status_raw: { Args: { p_user: string }; Returns: Json }
       bix_leaderboard: {
         Args: { p_season?: string }
         Returns: {
