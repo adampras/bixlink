@@ -9,6 +9,7 @@ import { ArrowLeft, Check, X, Zap } from 'lucide-react';
 import { AdminWithdrawBadge } from '@/components/AdminWithdrawAlerts';
 import { useMember } from '@/lib/useMember';
 import { useWithdrawAlerts } from '@/lib/use-withdraw-alerts';
+import { WdIdentityCard, useWdIdentities } from '@/components/WdIdentity';
 
 export const Route = createFileRoute('/owner-desk')({
   head: () => ({ meta: [
@@ -30,6 +31,7 @@ function OwnerDesk() {
   const fetchData = useServerFn(getAdminWallet); const review = useServerFn(reviewWalletTx); const reviewEx = useServerFn(reviewSwap);
   const qc = useQueryClient(); const [busy, setBusy] = useState<string | null>(null); const [msg, setMsg] = useState('');
   const q = useQuery({ queryKey: ['admin-wallet'], queryFn: () => fetchData(), refetchInterval: 30000 });
+  const who = useWdIdentities((q.data?.transactions ?? []).filter(t => t.type === 'withdraw' && t.status === 'pending').map(t => t.id));
   if (q.isError) return <main className="mx-auto max-w-3xl p-6"><p role="alert" className="text-destructive">This page is exclusively for Owner 1.</p><Link to="/profile" className="mt-3 inline-block text-sm underline">Back to Profile</Link></main>;
   if (!q.data) return <main className="mx-auto max-w-3xl p-6 text-muted-foreground">Loading…</main>;
   const txs = q.data.transactions; const swaps = q.data.swaps;
@@ -61,7 +63,7 @@ function OwnerDesk() {
         <div className="flex flex-wrap items-center justify-between gap-2"><b className="numeric text-base">{money(Number(t.amount_usd))}</b><span className="text-muted-foreground">{dateTime(t.created_at)}</span></div>
         {Number(t.fee_usd) > 0 && <p className="text-muted-foreground">Kirim bersih {money(Number(t.net_usd))}</p>}
         <p className="mt-1 break-all font-mono text-muted-foreground">{t.address ?? '—'} {t.network ? `· ${t.network}` : ''}</p>
-        <p className="text-muted-foreground">Member {t.user_id.slice(0, 8)}</p>
+        <WdIdentityCard who={who.data?.[t.id]}/>
         <div className="mt-2"><Actions id={t.id}/></div></div>)}
       {!pendingWd.length && <p className="text-sm text-muted-foreground">No pending WD.</p>}</div></section>
 

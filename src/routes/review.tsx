@@ -21,6 +21,7 @@ import { DepositRecovery } from '@/components/DepositRecovery';
 import { ReviewerSponsoredLeader } from '@/components/ReviewerSponsoredLeader';
 import { useMember } from '@/lib/useMember';
 import { useWithdrawAlerts } from '@/lib/use-withdraw-alerts';
+import { WdIdentityCard, useWdIdentities } from '@/components/WdIdentity';
 import { useQueryClient } from '@tanstack/react-query';
 
 export const Route = createFileRoute('/review')({
@@ -54,6 +55,7 @@ function Review() {
     return () => window.removeEventListener('bix-review-open-wallet', openWallet);
   }, [perms?.wallet]);
   const list = items.filter(t => filter === 'all' || t.status === filter);
+  const who = useWdIdentities(list.filter(t => t.type === 'withdraw').map(t => t.id));
   return <BixShell><main className="mx-auto min-h-[75vh] max-w-7xl px-5 py-8 md:px-8">
     <div className="eyebrow">BIXLINK</div><h1 className="mt-2 font-display text-3xl font-bold">ADMIIN PANEL</h1>
     {state === 'loading' ? <p className="mt-8 text-muted-foreground">Checking access…</p>
@@ -65,7 +67,7 @@ function Review() {
         {msg && <p role="status" className="mt-4 text-sm text-chart-2">{msg}</p>}
         {tab === 'Wallet' && perms?.wallet && <><ReviewerDepositWallet wallet={settings?.wallet ?? null} title="WALLET A · ANY AMOUNT (TxID)" onSaved={refreshSettings} onMessage={setMsg}/><ReviewerDepositWallet wallet={settings?.uniqueWallet ?? null} title="WALLET B · UNIQUE CODE (3 digits)" onSaved={refreshSettings} onMessage={setMsg}/><ReviewerMultiWallets onMessage={setMsg}/><DepositRecovery onMessage={(m) => { setMsg(m); void refresh(); }}/><OwnerRevenueTable/><DepositAudit onMessage={setMsg}/><h2 className="mt-10 font-display text-lg font-bold">Review deposit & withdrawal</h2><div className="mt-4 flex flex-wrap gap-2">{['pending', 'approved', 'rejected', 'all'].map(s => <Button key={s} size="sm" variant={filter === s ? 'default' : 'outline'} className="rounded-full capitalize" onClick={() => setFilter(s)}>{s}</Button>)}</div>
         <div className="mt-5 space-y-2">{list.map(t => <div key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-border bg-card p-4 text-xs">
-          <div className="min-w-0"><b className="text-sm capitalize">{t.type}</b> · {dateTime(t.created_at)}<div className="break-all font-mono text-muted-foreground">{t.tx_hash ?? t.address}</div></div>
+          <div className="min-w-0"><b className="text-sm capitalize">{t.type}</b> · {dateTime(t.created_at)}<div className="break-all font-mono text-muted-foreground">{t.tx_hash ?? t.address}</div>{t.type === 'withdraw' && <WdIdentityCard who={who.data?.[t.id]}/>}</div>
           <div className="flex items-center gap-3"><div className="text-right"><div className="text-chart-3">{money(Number(t.amount_usd))}</div>{Number(t.fee_usd) > 0 && <div className="text-muted-foreground">send {money(Number(t.net_usd))}</div>}<div className="capitalize">{t.status}</div></div>
             {t.status === 'pending' && (['approved', 'rejected'] as const).map(s => <Button key={s} size="icon" variant={s === 'approved' ? 'default' : 'destructive'} className="rounded-full" title={s} onClick={async () => { try { await decide({ data: { id: t.id, status: s } }); await refresh(); await qc.invalidateQueries({ queryKey: ['admin-pending-withdraws'] }); setMsg(`Marked ${s}.`); } catch { setMsg('Could not update.'); } }}>{s === 'approved' ? <Check /> : <X />}</Button>)}</div>
         </div>)}{!list.length && <p className="text-sm text-muted-foreground">No transactions.</p>}</div></>}

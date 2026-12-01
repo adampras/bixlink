@@ -2490,6 +2490,8 @@ export type Database = {
           level: number
           reviewed_at: string | null
           reviewed_by: string | null
+          revoke_reason: string | null
+          revoked_at: string | null
           status: string
           target_usd: number
           team_sales_usd: number
@@ -2502,6 +2504,8 @@ export type Database = {
           level: number
           reviewed_at?: string | null
           reviewed_by?: string | null
+          revoke_reason?: string | null
+          revoked_at?: string | null
           status?: string
           target_usd: number
           team_sales_usd: number
@@ -2514,6 +2518,8 @@ export type Database = {
           level?: number
           reviewed_at?: string | null
           reviewed_by?: string | null
+          revoke_reason?: string | null
+          revoked_at?: string | null
           status?: string
           target_usd?: number
           team_sales_usd?: number
@@ -5617,6 +5623,7 @@ export type Database = {
       bix_usdt_transfer_quota: { Args: { p_user: string }; Returns: Json }
       bix_username_available: { Args: { p_username: string }; Returns: boolean }
       bix_verified_stake_funds: { Args: { p_user: string }; Returns: number }
+      bix_vip_leader_locked: { Args: { p_user: string }; Returns: boolean }
       bix_vip_status: { Args: never; Returns: Json }
       bix_vip_tiers: {
         Args: never
@@ -5641,6 +5648,7 @@ export type Database = {
       bix_wallet_balance_internal: { Args: { p_user: string }; Returns: number }
       bix_wd_matching_config: { Args: never; Returns: Json }
       bix_wd_matching_save: { Args: { p_config: Json }; Returns: Json }
+      bix_withdraw_identities: { Args: { p_ids: string[] }; Returns: Json }
       bix_withdraw_stake_profit: {
         Args: { p_asset: string; p_stake: string }
         Returns: Json

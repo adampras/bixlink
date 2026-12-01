@@ -2,3 +2,4 @@
 - BIXTOK received-gift presentation polls recipient-scoped gift rows and existing earnings RPC; per-account browser acknowledgements are separate from claimed_at so viewing animations can never settle funds. Keep the shared hook in BixtokReceivedGifts for content, Inbox and Balance.
 - BIX CALL Boardroom scale: non-host joiners start muted; roster, lower-hand and room chat ride LiveKit data messages (no DB writes) so 100+ participants add no backend load.
 - Transaction PIN uses one shared Radix body-portal dialog and single-flight confirmation; preserve caller/server authorization so nested staking dialogs cannot hide PIN focus or silently bypass it.
+- WD identity cards (WdIdentity.tsx) read bix_withdraw_identities, which scopes Owner 1 globally and Admin 2 to its downline in SQL; the Bebas/Terbatas/Terkunci badge is a review hint — the ledger still enforces locks.

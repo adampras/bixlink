@@ -32,11 +32,11 @@ export const unstakeNativeBix = createServerFn({ method: 'POST' }).middleware([r
   return { penalty: Number(penalty) };
  });
 
-export type VipTier = { level: number; targetUsd: number; rewardBix: number; qualified: boolean; status: 'pending' | 'approved' | 'rejected' | null };
+export type VipTier = { level: number; targetUsd: number; rewardBix: number; qualified: boolean; salesReached?: boolean; status: 'pending' | 'approved' | 'rejected' | null };
 export const getVipStatus = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data, error } = await context.supabase.rpc('bix_vip_status');
   if (error) throw new Error(error.message);
-  return data as unknown as { teamSalesUsd: number; tiers: VipTier[] };
+  return data as unknown as { teamSalesUsd: number; leaderLocked?: boolean; tiers: VipTier[] };
 });
 export const claimVip = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator((input: { level: number }) => z.object({ level: z.number().int().min(1).max(10) }).parse(input))
