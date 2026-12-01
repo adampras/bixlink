@@ -71,3 +71,4 @@
 - BIX CALL shares gesture-based audio unlocking in bix-tones, schedules tones only after resume, cancels pending tones on stop, and retains playback-retry controls until actual playback succeeds; browser autoplay restrictions cannot be bypassed.
 - Use usePageErrorRecovery for route retries and eager PageLoadError as router fallback; local lazy screens show loading/errors to prevent blank screens.
 - Split funding/debits to prevent double credit.
+- VIP rewards: bix_vip_leg_sales counts only active non-vUSDT stakes; a stakes trigger calls bix_vip_auto_release for the staker and each upline, paying once per level from the owner vault — one real-turnover rule for status, claim, review and auto-pay.

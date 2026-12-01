@@ -1765,6 +1765,13 @@
       "when": 1796119240357,
       "tag": "0251_release_deposit_backed_matching",
       "breakpoints": true
+    },
+    {
+      "idx": 252,
+      "version": "7",
+      "when": 1796120380646,
+      "tag": "0252_vip_real_sales_auto_release",
+      "breakpoints": true
     }
   ]
 }

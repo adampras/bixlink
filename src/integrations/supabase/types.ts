@@ -5891,6 +5891,7 @@ export type Database = {
       bix_usdt_transfer_quota: { Args: { p_user: string }; Returns: Json }
       bix_username_available: { Args: { p_username: string }; Returns: boolean }
       bix_verified_stake_funds: { Args: { p_user: string }; Returns: number }
+      bix_vip_auto_release: { Args: { p_user: string }; Returns: number }
       bix_vip_counted_sales: {
         Args: {
           p_level: number
