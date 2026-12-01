@@ -18,7 +18,9 @@ export async function enableNativePush(): Promise<NativePushResult> {
   if (permission.receive !== 'granted') return 'denied';
   // High-importance channels so calls ring with sound on the lock screen.
   try {
-    await PushNotifications.createChannel({ id: 'bixcall_ring', name: 'BIX CALL incoming calls', importance: 5, visibility: 1, sound: 'default', vibration: true });
+    // No `sound` key: Capacitor maps a name to res/raw/<name>, and a missing file makes the channel silent. Without it Android uses the phone's own sound.
+    // New id because Android never changes the sound of an existing channel.
+    await PushNotifications.createChannel({ id: 'bixcall_ring2', name: 'BIX CALL incoming calls', importance: 5, visibility: 1, vibration: true });
     await PushNotifications.createChannel({ id: 'bixcall_chat', name: 'BIX CALL messages', importance: 4, visibility: 1, vibration: true });
   } catch { /* older Android */ }
   let installationId = localStorage.getItem('bix-native-installation');

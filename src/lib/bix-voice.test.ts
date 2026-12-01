@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GATE_DB, GATE_TUNE, HOWL_BANDS, gateStep } from './bix-voice';
-import { callerPhase, OFFLINE_MS, RING_TIMEOUT_MS } from '@/components/BixCall';
+import { callerPhase, OFFLINE_MS, RING_TIMEOUT_MS, RERING_MS, shouldRering, VOICE_BOOST } from '@/components/BixCall';
 
 /** Run a level sequence (dBFS per 50 ms tick) through the gate; returns gains. */
 function run(levels: number[]) {
@@ -43,5 +43,19 @@ describe('BIX CALL anti-storing and call phases', () => {
     expect(callerPhase({ offline: true })).toBe('offline');
     expect(OFFLINE_MS).toBe(45000);
     expect(RING_TIMEOUT_MS).toBe(75000);
+  });
+  it('keeps re-ringing a locked phone every 7 s only until it acknowledges, answers or goes offline', () => {
+    const c = { id: 'a', role: 'caller', status: 'ringing' };
+    expect(RERING_MS).toBe(7000);
+    expect(shouldRering(c)).toBe(true);
+    expect(shouldRering({ ...c, rang: true })).toBe(false);
+    expect(shouldRering({ ...c, offline: true })).toBe(false);
+    expect(shouldRering({ ...c, status: 'accepted' })).toBe(false);
+    expect(shouldRering({ ...c, role: 'callee' })).toBe(false);
+    expect(shouldRering({ ...c, id: 'pending' })).toBe(false);
+  });
+  it('remote voice is boosted in earpiece and loudspeaker modes', () => {
+    expect(VOICE_BOOST.ear).toBeGreaterThan(1);
+    expect(VOICE_BOOST.loud).toBeGreaterThan(VOICE_BOOST.ear);
   });
 });

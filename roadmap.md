@@ -268,3 +268,8 @@
 ## Deposit TxID screening
 - [x] Reject disguised/unknown TxIDs before the queue; approval of TxID deposits requires on-chain proof
 - [x] Owner 1 switch: lock/unlock manual approval of reported deposits without TxID (default locked)
+
+## BIX CALL locked-phone ring and two-way voice
+- [x] Send the callee's ring acknowledgement and early-cancel (requests were never sent), re-send the ring alert every 7 s until acknowledged, and use a new Android call channel with the phone's own sound.
+- [x] Louder, limiter-protected remote voice in earpiece and loudspeaker modes for both sides.
+- [ ] Verify locked-phone ringing and two-way voice on physical phones — needs two real devices; 19 of the last 26 calls went to members whose phone had no background-ring registration.

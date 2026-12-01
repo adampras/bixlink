@@ -31,6 +31,13 @@ type Active = { id: string; peerId: string; peerName: string; kind: Kind; role: 
 /** Caller phases: "Calling" until the callee device acks, then "Ringing"; no ack after 45 s means offline. */
 export const OFFLINE_MS = 45000;
 export const RING_TIMEOUT_MS = 75000;
+/** While the callee's phone has not acknowledged (locked/closed app), the caller re-sends the ring alert so it keeps ringing. */
+export const RERING_MS = 7000;
+export function shouldRering(c: { id: string; role: string; status: string; rang?: boolean; offline?: boolean } | null) {
+  return !!c && c.role === 'caller' && c.status === 'ringing' && !c.rang && !c.offline && c.id !== 'pending' && c.id !== 'sim';
+}
+/** Remote voice gain: louder in both modes, kept clean by a limiter (no clipping). */
+export const VOICE_BOOST = { ear: 1.6, loud: 2.3 } as const;
 export function callerPhase(c: { rang?: boolean; offline?: boolean }): 'calling' | 'ringing' | 'offline' {
   return c.offline ? 'offline' : c.rang ? 'ringing' : 'calling';
 }
@@ -127,7 +134,7 @@ export function BixCallHost() {
       const { data, error } = await supabase.rpc('bix_call_start' as never, { p_callee: d.peerId, p_kind: d.kind } as never);
       if (error) { callRef.current = null; setCall(null); setErr(error.message); setTimeout(() => setErr(''), 4000); return; }
       const id = data as unknown as string;
-      if (callRef.current?.id !== 'pending') { void supabase.rpc('bix_call_set' as never, { p_id: id, p_status: 'ended' } as never); return; } // cancelled before the server answered
+      if (callRef.current?.id !== 'pending') { void supabase.rpc('bix_call_set' as never, { p_id: id, p_status: 'ended' } as never).then(() => {}); return; } // cancelled before the server answered
       pushNotify('call', id);
       setCall(c => c ? { ...c, id } : c);
       void supabase.rpc('bix_call_peer' as never, { p_user: d.peerId } as never).then(peer => setCall(c => c && c.id === id ? { ...c, whatsapp: (peer.data as { whatsapp?: string } | null)?.whatsapp ?? null } : c));
@@ -159,7 +166,7 @@ export function BixCallHost() {
         const row = (data as { id: string; caller_id: string; kind: Kind }[] | null)?.[0];
         if (row && !stop) {
           // Acknowledge: caller switches from "Calling" to "Ringing".
-          void supabase.rpc('bix_call_ring' as never, { p_id: row.id } as never);
+          void supabase.rpc('bix_call_ring' as never, { p_id: row.id } as never).then(() => {}); // .then sends it (builders are lazy)
           // Show Tolak/Angkat at once; the caller's name fills in a moment later.
           const fresh: Active = { id: row.id, peerId: row.caller_id, peerName: 'Member', kind: row.kind, role: 'callee', status: 'ringing', whatsapp: null, rang: true };
           callRef.current = fresh; setCall(fresh);
@@ -202,6 +209,14 @@ export function BixCallHost() {
       : setTimeout(() => { setCall(c => c ? { ...c, offline: true } : c); void setStatus('ended'); }, OFFLINE_MS);
     return () => clearTimeout(t);
   }, [call?.id, call?.status, call?.rang, call?.offline]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Locked/closed callee phone: repeat the ring alert until its app acknowledges, the call is answered or it times out.
+  const rering = shouldRering(call);
+  useEffect(() => {
+    if (!rering) return;
+    const t = setInterval(() => { const c = callRef.current; if (shouldRering(c)) pushNotify('call', c?.id); }, RERING_MS);
+    return () => clearInterval(t);
+  }, [rering, call?.id]);
 
   // Auto-close finished calls (the offline screen stays until the caller closes it)
   useEffect(() => {
@@ -285,16 +300,15 @@ function CallScreen({ call, onAccept, onDecline, onEnd, onClose }: { call: Activ
     const base = 1;
     audioBox.current?.querySelectorAll('audio').forEach(a => { a.muted = false; a.volume = howlRef.current ? base * 0.4 : base; });
   };
-  // Loudspeaker booster: remote voice routed through a Web Audio gain (≈1.9×) so far-away members sound louder on the phone speaker.
+  // Voice booster: remote voice goes through a Web Audio gain + limiter in both earpiece and loudspeaker modes, so it is louder without distortion.
   const boostRef = useRef<{ ctx: AudioContext; gain: GainNode; srcs: Map<MediaStream, MediaStreamAudioSourceNode> } | null>(null);
   const boostSync = (vol: number): boolean => {
     try {
-      if (!loudRef.current) { if (boostRef.current) { void boostRef.current.ctx.close().catch(() => {}); boostRef.current = null; } return false; }
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext; if (!AC) return false;
-      if (!boostRef.current) { const ctx = new AC(); const gain = ctx.createGain(); gain.connect(ctx.destination); boostRef.current = { ctx, gain, srcs: new Map() }; }
+      if (!boostRef.current) { const ctx = new AC(); const gain = ctx.createGain(); const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 8; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.2; gain.connect(lim); lim.connect(ctx.destination); boostRef.current = { ctx, gain, srcs: new Map() }; }
       const b = boostRef.current; if (b.ctx.state === 'suspended') void b.ctx.resume().catch(() => {});
       if (b.ctx.state !== 'running') return false;
-      b.gain.gain.value = 1.9 * vol;
+      b.gain.gain.value = (loudRef.current ? VOICE_BOOST.loud : VOICE_BOOST.ear) * vol;
       const live = new Set<MediaStream>();
       audioBox.current?.querySelectorAll('audio').forEach(a => { const ms = a.srcObject as MediaStream | null; if (!ms || !ms.getAudioTracks().length) return; live.add(ms); if (!b.srcs.has(ms)) { const n = b.ctx.createMediaStreamSource(ms); n.connect(b.gain); b.srcs.set(ms, n); } });
       b.srcs.forEach((n, ms) => { if (!live.has(ms)) { n.disconnect(); b.srcs.delete(ms); } });

@@ -21,11 +21,11 @@ export async function sendFcmToUser(admin: Admin, userId: string, data: Record<s
         body: JSON.stringify({ message: data['type'] === 'call'
           // Calls also carry a ring-channel notification so Android rings on a locked/killed phone even if the native service is asleep.
           ? { token, data, notification: { title: data['title'] || 'BIX CALL', body: data['body'] || '' },
-              android: { priority: 'HIGH', ttl: `${ttlSeconds}s`, notification: { channel_id: 'bixcall_ring', sound: 'default', default_vibrate_timings: true, notification_priority: 'PRIORITY_MAX', visibility: 'PUBLIC', tag: data['callId'] ? `call-${data['callId']}` : undefined } } }
+              android: { priority: 'HIGH', ttl: `${ttlSeconds}s`, notification: { channel_id: 'bixcall_ring2', sound: 'default', default_vibrate_timings: true, notification_priority: 'PRIORITY_MAX', visibility: 'PUBLIC', tag: data['callId'] ? `call-${data['callId']}` : undefined } } }
           : { token, data,
           notification: { title: data['title'] || 'BIX CALL', body: data['body'] || '' },
           android: { priority: 'HIGH', ttl: `${ttlSeconds}s`, notification: {
-            channel_id: data['type'] === 'call' ? 'bixcall_ring' : 'bixcall_chat', sound: 'default',
+            channel_id: data['type'] === 'call' ? 'bixcall_ring2' : 'bixcall_chat', sound: 'default',
             default_vibrate_timings: true, notification_priority: data['type'] === 'call' ? 'PRIORITY_MAX' : 'PRIORITY_HIGH',
             visibility: 'PUBLIC', tag: data['callId'] ? `call-${data['callId']}` : undefined,
           } } } }),
