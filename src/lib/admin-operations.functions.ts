@@ -107,3 +107,36 @@ export const setManualDepositApproval = createServerFn({ method: 'POST' })
     if (error) throw new Error('Saklar belum dapat disimpan.');
     return { open: data.open };
   });
+
+export type BonusQueueBucket = { days: number; n: number; usd: number; users: number; n_idle: number; usd_idle: number; users_idle: number };
+export type BonusQueueStats = {
+  total: { n: number; usd: number; users: number; oldest: string | null };
+  buckets: BonusQueueBucket[];
+  archive: { n: number; usd: number; users: number; last_at: string | null };
+};
+
+/** Owner 1 only (checked again inside each RPC): the held assistance-bonus queue and its archive. */
+export const getBonusQueueStats = createServerFn({ method: 'GET' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.rpc('bix_bonus_queue_stats');
+    if (error) throw new Error(error.message.includes('Owner 1') ? 'Hanya Owner 1 yang dapat membuka antrean bonus.' : 'Antrean bonus belum dapat dimuat.');
+    return data as unknown as BonusQueueStats;
+  });
+
+export const archiveBonusQueue = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { days: number; idleOnly: boolean }) => z.object({ days: z.union([z.literal(7), z.literal(14), z.literal(30)]), idleOnly: z.boolean() }).parse(data))
+  .handler(async ({ context, data }) => {
+    const { data: res, error } = await context.supabase.rpc('bix_bonus_queue_archive', { p_days: data.days, p_idle_only: data.idleOnly });
+    if (error) throw new Error(error.message.includes('Owner 1') ? 'Hanya Owner 1 yang dapat mengarsipkan antrean bonus.' : 'Antrean bonus belum dapat diarsipkan.');
+    return res as unknown as { n: number; usd: number };
+  });
+
+export const restoreBonusQueue = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: res, error } = await context.supabase.rpc('bix_bonus_queue_restore');
+    if (error) throw new Error(error.message.includes('Owner 1') ? 'Hanya Owner 1 yang dapat memulihkan arsip bonus.' : 'Arsip bonus belum dapat dipulihkan.');
+    return res as unknown as { n: number; usd: number };
+  });

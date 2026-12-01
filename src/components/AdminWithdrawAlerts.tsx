@@ -12,7 +12,7 @@ export function AdminWithdrawBadge({ userId, enabled }: { userId: string | undef
   const q = useWithdrawAlerts(userId, enabled);
   if (!enabled || !userId || !q.data?.allowed) return null;
   const count = q.data.count;
-  return <Button asChild variant="outline" size="sm" className="relative shrink-0 gap-1.5" title={`${count} penarikan menunggu`}><Link to={q.data.owner ? '/owner-desk' : '/review'} aria-label={`Antrean WD: ${count}`} onClick={() => { if (!q.data?.owner) { sessionStorage.setItem('bix-review-wallet-tab', 'yes'); window.dispatchEvent(new Event('bix-review-open-wallet')); } }}><BellRing size={16}/><span>WD</span><span className={count > 0 ? 'rounded-full bg-destructive px-1.5 text-xs font-bold text-destructive-foreground' : 'text-xs text-muted-foreground'}>{count > 99 ? '99+' : count}</span></Link></Button>;
+  return <Button asChild variant="outline" size="sm" className="wd-badge relative shrink-0 gap-1.5" title={`${count} penarikan menunggu`}><Link to={q.data.owner ? '/owner-desk' : '/review'} aria-label={`Antrean WD: ${count}`} onClick={() => { if (!q.data?.owner) { sessionStorage.setItem('bix-review-wallet-tab', 'yes'); window.dispatchEvent(new Event('bix-review-open-wallet')); } }}><BellRing size={16}/><span className="wd-badge-label">WD</span><span className={count > 0 ? 'rounded-full bg-destructive px-1.5 text-xs font-bold text-destructive-foreground' : 'text-xs text-muted-foreground'}>{count > 99 ? '99+' : count}</span></Link></Button>;
 }
 
 /** One root host survives navigation; header and panel share its cached, server-scoped read. */

@@ -51,6 +51,7 @@ import { AdminShopOrders } from '@/components/AdminShopOrders';
 import { AdminMiningRigs } from '@/components/AdminMiningRigs';
 import { AdminMemberShop, type MemberShopConfig } from '@/components/MemberShop';
 import { AdminLeaders } from '@/components/AdminLeaders';
+import { AdminBonusQueue } from '@/components/AdminBonusQueue';
 import { AdminArena } from '@/components/AdminArena';
 import { AdminNft } from '@/components/AdminNft';
 import { AdminMining, type MiningSettings } from '@/components/AdminMining';
@@ -117,7 +118,7 @@ function Admin() {
     {tab === 'Wallet' && <AdminTransferToggle enabled={Boolean((data?.settings.find(s=>s.key==='usdt_transfer')?.value as {enabled?: boolean} | undefined)?.enabled)} onMessage={setMessage}/>}
     {tab === 'Leadership & Team' && <AdminWorkspace label="Leadership & Team" panels={[
       { title: 'Team & VIP', content: <><AdminCreateAccount onMessage={setMessage}/><AdminChangeEmail onMessage={setMessage}/><AdminTeams onMessage={setMessage}/></> },
-      { title: 'Leader bersponsor', content: <AdminLeaders onMessage={setMessage}/> },
+      { title: 'Leader bersponsor', content: <><AdminBonusQueue onMessage={setMessage}/><AdminLeaders onMessage={setMessage}/></> },
       { title: 'Clones', content: <AdminClones onMessage={setMessage}/> },
     ]}/>}
     {tab === 'Users' && <><AdminFold title="Owner 2 / Reviewer" tone="violet"><AdminReviewers members={data?.members ?? []} onMessage={setMessage}/></AdminFold><AdminFold title="Omset member" tone="emerald"><AdminTurnover members={data?.members ?? []}/></AdminFold><AdminFold title="Audit deposit · real vs support · saklar omset" tone="cyan"><DepositAudit onMessage={setMessage}/></AdminFold><AdminFold title="Network leader" tone="gold"><NetworkLeaders onMessage={setMessage}/></AdminFold></>}

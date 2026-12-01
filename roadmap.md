@@ -278,3 +278,7 @@
 - [x] Leader qualification read identically in any session, held bonuses released automatically when a stake completes the leader target, one-time re-check of all held bonuses (none were entitled: 4,240 stay held, all assistance-sourced).
 - [x] NETWORK → Bonus shows a real lane for everyone and a conditional assistance lane (recorded, held, reason, target progress) only for supported accounts; four rule tests pass.
 - [ ] Verify the two cards signed in as a plain member and as a sponsored leader, and the automatic release with a real stake that completes a target — needs a member session / a real qualifying stake.
+
+## Header tools and held-bonus archive
+- [x] Phone header: tools rail scrolls sideways again, GLOBAL chip hidden and WD pill shortened for signed-in phones so all tools fit.
+- [x] Owner 1 card (Leadership & Team → Leader bersponsor): archive held assistance bonuses older than 7/14/30 days and restore them; flagged in place, nothing deleted; rule test passes.

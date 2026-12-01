@@ -1692,6 +1692,8 @@ export type Database = {
       }
       bix_pending_network_bonuses: {
         Row: {
+          archived_at: string | null
+          archived_by: string | null
           base_usd: number
           bix_amount: number
           bix_price_usd: number
@@ -1709,6 +1711,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
           base_usd: number
           bix_amount: number
           bix_price_usd: number
@@ -1725,6 +1729,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          archived_at?: string | null
+          archived_by?: string | null
           base_usd?: number
           bix_amount?: number
           bix_price_usd?: number
@@ -5112,6 +5118,26 @@ export type Database = {
       bix_bixtrade_usdt_delta: { Args: { p_user: string }; Returns: number }
       bix_bonus_lanes: { Args: { p_user?: string }; Returns: Json }
       bix_bonus_qualified: { Args: { p_user: string }; Returns: boolean }
+      bix_bonus_queue_archive: {
+        Args: { p_days: number; p_idle_only?: boolean }
+        Returns: Json
+      }
+      bix_bonus_queue_restore: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      bix_bonus_queue_rows: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          archivable: boolean
+          created_at: string
+          id: string
+          idle: boolean
+          total_usd: number
+          user_id: string
+        }[]
+      }
+      bix_bonus_queue_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_booster_withdraw_config: {
         Args: Record<PropertyKey, never>
         Returns: Json
