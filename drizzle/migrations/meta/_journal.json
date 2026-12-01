@@ -1758,6 +1758,13 @@
       "when": 1796118627939,
       "tag": "0250_release_onchain_real_bonuses",
       "breakpoints": true
+    },
+    {
+      "idx": 251,
+      "version": "7",
+      "when": 1796119240357,
+      "tag": "0251_release_deposit_backed_matching",
+      "breakpoints": true
     }
   ]
 }

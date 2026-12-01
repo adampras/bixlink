@@ -5774,6 +5774,10 @@ export type Database = {
         Args: { p_amount: number; p_days: number }
         Returns: string
       }
+      bix_stake_onchain_backed: {
+        Args: { p_member: string; p_stake: string }
+        Returns: boolean
+      }
       bix_stake_tier_award: { Args: { p_user: string }; Returns: undefined }
       bix_staking_skin_admin: {
         Args: Record<PropertyKey, never>
