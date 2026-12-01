@@ -65,3 +65,45 @@ export const getNetworkMembers = createServerFn({ method: 'POST' })
     if (error) throw new Error('Daftar member belum dapat dimuat.');
     return (rows ?? []) as unknown as NetworkMember[];
   });
+
+export type DepositFraudAttempt = { id: string; createdAt: string; kind: 'lookalike' | 'not_found'; txHash: string; matchedHash: string | null; username: string; fullName: string; matchedUsername: string | null };
+
+/** Owner 1 only (RLS): recent TxIDs refused as disguised or missing from the blockchain. */
+export const getDepositFraudAttempts = createServerFn({ method: 'GET' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: owner } = await context.supabase.rpc('bix_is_owner1');
+    if (owner !== true) throw new Error('Owner 1 access required');
+    const { data: rows, error } = await context.supabase.from('bix_deposit_fraud_attempts').select('id,user_id,tx_hash,kind,matched_hash,matched_user,created_at').order('created_at', { ascending: false }).limit(50);
+    if (error) throw new Error('Catatan TxID mencurigakan belum dapat dimuat.');
+    const ids = [...new Set((rows ?? []).flatMap(r => (r.matched_user ? [r.user_id, r.matched_user] : [r.user_id])))];
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { data: people } = ids.length ? await supabaseAdmin.from('profiles').select('user_id,username,full_name').in('user_id', ids) : { data: [] };
+    const who = new Map((people ?? []).map(p => [p.user_id, p]));
+    return (rows ?? []).map((r): DepositFraudAttempt => ({
+      id: r.id, createdAt: r.created_at, kind: r.kind === 'lookalike' ? 'lookalike' : 'not_found', txHash: r.tx_hash, matchedHash: r.matched_hash,
+      username: who.get(r.user_id)?.username ?? '—', fullName: who.get(r.user_id)?.full_name ?? '',
+      matchedUsername: r.matched_user ? who.get(r.matched_user)?.username ?? null : null,
+    }));
+  });
+
+/** Owner 1 switch: may reported deposits without a TxID be approved by hand? Locked unless explicitly opened. */
+export const getManualDepositApproval = createServerFn({ method: 'GET' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: owner } = await context.supabase.rpc('bix_is_owner1');
+    if (owner !== true) throw new Error('Owner 1 access required');
+    const { data } = await context.supabase.from('app_settings').select('value').eq('key', 'deposit_manual_approve').maybeSingle();
+    return { open: (data?.value as { enabled?: boolean } | null)?.enabled === true };
+  });
+
+export const setManualDepositApproval = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { open: boolean }) => z.object({ open: z.boolean() }).parse(data))
+  .handler(async ({ context, data }) => {
+    const { data: owner } = await context.supabase.rpc('bix_is_owner1');
+    if (owner !== true) throw new Error('Owner 1 access required');
+    const { error } = await context.supabase.from('app_settings').upsert({ key: 'deposit_manual_approve', value: { enabled: data.open } });
+    if (error) throw new Error('Saklar belum dapat disimpan.');
+    return { open: data.open };
+  });

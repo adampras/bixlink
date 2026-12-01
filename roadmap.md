@@ -259,3 +259,7 @@
 - [x] VIP 4+ require 60:40 balanced legs (VIP 1–3 single leg) at claim and approval; four rule tests pass.
 - [x] Admin 2 Wallet: network finance summary, identities on deposits too, transaction search, Indonesian labels and colour guide; new Member tab with search.
 - [ ] Verify Admin 2 screens with a real Admin 2 sign-in — not checked with a reviewer account.
+
+## Deposit TxID screening
+- [x] Reject disguised/unknown TxIDs before the queue; approval of TxID deposits requires on-chain proof
+- [x] Owner 1 switch: lock/unlock manual approval of reported deposits without TxID (default locked)

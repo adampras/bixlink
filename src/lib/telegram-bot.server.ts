@@ -130,7 +130,12 @@ export async function handleUpdate(admin: any, update: any) {
     const m = /^(ap|rj):([0-9a-f-]{36})$/.exec(String(cq.data ?? ''));
     if (!m) return;
     const status = m[1] === 'ap' ? 'approved' : 'rejected';
-    const { data: changed, error: reviewError } = await admin.from('wallet_transactions').update({ status, reviewed_at: new Date().toISOString() }).eq('id', m[2]).eq('status', 'pending').in('type', ['deposit', 'withdraw']).select('id,type,amount_usd').maybeSingle();
+    let patch = {};
+    if (status === 'approved') {
+      try { const { onChainApprovalPatch } = await import('./deposit-approve.server'); patch = await onChainApprovalPatch(admin, m[2]!); }
+      catch (e) { await tg('answerCallbackQuery', { callback_query_id: cq.id, text: (e instanceof Error ? e.message : 'On-chain check failed.').slice(0, 190), show_alert: true }); return; }
+    }
+    const { data: changed, error: reviewError } = await admin.from('wallet_transactions').update({ ...patch, status, reviewed_at: new Date().toISOString() }).eq('id', m[2]).eq('status', 'pending').in('type', ['deposit', 'withdraw']).select('id,type,amount_usd').maybeSingle();
     if (reviewError) { await tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Review blocked. Check Growth & Safety withdrawal pause.', show_alert: true }); return; }
     if (changed) await admin.from('deposit_intents').update({ status: 'reviewed' }).eq('claim_tx_id', m[2]).eq('status', 'pending');
     const msg = changed ? `${status === 'approved' ? '✅ Approved' : '❌ Rejected'} · ${changed.type} ${money(changed.amount_usd)}` : 'Already reviewed previously.';

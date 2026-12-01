@@ -75,7 +75,7 @@ export const getReviewerQueue = createServerFn({ method: 'GET' }).middleware([re
   const scope = await reviewerScope(supabaseAdmin, context.userId);
   if (!scope.length) return { reviewer: true as const, items: [] };
   const { data, error } = await supabaseAdmin.from('wallet_transactions')
-    .select('id,type,amount_usd,net_usd,fee_usd,status,tx_hash,address,network,created_at')
+    .select('id,type,amount_usd,net_usd,fee_usd,status,tx_hash,address,network,created_at,verified_at')
     .in('type', ['deposit', 'withdraw']).in('user_id', scope).order('created_at', { ascending: false }).limit(200);
   if (error) throw error;
   return { reviewer: true as const, items: data ?? [] };
@@ -89,9 +89,14 @@ export const reviewerDecide = createServerFn({ method: 'POST' }).middleware([req
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const scope = await reviewerScope(supabaseAdmin, context.userId);
     if (!scope.length) throw new Error('Transaction outside your network.');
-    const { data: changed, error } = await supabaseAdmin.from('wallet_transactions').update({ status: data.status, reviewed_at: new Date().toISOString() })
+    const { data: mine } = await supabaseAdmin.from('wallet_transactions').select('id').eq('id', data.id).eq('status', 'pending').in('type', ['deposit', 'withdraw']).in('user_id', scope).maybeSingle();
+    if (!mine) throw new Error('Transaction unavailable, outside your network, or already reviewed.');
+    // A deposit with a TxID is approved only after the blockchain confirms it; the on-chain amount is what gets credited.
+    const { onChainApprovalPatch } = await import('@/lib/deposit-approve.server');
+    const patch = data.status === 'approved' ? await onChainApprovalPatch(supabaseAdmin, data.id) : {};
+    const { data: changed, error } = await supabaseAdmin.from('wallet_transactions').update({ ...patch, status: data.status, reviewed_at: new Date().toISOString() })
       .eq('id', data.id).eq('status', 'pending').in('type', ['deposit', 'withdraw']).in('user_id', scope).select('id').maybeSingle();
-    if (error) throw error;
+    if (error) throw new Error(error.code === '23505' ? 'TxID ini sudah pernah dikreditkan.' : error.message);
     if (!changed) throw new Error('Transaction unavailable, outside your network, or already reviewed.');
     await supabaseAdmin.from('deposit_intents').update({ status: 'reviewed' }).eq('claim_tx_id', data.id).eq('status', 'pending');
     return { ok: true };

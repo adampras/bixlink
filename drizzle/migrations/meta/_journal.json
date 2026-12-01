@@ -1730,6 +1730,20 @@
       "when": 1796096464567,
       "tag": "0246_vip_review_message_fix",
       "breakpoints": true
+    },
+    {
+      "idx": 247,
+      "version": "7",
+      "when": 1796105990860,
+      "tag": "0247_deposit_txhash_onchain_gate",
+      "breakpoints": true
+    },
+    {
+      "idx": 248,
+      "version": "7",
+      "when": 1796106200941,
+      "tag": "0248_deposit_manual_approval_lock",
+      "breakpoints": true
     }
   ]
 }

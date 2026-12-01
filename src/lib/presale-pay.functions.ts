@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { fleetWallets } from './p2p-fleet.functions';
 import { verifyUsdtDeposit } from './deposit.server';
+import { guardTxHash, recordMissingTxHash } from './txhash-guard.server';
 
 export const PRESALE_DEVS = [
   { flag: '🇸🇬', country: 'Singapore', role: 'Lead Protocol Developer' },
@@ -32,8 +33,10 @@ export const payPresaleTx = createServerFn({ method: 'POST' }).middleware([requi
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { data: used } = await supabaseAdmin.from('wallet_transactions').select('id').eq('type', 'deposit').ilike('tx_hash', data.txHash).limit(1);
     if (used?.length) throw new Error('This TxID has already been used.');
+    const guard = await guardTxHash(supabaseAdmin, context.userId, data.txHash);
+    if (!guard.ok) throw new Error(guard.reason);
     const r = await verifyUsdtDeposit('BEP20', data.txHash, wallet.address, 'USDT');
-    if (!r.ok) throw new Error(r.reason);
+    if (!r.ok) { if (r.notFound) await recordMissingTxHash(supabaseAdmin, context.userId, data.txHash); throw new Error(r.reason); }
     const amount = Math.floor(r.amount * 100) / 100;
     if (amount < 100) throw new Error(`Received ${amount} USDT — minimum presale is $100. Contact support.`);
     const now = new Date().toISOString();

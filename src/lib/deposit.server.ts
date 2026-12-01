@@ -14,7 +14,8 @@ const EVM = {
 } as const;
 const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 
-export type VerifyResult = { ok: true; amount: number } | { ok: false; reason: string; pending?: boolean };
+export type VerifyResult = { ok: true; amount: number } | { ok: false; reason: string; pending?: boolean; notFound?: boolean };
+const NOT_FOUND = 'This TxID does not exist on the blockchain. Copy the transaction hash again once your exchange shows the withdrawal as completed.';
 
 function units(raw: bigint, decimals: number) {
   const base = 10n ** BigInt(decimals);
@@ -30,11 +31,16 @@ const EVM_RPC = {
 async function verifyEvm(net: 'BEP20' | 'ERC20', hash: string, to: string, asset: DepositAsset): Promise<VerifyResult> {
   if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) return { ok: false, reason: 'Invalid transaction hash format. It starts with 0x and has 64 characters.' };
   const cfg = evmCfg(net, asset);
-  let lastErr: unknown;
+  let lastErr: unknown; let missing = 0;
   for (const url of EVM_RPC[net]) {
     try {
       const [receipt, bn] = await Promise.all([rpcCall(url, 'eth_getTransactionReceipt', [hash]), rpcCall(url, 'eth_blockNumber', [])]);
-      if (!receipt || typeof receipt !== 'object') return { ok: false, pending: true, reason: 'Transaction not on the blockchain yet. Exchanges often take 5–20 minutes to broadcast.' };
+      if (!receipt || typeof receipt !== 'object') {
+        // Only a transaction the chain already knows (broadcast, not mined yet) may wait; an unknown hash is never queued.
+        const known = await rpcCall(url, 'eth_getTransactionByHash', [hash]);
+        if (known && typeof known === 'object') return { ok: false, pending: true, reason: 'Transaction is broadcast but not confirmed yet.' };
+        missing++; continue;
+      }
       if (receipt.status !== '0x1') return { ok: false, reason: 'This transaction failed on the blockchain.' };
       const conf = Number(BigInt(bn) - BigInt(receipt.blockNumber));
       if (conf < cfg.minConf) return { ok: false, pending: true, reason: `Waiting for confirmations (${Math.max(conf, 0)}/${cfg.minConf}).` };
@@ -50,6 +56,7 @@ async function verifyEvm(net: 'BEP20' | 'ERC20', hash: string, to: string, asset
       return { ok: true, amount: units(total, cfg.decimals) };
     } catch (e) { lastErr = e; }
   }
+  if (missing) return { ok: false, notFound: true, reason: NOT_FOUND };
   throw lastErr ?? new Error('rpc');
 }
 
@@ -66,7 +73,7 @@ async function verifyTron(hash: string, to: string, asset: DepositAsset): Promis
   const r = await fetch(`https://apilist.tronscanapi.com/api/transaction-info?hash=${hash}`);
   if (!r.ok) throw new Error('explorer');
   const tx = (await r.json()) as any;
-  if (!tx || !tx.hash) return { ok: false, pending: true, reason: 'Transaction not on the blockchain yet. Exchanges often take 5–20 minutes to broadcast.' };
+  if (!tx || !tx.hash) return { ok: false, notFound: true, reason: NOT_FOUND };
   if (tx.contractRet && tx.contractRet !== 'SUCCESS') return { ok: false, reason: 'This transaction failed on the blockchain.' };
   if (!tx.confirmed) return { ok: false, pending: true, reason: 'Waiting for confirmations.' };
   let total = 0n;

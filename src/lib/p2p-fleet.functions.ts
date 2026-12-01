@@ -5,6 +5,7 @@ import type { Json } from '@/integrations/supabase/types';
 import { fleetMerchants, DEFAULT_FLEET, type FleetConfig } from './p2p-fleet';
 import { memberWalletsFor, walletFits } from './deposit.functions';
 import { verifyUsdtDeposit } from './deposit.server';
+import { guardTxHash, recordMissingTxHash } from './txhash-guard.server';
 
 async function readConfig(supabase: any): Promise<FleetConfig> {
   const { data } = await supabase.from('app_settings').select('value').eq('key', 'p2p_fleet').maybeSingle();
@@ -77,6 +78,11 @@ export const submitFleetBuy = createServerFn({ method: 'POST' }).middleware([req
     const hash = data.txHash.toLowerCase();
     const { data: used } = await supabaseAdmin.from('wallet_transactions').select('id').ilike('tx_hash', hash).limit(1);
     if (used?.length) throw new Error('This TxID was already used for a wallet deposit.');
+    const guard = await guardTxHash(supabaseAdmin, context.userId, hash);
+    if (!guard.ok) throw new Error(guard.reason);
+    // An unknown TxID is refused before an order exists, so it can never sit in a queue.
+    const seen = await verifyUsdtDeposit('BEP20', hash, w.address, 'USDT');
+    if (!seen.ok && seen.notFound) { await recordMissingTxHash(supabaseAdmin, context.userId, hash); throw new Error(seen.reason); }
     const { data: order, error } = await supabaseAdmin.from('bix_fleet_orders').insert({ user_id: context.userId, merchant: m.name, price: m.price, wallet_code: w.code, address: w.address, tx_hash: hash }).select('*').single();
     if (error) throw new Error(error.code === '23505' ? 'This TxID has already been submitted.' : 'Could not record the order.');
     return creditOrder(supabaseAdmin, order, cfg);

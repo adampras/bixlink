@@ -10,6 +10,7 @@ import { AdminWithdrawBadge } from '@/components/AdminWithdrawAlerts';
 import { useMember } from '@/lib/useMember';
 import { useWithdrawAlerts } from '@/lib/use-withdraw-alerts';
 import { WdIdentityCard, useWdIdentities } from '@/components/WdIdentity';
+import { DepositApprovalLock, DepositFraudLog } from '@/components/DepositFraudLog';
 
 export const Route = createFileRoute('/owner-desk')({
   head: () => ({ meta: [
@@ -75,6 +76,9 @@ function OwnerDesk() {
         <p className="text-muted-foreground">{dateTime(s.created_at)} · Member {s.user_id.slice(0, 8)}</p>
         <div className="mt-2"><Actions id={s.id} swap/></div></div>; })}
       {!pendingSell.length && <p className="text-sm text-muted-foreground">No pending sales.</p>}</div></section>
+
+    <DepositApprovalLock/>
+    <DepositFraudLog/>
 
     <section><h2 className="mb-2 font-bold">Recent history</h2><div className="divide-y divide-border rounded-xl border border-border bg-card text-xs">
       {recent.map(t => <div key={t.id} className="flex items-center justify-between p-3"><span className="capitalize">{t.type} · {dateTime(t.reviewed_at ?? t.created_at)}</span><span className={t.status === 'approved' ? 'text-chart-2' : 'text-destructive'}>{money(Number(t.amount_usd))} · {t.status}</span></div>)}

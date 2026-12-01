@@ -3,6 +3,8 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { z } from 'zod';
 import type { Json } from '@/integrations/supabase/types';
 import { verifyUsdtDeposit, type DepositNetwork, type DepositAsset } from './deposit.server';
+import { guardTxHash, recordMissingTxHash } from './txhash-guard.server';
+import { isTxHashFormat } from './txhash-guard';
 
 export type DepositWallet = { code: string; label: string; network: DepositNetwork; asset?: DepositAsset; address: string; enabled: boolean; mode?: DepositMode };
 export type DepositMode = 'both' | 'flex' | 'unique';
@@ -44,8 +46,11 @@ export const verifyDeposit = createServerFn({ method: 'POST' }).middleware([requ
     const wallet = wallets.find(w => w.enabled && w.address && walletFits(w, 'flex') && w.code === data.walletCode.toUpperCase());
     if (!wallet) return { ok: false as const, reason: 'This deposit wallet is not available.' };
     const hash = wallet.network === 'TRC20' ? data.txHash.replace(/^0x/i, '') : data.txHash;
+    if (!isTxHashFormat(wallet.network, hash)) return { ok: false as const, reason: wallet.network === 'TRC20' ? 'Invalid TRON transaction hash format.' : 'Invalid transaction hash format. It starts with 0x and has 64 characters.' };
 
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const guard = await guardTxHash(supabaseAdmin, context.userId, hash);
+    if (!guard.ok) return { ok: false as const, reason: guard.reason };
     const { data: used } = await supabaseAdmin.from('wallet_transactions').select('id').eq('type', 'deposit').not('verified_at', 'is', null).ilike('tx_hash', hash).limit(1);
     if (used?.length) return { ok: false as const, reason: 'This transaction has already been credited.' };
 
@@ -56,6 +61,7 @@ export const verifyDeposit = createServerFn({ method: 'POST' }).middleware([requ
 
     const result = await verifyUsdtDeposit(wallet.network, hash, wallet.address, wallet.asset ?? 'USDT');
     if (!result.ok) {
+      if (result.notFound) await recordMissingTxHash(supabaseAdmin, context.userId, hash);
       if (!result.pending) return { ok: false as const, reason: result.reason };
       // Smart queue: exchange withdrawals broadcast late; keep the TxID and let the 5-minute scanner credit it once confirmed.
       const expected = data.expectedAmount ?? 0;

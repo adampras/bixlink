@@ -304,6 +304,36 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_deposit_fraud_attempts: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          matched_hash: string | null
+          matched_user: string | null
+          tx_hash: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          matched_hash?: string | null
+          matched_user?: string | null
+          tx_hash: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          matched_hash?: string | null
+          matched_user?: string | null
+          tx_hash?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bix_deposit_owner1_lock: {
         Row: {
           active: boolean

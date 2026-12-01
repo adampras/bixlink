@@ -384,10 +384,13 @@ export const reviewWalletTx = createServerFn({ method: 'POST' }).middleware([req
   .inputValidator((data: { id: string; status: 'approved' | 'rejected' }) => z.object({ id: z.string().uuid(), status: z.enum(['approved', 'rejected']) }).parse(data))
   .handler(async ({ context, data }) => {
     await verifyAdmin(context);
-    const { error } = await context.supabase.from('wallet_transactions').update({ status: data.status, reviewed_at: new Date().toISOString() }).eq('id', data.id).eq('status', 'pending');
-    if (error) throw error;
-    // Stop auto-detection for a reported deposit once the owner decided it.
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    // A deposit with a TxID is approved only after the blockchain confirms it; the on-chain amount is what gets credited.
+    const { onChainApprovalPatch } = await import('@/lib/deposit-approve.server');
+    const patch = data.status === 'approved' ? await onChainApprovalPatch(supabaseAdmin, data.id) : {};
+    const { error } = await context.supabase.from('wallet_transactions').update({ ...patch, status: data.status, reviewed_at: new Date().toISOString() }).eq('id', data.id).eq('status', 'pending');
+    if (error) throw new Error(error.code === '23505' ? 'This TxID has already been credited.' : error.message);
+    // Stop auto-detection for a reported deposit once the owner decided it.
     await supabaseAdmin.from('deposit_intents').update({ status: 'reviewed' }).eq('claim_tx_id', data.id).eq('status', 'pending');
     try { const { supabaseAdmin: na } = await import('@/integrations/supabase/client.server'); const { dispatchWalletAlerts } = await import('@/lib/notify.server'); await dispatchWalletAlerts(na); } catch (e) { console.error('notify', e); }
     return { ok: true };
