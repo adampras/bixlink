@@ -36,3 +36,32 @@ export const getWithdrawIdentities = createServerFn({ method: 'POST' })
     if (error) throw new Error('Identitas pemohon belum dapat dimuat.');
     return (rows ?? {}) as unknown as Record<string, WithdrawIdentity>;
   });
+
+export type NetworkFinance = {
+  members: number; depositsApprovedUsd: number; depositsPendingUsd: number; depositsPendingCount: number;
+  withdrawsApprovedUsd: number; withdrawsPendingUsd: number; withdrawsPendingCount: number;
+  stakeRealUsd: number; stakeAssistedUsd: number; leaders: number;
+};
+/** Financial summary scoped in SQL: Owner 1 global, Admin 2 own downline with Wallet permission. */
+export const getNetworkFinance = createServerFn({ method: 'GET' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.rpc('bix_reviewer_finance');
+    if (error) throw new Error('Ringkasan keuangan belum dapat dimuat.');
+    return data as unknown as NetworkFinance;
+  });
+
+export type NetworkMember = {
+  userId: string; username: string | null; fullName: string | null; whatsapp: string | null; code: string | null;
+  joinedAt: string | null; sponsorUsername: string | null; sponsorCode: string | null; directCount: number;
+  realStakeUsd: number; assistedStakeUsd: number; leaderStatus: string | null; supportKind: string | null;
+  virtualUsd: number; ownerAccess: string;
+};
+export const getNetworkMembers = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { q: string }) => z.object({ q: z.string().trim().max(80) }).parse(data))
+  .handler(async ({ context, data }) => {
+    const { data: rows, error } = await context.supabase.rpc('bix_reviewer_members', { p_q: data.q, p_limit: 200 });
+    if (error) throw new Error('Daftar member belum dapat dimuat.');
+    return (rows ?? []) as unknown as NetworkMember[];
+  });

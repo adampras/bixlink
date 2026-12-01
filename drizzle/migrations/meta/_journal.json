@@ -1716,6 +1716,20 @@
       "when": 1796091770478,
       "tag": "0244_wd_identity_and_vip_leader_gate",
       "breakpoints": true
+    },
+    {
+      "idx": 245,
+      "version": "7",
+      "when": 1796096405799,
+      "tag": "0245_vip_balanced_legs_and_admin2_finance",
+      "breakpoints": true
+    },
+    {
+      "idx": 246,
+      "version": "7",
+      "when": 1796096464567,
+      "tag": "0246_vip_review_message_fix",
+      "breakpoints": true
     }
   ]
 }

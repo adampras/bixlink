@@ -254,3 +254,8 @@
 - [x] Improve existing gesture-unlocked order sound, coordinate-based navigation and pickup clarity without duplicating working features or changing fares/settlement; GPS failure no longer silently selects a landmark.
 - [x] Verified temporary-driver registration, safety checkbox, duplicate/owner-setting restrictions, bidirectional chat UI, idempotent sends, direct-write/anonymous/unassigned/closed-chat rejection, suspended-account guards, ID/EN and opaque portal on phone/desktop. 34 regressions and six SQL assertions passed; all temporary zero-fare trip/chat/license records removed, no balances moved.
 - [ ] Verify actual-phone order sound/vibration and closed/background notification behavior — physical phones and browser/OS support required; no new background-delivery guarantee.
+
+## VIP 60:40 and Admin 2 administration
+- [x] VIP 4+ require 60:40 balanced legs (VIP 1–3 single leg) at claim and approval; four rule tests pass.
+- [x] Admin 2 Wallet: network finance summary, identities on deposits too, transaction search, Indonesian labels and colour guide; new Member tab with search.
+- [ ] Verify Admin 2 screens with a real Admin 2 sign-in — not checked with a reviewer account.

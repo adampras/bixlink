@@ -4904,6 +4904,7 @@ export type Database = {
         Args: { p_member: string; p_stake: string }
         Returns: boolean
       }
+      bix_admin_scope_ids: { Args: never; Returns: string[] }
       bix_agency_apply: {
         Args: {
           p_city: string
@@ -5492,6 +5493,11 @@ export type Database = {
       }
       bix_reviewer_can: { Args: { p_section: string }; Returns: boolean }
       bix_reviewer_downline: { Args: { p_reviewer: string }; Returns: string[] }
+      bix_reviewer_finance: { Args: never; Returns: Json }
+      bix_reviewer_members: {
+        Args: { p_limit?: number; p_q?: string }
+        Returns: Json
+      }
       bix_reviewer_save_wallet: { Args: { p_wallet: Json }; Returns: undefined }
       bix_reviewer_update_setting: {
         Args: { p_key: string; p_value: Json }
@@ -5623,7 +5629,23 @@ export type Database = {
       bix_usdt_transfer_quota: { Args: { p_user: string }; Returns: Json }
       bix_username_available: { Args: { p_username: string }; Returns: boolean }
       bix_verified_stake_funds: { Args: { p_user: string }; Returns: number }
+      bix_vip_counted_sales: {
+        Args: {
+          p_level: number
+          p_strong: number
+          p_target: number
+          p_total: number
+        }
+        Returns: number
+      }
       bix_vip_leader_locked: { Args: { p_user: string }; Returns: boolean }
+      bix_vip_leg_sales: {
+        Args: { p_user: string }
+        Returns: {
+          leg: string
+          sales: number
+        }[]
+      }
       bix_vip_status: { Args: never; Returns: Json }
       bix_vip_tiers: {
         Args: never
