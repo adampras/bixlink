@@ -159,7 +159,6 @@ export function StoryViewer({ me, groups, start, onClose, onDeleted }: { me: str
       {s.caption && s.kind !== 'text' && <p className="bx-sv-cap">{s.caption}</p>}
       <button type="button" className="bx-sv-tap is-prev" aria-label="Previous" onClick={prev}/>
       <button type="button" className="bx-sv-tap is-next" aria-label="Next" onClick={next}/>
-      <aside className="bx-sv-mission" aria-hidden="true"><small>COMMUNITY MISSION</small><b>BUILD THE FUTURE. TOGETHER.</b><span className="bx-sv-coin"><i>◆</i></span><em>#BIXLINK</em></aside>
       <span className="bx-sv-crystal" aria-hidden="true"/>
     </div>
     {note && <p className="bx-sv-note" role="status">{note}</p>}
