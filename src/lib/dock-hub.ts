@@ -33,10 +33,10 @@ export function hubOrdered<T extends { id: string }>(items: readonly T[], order:
 
 /** Matrix model: four pillars regroup the same catalog (classic groups stay untouched). */
 export const PILLARS = [
-  { id: 'daily', label: 'Layanan Harian', note: 'BIXGO · BIXCARE', ids: ['bixgo', 'care', 'nft'] },
+  { id: 'daily', label: 'Layanan Ekosistem Harian', note: 'BIXTOK · BIXGO · BIX CALL · BIXMALL · BIXCARE', ids: ['bixtok', 'bixgo', 'call', 'nft', 'care'] },
   { id: 'finance', label: 'Finansial & Aset', note: 'Pay · Gold · Trade', ids: ['pay', 'gold', 'onchain', 'vault', 'trade', 'bixtrade', 'presale', 'boost', 'buyback', 'exchange', 'mining'] },
-  { id: 'connect', label: 'Koneksi & Media', note: 'Call · Live · Arena', ids: ['call', 'bixtok', 'game', 'arena'] },
-  { id: 'account', label: 'Akun', note: 'Home · Profile', ids: ['home', 'profile', 'settings'] },
+  { id: 'connect', label: 'Gaming & Misi', note: 'Fox Arena · BIXGAME', ids: ['game', 'arena'] },
+  { id: 'account', label: 'Akun & Preferensi', note: 'Home · Profile', ids: ['home', 'profile', 'settings'] },
 ] as const;
 export type DockModel = 'classic' | 'owner' | 'all';
 /** 'owner' = Matrix only for Owner 1 (trial); 'all' = everyone; 'classic' = current model. */

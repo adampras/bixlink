@@ -1,3 +1,7 @@
+## HUB obsidian refinement
+- [x] Replace bright yellow frames with thin mint, champagne and violet accents; consolidate five daily services and separate games, preserving visibility and access.
+- [x] Verified signed-in 384px/1280px HUB, distinct 1px accents, finger tilt and release, scrolling without overflow and BIXCARE navigation; no runtime errors or financial changes.
+
 ## HUB gold polish and CS dismissal
 - [x] Frame existing HUB categories and icons in bright 2px gold; group Float menus using shared pillars without changing owner visibility or service access.
 - [x] Add a directly accessible X on the CS launcher, retaining session-only dismissal and existing chat controls; four tests pass and signed-in 384px/360px checks confirm dismissal persists after reload. CS enabled only in a test response, no global setting changed.

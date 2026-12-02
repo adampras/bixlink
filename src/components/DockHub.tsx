@@ -28,17 +28,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { SupportCommandCenter } from '@/components/SupportCommandCenter';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { readEntry, GATEWAY, ENTRY_SEEN, type Entry } from '@/lib/hub-entry';
-import { HUB_GROUPS, HUB_ITEMS, PILLARS, hubVisible, hubOrdered, pillarOf } from '@/lib/dock-hub';
+import { HUB_ITEMS, PILLARS, hubVisible, hubOrdered, pillarOf } from '@/lib/dock-hub';
 
 const ICONS: Record<string, LucideIcon> = { home: Home, trade: CandlestickChart, bixtrade: Bot, bixgo: CarFront, boost: Rocket, mining: Cpu, exchange: ArrowLeftRight, presale: Gem, arena: Swords, bixtok: Clapperboard, buyback: HandCoins, vault: Landmark, nft: Store, pay: Send, profile: UserRound, onchain: WalletCards, call: PhoneCall, settings: Settings2, gold: Coins, care: ShieldCheck, game: Gamepad2 };
 const ART: Record<string, string> = { bixgo: artGo, nft: artMall, call: artCall, bixtok: artTok, gold: artGold, mining: artMining, arena: artArena, game: artGame, care: artCare, trade: artTrade, bixtrade: artBot, presale: artPresale, boost: artBoost, buyback: artBuyback, exchange: artExchange, onchain: artOnchain, pay: artPay, vault: artVault, home: artHome, profile: artProfile, settings: artSettings };
-/** Category look: swipe rows for long groups, fixed grids for short ones. */
-const GROUP_STYLE: Record<string, { tone: string; swipe: boolean }> = {
-  'Trading & Finance': { tone: 'gold', swipe: true },
-  'Wallet & Payments': { tone: 'emerald', swipe: false },
-  'Ecosystem': { tone: 'violet', swipe: true },
-  'Account': { tone: 'silver', swipe: false },
-};
 /** Small decorative labels only; they never imply live status or rewards. */
 const BADGES: Record<string, string> = { bixtok: 'NEW', bixtrade: 'PRO', presale: 'HOT', call: 'NEW', game: 'NEW' };
 const RECENT_KEY = 'bix-hub-recent';
@@ -54,25 +47,21 @@ function SwipeRow({ children, count }: { children: React.ReactNode; count: numbe
 }
 
 /** One UI-style paged launcher: swipe sideways, pages fade and scale as they leave. */
-function OrbitPages({ pages, render }: { pages: { g: string; list: (typeof HUB_ITEMS)[number][] }[]; render: (i: typeof HUB_ITEMS[number], n: number) => React.ReactNode }) {
+function OrbitPages({ pages, render }: { pages: { id: string; g: string; list: (typeof HUB_ITEMS)[number][] }[]; render: (i: typeof HUB_ITEMS[number], n: number) => React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState(0);
   const last = useRef(0);
   const onScroll = () => { const el = ref.current; if (!el) return; const p = el.scrollLeft / Math.max(1, el.clientWidth); setPos(p); const r = Math.round(p); if (r !== last.current) { last.current = r; try { navigator.vibrate?.(6); } catch { /* unsupported */ } } };
   return <>
     <div ref={ref} className="orb-pages" onScroll={onScroll}>
-      {pages.map(({ g, list }, pi) => { const d = Math.min(1, Math.abs(pos - pi)); return <section key={g} className="orb-page" style={{ opacity: 1 - d * 0.75, transform: `scale(${1 - d * 0.06})` }}><h3>{g}</h3><div className="orb-grid">{list.map((i, n) => render(i, n))}</div></section>; })}
+      {pages.map(({ id, g, list }, pi) => { const d = Math.min(1, Math.abs(pos - pi)); return <section key={g} data-hub-category={id} className="orb-page" style={{ opacity: 1 - d * 0.75, transform: `scale(${1 - d * 0.06})` }}><h3>{g}</h3><div className="orb-grid">{list.map((i, n) => render(i, n))}</div></section>; })}
     </div>
     {pages.length > 1 && <div className="orb-dots" aria-hidden>{pages.map((p, i) => <i key={p.g} className={Math.round(pos) === i ? 'on' : ''}/>)}</div>}
   </>;
 }
 
 function FloatGrid({ items, path, onPick }: { items: (typeof HUB_ITEMS)[number][]; path: string; onPick: (id: string) => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const start = useRef<number | null>(null);
-  const raf = useRef(0);
-  const set = (dy: number) => { cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(() => { const el = ref.current; if (!el) return; const d = Math.max(-1, Math.min(1, dy / 320)); el.style.setProperty('--fd', String(d)); el.classList.toggle('is-held', dy !== 0); }); };
-  return <div ref={ref} className="flt-grid" onTouchStart={e => { start.current = (e.touches[0]?.clientY ?? 0); }} onTouchMove={e => { if (start.current != null) set((e.touches[0]?.clientY ?? 0) - start.current); }} onTouchEnd={() => { start.current = null; set(0); }} onTouchCancel={() => { start.current = null; set(0); }}>
+  return <div className="flt-grid">
     {items.map((i, n) => { const row = Math.floor(n / 4); const body = <><span className="flt-icon">{ART[i.id] ? <img src={ART[i.id]} alt="" loading="eager" decoding="sync" fetchPriority="high" draggable={false}/> : <LayoutGrid size={22}/>}{BADGES[i.id] && <b>{BADGES[i.id]}</b>}</span><span className="flt-label">{i.label}</span></>;
       const cls = `flt-tile ${path === i.to ? 'is-active' : ''}${i.id === 'presale' ? ' is-hot' : ''}`; const st = { ['--r' as string]: row, animationDelay: `${n * 30}ms` } as React.CSSProperties;
       return i.id === 'onchain' ? <a key={i.id} href={i.to} onClick={() => onPick(i.id)} className={cls} style={st}>{body}</a> : <Link key={i.id} to={i.to} onClick={() => onPick(i.id)} className={cls} style={st}>{body}</Link>; })}
@@ -82,6 +71,51 @@ function FloatGrid({ items, path, onPick }: { items: (typeof HUB_ITEMS)[number][
 /** Mobile dock HUB (replaces HOME): opens owner-selected shortcuts. */
 export function DockHub({ path, cfg, order, matrix = false }: { path: string; cfg?: Record<string, boolean> | undefined; order?: string[] | undefined; matrix?: boolean }) {
   const [open, setOpen] = useState(false);
+  const tiltTarget = useRef<HTMLElement | null>(null);
+  const tiltFrame = useRef(0);
+  const endTilt = () => {
+    cancelAnimationFrame(tiltFrame.current);
+    const el = tiltTarget.current;
+    el?.classList.remove('hub-is-tilted');
+    el?.style.removeProperty('--hub-tilt-x');
+    el?.style.removeProperty('--hub-tilt-y');
+    tiltTarget.current = null;
+  };
+  const moveTilt = (e: React.PointerEvent) => {
+    const el = tiltTarget.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const clamp = (v: number) => Math.max(-18, Math.min(18, v));
+    const x = clamp((0.5 - (e.clientY - rect.top) / Math.max(1, rect.height)) * 36);
+    const y = clamp(((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 36);
+    cancelAnimationFrame(tiltFrame.current);
+    tiltFrame.current = requestAnimationFrame(() => {
+      el.style.setProperty('--hub-tilt-x', `${x}deg`);
+      el.style.setProperty('--hub-tilt-y', `${y}deg`);
+    });
+  };
+  const beginTilt = (e: React.PointerEvent) => {
+    endTilt();
+    if (!(e.target instanceof Element) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const tile = e.target.closest('.flt-tile, .hub-tile, .orb-tile');
+    const el = tile?.querySelector<HTMLElement>('.flt-icon, .orb-ring, .hub-emblem, img');
+    if (!el) return;
+    tiltTarget.current = el;
+    el.classList.add('hub-tilt-target', 'hub-is-tilted');
+    moveTilt(e);
+  };
+  useEffect(() => { if (!open) endTilt(); }, [open]);
+  useEffect(() => {
+    window.addEventListener('pointerup', endTilt);
+    window.addEventListener('pointercancel', endTilt);
+    window.addEventListener('blur', endTilt);
+    return () => {
+      window.removeEventListener('pointerup', endTilt);
+      window.removeEventListener('pointercancel', endTilt);
+      window.removeEventListener('blur', endTilt);
+      cancelAnimationFrame(tiltFrame.current);
+    };
+  }, []);
   useEffect(() => { const h = () => setOpen(true); window.addEventListener('bix-hub-open', h); return () => window.removeEventListener('bix-hub-open', h); }, []);
   const owner1 = useQuery({ queryKey: ['is-owner1'], staleTime: 300_000, enabled: open, queryFn: async () => Boolean((await supabase.rpc('bix_is_owner1')).data) });
   const orbit = useQuery({ queryKey: ['bix-hub-orbit'], staleTime: 60_000, queryFn: async () => Boolean(((await supabase.rpc('bix_hub_orbit_access' as never)).data as { on?: boolean } | null)?.on) });
@@ -143,7 +177,7 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
       <LayoutGrid size={24} strokeWidth={on ? 2.4 : 2} className="shrink-0"/><span>HUB</span>
     </button>
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetContent side="bottom" ref={sheetRef} onTouchStart={onTStart} onTouchMove={onTMove} onTouchEnd={onTEnd} onTouchCancel={onTEnd} className={`hub-midnight hub-spring hub-lux ${float.data ? 'hub-float' : orbit.data ? 'hub-orbit' : ''} max-h-[80vh] overflow-y-auto overscroll-contain rounded-t-3xl pb-8`} style={{ transform: drag ? `translateY(${drag}px)` : undefined, transition: moving ? 'none' : 'transform .55s cubic-bezier(.16,1.18,.3,1), opacity .3s ease', opacity: drag > 0 ? Math.max(0.55, 1 - drag / 1400) : 1 }}>
+      <SheetContent side="bottom" ref={sheetRef} onPointerDownCapture={beginTilt} onPointerMoveCapture={moveTilt} onPointerUpCapture={endTilt} onPointerCancelCapture={endTilt} onScrollCapture={endTilt} onTouchStart={onTStart} onTouchMove={onTMove} onTouchEnd={onTEnd} onTouchCancel={onTEnd} className={`hub-midnight hub-spring hub-lux hub-refined ${float.data ? 'hub-float' : orbit.data ? 'hub-orbit' : ''} max-h-[80vh] overflow-y-auto overscroll-contain rounded-t-3xl pb-8`} style={{ transform: drag ? `translateY(${drag}px)` : undefined, transition: moving ? 'none' : 'transform .55s cubic-bezier(.16,1.18,.3,1), opacity .3s ease', opacity: drag > 0 ? Math.max(0.55, 1 - drag / 1400) : 1 }}>
         <div className="touch-none -mt-6 cursor-grab px-6 pt-6 pb-1" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} aria-label="Swipe down to close HUB">
         <div className="hub-grabber" aria-hidden/>
         <SheetHeader><SheetTitle className="hub-title font-display tracking-widest" data-text="BIX HUB">BIX HUB</SheetTitle><p className="hub-gate" aria-hidden><i/>GATEWAY ONLINE</p></SheetHeader>
@@ -158,26 +192,21 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
           <span className="sbg-cta">{g.cta}<ArrowRight size={15}/></span>
         </Link>; })()}
         {float.data && PILLARS.map(p => { const list = items.filter(i => pillarOf(i.id) === p.id); if (!list.length) return null;
-          const label = p.id === 'connect' ? 'Komunikasi & Game' : p.id === 'account' ? 'Akun & Preferensi' : p.label;
-          return <section key={p.id} className="hub-group hub-float-category mt-3" aria-label={label}>
-            <h3 className="hub-group-head"><span>{label}</span></h3>
+          return <section key={p.id} data-hub-category={p.id} className="hub-group hub-float-category mt-3" aria-label={p.label}>
+            <h3 className="hub-group-head"><span>{p.label}</span></h3>
             <FloatGrid items={list} path={path} onPick={pick}/>
           </section>;
         })}
         {!float.data && orbit.data && <>
           <label className="orb-search"><Search size={15}/><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search BIXLINK services" aria-label="Search services"/></label>
           {q.trim() ? <section className="orb-group"><h3>Results</h3><div className="orb-grid">{items.filter(i => (i.label + ' ' + i.note).toLowerCase().includes(q.trim().toLowerCase())).map((i, n) => tile(i, n))}</div></section>
-            : <OrbitPages pages={HUB_GROUPS.map(g => ({ g, list: items.filter(i => i.group === g) })).filter(x => x.list.length)} render={tile}/>}
+            : <OrbitPages pages={PILLARS.map(p => ({ id: p.id, g: p.label, list: items.filter(i => pillarOf(i.id) === p.id) })).filter(x => x.list.length)} render={tile}/>}
         </>}
         {!float.data && !orbit.data && <>
-        {matrix ? PILLARS.map((p, pi) => { const list = items.filter(i => pillarOf(i.id) === p.id); if (!list.length) return null; const tone = ['emerald', 'gold', 'violet', 'silver'][pi];
-          return <section key={p.id} className={`hub-group hub-tone-${tone} mt-3`}>
-          <h3 className="hub-group-head"><span>{p.label}</span><em>{p.note}</em></h3>
-          {list.length > 3 ? <SwipeRow count={list.length}>{list.map((i, n) => tile(i, n))}</SwipeRow> : <div className="grid grid-cols-3 gap-2">{list.map((i, n) => tile(i, n))}</div>}
-          </section>; }) : HUB_GROUPS.map(g => { const list = items.filter(i => i.group === g); if (!list.length) return null; const st = GROUP_STYLE[g] ?? { tone: 'gold', swipe: false }; const swipe = st.swipe && list.length > 3;
-          return <section key={g} className={`hub-group hub-tone-${st.tone} mt-3`}>
-          <h3 className="hub-group-head"><span>{g}</span>{swipe && <em>Geser ⇆</em>}</h3>
-          {swipe ? <SwipeRow count={list.length}>{list.map((i, n) => tile(i, n))}</SwipeRow> : <div className="grid grid-cols-3 gap-2">{list.map((i, n) => tile(i, n))}</div>}
+        {PILLARS.map(p => { const list = items.filter(i => pillarOf(i.id) === p.id); if (!list.length) return null;
+          return <section key={p.id} data-hub-category={p.id} className="hub-group mt-3">
+          <h3 className="hub-group-head"><span>{p.label}</span></h3>
+          {matrix && list.length > 5 ? <SwipeRow count={list.length}>{list.map((i, n) => tile(i, n))}</SwipeRow> : <div className="grid grid-cols-3 gap-2">{list.map((i, n) => tile(i, n))}</div>}
           </section>; })}
         </>}
       </SheetContent>
