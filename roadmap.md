@@ -1,3 +1,7 @@
+## HUB Titanium Obsidian Gold
+- [x] Merge BIXGAME/Fox Arena into daily services, strengthen category frames and add a champagne-purple outer frame with compact full-height Float layout; preserve finger tilt and access.
+- [x] Verify signed-in 384px/1280px layout, consolidated daily services and BIXCARE navigation; automatic build OK, access and finances unchanged.
+
 ## HUB obsidian refinement
 - [x] Replace bright yellow frames with thin mint, champagne and violet accents; consolidate five daily services and separate games, preserving visibility and access.
 - [x] Verified signed-in 384px/1280px HUB, distinct 1px accents, finger tilt and release, scrolling without overflow and BIXCARE navigation; no runtime errors or financial changes.

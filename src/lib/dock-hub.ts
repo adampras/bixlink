@@ -31,11 +31,10 @@ export function hubOrdered<T extends { id: string }>(items: readonly T[], order:
   return items.map((it, i) => ({ it, r: rank.get(it.id) ?? 1000 + i })).sort((a, b) => a.r - b.r).map(x => x.it);
 }
 
-/** Matrix model: four pillars regroup the same catalog (classic groups stay untouched). */
+/** Matrix model: three pillars regroup the same catalog (classic groups stay untouched). */
 export const PILLARS = [
-  { id: 'daily', label: 'Layanan Ekosistem Harian', note: 'BIXTOK · BIXGO · BIX CALL · BIXMALL · BIXCARE', ids: ['bixtok', 'bixgo', 'call', 'nft', 'care'] },
+  { id: 'daily', label: 'Layanan Ekosistem Harian', note: 'BIXTOK · BIXGO · BIX CALL · BIXMALL · BIXCARE · BIXGAME · Fox Arena', ids: ['bixtok', 'bixgo', 'call', 'nft', 'care', 'game', 'arena'] },
   { id: 'finance', label: 'Finansial & Aset', note: 'Pay · Gold · Trade', ids: ['pay', 'gold', 'onchain', 'vault', 'trade', 'bixtrade', 'presale', 'boost', 'buyback', 'exchange', 'mining'] },
-  { id: 'connect', label: 'Gaming & Misi', note: 'Fox Arena · BIXGAME', ids: ['game', 'arena'] },
   { id: 'account', label: 'Akun & Preferensi', note: 'Home · Profile', ids: ['home', 'profile', 'settings'] },
 ] as const;
 export type DockModel = 'classic' | 'owner' | 'all';
