@@ -1,7 +1,7 @@
 import { PACKAGE_DURATIONS } from '@/lib/package-options';
 
-/** Flat daily profit: always 0.5%–1.2% per day, in clean 0.05% steps. */
-export const DAILY_MIN = 0.5;
+/** Flat daily profit: 0%–1.2% per day, in clean 0.05% steps. 0% closes that duration for new staking. */
+export const DAILY_MIN = 0;
 export const DAILY_MAX = 1.2;
 export const DAILY_STEP = 0.05;
 
@@ -25,8 +25,8 @@ export function apysToDailyMap(apys: Record<string, number>): Record<string, num
 }
 export const ladderApys = () => dailyMapToApys(LADDER);
 export const flatApys = (daily: number) => dailyMapToApys(Object.fromEntries(PACKAGE_DURATIONS.map(d => [String(d), daily])));
-/** Shift every duration by a small step, staying inside 0.5%–1.2%. */
+/** Shift every open duration by a small step, staying inside 0.05%–1.2%. Closed (0%) durations stay closed and open ones never close by shifting. */
 export function shiftApys(apys: Record<string, number>, delta: number): Record<string, number> {
   const daily = apysToDailyMap(apys);
-  return dailyMapToApys(Object.fromEntries(Object.entries(daily).map(([k, v]) => [k, v + delta])));
+  return dailyMapToApys(Object.fromEntries(Object.entries(daily).map(([k, v]) => [k, v <= 0 ? 0 : Math.max(DAILY_STEP, v + delta)])));
 }

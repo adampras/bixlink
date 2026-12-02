@@ -1,14 +1,13 @@
 import { useServerFn } from '@tanstack/react-start';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowUpFromLine, BadgeCheck } from 'lucide-react';
+import { BadgeCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { Button } from '@/components/ui/button';
 import { getMyBalanceLedger } from '@/lib/bixlink.functions';
 import { money, number } from '@/lib/bixlink';
 import type { BonusLanes as Lanes } from '@/lib/bonus-lanes';
 
-/** Real (on-chain backed) sponsor and matching bonuses, read from the server lanes and ledger. They are already part of the main wallet — this card only shows them and opens the normal withdrawal. */
-export function ActiveBonusCard({ userId, hidden, onWithdraw }: { userId?: string | undefined; hidden?: boolean; onWithdraw: () => void }) {
+/** Real (on-chain backed) sponsor and matching bonuses, read from the server lanes and ledger. They are already part of the main wallet — this card only shows them; withdrawal stays on the main wallet card. */
+export function ActiveBonusCard({ userId, hidden }: { userId?: string | undefined; hidden?: boolean }) {
   const fetchLedger = useServerFn(getMyBalanceLedger);
   const { data: lanes } = useQuery({
     queryKey: ['bonus-lanes', userId],
@@ -33,9 +32,6 @@ export function ActiveBonusCard({ userId, hidden, onWithdraw }: { userId?: strin
       <span className="min-w-0 truncate"><b>{r.member}</b> · {r.kind} L{r.level} · {new Date(r.at).toLocaleDateString()}</span>
       <span className="numeric text-right font-semibold">{m(r.usdt)} + {b(r.bix)}</span>
     </li>)}</ul>}
-    <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-      <span className="min-w-0 text-xs text-muted-foreground">Saldo USDT siap ditarik: <b className="numeric text-foreground">{led ? m(led.withdrawable_usdt) : '…'}</b></span>
-      <Button size="sm" className="rounded-full" disabled={locked} onClick={onWithdraw}><ArrowUpFromLine size={14}/> Tarik ke wallet eksternal</Button>
-    </div>
+    <p className="mt-3 border-t border-border/60 pt-2 text-xs text-muted-foreground">{locked ? 'Penarikan terbuka setelah target leader tercapai.' : 'Bonus ini sudah menyatu di saldo Dompet Utama di atas — gunakan tombol Withdraw di kartu saldo untuk menariknya.'}</p>
   </section>;
 }

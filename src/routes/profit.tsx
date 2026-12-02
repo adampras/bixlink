@@ -25,8 +25,8 @@ export const Route = createFileRoute('/profit')({
 });
 
 const PROFIT_GROUPS = [
-  { source: 'real', icon: BadgeCheck, title: 'REAL PROFIT', hint: 'From staking funded by your own verified deposit', action: 'Withdraw real profit' },
-  { source: 'bantuan', icon: HandCoins, title: 'ASSISTANCE PROFIT', hint: 'From sponsored / assistance staking', action: 'Withdraw assistance profit' },
+  { source: 'real', icon: BadgeCheck, title: 'REAL PROFIT', hint: 'From staking funded by your own verified deposit', action: 'Claim to main wallet' },
+  { source: 'bantuan', icon: HandCoins, title: 'ASSISTANCE PROFIT', hint: 'From sponsored / assistance staking', action: 'Claim to main wallet' },
 ] as const;
 const MINUTE = 60_000;
 const YEAR = 365 * 24 * 60 * MINUTE;
@@ -100,7 +100,7 @@ function ProfitPage() {
         <div className="profit-metric profit-metric--daily"><Clock3/><span>Daily profit</span><strong className="numeric">{money(totals.daily)}</strong><small>+{money(totals.minute)} each minute</small></div>
       </section>
 
-      <section aria-label="Withdraw profit" className="profit-source-grid mt-5" data-single={groups.length === 1 || undefined}>
+      <section aria-label="Claim profit" className="profit-source-grid mt-5" data-single={groups.length === 1 || undefined}>
         {groups.map(group => {
           const gate = profitGate(group.source, leader);
           const Icon = group.icon;
@@ -113,7 +113,7 @@ function ProfitPage() {
               <small className="numeric profit-withdraw__meta">{group.count} active · +{money(group.totals.daily)} / day</small>
             </div>
             {gate === 'closed'
-              ? <div className="profit-withdraw__lock"><Lock size={16}/><div><b>Account closed by Owner 1</b><small>Withdrawals are frozen for this account.</small></div></div>
+              ? <div className="profit-withdraw__lock"><Lock size={16}/><div><b>Account closed by Owner 1</b><small>Claims are frozen for this account.</small></div></div>
               : gate === 'target'
                 ? <div className="profit-withdraw__lock"><Lock size={16}/><div><b>Assistance profit locked</b><small className="numeric">Team turnover {money(leader?.turnover ?? 0)} / {money(leader?.target ?? 0)} target</small></div></div>
                 : <button type="button" className="profit-withdraw__btn" disabled={busy !== null || group.totals.accrued < 0.01} onClick={() => withdraw(group.source)}><ArrowDownToLine size={18}/>{busy === group.source ? 'Processing…' : group.action}</button>}
