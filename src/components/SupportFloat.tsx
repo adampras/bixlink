@@ -8,6 +8,7 @@ import { cs24Visible } from '@/lib/support-desk';
 import { useI18n } from '@/lib/i18n';
 import { CS_DESKS, deskLang, deskOperator, type Desk } from '@/lib/cs-desk';
 import { CsTriage } from '@/components/CsTriage';
+import { Button } from '@/components/ui/button';
 
 type Op = { id: string; code: string | null; name: string; active: boolean };
 type Copy = { title: string; hello: string; chat: string; signIn: string; none: string; official: string };
@@ -36,7 +37,8 @@ export function SupportFloat() {
   const path = useRouterState({ select: s => s.location.pathname });
   const { data: desk } = useSupportDesk();
   const { language } = useI18n();
-  const c = T[language] ?? T['en']!;
+  const c = T[language] ?? T['en'];
+  const closeLabel = language === 'id' ? 'Sembunyikan CS' : language === 'ms' ? 'Sembunyikan CS' : 'Hide support';
   const lang = deskLang(language);
   const [signed, setSigned] = useState(false);
   const [closed, setClosed] = useState(true);
@@ -45,7 +47,7 @@ export function SupportFloat() {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const drag = useRef<{ dx: number; dy: number; moved: boolean; sx: number; sy: number } | null>(null);
   useEffect(() => {
-    setClosed(sessionStorage.getItem('bixlink-cs24-closed') === '1');
+    try { setClosed(sessionStorage.getItem('bixlink-cs24-closed') === '1'); } catch { setClosed(false); }
     try { const p = JSON.parse(localStorage.getItem(POS_KEY) ?? 'null'); if (p && Number.isFinite(p.x)) setPos(clamp(p.x, p.y)); } catch { /* optional */ }
     void supabase.auth.getSession().then(({ data }) => setSigned(!!data.session));
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSigned(!!s));
@@ -56,7 +58,7 @@ export function SupportFloat() {
     return list; } });
   const box = useRef<HTMLDivElement>(null); const live = useRef<{ x: number; y: number } | null>(null);
 
-  if (!desk?.float24 || closed || !cs24Visible(path)) return null;
+  if (!c || !desk?.float24 || closed || !cs24Visible(path)) return null;
   const style = pos ? { left: pos.x, top: pos.y } : { right: 12, bottom: 168 };
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button[data-close]')) return;
@@ -75,7 +77,7 @@ export function SupportFloat() {
     if (d?.moved) { const p = live.current; if (p) { setPos(p); try { localStorage.setItem(POS_KEY, JSON.stringify(p)); } catch { /* optional */ } } return; }
     setOpen(o => !o);
   };
-  const close = () => { setClosed(true); setOpen(false); try { sessionStorage.setItem('bixlink-cs24-closed', '1'); } catch { /* optional */ } };
+  const close = () => { setClosed(true); setOpen(false); setLane(null); try { sessionStorage.setItem('bixlink-cs24-closed', '1'); } catch { /* optional */ } };
 
   const right = pos ? pos.x > window.innerWidth / 2 : true;
   return <div ref={box} className={`cs24-orb fixed z-50 select-none${right ? ' is-right' : ''}`} style={style}>
@@ -84,6 +86,7 @@ export function SupportFloat() {
       className="cs24-orb__btn touch-none">
       <Headset size={22} /><i className="cs24-orb__dot" /><em className="cs24-orb__tag">24/7</em>
     </div>
+    <Button type="button" variant="outline" size="icon" data-close aria-label={closeLabel} title={closeLabel} className="cs24-orb__close" onClick={close}><X size={16}/></Button>
     {open && <div className="cs24-orb__panel grid gap-2 p-3 text-xs">
       <div className="flex items-center justify-between gap-2"><b className="text-[13px]">{c.title}</b><button data-close type="button" aria-label="Close" onClick={close} className="grid h-6 w-6 place-items-center rounded-full text-muted-foreground hover:bg-muted"><X size={14} /></button></div>
       <p>{desk.greeting || c.hello}</p>

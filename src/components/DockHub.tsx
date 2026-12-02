@@ -144,7 +144,7 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
     </button>
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent side="bottom" ref={sheetRef} onTouchStart={onTStart} onTouchMove={onTMove} onTouchEnd={onTEnd} onTouchCancel={onTEnd} className={`hub-midnight hub-spring hub-lux ${float.data ? 'hub-float' : orbit.data ? 'hub-orbit' : ''} max-h-[80vh] overflow-y-auto overscroll-contain rounded-t-3xl pb-8`} style={{ transform: drag ? `translateY(${drag}px)` : undefined, transition: moving ? 'none' : 'transform .55s cubic-bezier(.16,1.18,.3,1), opacity .3s ease', opacity: drag > 0 ? Math.max(0.55, 1 - drag / 1400) : 1 }}>
-        <div className="touch-none -mx-6 -mt-6 cursor-grab px-6 pt-6 pb-1" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} aria-label="Swipe down to close HUB">
+        <div className="touch-none -mt-6 cursor-grab px-6 pt-6 pb-1" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} aria-label="Swipe down to close HUB">
         <div className="hub-grabber" aria-hidden/>
         <SheetHeader><SheetTitle className="hub-title font-display tracking-widest" data-text="BIX HUB">BIX HUB</SheetTitle><p className="hub-gate" aria-hidden><i/>GATEWAY ONLINE</p></SheetHeader>
         </div>
@@ -157,7 +157,13 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
           <span className="sbg-line">{g.line}</span>
           <span className="sbg-cta">{g.cta}<ArrowRight size={15}/></span>
         </Link>; })()}
-        {float.data && <FloatGrid items={items} path={path} onPick={pick}/>}
+        {float.data && PILLARS.map(p => { const list = items.filter(i => pillarOf(i.id) === p.id); if (!list.length) return null;
+          const label = p.id === 'connect' ? 'Komunikasi & Game' : p.id === 'account' ? 'Akun & Preferensi' : p.label;
+          return <section key={p.id} className="hub-group hub-float-category mt-3" aria-label={label}>
+            <h3 className="hub-group-head"><span>{label}</span></h3>
+            <FloatGrid items={list} path={path} onPick={pick}/>
+          </section>;
+        })}
         {!float.data && orbit.data && <>
           <label className="orb-search"><Search size={15}/><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search BIXLINK services" aria-label="Search services"/></label>
           {q.trim() ? <section className="orb-group"><h3>Results</h3><div className="orb-grid">{items.filter(i => (i.label + ' ' + i.note).toLowerCase().includes(q.trim().toLowerCase())).map((i, n) => tile(i, n))}</div></section>

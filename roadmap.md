@@ -1,3 +1,7 @@
+## HUB gold polish and CS dismissal
+- [x] Frame existing HUB categories and icons in bright 2px gold; group Float menus using shared pillars without changing owner visibility or service access.
+- [x] Add a directly accessible X on the CS launcher, retaining session-only dismissal and existing chat controls; four tests pass and signed-in 384px/360px checks confirm dismissal persists after reload. CS enabled only in a test response, no global setting changed.
+
 ## Admin 2 detailed withdrawal popup
 - [x] Display full incoming-WD details using existing scoped operations; omit the network label in Admin 2 only, preserve Admin 1 and all financial rules.
 - [x] Verify signed-in Admin 2 queue and recorded-WD popup at 384px/1280px; full identity, net amount/address and completed status fit without runtime errors. Owner 1 readback retains Jaringan: Admin 2; six notification tests and automatic build pass; no transaction changed.
