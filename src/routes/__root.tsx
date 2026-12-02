@@ -28,6 +28,7 @@ import { PowerSaver } from "../components/PowerSaver";
 import { NativeFeel } from "../components/NativeFeel";
 import { ContentGuard } from "../components/ContentGuard";
 import { I18nProvider } from "../lib/i18n";
+import { Toaster } from "@/components/ui/sonner";
 import { isStalePageError, recoverStalePage } from '../lib/stale-page-recovery';
 import { usePageErrorRecovery } from '@/hooks/use-page-error-recovery';
 import { Button } from '@/components/ui/button';
@@ -164,6 +165,7 @@ function RootComponent() {
         <PowerSaver />
         <NativeFeel />
         <ContentGuard />
+        <Toaster position="top-center" />
       </I18nProvider>
     </QueryClientProvider>
   );

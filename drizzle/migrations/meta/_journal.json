@@ -1786,6 +1786,13 @@
       "when": 1796168011031,
       "tag": "0254_pending_bonus_archive_flag",
       "breakpoints": true
+    },
+    {
+      "idx": 255,
+      "version": "7",
+      "when": 1796196333699,
+      "tag": "0255_bixmall_direct_pay_orders",
+      "breakpoints": true
     }
   ]
 }

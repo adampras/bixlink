@@ -923,6 +923,124 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_mall_orders: {
+        Row: {
+          address: string
+          buyer_id: string
+          courier: string
+          created_at: string
+          id: string
+          note: string
+          paid_at: string | null
+          paid_confirmed_at: string | null
+          pay_method: string
+          pay_ref: string
+          phone: string
+          price_usd: number
+          product_id: string | null
+          qty: number
+          recipient: string
+          seller_id: string
+          status: string
+          title: string
+          total_idr: number
+          total_usd: number
+          tracking_number: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          buyer_id: string
+          courier?: string
+          created_at?: string
+          id?: string
+          note?: string
+          paid_at?: string | null
+          paid_confirmed_at?: string | null
+          pay_method: string
+          pay_ref?: string
+          phone: string
+          price_usd: number
+          product_id?: string | null
+          qty: number
+          recipient: string
+          seller_id: string
+          status?: string
+          title: string
+          total_idr: number
+          total_usd: number
+          tracking_number?: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          buyer_id?: string
+          courier?: string
+          created_at?: string
+          id?: string
+          note?: string
+          paid_at?: string | null
+          paid_confirmed_at?: string | null
+          pay_method?: string
+          pay_ref?: string
+          phone?: string
+          price_usd?: number
+          product_id?: string | null
+          qty?: number
+          recipient?: string
+          seller_id?: string
+          status?: string
+          title?: string
+          total_idr?: number
+          total_usd?: number
+          tracking_number?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bix_mall_orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "bix_member_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bix_mall_pay_profiles: {
+        Row: {
+          accept_bank: boolean
+          accept_qris: boolean
+          bank_account: string
+          bank_holder: string
+          bank_name: string
+          qris_path: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accept_bank?: boolean
+          accept_qris?: boolean
+          bank_account?: string
+          bank_holder?: string
+          bank_name?: string
+          qris_path?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          accept_bank?: boolean
+          accept_qris?: boolean
+          bank_account?: string
+          bank_holder?: string
+          bank_name?: string
+          qris_path?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bix_member_products: {
         Row: {
           category: string
@@ -5486,6 +5604,42 @@ export type Database = {
       bix_loan_quota: { Args: { p_sponsor: string }; Returns: Json }
       bix_lock_exempt_reason: { Args: { p_user: string }; Returns: string }
       bix_locked_bonus_bix: { Args: { p_user: string }; Returns: number }
+      bix_mall_order_payee: { Args: { p_id: string }; Returns: Json }
+      bix_mall_order_place: {
+        Args: {
+          p_address: string
+          p_method: string
+          p_note: string
+          p_phone: string
+          p_product: string
+          p_qty: number
+          p_recipient: string
+        }
+        Returns: string
+      }
+      bix_mall_order_set: {
+        Args: {
+          p_action: string
+          p_courier?: string
+          p_id: string
+          p_ref?: string
+          p_tracking?: string
+        }
+        Returns: string
+      }
+      bix_mall_pay_set: {
+        Args: {
+          p_bank: boolean
+          p_bank_account: string
+          p_bank_holder: string
+          p_bank_name: string
+          p_qris: boolean
+          p_qris_path: string
+        }
+        Returns: undefined
+      }
+      bix_mall_qr_visible: { Args: { p_name: string }; Returns: boolean }
+      bix_mall_sellers: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_member_shop_slots: { Args: { p_user: string }; Returns: number }
       bix_merchant_tier: { Args: { p_user: string }; Returns: string }
       bix_mining_conversion_status: {

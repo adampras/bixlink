@@ -286,3 +286,8 @@
 ## Header tools and held-bonus archive
 - [x] Phone header: tools rail scrolls sideways again, GLOBAL chip hidden and WD pill shortened for signed-in phones so all tools fit.
 - [x] Owner 1 card (Leadership & Team → Leader bersponsor): archive held assistance bonuses older than 7/14/30 days and restore them; flagged in place, nothing deleted; rule test passes.
+
+## BIXMALL direct payment and layout
+- [x] Sellers save a QR image and bank account; buyers check out with QR or bank transfer, report payment, sellers confirm the money and ship with courier/tracking, buyers confirm arrival. No balance moves.
+- [x] Page split into Shop / My orders / My store with waiting-order badges; Indonesian and Malay wording added.
+- [ ] Run one real order between two member accounts (place → pay → confirm → ship → received) — needs two member sessions, one with an active stake for a product slot.

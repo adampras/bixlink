@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { updateSetting } from '@/lib/bixlink.functions';
 import { money } from '@/lib/bixlink';
+import { Link } from '@tanstack/react-router';
+import { MallCheckout, useMallSellers } from '@/components/MallPay';
 
 type Product = { id: string; user_id: string; title: string; description: string; price_usd: number; image_url: string | null; studio: string; order_url: string | null; status: string; category?: string; seller_tier?: string; review_note?: string | null };
 export const SHOP_CATEGORIES = ['Fashion', 'Accessories', 'Collectibles', 'Lifestyle', 'Digital', 'General'];
@@ -48,7 +50,7 @@ function CheckoutButton({ p }: { p: Product }) {
   </>;
 }
 
-function ProductCard({ p, children, editorial, liked, onLike, onSeller }: { p: Product; children?: React.ReactNode; editorial?: boolean; liked?: boolean; onLike?: () => void; onSeller?: () => void }) {
+function ProductCard({ p, children, editorial, liked, onLike, onSeller, buy }: { p: Product; children?: React.ReactNode; editorial?: boolean; liked?: boolean; onLike?: () => void; onSeller?: () => void; buy?: React.ReactNode }) {
   const lot = `LOT ${p.id.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
   return <div className={`boutique-card ${editorial ? 'boutique-card--editorial' : ''}`}>
     <div className={`studio-stage ${STUDIOS[p.studio] ?? STUDIOS['obsidian']} boutique-art relative`}>{p.image_url && <img src={p.image_url} alt={p.title} loading="lazy" className="h-full w-full object-cover"/>}<span className="boutique-lot">{lot}</span>{onLike && <button type="button" aria-label={liked ? 'Remove from wishlist' : 'Save to wishlist'} aria-pressed={liked} onClick={onLike} className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full border border-border bg-background/80"><Heart size={14} className={liked ? 'fill-primary text-primary' : ''}/></button>}</div>
@@ -57,11 +59,19 @@ function ProductCard({ p, children, editorial, liked, onLike, onSeller }: { p: P
       {editorial && p.description && <p className="mt-1 line-clamp-3 text-xs text-muted-foreground">{p.description}</p>}
       <span className="numeric mt-1 block text-primary">{money(Number(p.price_usd))}</span>
       {p.status !== 'approved' && <span className="mt-1 inline-block rounded-full border border-border px-2 text-[10px] uppercase">{p.status}</span>}{p.status !== 'approved' && p.review_note && <span className="mt-1 block text-[10px] text-muted-foreground">{p.review_note}</span>}
-      {p.order_url && p.status === 'approved' && <CheckoutButton p={p}/>}{children}</div>
+      {buy ?? (p.order_url && p.status === 'approved' && <CheckoutButton p={p}/>)}{children}</div>
   </div>;
 }
 
-export function MemberShop({ userId, onMessage, syncCategory }: { userId?: string | undefined; onMessage?: (m: string) => void; syncCategory?: string }) {
+export function MemberShop({ userId, onMessage, syncCategory, section, onOrders }: { userId?: string | undefined; onMessage?: (m: string) => void; syncCategory?: string; section?: 'browse' | 'sell'; onOrders?: () => void }) {
+  const pay = useMallSellers(userId);
+  /** Direct QR/bank checkout when the seller set a payment account; otherwise the seller's own link, or a sign-in prompt. */
+  const buyFor = (p: Product): React.ReactNode => {
+    const m = pay.data?.sellers[p.user_id];
+    if (userId && m && (m.qris || m.bank) && p.user_id !== userId) return <MallCheckout product={p} methods={m} rate={pay.data?.rate ?? 16000} userId={userId} {...(onOrders ? { onOrders } : {})}/>;
+    if (!userId && !p.order_url) return <Link to="/auth" className="boutique-cta">Sign in to buy</Link>;
+    return undefined;
+  };
   const approved = useQuery({ queryKey: ['member-products', 'approved'], queryFn: async () => { const { data, error } = await supabase.from('bix_member_products').select('*').eq('status', 'approved').order('created_at', { ascending: false }).limit(60); if (error) throw error; return data as Product[]; } });
   const mine = useQuery({ queryKey: ['member-products', 'mine', userId], enabled: !!userId, queryFn: async () => {
     const [{ data, error }, slots] = await Promise.all([supabase.from('bix_member_products').select('*').eq('user_id', userId!).order('created_at', { ascending: false }), supabase.rpc('bix_member_shop_slots', { p_user: userId! })]);
@@ -91,9 +101,9 @@ export function MemberShop({ userId, onMessage, syncCategory }: { userId?: strin
     } catch (err) { say(err instanceof Error ? err.message : 'Could not submit product.'); } finally { setBusy(false); }
   }
   async function remove(id: string) { await supabase.from('bix_member_products').delete().eq('id', id); await mine.refetch(); }
-  return <section id="member-store" className="mx-auto max-w-7xl px-5 py-10 md:px-8">
-    <div className="eyebrow"><Store size={13}/> MEMBER MERCHANT HUB</div><h2 className="section-title">MEMBER <span>STORE</span></h2>
-    <p className="mt-2 text-xs text-muted-foreground">Products listed by members. Tap Buy now to order through the seller's own payment link. BIXLINK does not hold or process payments.</p>
+  return <section id="member-store" className={section === 'sell' ? '' : 'mx-auto max-w-7xl px-5 py-10 md:px-8'}>
+    {section !== 'sell' && <><div className="eyebrow"><Store size={13}/> MEMBER MERCHANT HUB</div><h2 className="section-title">MEMBER <span>STORE</span></h2>
+    <p className="mt-2 text-xs text-muted-foreground">Products listed by members. Pay the seller directly by QR or bank transfer. BIXLINK does not hold or process payments.</p>
     {seller && <div className="mt-4 rounded-3xl border border-primary/50 bg-card p-4">
       <button type="button" onClick={() => setSeller(null)} className="mb-3 text-xs font-bold text-primary">‹ Back to all stores</button>
       <div className="flex items-center gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-primary text-primary"><Store size={20}/></span><div className="min-w-0"><b className="numeric block truncate font-display">{storeId(seller)}</b><span className={`mt-1 inline-block rounded-full border px-2 text-[9px] font-bold uppercase tracking-wider ${TIER_CLS[sellerItems[0]?.seller_tier ?? 'Bronze']}`}>{sellerItems[0]?.seller_tier ?? 'Bronze'} merchant · <Check size={9} className="inline"/> Curated</span></div></div>
@@ -102,9 +112,9 @@ export function MemberShop({ userId, onMessage, syncCategory }: { userId?: strin
     <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Store categories">{['ALL', ...SHOP_CATEGORIES].map(c => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={`shrink-0 rounded-full border px-3 py-1 text-xs ${cat === c ? 'border-primary bg-primary text-primary-foreground' : 'border-border'}`}>{c === 'ALL' ? 'All' : c}</button>)}</div>
     <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2"><label className="flex min-w-0 items-center gap-2 rounded-full border border-border px-3"><Search size={14}/><input aria-label="Search member store" placeholder="Search" className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none" value={find} onChange={e => setFind(e.target.value)}/></label><select aria-label="Sort member products" className="form-input" value={sort} onChange={e => setSort(e.target.value)}><option value="new">Newest</option><option value="low">Price ↑</option><option value="high">Price ↓</option></select><button type="button" aria-pressed={onlyLiked} aria-label="Show wishlist" onClick={() => setOnlyLiked(v => !v)} className={`grid w-10 place-items-center rounded-full border ${onlyLiked ? 'border-primary text-primary' : 'border-border'}`}><Heart size={15} className={onlyLiked ? 'fill-primary' : ''}/></button></div>
     <div className="boutique-toggle" role="group" aria-label="Store view"><button type="button" aria-pressed={!editorial} onClick={() => setEditorial(false)}>Grid</button><button type="button" aria-pressed={editorial} onClick={() => setEditorial(true)}>Editorial</button></div>
-    <div className={`mt-4 grid gap-3 ${editorial ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'}`}>{list.map(p => <ProductCard key={p.id} p={p} editorial={editorial} liked={liked.includes(p.id)} onLike={() => like(p.id)} onSeller={() => openSeller(p.user_id)}/>)}{approved.isLoading && Array.from({ length: 5 }, (_, i) => <div key={i} className="skeleton-shimmer aspect-[3/4] rounded-2xl"/>)}</div>
-    {!approved.isLoading && !list.length && <p className="mt-3 text-sm text-muted-foreground">{onlyLiked ? 'Your wishlist is empty.' : 'No matching member products.'}</p>}
-    {userId && <div id="sell-product" className="mt-10 rounded-3xl border border-primary/40 bg-card/70 p-5">
+    <div className={`mt-4 grid gap-3 ${editorial ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'}`}>{list.map(p => <ProductCard key={p.id} p={p} editorial={editorial} liked={liked.includes(p.id)} onLike={() => like(p.id)} onSeller={() => openSeller(p.user_id)} buy={buyFor(p)}/>)}{approved.isLoading && Array.from({ length: 5 }, (_, i) => <div key={i} className="skeleton-shimmer aspect-[3/4] rounded-2xl"/>)}</div>
+    {!approved.isLoading && !list.length && <p className="mt-3 text-sm text-muted-foreground">{onlyLiked ? 'Your wishlist is empty.' : 'No matching member products.'}</p>}</>}
+    {section !== 'browse' && userId && <div id="sell-product" className={`${section === 'sell' ? '' : 'mt-10 '}rounded-3xl border border-primary/40 bg-card/70 p-5`}>
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-display text-lg font-black">Sell your product</h3><span className="numeric rounded-full border border-primary px-3 py-1 text-xs font-bold text-primary">Slots {used} / {slots}</span></div>
       {slots === 0 ? <p className="mt-3 text-sm text-muted-foreground">Activate a staking package of at least $100 to unlock product slots. Larger stakes unlock more slots.</p> :
       <form onSubmit={submit} className="mt-4 grid gap-4 md:grid-cols-[220px_1fr]">

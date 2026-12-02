@@ -9688,3 +9688,45 @@ html body .cs-triage[role="dialog"]{position:fixed;z-index:10011;left:50%;top:50
 .profit-page .profit-source-grid > .profit-withdraw{margin-inline:0;min-width:0}
 /* Profit summary frame: same breathing room above and below its cards as on the sides */
 html body .profit-page .profit-summary{padding-block:14px!important}
+
+/* BIXMALL: Shop / My orders / My store switch, seller payment account and member-store orders */
+.mall-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:1rem 0 .25rem;padding:.3rem;border-radius:18px;border:1px solid color-mix(in oklab,var(--chart-3) 45%,transparent);background:color-mix(in oklab,var(--card) 80%,transparent);scroll-margin-top:5rem}
+.mall-modes button{position:relative;display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;min-width:0;padding:.5rem .35rem;border-radius:14px;font-size:12px;font-weight:800;color:var(--muted-foreground)}
+.mall-modes button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mall-modes button[aria-current=page]{color:var(--primary-foreground);background:var(--primary)}
+.mall-modes button i{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:grid;place-items:center;font-size:10px;background:var(--destructive);color:var(--destructive-foreground,#fff)}
+.mall-mode-body{display:grid;gap:1rem;padding:1rem 0 2rem;max-width:44rem;margin-inline:auto}
+.mall-section-head h2{font-family:var(--font-display,inherit);font-size:1.05rem;font-weight:900}
+.mall-section-head p{margin-top:.15rem;font-size:12px;color:var(--muted-foreground)}
+.mall-guide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;counter-reset:mg;font-size:11px;line-height:1.35;color:var(--muted-foreground)}
+.mall-guide li{counter-increment:mg;padding:.6rem .55rem;border-radius:14px;border:1px solid var(--border);background:color-mix(in oklab,var(--card) 70%,transparent)}
+.mall-guide li::before{content:counter(mg);display:grid;place-items:center;width:20px;height:20px;margin-bottom:.3rem;border-radius:999px;font-weight:900;font-size:11px;background:var(--primary);color:var(--primary-foreground)}
+.mall-panel,.mall-order{display:grid;gap:.7rem;padding:1rem;border-radius:20px;border:1px solid color-mix(in oklab,var(--primary) 35%,var(--border));background:color-mix(in oklab,var(--card) 85%,transparent);font-size:12px}
+.mall-panel-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.6rem}
+.mall-panel-head h3{font-size:.95rem;font-weight:900}
+.mall-panel-head p{font-size:11px;color:var(--muted-foreground)}
+.mall-panel-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:var(--primary);border:1px solid color-mix(in oklab,var(--primary) 50%,transparent)}
+.mall-pill{padding:.2rem .6rem;border-radius:999px;font-size:10px;font-weight:800;border:1px solid var(--border);color:var(--muted-foreground)}
+.mall-pill.is-on{border-color:var(--chart-2);color:var(--chart-2)}
+.mall-note{display:flex;gap:.4rem;align-items:flex-start;font-size:11px;line-height:1.45;color:var(--muted-foreground)}
+.mall-note svg{flex-shrink:0;margin-top:2px}
+.mall-primary{min-height:44px;padding:.55rem 1rem;border-radius:999px;font-size:13px;font-weight:800;background:var(--primary);color:var(--primary-foreground)}
+.mall-primary:disabled{opacity:.5}
+.mall-danger{min-height:40px;padding:.45rem .9rem;border-radius:999px;font-size:12px;font-weight:700;border:1px solid color-mix(in oklab,var(--destructive) 60%,transparent);color:var(--destructive)}
+.mall-ghost{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .7rem;border-radius:999px;font-size:11px;font-weight:700;border:1px solid color-mix(in oklab,var(--primary) 50%,transparent);color:var(--primary);min-width:0}
+.mall-ghost span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mall-step{display:grid;place-items:center;width:32px;height:32px;border-radius:999px;border:1px solid var(--border)}
+.mall-method{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;border-radius:14px;border:1px solid var(--border);font-size:12px;font-weight:800;color:var(--muted-foreground)}
+.mall-method.is-on{border-color:var(--primary);background:color-mix(in oklab,var(--primary) 15%,transparent);color:var(--primary)}
+.mall-total{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.65rem .8rem;border-radius:14px;border:1px solid var(--border);font-size:12px}
+.mall-payee{display:grid;gap:.6rem;padding:.75rem;border-radius:16px;border:1px solid color-mix(in oklab,var(--primary) 40%,transparent);font-size:12px}
+.mall-amount{display:inline-flex;align-items:center;gap:.35rem;font-size:15px;font-weight:900}
+.mall-status{font-size:12px;font-weight:800;color:var(--chart-3)}
+.mall-status.is-off{color:var(--muted-foreground)}
+.mall-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;font-size:9px;text-align:center;color:var(--muted-foreground)}
+.mall-steps li{padding-top:7px;border-top:3px solid var(--border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mall-steps li.is-done{border-color:var(--primary);color:var(--foreground);font-weight:700}
+.mall-ship{display:grid;gap:.15rem;padding:.6rem .7rem;border-radius:12px;background:color-mix(in oklab,var(--muted) 45%,transparent);overflow-wrap:anywhere}
+.mall-ship span,.mall-ship small{color:var(--muted-foreground)}
+.mall-empty{display:grid;justify-items:center;gap:.5rem;padding:1.5rem 1rem;border-radius:18px;border:1px dashed var(--border);text-align:center;font-size:12px;color:var(--muted-foreground)}
+.mall-dialog{max-height:92dvh;overflow-y:auto}
