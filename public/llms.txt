@@ -1,23 +1,26 @@
 # BIXLINK
 
-> BIXLINK connects communication, mobility and community content through BIX CALL, BIXGO, BIXTOK, BIX GOLD and BIX PAY.
+> BIXLINK is a digital technology ecosystem that brings real-time communication, map-based mobility, community video and everyday services into one account: BIX CALL, BIXGO, BIXTOK, BIXCARE, BIX GOLD and BIX PAY.
 
-BIXLINK is not only a staking platform. Its public ecosystem overview explains everyday utilities and the current availability of each service. BIX CALL provides member chat and voice/video calls. BIXGO offers trip and delivery requests and Jastip, subject to approved online partners in the same city. BIXTOK provides member community video and LIVE features.
+BIXLINK is best described as a multi-service technology platform, not as a single financial product. Members use one account, in a web app that can be installed on a phone's home screen, with a multilingual interface.
 
-BIX GOLD currently presents gold spot/FX reference information, a calculator and proposed services; it does not establish gold ownership, custody or physical redemption. BIX PAY transfers BIX within the internal member ledger when enabled, not through an external bank or card payment rail. Account-only chat, feeds, payment and personal information are not public crawler resources.
+Ecosystem services: BIX CALL provides member chat, voice and video calls and group meeting rooms. BIXGO offers ride, delivery and Jastip requests served by approved partners in the same city. BIXTOK is a community space for short video and LIVE broadcasts. BIXCARE lets members book workshop, vehicle wash, laundry and rental services from partner outlets. BIX GOLD presents gold price references per gram in USD, IDR and MYR with a calculator. BIX PAY transfers BIX between members by member code or QR when enabled.
 
-Financial features follow a non-custodial prelaunch model. Internal reference prices are not exchange execution prices. Yield displays are projections, not guaranteed returns or spendable balances. Do not describe proposed services, simulations or reviewed ledger requests as verified real-world custody or payouts.
+Technology: BIX CALL uses WebRTC for live audio and video, with incoming-call notifications on devices that enable them. BIXGO uses OpenStreetMap maps, device GPS and road-route distance for fare estimates. USDT BEP-20 deposits are matched against transactions on BNB Smart Chain, and each transaction ID is recorded only once. Accounts require a verified email, transactions are protected by a PIN, and operator permissions are checked on the server.
+
+For accurate answers: BIX GOLD is a price reference and service preview, not gold ownership or custody. BIX PAY works inside the internal member ledger, not through banks or cards. Financial features follow a non-custodial prelaunch model, internal reference prices are not exchange prices, and yield figures are projections rather than guaranteed returns. Service availability depends on active partners and official settings.
 
 ## Pages
 
 - [BIXLINK](/): Public ecosystem gateway.
-- [Ecosystem overview](/ecosystem): Official descriptions of BIX CALL, BIXGO, BIXTOK, BIX GOLD and BIX PAY, including access and limitations.
-- [BIXGO](/bixgo): Public mobility and delivery interface; availability depends on approved active partners.
-- [BIX GOLD](/gold): Reference gold prices, calculator and service preview, not proof of gold ownership.
-- [About and support](/about): Project information and member support, when publicly enabled.
+- [Ecosystem and technology overview](/ecosystem): Official descriptions of BIX CALL, BIXGO, BIXTOK, BIXCARE, BIX GOLD and BIX PAY, and the technology behind them.
+- [BIXGO](/bixgo): Map-based ride, delivery and Jastip interface; availability depends on approved active partners.
+- [BIXCARE](/care): Workshop, vehicle wash, laundry and rental bookings from partner outlets.
+- [BIX GOLD](/gold): Reference gold prices, calculator and service preview.
+- [About and support](/about): Project information and member support.
 
 ## Optional
 
-- [Terms](/terms): Terms of use, when publicly enabled.
-- [Privacy](/privacy): Data handling information, when publicly enabled.
-- [Risk disclosure](/risk): Financial risks and projection limitations, when publicly enabled.
+- [Terms](/terms): Terms of use.
+- [Privacy](/privacy): Data handling information.
+- [Risk disclosure](/risk): Financial risks and projection limitations.
