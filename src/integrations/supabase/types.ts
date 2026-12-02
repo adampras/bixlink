@@ -2624,6 +2624,7 @@ export type Database = {
           bix_amount: number
           bix_price_usd: number
           bonus_date: string
+          claimed_at: string | null
           created_at: string
           id: string
           kind: string
@@ -2641,6 +2642,7 @@ export type Database = {
           bix_amount: number
           bix_price_usd: number
           bonus_date?: string
+          claimed_at?: string | null
           created_at?: string
           id?: string
           kind: string
@@ -2657,6 +2659,7 @@ export type Database = {
           bix_amount?: number
           bix_price_usd?: number
           bonus_date?: string
+          claimed_at?: string | null
           created_at?: string
           id?: string
           kind?: string
@@ -2854,6 +2857,7 @@ export type Database = {
       bix_wd_matching: {
         Row: {
           base_usd: number
+          claimed_at: string | null
           created_at: string
           id: string
           member_id: string
@@ -2865,6 +2869,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           base_usd: number
+          claimed_at?: string | null
           created_at?: string
           id?: string
           member_id: string
@@ -2875,6 +2880,7 @@ export type Database = {
         }
         Update: {
           base_usd?: number
+          claimed_at?: string | null
           created_at?: string
           id?: string
           member_id?: string
@@ -5256,6 +5262,9 @@ export type Database = {
         }[]
       }
       bix_bonus_queue_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_bonus_vault: { Args: { p_user?: string }; Returns: Json }
+      bix_bonus_vault_claim: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_bonus_vault_claim_core: { Args: { p_user: string }; Returns: Json }
       bix_booster_withdraw_config: {
         Args: Record<PropertyKey, never>
         Returns: Json

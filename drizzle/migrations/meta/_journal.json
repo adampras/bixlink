@@ -1807,6 +1807,13 @@
       "when": 1796227442537,
       "tag": "0257_daily_profit_range_zero_closes_duration",
       "breakpoints": true
+    },
+    {
+      "idx": 258,
+      "version": "7",
+      "when": 1796229020984,
+      "tag": "0258_bonus_vault_claim_to_main_wallet",
+      "breakpoints": true
     }
   ]
 }
