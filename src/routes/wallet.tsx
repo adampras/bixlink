@@ -16,6 +16,7 @@ import { useMember, usePublicConfig } from '@/lib/useMember';
 import { KycCard } from '@/components/KycCard';
 import { getMyWallet, requestWithdraw, requestSwap } from '@/lib/bixlink.functions';
 import { BalanceLedgerCard } from '@/components/BalanceLedgerCard';
+import { ActiveBonusCard } from '@/components/ActiveBonusCard';
 import { getFiatRates } from '@/lib/market.functions';
 import { getMyDepositWallets, createDepositIntent, checkDepositIntent, claimDepositIntent, verifyDeposit } from '@/lib/deposit.functions';
 import { dateTime, money, number } from '@/lib/bixlink';
@@ -147,6 +148,7 @@ function WalletPage() {
         <p className="mt-2 text-[10px] leading-snug text-muted-foreground">Swaps are applied instantly in the internal ledger. No on-chain trade is executed.</p><Button disabled={busy || (swapEnabled && !(Number(swapAmount)>0))} className="mt-3 h-10 w-full rounded-full bg-primary" onClick={async()=>{if(!swapEnabled){setNotice('Coming soon — BIX/USDT swap is not open yet.');return;}if(!(await confirmPin()))return;setBusy(true);try{await swap({data:{direction:swapDirection,amount:Number(swapAmount)}});txFeedback.success('Swap completed',`${swapAmount} ${swapDirection==='USDT_TO_BIX'?'USDT → BIX':'BIX → USDT'}`);setSwapAmount('');setNotice('Swap completed.');await qc.invalidateQueries({queryKey:['my-wallet']});}catch(e){setNotice(e instanceof Error?e.message:'Swap failed.');txFeedback.fail('Swap failed',e);}setBusy(false);}}>{swapEnabled?'Request swap':<><Lock size={16}/> Swap · Coming soon</>}</Button>
       </section>
 
+      <ActiveBonusCard userId={user?.id} hidden={hidden} onWithdraw={() => setModal('withdraw')}/>
       <BalanceLedgerCard hidden={hidden}/>
 
       <details className="wallet-fold mt-8"><summary><span className="font-display text-lg font-black">Swap history</span><span className="wallet-fold-count">{(data?.swaps ?? []).length}</span></summary><div className="mt-3 space-y-2">{(data?.swaps ?? []).length ? data?.swaps.map(s=><div key={s.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-4 text-sm"><div><b>{s.direction === 'USDT_TO_BIX' ? 'USDT → BIX' : 'BIX → USDT'}</b><div className="text-xs text-muted-foreground">{dateTime(s.created_at)}</div></div><div className="text-right"><div>{number(Number(s.amount_in), { maximumFractionDigits: 8 })} → <b className="text-chart-3">{number(Number(s.amount_out), { maximumFractionDigits: 8 })}</b></div><span className={`text-xs capitalize ${STATUS[s.status]}`}>{s.status}</span></div></div>) : <EmptyState text="No swap requests yet."/>}</div></details>
