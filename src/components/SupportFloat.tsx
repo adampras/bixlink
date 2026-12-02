@@ -6,6 +6,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useSupportDesk } from '@/components/AdminSupportDesk';
 import { cs24Visible } from '@/lib/support-desk';
 import { useI18n } from '@/lib/i18n';
+import { CS_DESKS, deskLang, deskOperator, type Desk } from '@/lib/cs-desk';
+import { CsTriage } from '@/components/CsTriage';
 
 type Op = { id: string; code: string | null; name: string; active: boolean };
 type Copy = { title: string; hello: string; chat: string; signIn: string; none: string; official: string };
@@ -35,9 +37,11 @@ export function SupportFloat() {
   const { data: desk } = useSupportDesk();
   const { language } = useI18n();
   const c = T[language] ?? T['en']!;
+  const lang = deskLang(language);
   const [signed, setSigned] = useState(false);
   const [closed, setClosed] = useState(true);
   const [open, setOpen] = useState(false);
+  const [lane, setLane] = useState<Desk | null>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const drag = useRef<{ dx: number; dy: number; moved: boolean; sx: number; sy: number } | null>(null);
   useEffect(() => {
@@ -47,7 +51,7 @@ export function SupportFloat() {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSigned(!!s));
     return () => sub.subscription.unsubscribe();
   }, []);
-  const ops = useQuery({ queryKey: ['support-operators-live', desk?.bixcallUserId], enabled: signed && open, staleTime: 30_000, queryFn: async () => { const { data } = await supabase.rpc('bix_support_operators_list' as never); const list = ((data ?? []) as unknown as Op[]).filter(o => o.active);
+  const ops = useQuery({ queryKey: ['support-operators-live', desk?.bixcallUserId], enabled: signed && (open || !!lane), staleTime: 30_000, queryFn: async () => { const { data } = await supabase.rpc('bix_support_operators_list' as never); const list = ((data ?? []) as unknown as Op[]).filter(o => o.active);
     if (desk?.bixcallUserId && !list.some(o => o.id === desk.bixcallUserId)) list.unshift({ id: desk.bixcallUserId, code: desk.bixcallId || null, name: desk.bixcallName || 'BIXLINK Support', active: true });
     return list; } });
   const box = useRef<HTMLDivElement>(null); const live = useRef<{ x: number; y: number } | null>(null);
@@ -86,10 +90,11 @@ export function SupportFloat() {
       {!signed ? <a href="/auth" className="rounded-full bg-primary py-2 text-center font-bold text-primary-foreground">{c.signIn}</a>
         : ops.isLoading ? <p className="text-muted-foreground">…</p>
         : (ops.data ?? []).length === 0 ? <p className="text-muted-foreground">{c.none}</p>
-        : <div className="grid max-h-56 gap-1 overflow-y-auto">{(ops.data ?? []).map(o => <a key={o.id} href={`/call?chat=${o.id}&n=${encodeURIComponent(o.name)}`} className="flex items-center justify-between gap-2 rounded-xl border border-border px-2 py-1.5">
-            <span className="min-w-0"><b className="block truncate">@{o.name}</b><small className="text-[10px] font-bold text-chart-2">{c.official}</small> <small className="text-muted-foreground">{o.code}</small></span>
+        : <div className="grid gap-1.5">{CS_DESKS.map(d => <button key={d.id} type="button" onClick={() => { setOpen(false); setLane(d); }} className="flex items-center justify-between gap-2 rounded-xl border border-border px-2.5 py-2 text-left">
+            <span className="min-w-0"><b className="block truncate">{d.code} · {d.title[lang]}</b><small className="block truncate text-[10px] text-muted-foreground">{d.scope[lang]}</small></span>
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-primary px-2 py-1 font-bold text-primary-foreground"><MessageCircle size={12} />{c.chat}</span>
-          </a>)}</div>}
+          </button>)}</div>}
     </div>}
+    {lane && signed && <CsTriage key={lane.id} desk={lane} lang={lang} operator={deskOperator(lane.id, ops.data ?? [])} onClose={() => setLane(null)} />}
   </div>;
 }

@@ -9668,3 +9668,17 @@ html .wallet-summary[data-wallet-skin="obsidian"] { border-color: oklch(0.75 0.0
 .secure-reveal__veil:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 .secure-reveal__mark { position: absolute; inset: -40%; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; transform: rotate(-24deg); pointer-events: none; mix-blend-mode: difference; color: oklch(1 0 0 / 34%); font: 700 10px/1 ui-monospace, monospace; letter-spacing: .08em; white-space: nowrap; }
 @media print { .secure-reveal { display: none !important; } }
+
+/* CS desk assistant: compact readable replies inside the triage dialog */
+.cs-md > :first-child{margin-top:0}.cs-md > :last-child{margin-bottom:0}
+.cs-md p{margin:.35rem 0;line-height:1.45}.cs-md ul,.cs-md ol{margin:.35rem 0;padding-left:1.1rem;list-style:disc}.cs-md ol{list-style:decimal}
+.cs-md code{padding:0 .25rem;border-radius:.3rem;background:color-mix(in oklab,var(--foreground) 12%,transparent);font-size:.85em}
+.cs-md a{color:var(--primary);text-decoration:underline}
+.cs-desk-pill{position:fixed;z-index:45;right:.75rem;top:calc(env(safe-area-inset-top,0px) + 4.25rem);display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .7rem;border-radius:999px;font-size:11px;font-weight:700;color:var(--primary-foreground);background:var(--primary);box-shadow:0 8px 20px -10px oklch(0 0 0/60%)}
+/* Sits above the full-screen BIX CALL room (z 9999) so the desk assistant is never hidden behind a chat */
+.cs-triage-veil{position:fixed;inset:0;z-index:10010;background:oklch(0 0 0/62%)}
+html body .cs-triage[role="dialog"]{position:fixed;z-index:10011;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;width:min(28rem,calc(100vw - 1.5rem));height:min(38rem,88dvh);max-height:88dvh;overflow:hidden;border-radius:1rem;border:1px solid color-mix(in oklab,var(--primary) 35%,var(--border));background:var(--popover);color:var(--popover-foreground);box-shadow:0 30px 70px -25px oklch(0 0 0/75%)}
+/* Profit withdraw cards fill their column: the shared "main article" centering shrank them to their text width */
+.profit-page .profit-source-grid > .profit-withdraw{margin-inline:0;min-width:0}
+/* Profit summary frame: same breathing room above and below its cards as on the sides */
+html body .profit-page .profit-summary{padding-block:14px!important}

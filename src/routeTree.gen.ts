@@ -59,6 +59,7 @@ import { Route as TransferRouteImport } from './routes/transfer'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as WhitepaperRouteImport } from './routes/whitepaper'
 import { Route as YieldControlRouteImport } from './routes/yield-control'
+import { Route as ApiCsTriageRouteImport } from './routes/api/cs-triage'
 import { Route as ApiFoxChatRouteImport } from './routes/api/fox-chat'
 import { Route as ContentGroupIndexRouteImport } from './routes/content.$group.$index'
 import { Route as ApiPublicHooksScanDepositsRouteImport } from './routes/api/public/hooks/scan-deposits'
@@ -316,6 +317,11 @@ const YieldControlRoute = YieldControlRouteImport.update({
   path: '/yield-control',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCsTriageRoute = ApiCsTriageRouteImport.update({
+  id: '/api/cs-triage',
+  path: '/api/cs-triage',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiFoxChatRoute = ApiFoxChatRouteImport.update({
   id: '/api/fox-chat',
   path: '/api/fox-chat',
@@ -400,6 +406,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof WalletRoute
   '/whitepaper': typeof WhitepaperRoute
   '/yield-control': typeof YieldControlRoute
+  '/api/cs-triage': typeof ApiCsTriageRoute
   '/api/fox-chat': typeof ApiFoxChatRoute
   '/content/$group/$index': typeof ContentGroupIndexRoute
   '/api/public/hooks/scan-deposits': typeof ApiPublicHooksScanDepositsRoute
@@ -458,6 +465,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof WalletRoute
   '/whitepaper': typeof WhitepaperRoute
   '/yield-control': typeof YieldControlRoute
+  '/api/cs-triage': typeof ApiCsTriageRoute
   '/api/fox-chat': typeof ApiFoxChatRoute
   '/content/$group/$index': typeof ContentGroupIndexRoute
   '/api/public/hooks/scan-deposits': typeof ApiPublicHooksScanDepositsRoute
@@ -517,6 +525,7 @@ export interface FileRoutesById {
   '/wallet': typeof WalletRoute
   '/whitepaper': typeof WhitepaperRoute
   '/yield-control': typeof YieldControlRoute
+  '/api/cs-triage': typeof ApiCsTriageRoute
   '/api/fox-chat': typeof ApiFoxChatRoute
   '/content/$group/$index': typeof ContentGroupIndexRoute
   '/api/public/hooks/scan-deposits': typeof ApiPublicHooksScanDepositsRoute
@@ -577,6 +586,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/whitepaper'
     | '/yield-control'
+    | '/api/cs-triage'
     | '/api/fox-chat'
     | '/content/$group/$index'
     | '/api/public/hooks/scan-deposits'
@@ -635,6 +645,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/whitepaper'
     | '/yield-control'
+    | '/api/cs-triage'
     | '/api/fox-chat'
     | '/content/$group/$index'
     | '/api/public/hooks/scan-deposits'
@@ -693,6 +704,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/whitepaper'
     | '/yield-control'
+    | '/api/cs-triage'
     | '/api/fox-chat'
     | '/content/$group/$index'
     | '/api/public/hooks/scan-deposits'
@@ -752,6 +764,7 @@ export interface RootRouteChildren {
   WalletRoute: typeof WalletRoute
   WhitepaperRoute: typeof WhitepaperRoute
   YieldControlRoute: typeof YieldControlRoute
+  ApiCsTriageRoute: typeof ApiCsTriageRoute
   ApiFoxChatRoute: typeof ApiFoxChatRoute
   ContentGroupIndexRoute: typeof ContentGroupIndexRoute
   ApiPublicHooksScanDepositsRoute: typeof ApiPublicHooksScanDepositsRoute
@@ -1112,6 +1125,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YieldControlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cs-triage': {
+      id: '/api/cs-triage'
+      path: '/api/cs-triage'
+      fullPath: '/api/cs-triage'
+      preLoaderRoute: typeof ApiCsTriageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/fox-chat': {
       id: '/api/fox-chat'
       path: '/api/fox-chat'
@@ -1208,6 +1228,7 @@ const rootRouteChildren: RootRouteChildren = {
   WalletRoute: WalletRoute,
   WhitepaperRoute: WhitepaperRoute,
   YieldControlRoute: YieldControlRoute,
+  ApiCsTriageRoute: ApiCsTriageRoute,
   ApiFoxChatRoute: ApiFoxChatRoute,
   ContentGroupIndexRoute: ContentGroupIndexRoute,
   ApiPublicHooksScanDepositsRoute: ApiPublicHooksScanDepositsRoute,

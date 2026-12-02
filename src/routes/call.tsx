@@ -36,6 +36,7 @@ import { useDesignAccess } from '@/lib/design-release';
 import '@/components/bixcall-lux.css';
 import { BoardroomStage, SecureVault, ContactProfiles } from '@/components/BixCallSuites';
 import { Button } from '@/components/ui/button';
+import { CsDeskGate } from '@/components/CsTriage';
 
 export const Route = createFileRoute('/call')({
   head: () => ecosystemHead('/call', 'BIX CALL — Chat, Panggilan Suara & Video | BIXLINK', 'Kenali BIX CALL untuk chat, panggilan suara, video dan grup antaranggota BIXLINK. Akun diperlukan; akses mengikuti ketentuan layanan.'),
@@ -273,7 +274,7 @@ function CallInner() {
   const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = false; return; } setChatWith(null); window.scrollTo({ top: 0 }); }, [tab]);
 
-  if (chatWith) return <ChatRoom me={me} peer={chatWith} tier={tier} onBack={() => setChatWith(null)}/>;
+  if (chatWith) return <><ChatRoom me={me} peer={chatWith} tier={tier} onBack={() => setChatWith(null)}/><CsDeskGate me={me} peer={chatWith}/></>;
   const open = (id: string, name: string) => setChatWith({ id, name });
   const TITLE: Record<CommTab, string> = { chat: 'CHAT', group: 'GROUP', updates: 'UPDATES', call: 'CALLS', community: 'COMMUNITY', setting: 'SETTINGS', newgroup: 'NEW GROUP', starred: 'BERBINTANG', boardroom: 'BOARDROOM', vault: 'VAULT', contacts: 'KONTAK' };
   const view: CommTab = tab;
