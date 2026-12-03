@@ -1828,6 +1828,20 @@
       "when": 1796293630118,
       "tag": "0260_restore_andriyan30m_and_silverfang_real_stake",
       "breakpoints": true
+    },
+    {
+      "idx": 261,
+      "version": "7",
+      "when": 1796317203415,
+      "tag": "0261_loan_real_cash_protection_and_settlement",
+      "breakpoints": true
+    },
+    {
+      "idx": 262,
+      "version": "7",
+      "when": 1796317279148,
+      "tag": "0262_loan_close_largest_package_first",
+      "breakpoints": true
     }
   ]
 }

@@ -865,6 +865,7 @@ export type Database = {
           owner_access: string
           owner_access_at: string | null
           owner_access_note: string | null
+          qualified_at: string | null
           require_turnover: boolean
           reviewed_at: string | null
           scope: string
@@ -884,6 +885,7 @@ export type Database = {
           owner_access?: string
           owner_access_at?: string | null
           owner_access_note?: string | null
+          qualified_at?: string | null
           require_turnover?: boolean
           reviewed_at?: string | null
           scope?: string
@@ -902,6 +904,7 @@ export type Database = {
           owner_access?: string
           owner_access_at?: string | null
           owner_access_note?: string | null
+          qualified_at?: string | null
           require_turnover?: boolean
           reviewed_at?: string | null
           scope?: string
@@ -1966,6 +1969,7 @@ export type Database = {
         Row: {
           bix_amount: number
           created_at: string
+          forfeited: boolean
           id: string
           price_usd: number
           profit_usd: number
@@ -1978,6 +1982,7 @@ export type Database = {
         Insert: {
           bix_amount: number
           created_at?: string
+          forfeited?: boolean
           id?: string
           price_usd: number
           profit_usd: number
@@ -1989,6 +1994,7 @@ export type Database = {
         Update: {
           bix_amount?: number
           created_at?: string
+          forfeited?: boolean
           id?: string
           price_usd?: number
           profit_usd?: number
@@ -4954,6 +4960,8 @@ export type Database = {
           funded_vusdt: boolean
           funding_reconciliation: Json | null
           id: string
+          loan_closed_at: string | null
+          loan_forfeit_usd: number
           lock_days: number
           package_id: string
           payment_mode: string
@@ -4978,6 +4986,8 @@ export type Database = {
           funded_vusdt?: boolean
           funding_reconciliation?: Json | null
           id?: string
+          loan_closed_at?: string | null
+          loan_forfeit_usd?: number
           lock_days: number
           package_id: string
           payment_mode?: string
@@ -5001,6 +5011,8 @@ export type Database = {
           funded_vusdt?: boolean
           funding_reconciliation?: Json | null
           id?: string
+          loan_closed_at?: string | null
+          loan_forfeit_usd?: number
           lock_days?: number
           package_id?: string
           payment_mode?: string
@@ -5259,6 +5271,10 @@ export type Database = {
           bix_balance: number
           usdt_balance: number
         }[]
+      }
+      bix_assist_pocket: {
+        Args: { p_capital: number; p_user: string }
+        Returns: number
       }
       bix_avatar_in_use: { Args: { p_name: string }; Returns: boolean }
       bix_balance_ledger: { Args: { p_user: string }; Returns: Json }
@@ -5619,6 +5635,10 @@ export type Database = {
           rank: number
         }[]
       }
+      bix_loan_close: {
+        Args: { p_capital: number; p_user: string }
+        Returns: Json
+      }
       bix_loan_device_check: {
         Args: {
           p_bind: boolean
@@ -5636,6 +5656,8 @@ export type Database = {
       }
       bix_loan_package_save: { Args: { p_config: Json }; Returns: Json }
       bix_loan_quota: { Args: { p_sponsor: string }; Returns: Json }
+      bix_loan_settle: { Args: { p_user: string }; Returns: boolean }
+      bix_loan_shortfall: { Args: { p_user: string }; Returns: number }
       bix_lock_exempt_reason: { Args: { p_user: string }; Returns: string }
       bix_locked_bonus_bix: { Args: { p_user: string }; Returns: number }
       bix_mall_order_payee: { Args: { p_id: string }; Returns: Json }
@@ -5875,6 +5897,7 @@ export type Database = {
           stake_id: string
         }[]
       }
+      bix_profit_forfeit_open: { Args: { p_stake: string }; Returns: number }
       bix_profit_overview: {
         Args: Record<PropertyKey, never>
         Returns: {

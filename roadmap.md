@@ -1,3 +1,8 @@
+## Loan accounts: real-cash protection and settlement
+- [x] Real deposits can no longer be absorbed by an ended loan; ended loans close their package (22 existing expired accounts tidied, fighter88 corrected); 5x target settles the loan once and restarts loan profit from zero. In-database regression passed on apply.
+- [ ] ali and kayaterus keep a $400 gap between loan record and running package — owner chose to leave them for now.
+- [ ] No leader has reached the 5x target yet, so settlement has only run in the rollback test, not on a live account.
+
 ## Admin 1 Wallet/Users tidy-up
 - [x] Split Wallet (review, addresses & recovery, P2P & revenue, BIX PAY, notifications) and Users (members, audit, reviewer) into sub-panels; remove duplicate swap/BIX PAY/transfer switches from Wallet, kept in Overview. Signed-in 384px/1280px check passed, build OK; no setting or transaction changed.
 - [ ] Admin 1 sync still open (not requested yet): BIXMALL member-order monitoring, CS triage ticket view, global real-bonus summary.
