@@ -14,7 +14,6 @@ import { Check, X, Search } from 'lucide-react';
 import { AdminWallet } from '@/components/AdminWallet';
 import { AdminBixPay } from '@/components/AdminBixPay';
 import { AdminClones } from '@/components/AdminClones';
-import { AdminTransferToggle } from '@/components/AdminTransferToggle';
 import { AdminUnstake } from '@/components/AdminUnstake';
 import { AdminBoosterVisual, type BoosterVisual } from '@/components/AdminBoosterVisual';
 import { AdminBixMarket } from '@/components/AdminBixMarket';
@@ -93,10 +92,11 @@ function Admin() {
     {tab === 'Growth & Safety' && <AdminGrowth onMessage={setMessage}/>}
     {message && <p role="status" className="mt-5 text-sm text-chart-2">{message}</p>}
     {tab === 'Overview' && <><AdminModuleSwitches readiness={data?.settings.find(s => s.key === 'readiness')?.value as Readiness | undefined} simple={{ swap: Boolean((data?.settings.find(s=>s.key==='swap')?.value as {enabled?: boolean} | undefined)?.enabled), bix_pay: Boolean((data?.settings.find(s=>s.key==='bix_pay')?.value as {enabled?: boolean} | undefined)?.enabled), usdt_transfer: Boolean((data?.settings.find(s=>s.key==='usdt_transfer')?.value as {enabled?: boolean} | undefined)?.enabled) }} onMessage={setMessage} onSaved={refresh}/><AdminSiteControl initial={data?.settings.find(s => s.key === 'site_control')?.value as SiteControl | undefined} onMessage={setMessage} onSaved={refresh}/><AdminBixtrade initial={data?.settings.find(s => s.key === 'bixtrade')?.value} onMessage={setMessage} onSaved={refresh}/><div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[['Total Users',String(data?.members.length ?? 0)],['Active staking value',money(total)],['Active positions',String(active.length)],['USDT max / month','30%']].map(([label,value],i) => <div className={`stat-card accent-${i%3}`} key={label}><span className="text-xs text-muted-foreground">{label}</span><strong className="mt-4 block text-2xl">{value}</strong></div>)}</div><AdminBixVault onMessage={setMessage}/></>}
-     {tab === 'Users' && <div className="mt-8">
+     {tab === 'Users' && <AdminWorkspace label="Users" panels={[
+       { title: 'Daftar Member & Akses', content: <div className="mt-6">
        <div className="flex max-w-md items-center gap-2 rounded-full border border-border bg-card px-4"><Search size={16}/><input className="w-full bg-transparent py-3 text-sm outline-none" placeholder="Search email or member ID" value={search} onChange={e => setSearch(e.target.value)}/></div>
        <div className="mt-4 flex flex-wrap gap-2 text-xs">{(['active','inactive','banned'] as const).map(k => <span key={k} className={`member-chip member-chip--${k}`}>{k === 'active' ? 'Active' : k === 'inactive' ? 'Inactive' : 'Ban'}: <b>{data?.members.filter(m => m.access === k).length ?? 0}</b></span>)}</div>
-       <AdminFold title="Member list" tone="rose" badge={data?.members.length ?? 0}><div className="mt-4 grid gap-2">{data?.members.filter(member => member.id.includes(search) || member.email.toLowerCase().includes(search.toLowerCase())).map(member => {
+       <AdminFold title="Member list" tone="rose" defaultOpen badge={data?.members.length ?? 0}><div className="mt-4 grid gap-2">{data?.members.filter(member => member.id.includes(search) || member.email.toLowerCase().includes(search.toLowerCase())).map(member => {
          const label = { active: 'Active', inactive: 'Inactive', banned: 'Ban' } as const;
          const tone = member.access === 'active' ? 'border-chart-2 text-chart-2' : member.access === 'inactive' ? 'border-chart-3 text-chart-3' : 'border-destructive text-destructive';
          const run = async (action: 'unban' | 'deactivate' | 'ban', next: keyof typeof label) => { if (member.access === next) return; if (!window.confirm(`Change ${member.email} to ${label[next]}?`)) return; try { await changeMember({ data: { id: member.id, action } }); await refresh(); setMessage(`${member.email} → ${label[next]}.`); } catch (e) { setMessage(e instanceof Error ? e.message : 'Could not update member.'); } };
@@ -108,20 +108,25 @@ function Admin() {
              <Button size="sm" variant="ghost" className={`member-ban h-8 rounded-full px-3 ${member.access === 'banned' ? 'is-on' : ''}`} onClick={() => run('ban', 'banned')}>Ban</Button>
            </div>
          </div>; })}</div></AdminFold>
-       <p className="mt-6 text-xs text-muted-foreground">Inactive and Ban both block login; Active restores access. Stake and referral data remain saved.</p></div>}
+       <p className="mt-6 text-xs text-muted-foreground">Inactive and Ban both block login; Active restores access. Stake and referral data remain saved.</p></div> },
+       { title: 'Audit Omzet & Deposit Riil', content: <><AdminFold title="Omset member" tone="emerald" defaultOpen><AdminTurnover members={data?.members ?? []}/></AdminFold><AdminFold title="Audit deposit · real vs support · saklar omset" tone="cyan"><DepositAudit onMessage={setMessage}/></AdminFold><AdminFold title="Network leader" tone="gold"><NetworkLeaders onMessage={setMessage}/></AdminFold></> },
+       { title: 'Reviewer Admin 2', content: <div className="mt-6"><AdminReviewers members={data?.members ?? []} onMessage={setMessage}/></div> },
+     ]}/>}
     {tab === 'Stakes' && <AdminUnstake initial={(data?.settings.find(s=>s.key==='unstake')?.value as {tiers?: {days:number;pct:number}[]} | undefined)?.tiers} onMessage={setMessage}/>}
-    {tab === 'Wallet' && <AdminFold title="Telegram & WhatsApp Notifications" tone="cyan"><AdminNotify/></AdminFold>}
     {tab === 'Stakes' && <AdminFold title="Stake request history" tone="emerald" badge={stakes.length} defaultOpen={stakes.some(s => s.status === 'pending')}><div className="mt-4 overflow-x-auto"><table className="w-full min-w-[680px] text-left text-sm"><thead className="text-xs uppercase text-muted-foreground"><tr>{['Member','Package','Amount','Status','Action'].map(x => <th key={x} className="p-3">{x}</th>)}</tr></thead><tbody>{stakes.map(s => <tr key={s.id} className="border-t border-border"><td className="p-3 font-mono text-xs">{s.user_id.slice(0,8)}…</td><td className="p-3">{s.package_id}</td><td className="p-3 text-chart-3">{money(Number(s.amount_usd))}</td><td className="p-3 capitalize">{s.status}</td><td className="flex gap-2 p-3">{s.status === 'pending' && <><Button title="Approve request" size="icon" className="rounded-full" onClick={async () => {try {await changeStake({data:{id:s.id,status:'active'}});await refresh();} catch {setMessage('Could not approve request.');}}}><Check/></Button><Button title="Reject request" size="icon" variant="destructive" className="rounded-full" onClick={async () => {try {await changeStake({data:{id:s.id,status:'rejected'}});await refresh();} catch {setMessage('Could not reject request.');}}}><X/></Button></>}</td></tr>)}</tbody></table>{!stakes.length && <p className="py-10 text-muted-foreground">No stake requests yet.</p>}</div></AdminFold>}
     {tab === 'Token' && <AdminBixToken saved={data?.settings.find(s=>s.key==='bix_token')?.value as { chainId?: number; address?: string; supply?: number } | undefined} onMessage={setMessage}/>}
-    {tab === 'Wallet' && <AdminWallet members={data?.members ?? []} depositWallets={(data?.settings.find(s=>s.key==='deposit_wallets')?.value as {wallets?: DepositWallet[]} | undefined)?.wallets} swapEnabled={Boolean((data?.settings.find(s=>s.key==='swap')?.value as {enabled?: boolean} | undefined)?.enabled)} onMessage={setMessage}/>} 
-    {tab === 'Wallet' && <AdminBixPay enabled={Boolean((data?.settings.find(s=>s.key==='bix_pay')?.value as {enabled?: boolean} | undefined)?.enabled)} onMessage={setMessage}/>}
-    {tab === 'Wallet' && <AdminTransferToggle enabled={Boolean((data?.settings.find(s=>s.key==='usdt_transfer')?.value as {enabled?: boolean} | undefined)?.enabled)} onMessage={setMessage}/>}
+    {tab === 'Wallet' && (() => { const members = data?.members ?? []; const wallets = (data?.settings.find(s=>s.key==='deposit_wallets')?.value as {wallets?: DepositWallet[]} | undefined)?.wallets; return <AdminWorkspace label="Wallet" panels={[
+      { title: 'Persetujuan Transaksi & Swap', content: <AdminWallet view="review" members={members} depositWallets={wallets} onMessage={setMessage}/> },
+      { title: 'Alamat Deposit & Recovery', content: <AdminWallet view="addresses" members={members} depositWallets={wallets} onMessage={setMessage}/> },
+      { title: 'P2P & Pendapatan', content: <AdminWallet view="p2p" members={members} depositWallets={wallets} onMessage={setMessage}/> },
+      { title: 'Transaksi BIX PAY', content: <AdminBixPay onMessage={setMessage}/> },
+      { title: 'Notifikasi', content: <div className="mt-6"><AdminNotify/></div> },
+    ]}/>; })()}
     {tab === 'Leadership & Team' && <AdminWorkspace label="Leadership & Team" panels={[
       { title: 'Team & VIP', content: <><AdminCreateAccount onMessage={setMessage}/><AdminChangeEmail onMessage={setMessage}/><AdminTeams onMessage={setMessage}/></> },
       { title: 'Leader bersponsor', content: <><AdminBonusQueue onMessage={setMessage}/><AdminLeaders onMessage={setMessage}/></> },
       { title: 'Clones', content: <AdminClones onMessage={setMessage}/> },
     ]}/>}
-    {tab === 'Users' && <><AdminFold title="Owner 2 / Reviewer" tone="violet"><AdminReviewers members={data?.members ?? []} onMessage={setMessage}/></AdminFold><AdminFold title="Omset member" tone="emerald"><AdminTurnover members={data?.members ?? []}/></AdminFold><AdminFold title="Audit deposit · real vs support · saklar omset" tone="cyan"><DepositAudit onMessage={setMessage}/></AdminFold><AdminFold title="Network leader" tone="gold"><NetworkLeaders onMessage={setMessage}/></AdminFold></>}
     {tab === 'Desain & Tampilan' && <AdminWorkspace label="Desain & Tampilan" panels={[
       { title: 'Tema & Wallet', content: <AdminAppearance initialReadiness={data?.settings.find(s => s.key === 'readiness')?.value as Readiness | undefined} initialTheme={(data?.settings.find(s => s.key === 'readiness')?.value as Readiness | undefined)?.presentationTheme} onMessage={setMessage} onSaved={refresh}/> },
       { title: 'Visibilitas & Updates', content: <AdminReadiness initial={data?.settings.find(s => s.key === 'readiness')?.value as Readiness | undefined} onMessage={setMessage} onSaved={refresh}/> },

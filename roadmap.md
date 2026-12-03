@@ -1,3 +1,7 @@
+## Admin 1 Wallet/Users tidy-up
+- [x] Split Wallet (review, addresses & recovery, P2P & revenue, BIX PAY, notifications) and Users (members, audit, reviewer) into sub-panels; remove duplicate swap/BIX PAY/transfer switches from Wallet, kept in Overview. Signed-in 384px/1280px check passed, build OK; no setting or transaction changed.
+- [ ] Admin 1 sync still open (not requested yet): BIXMALL member-order monitoring, CS triage ticket view, global real-bonus summary.
+
 ## HUB Titanium Obsidian Gold
 - [x] Merge BIXGAME/Fox Arena into daily services, strengthen category frames and add a champagne-purple outer frame with compact full-height Float layout; preserve finger tilt and access.
 - [x] Verify signed-in 384px/1280px layout, consolidated daily services and BIXCARE navigation; automatic build OK, access and finances unchanged.
