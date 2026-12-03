@@ -37,6 +37,10 @@ import '@/components/bixcall-lux.css';
 import { BoardroomStage, SecureVault, ContactProfiles } from '@/components/BixCallSuites';
 import { Button } from '@/components/ui/button';
 import { CsDeskGate } from '@/components/CsTriage';
+import { BixCallMark, IconSkinPicker } from '@/components/BixCallMark';
+import { MAX_PINS, arrangeThreads, canPin, flagOf, type ChatFilter, type ChatFlag, type ChatFlags } from '@/lib/bix-chat-flags';
+import { Pin, Heart } from 'lucide-react';
+import { toast } from 'sonner';
 
 export const Route = createFileRoute('/call')({
   head: () => ecosystemHead('/call', 'BIX CALL — Chat, Panggilan Suara & Video | BIXLINK', 'Kenali BIX CALL untuk chat, panggilan suara, video dan grup antaranggota BIXLINK. Akun diperlukan; akses mengikuti ketentuan layanan.'),
@@ -281,7 +285,7 @@ function CallInner() {
 
   return <main className="mx-auto w-full px-3 pt-0 pb-4">
     <div className="bc-head bc-head--wa">
-      <div className="bc-toprow"><b className="bc-brand">BIX<span>CALL</span><em>{TITLE[view]}</em></b><button type="button" className="bc-qr-btn bc-search-btn" aria-label="Cari member" aria-expanded={searchOpen} onClick={() => setSearchOpen(v => !v)}><Search size={18}/></button><ContactQr/><CommMenu tierLabel={tier ? TIER_LABEL[tier.tier] : ''}/></div>
+      <div className="bc-toprow"><BixCallMark size={30}/><b className="bc-brand">BIX<span>CALL</span><em>{TITLE[view]}</em></b><button type="button" className="bc-qr-btn bc-search-btn" aria-label="Cari member" aria-expanded={searchOpen} onClick={() => setSearchOpen(v => !v)}><Search size={18}/></button><ContactQr/><CommMenu tierLabel={tier ? TIER_LABEL[tier.tier] : ''}/></div>
       <div className={`bc-head__search${searchOpen ? '' : ' is-collapsed'}`}><FindMember bar me={me} tier={tier} onChat={open}/></div>
     </div>
 
@@ -295,7 +299,7 @@ function CallInner() {
     {view === 'updates' && <StoryBar me={me} myName="Saya" list/>}
     {view === 'call' && <CallTab me={me} tier={tier} onChat={open}/>}
     {view === 'community' && <CommunityTab render={(id, name) => <ActionButtons peerId={id} name={name} tier={tier} canCall onChat={open}/>}/>}
-    {view === 'setting' && <><SetGroup t="🎨 Tampilan & Tema"/><AppearanceCard/><ChatThemePicker/><SetGroup t="🔔 Suara & Dering"/><section className="comm-card"><RingSetting/></section><SetGroup t="📹 Kualitas Video Call"/><VideoQualitySetting/><SetGroup t="🛡️ Perangkat & Izin"/><NotifyCard/><PrivacyTab tier={tier}/><SetGroup t="Paket Anda"/><TierLadder tier={tier}/><h3 className="comm-h mt-5">Community</h3><CommunityTab render={(id, name) => <ActionButtons peerId={id} name={name} tier={tier} canCall onChat={open}/>}/></>}
+    {view === 'setting' && <><SetGroup t="🎨 Tampilan & Tema"/><AppearanceCard/><IconSkinPicker/><ChatThemePicker/><SetGroup t="🔔 Suara & Dering"/><section className="comm-card"><RingSetting/></section><SetGroup t="📹 Kualitas Video Call"/><VideoQualitySetting/><SetGroup t="🛡️ Perangkat & Izin"/><NotifyCard/><PrivacyTab tier={tier}/><SetGroup t="Paket Anda"/><TierLadder tier={tier}/><h3 className="comm-h mt-5">Community</h3><CommunityTab render={(id, name) => <ActionButtons peerId={id} name={name} tier={tier} canCall onChat={open}/>}/></>}
   </main>;
 }
 
@@ -344,7 +348,7 @@ function FindMember({ me, tier, onChat, bar }: { bar?: boolean; me: string; tier
   const copy = (c: string) => { void navigator.clipboard?.writeText(c); try { navigator.vibrate?.(10); } catch { /* optional */ } };
   return <section className={bar ? 'bc-wrap' : 'comm-card'}>
     {!bar && <h3 className="comm-h">Lacak member</h3>}
-    <div className={bar ? 'bc-bar' : 'comm-search'}>{bar ? <span className="bc-logo" aria-label="BIX CALL"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden><defs><linearGradient id="bcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFF1A8"/><stop offset=".5" stopColor="#FFD700"/><stop offset="1" stopColor="#B8860B"/></linearGradient></defs><circle cx="20" cy="20" r="18.5" fill="#07050c" stroke="url(#bcg)" strokeWidth="1.4"/><path d="M28 9.5a13 13 0 0 1 3.6 6.5M30.5 6.5a17 17 0 0 1 4.6 8.5" fill="none" stroke="#A855F7" strokeWidth="1.6" strokeLinecap="round"/><text x="19" y="25.5" textAnchor="middle" fontSize="14" fontWeight="900" fontFamily="system-ui,sans-serif" letterSpacing="-.5" fill="url(#bcg)">BC</text></svg><i/></span> : <Search size={15}/>}<input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && void find()} placeholder={bar ? "Cari BIX-ID, @username, no. WA…" : "BIX-ID, @username atau no. WA"}/>
+    <div className={bar ? 'bc-bar' : 'comm-search'}>{bar ? <span className="bc-logo" aria-label="BIX CALL"><BixCallMark size={40}/><i/></span> : <Search size={15}/>}<input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && void find()} placeholder={bar ? "Cari BIX-ID, @username, no. WA…" : "BIX-ID, @username atau no. WA"}/>
       {q && <button type="button" className="comm-clear" aria-label="Delete" onClick={() => { setQ(''); setFound(undefined); }}>✕</button>}
       <button onClick={() => void find()} disabled={busy} aria-label="Search">{busy ? '…' : bar ? <Search size={15}/> : 'Cari'}</button></div>
     {(!bar || q) && <div className="comm-chips"><span>BIX-ID</span><span>@Username</span><span>No. WA</span>
@@ -386,7 +390,19 @@ function ChatTab({ me, tier, onOpen }: { me: string; tier: Tier | null; onOpen: 
     void load(); const t = setInterval(() => void load(), 6000); return () => clearInterval(t);
   }, []);
   const [act, setAct] = useState<Thread | null>(null);
-  const [flt, setFlt] = useState<'all' | 'unread'>('all');
+  const [flt, setFlt] = useState<ChatFilter>('all');
+  const [flags, setFlags] = useState<ChatFlags>({});
+  useEffect(() => { if (!me) return; void supabase.from('bix_chat_flags').select('peer_id,pinned,favorite').then(({ data }) => setFlags(Object.fromEntries((data ?? []).map(r => [r.peer_id, { pinned: r.pinned, favorite: r.favorite }])))); }, [me]);
+  const setFlag = async (t: Thread, patch: Partial<ChatFlag>) => {
+    setAct(null);
+    const cur = flagOf(flags, t.peer); const next = { ...cur, ...patch };
+    if (patch.pinned && !canPin(flags, t.peer)) { toast.error(`Maksimal ${MAX_PINS} chat disematkan. Lepas satu sematan dulu.`); return; }
+    setFlags(f => ({ ...f, [t.peer]: next }));
+    const { error } = await supabase.from('bix_chat_flags').upsert({ user_id: me, peer_id: t.peer, ...next }, { onConflict: 'user_id,peer_id' });
+    if (error) { setFlags(f => ({ ...f, [t.peer]: cur })); toast.error(error.message); }
+  };
+  const shown = arrangeThreads(threads ?? [], flags, flt);
+  const unreadChats = (threads ?? []).filter(t => t.unread > 0).length;
   const holdT = useRef<number | undefined>(undefined);
   const clearThread = async (t: Thread) => {
     setAct(null);
@@ -403,17 +419,19 @@ function ChatTab({ me, tier, onOpen }: { me: string; tier: Tier | null; onOpen: 
       <button type="button" onClick={() => { const a = act; setAct(null); onOpen(a.peer, a.name); }}>💬 Buka chat</button>
       <button type="button" onClick={() => { const a = act; setAct(null); startBixCall(a.peer, a.name, 'voice'); }}>📞 Panggilan suara</button>
       <button type="button" onClick={() => { const a = act; setAct(null); startBixCall(a.peer, a.name, 'video'); }}>📹 Panggilan video</button>
+      <button type="button" onClick={() => void setFlag(act, { pinned: !flagOf(flags, act.peer).pinned })}>{flagOf(flags, act.peer).pinned ? '📌 Lepas sematan' : '📌 Sematkan di atas'}</button>
+      <button type="button" onClick={() => void setFlag(act, { favorite: !flagOf(flags, act.peer).favorite })}>{flagOf(flags, act.peer).favorite ? '💛 Hapus dari Favorit' : '💛 Tambah ke Favorit'}</button>
       <button type="button" onClick={() => { addContact({ id: act.peer, name: act.name, code: '' }); setAct(null); }}>👤 Simpan kontak</button>
       <button type="button" className="danger" onClick={() => void clearThread(act)}>🗑 Hapus seluruh percakapan</button>
       <button type="button" className="ghost" onClick={() => setAct(null)}>Batal</button>
     </div></div>, document.body)}
     {tier && !tier.chat && <p className="comm-lock"><Lock size={13}/>{tier.chat_enabled ? `BIX CHAT unlocks with staking from $${tier.min.chat}.` : 'BIX CHAT is currently closed by Admin.'}</p>}
-    <nav className="bc-wa-chips">{(['all', 'unread'] as const).map(k => <button key={k} type="button" className={flt === k ? 'is-on' : ''} onClick={() => setFlt(k)}>{k === 'all' ? 'Semua' : 'Belum dibaca'}</button>)}<Link to="/call" search={{ tab: 'group' }}>Grup</Link></nav>
+    <nav className="bc-wa-chips">{(['all', 'unread', 'fav'] as const).map(k => <button key={k} type="button" className={flt === k ? 'is-on' : ''} aria-pressed={flt === k} onClick={() => setFlt(k)}>{k === 'all' ? 'Semua' : k === 'unread' ? 'Belum dibaca' : 'Favorit'}{k === 'unread' && unreadChats > 0 && <i className="bc-chip-n">{unreadChats}</i>}</button>)}<Link to="/call" search={{ tab: 'group' }}>Grup</Link></nav>
     <section className="comm-card bc-wa-list">
-      {threads === null ? <p className="text-xs text-muted-foreground">Loading…</p> : threads.length === 0 ? <p className="text-xs text-muted-foreground">No chats yet. Search for members above to start chatting.</p> :
-        <ul className="comm-list">{threads.filter(t => flt === 'all' || t.unread > 0).map(t => <li key={t.peer} className="comm-thread bx-chat-history"><Button variant="ghost" type="button" className="bx-chat-history-open" onClick={() => onOpen(t.peer, t.name)} onPointerDown={() => { holdT.current = window.setTimeout(() => { try { navigator.vibrate?.(12); } catch { /* optional */ } setAct(t); }, 480); }} onPointerUp={() => window.clearTimeout(holdT.current)} onPointerLeave={() => window.clearTimeout(holdT.current)} onContextMenu={e => { e.preventDefault(); setAct(t); }}><BixAvatar app="bixcall" userId={t.peer} name={t.name} online={t.online}/>
-          <span className="min-w-0 flex-1 text-left"><b className="block truncate text-sm">@{t.name}</b><small className="block truncate text-muted-foreground">{t.mine ? 'You: ' : ''}{t.body}</small></span>
-          <span className="bx-chat-history-stamp"><small className="block text-[10px] text-muted-foreground">{new Date(t.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>{t.unread > 0 && <i className="comm-badge">{t.unread}</i>}</span></Button><Button variant="ghost" size="icon" type="button" className="comm-thread-more" aria-label={`Opsi @${t.name}`} onClick={() => setAct(t)}><MoreVertical size={16}/></Button></li>)}</ul>}
+      {threads === null ? <p className="text-xs text-muted-foreground">Loading…</p> : threads.length === 0 ? <p className="text-xs text-muted-foreground">No chats yet. Search for members above to start chatting.</p> : shown.length === 0 ? <p className="text-xs text-muted-foreground">{flt === 'fav' ? 'Belum ada chat favorit. Tekan ⋮ pada chat lalu pilih Tambah ke Favorit.' : 'Semua pesan sudah dibaca.'}</p> :
+        <ul className="comm-list">{shown.map(t => <li key={t.peer} className="comm-thread bx-chat-history"><Button variant="ghost" type="button" className="bx-chat-history-open" onClick={() => onOpen(t.peer, t.name)} onPointerDown={() => { holdT.current = window.setTimeout(() => { try { navigator.vibrate?.(12); } catch { /* optional */ } setAct(t); }, 480); }} onPointerUp={() => window.clearTimeout(holdT.current)} onPointerLeave={() => window.clearTimeout(holdT.current)} onContextMenu={e => { e.preventDefault(); setAct(t); }}><BixAvatar app="bixcall" userId={t.peer} name={t.name} online={t.online}/>
+          <span className="min-w-0 flex-1 text-left"><b className="block truncate text-sm">@{t.name}{flagOf(flags, t.peer).favorite && <Heart size={11} className="bc-fav" aria-label="Favorit"/>}</b><small className="block truncate text-muted-foreground">{t.mine ? 'You: ' : ''}{t.body}</small></span>
+          <span className="bx-chat-history-stamp">{flagOf(flags, t.peer).pinned && <Pin size={12} className="bc-pin" aria-label="Disematkan"/>}<small className="block text-[10px] text-muted-foreground">{new Date(t.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>{t.unread > 0 && <i className="comm-badge">{t.unread}</i>}</span></Button><Button variant="ghost" size="icon" type="button" className="comm-thread-more" aria-label={`Opsi @${t.name}`} onClick={() => setAct(t)}><MoreVertical size={16}/></Button></li>)}</ul>}
     </section>
   </>;
 }

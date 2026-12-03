@@ -267,6 +267,31 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_chat_flags: {
+        Row: {
+          favorite: boolean
+          peer_id: string
+          pinned: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          favorite?: boolean
+          peer_id: string
+          pinned?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          favorite?: boolean
+          peer_id?: string
+          pinned?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bix_chat_presence: {
         Row: {
           last_seen: string

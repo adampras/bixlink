@@ -9761,3 +9761,9 @@ html body .profit-page .profit-summary{padding-block:14px!important}
 .mall-ship span,.mall-ship small{color:var(--muted-foreground)}
 .mall-empty{display:grid;justify-items:center;gap:.5rem;padding:1.5rem 1rem;border-radius:18px;border:1px dashed var(--border);text-align:center;font-size:12px;color:var(--muted-foreground)}
 .mall-dialog{max-height:92dvh;overflow-y:auto}
+
+/* BIX CALL member-chosen bubble colour (own messages); "default" leaves the active theme untouched */
+.bc-theme-row.is-accent>button{padding:0;width:32px;height:32px;justify-content:center}
+.bc-theme-row.is-accent>button>i{width:22px;height:22px;background:linear-gradient(135deg,#4c1d95,#FFD700)}
+html body[data-bc-chat-accent]:not([data-bc-chat-accent=default]) .comm-msgs>p.is-me{background:linear-gradient(135deg,var(--bc-accent),color-mix(in oklab,var(--bc-accent) 62%,#000))!important;border-color:color-mix(in oklab,var(--bc-accent) 65%,#fff)!important;color:#fff!important;box-shadow:0 4px 14px color-mix(in oklab,var(--bc-accent) 30%,transparent)!important}
+html body[data-bc-chat-accent]:not([data-bc-chat-accent=default]) .comm-msgs>p.is-me small,html body[data-bc-chat-accent]:not([data-bc-chat-accent=default]) .comm-msgs>p.is-me .comm-tick:not(.is-read){color:rgb(255 255 255 / .8)!important}
