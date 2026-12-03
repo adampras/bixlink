@@ -1821,6 +1821,13 @@
       "when": 1796257727452,
       "tag": "0259_bix_chat_flags_pin_favorite",
       "breakpoints": true
+    },
+    {
+      "idx": 260,
+      "version": "7",
+      "when": 1796293630118,
+      "tag": "0260_restore_andriyan30m_and_silverfang_real_stake",
+      "breakpoints": true
     }
   ]
 }
