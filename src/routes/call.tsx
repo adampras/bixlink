@@ -41,6 +41,8 @@ import { BixCallMark, IconSkinPicker } from '@/components/BixCallMark';
 import { MAX_PINS, arrangeThreads, canPin, flagOf, type ChatFilter, type ChatFlag, type ChatFlags } from '@/lib/bix-chat-flags';
 import { Pin, Heart } from 'lucide-react';
 import { toast } from 'sonner';
+import { MessageCirclePlus, PhoneIncoming, PhoneOutgoing, PhoneMissed } from 'lucide-react';
+import { callLabel, callTone, photoCaption } from '@/lib/bix-chat-room';
 
 export const Route = createFileRoute('/call')({
   head: () => ecosystemHead('/call', 'BIX CALL — Chat, Panggilan Suara & Video | BIXLINK', 'Kenali BIX CALL untuk chat, panggilan suara, video dan grup antaranggota BIXLINK. Akun diperlukan; akses mengikuti ketentuan layanan.'),
@@ -176,19 +178,19 @@ function ChatMedia({ m, me, onAct }: { m: Msg; me: string; onAct: (m: Msg, a: 'p
   if (m.kind === 'request') {
     const st = m.meta?.status ?? 'open'; const mine = m.sender_id === me;
     return <span className={`comm-reqcard is-${st}`}><em>🧾 TAGIHAN BIX</em><b>{fmtBix(m.meta?.amount)} BIX</b>{m.meta?.note && <small>{m.meta.note}</small>}
-      {st === 'open' ? (mine ? <span className="comm-req-act"><i>Waiting for payment</i><button type="button" onClick={() => onAct(m, 'cancel')}>Batalkan</button></span>
-        : <span className="comm-req-act"><button type="button" className="is-pay" onClick={() => onAct(m, 'pay')}>Pay Now</button><button type="button" onClick={() => onAct(m, 'decline')}>Reject</button></span>)
-        : <i className="comm-req-st">{st === 'paid' ? '✓ Lunas via BIX PAY' : st === 'declined' ? 'Rejected' : 'Dibatalkan'}</i>}
+      {st === 'open' ? (mine ? <span className="comm-req-act"><i>Menunggu pembayaran</i><button type="button" onClick={() => onAct(m, 'cancel')}>Batalkan</button></span>
+        : <span className="comm-req-act"><button type="button" className="is-pay" onClick={() => onAct(m, 'pay')}>Bayar Sekarang</button><button type="button" onClick={() => onAct(m, 'decline')}>Tolak</button></span>)
+        : <i className="comm-req-st">{st === 'paid' ? '✓ Lunas via BIX PAY' : st === 'declined' ? 'Ditolak' : 'Dibatalkan'}</i>}
     </span>;
   }
   if (!url) return failed ? <button type="button" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>Muat ulang lampiran</button> : <span className="comm-media-wait">Memuat…</span>;
   if (m.kind === 'image' && m.body === STICKER_BODY) return <img src={url} alt="Stiker" className="comm-sticker" loading="lazy"/>;
-  if (m.kind === 'image') return <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt="Chat photo" className="comm-img" loading="lazy"/></a>;
+  if (m.kind === 'image') return <><a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt="Foto chat" className="comm-img" loading="lazy"/></a>{photoCaption(m.body, STICKER_BODY) && <span className="bc-cap">{photoCaption(m.body, STICKER_BODY)}</span>}</>;
   if (m.kind === 'file' && (m.meta?.mime ?? '').startsWith('video/')) return <video src={url} controls playsInline preload="metadata" className="comm-img"/>;
   if (m.kind === 'file') return <a className="comm-filecard" href={url} target="_blank" rel="noopener noreferrer"><i>{fileIcon(m.meta?.name)}</i><span><b>{m.meta?.name ?? 'Dokumen'}</b><small>{fmtSize(m.meta?.size)} · Unduh</small></span></a>;
   return <VoiceNote url={url} refresh={refresh} message={m} mine={m.sender_id === me}/>;
 }
-const PERMS = [['all', 'All members'], ['friends', 'Saling follow'], ['network', 'Network team'], ['none', 'Not accepting']] as const;
+const PERMS = [['all', 'Semua member'], ['friends', 'Saling follow'], ['network', 'Tim jaringan'], ['none', 'Tidak menerima']] as const;
 const TIER_LABEL: Record<string, string> = { free: 'FREE · Chat', voice: 'CALLER · Voice', video: 'PRO · Video HD', vip: '👑 VIP CALLER' };
 
 function CallPage() {
@@ -289,7 +291,7 @@ function CallInner() {
       <div className={`bc-head__search${searchOpen ? '' : ' is-collapsed'}`}><FindMember bar me={me} tier={tier} onChat={open}/></div>
     </div>
 
-    {view === 'chat' && <><RingPrompt/><DialFab me={me} tier={tier} onChat={open}/><ChatTab me={me} tier={tier} onOpen={open}/></>}
+    {view === 'chat' && <><RingPrompt/><NewChatFab me={me} tier={tier} onChat={open}/><ChatTab me={me} tier={tier} onOpen={open}/></>}
     {view === 'starred' && <StarredList onOpen={open}/>}
     {view === 'boardroom' && <BoardroomStage><BixGroupMeeting me={me} tier={tier}/></BoardroomStage>}
     {view === 'vault' && <SecureVault me={me}/>}
@@ -349,15 +351,15 @@ function FindMember({ me, tier, onChat, bar }: { bar?: boolean; me: string; tier
   return <section className={bar ? 'bc-wrap' : 'comm-card'}>
     {!bar && <h3 className="comm-h">Lacak member</h3>}
     <div className={bar ? 'bc-bar' : 'comm-search'}>{bar ? <span className="bc-logo" aria-label="BIX CALL"><BixCallMark size={40}/><i/></span> : <Search size={15}/>}<input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && void find()} placeholder={bar ? "Cari BIX-ID, @username, no. WA…" : "BIX-ID, @username atau no. WA"}/>
-      {q && <button type="button" className="comm-clear" aria-label="Delete" onClick={() => { setQ(''); setFound(undefined); }}>✕</button>}
-      <button onClick={() => void find()} disabled={busy} aria-label="Search">{busy ? '…' : bar ? <Search size={15}/> : 'Cari'}</button></div>
+      {q && <button type="button" className="comm-clear" aria-label="Hapus" onClick={() => { setQ(''); setFound(undefined); }}>✕</button>}
+      <button onClick={() => void find()} disabled={busy} aria-label="Cari">{busy ? '…' : bar ? <Search size={15}/> : 'Cari'}</button></div>
     {(!bar || q) && <div className="comm-chips"><span>BIX-ID</span><span>@Username</span><span>No. WA</span>
       {recent.map(r => <button key={r} onClick={() => void find(r)}>↺ {r}</button>)}</div>}
-    {found === null && <p className="mt-2 text-xs text-muted-foreground">Member not found. WA number can only be tracked if the owner enables the WhatsApp button.</p>}
+    {found === null && <p className="mt-2 text-xs text-muted-foreground">Member tidak ditemukan. Nomor WA hanya bisa dicari jika pemiliknya mengaktifkan tombol WhatsApp.</p>}
     {found && <div className="comm-peer"><BixAvatar app="bixcall" userId={found.user_id} name={found.name}/>
       <span className="min-w-0 flex-1"><b className="block truncate">@{found.name}</b>{found.status_text && <em className="comm-statusline">{found.status_text}</em>}
-        <span className="comm-meta">{found.code && <button onClick={() => copy(found.code!)}>{found.code} ⧉</button>}{found.whatsapp && <i>WA connected</i>}{found.via && <small>via {VIA[found.via]}</small>}</span></span>
-      {found.user_id === me ? <small>Your account</small> : <ActionButtons peerId={found.user_id} name={found.name} tier={tier} canCall={found.can_call} onChat={onChat}/>}</div>}
+        <span className="comm-meta">{found.code && <button onClick={() => copy(found.code!)}>{found.code} ⧉</button>}{found.whatsapp && <i>WA terhubung</i>}{found.via && <small>via {VIA[found.via]}</small>}</span></span>
+      {found.user_id === me ? <small>Akun Anda</small> : <ActionButtons peerId={found.user_id} name={found.name} tier={tier} canCall={found.can_call} onChat={onChat}/>}</div>}
     {found && found.user_id !== me && <SaveContactBtn id={found.user_id} name={found.name} code={found.code}/>}
   </section>;
 }
@@ -365,19 +367,19 @@ function FindMember({ me, tier, onChat, bar }: { bar?: boolean; me: string; tier
 function ActionButtons({ peerId, name, tier, canCall, onChat, compact }: { compact?: boolean; peerId: string; name: string; tier: Tier | null; canCall: boolean; onChat: (id: string, name: string) => void }) {
   const [hint, setHint] = useState('');
   const call = (k: 'voice' | 'video') => {
-    if (!tier?.[k]) { setHint(`Requires an active stake of $${tier?.min[k] ?? '-'} for ${k === 'voice' ? 'voice calls' : 'video calls'}`); setTimeout(() => setHint(''), 3500); return; }
-    if (!canCall) { setHint('This member does not accept calls from you'); setTimeout(() => setHint(''), 3500); return; }
+    if (!tier?.[k]) { setHint(`Perlu staking aktif $${tier?.min[k] ?? '-'} untuk ${k === 'voice' ? 'panggilan suara' : 'panggilan video'}`); setTimeout(() => setHint(''), 3500); return; }
+    if (!canCall) { setHint('Member ini tidak menerima panggilan dari Anda'); setTimeout(() => setHint(''), 3500); return; }
     startBixCall(peerId, name, k);
   };
   if (compact) return <span className="bc-room-calls">
-    <button type="button" aria-label="Video call" className={tier?.video ? '' : 'is-locked'} onClick={() => call('video')}>{tier?.video ? <Video size={20}/> : <Lock size={16}/>}</button>
-    <button type="button" aria-label="Voice call" className={tier?.voice ? '' : 'is-locked'} onClick={() => call('voice')}>{tier?.voice ? <Phone size={19}/> : <Lock size={16}/>}</button>
+    <button type="button" aria-label="Panggilan video" className={tier?.video ? '' : 'is-locked'} onClick={() => call('video')}>{tier?.video ? <Video size={20}/> : <Lock size={16}/>}</button>
+    <button type="button" aria-label="Panggilan suara" className={tier?.voice ? '' : 'is-locked'} onClick={() => call('voice')}>{tier?.voice ? <Phone size={19}/> : <Lock size={16}/>}</button>
     {hint && <em className="comm-hint">{hint} · <Link to="/stake">Staking</Link></em>}
   </span>;
   return <span className="comm-actions">
     <button aria-label="Chat" onClick={() => onChat(peerId, name)}><MessageCircle size={15}/></button>
-    <button aria-label="Voice call" className={tier?.voice ? '' : 'is-locked'} onClick={() => call('voice')}>{tier?.voice ? <Phone size={15}/> : <Lock size={13}/>}</button>
-    <button aria-label="Video call" className={tier?.video ? '' : 'is-locked'} onClick={() => call('video')}>{tier?.video ? <Video size={15}/> : <Lock size={13}/>}</button>
+    <button aria-label="Panggilan suara" className={tier?.voice ? '' : 'is-locked'} onClick={() => call('voice')}>{tier?.voice ? <Phone size={15}/> : <Lock size={13}/>}</button>
+    <button aria-label="Panggilan video" className={tier?.video ? '' : 'is-locked'} onClick={() => call('video')}>{tier?.video ? <Video size={15}/> : <Lock size={13}/>}</button>
     <Link to="/pay" aria-label={`Kirim BIX ke @${name}`} title="Kirim BIX PAY" className="comm-pay-btn"><Coins size={15}/></Link>
     {hint && <em className="comm-hint">{hint} · <Link to="/stake">Staking</Link></em>}
   </span>;
@@ -425,12 +427,12 @@ function ChatTab({ me, tier, onOpen }: { me: string; tier: Tier | null; onOpen: 
       <button type="button" className="danger" onClick={() => void clearThread(act)}>🗑 Hapus seluruh percakapan</button>
       <button type="button" className="ghost" onClick={() => setAct(null)}>Batal</button>
     </div></div>, document.body)}
-    {tier && !tier.chat && <p className="comm-lock"><Lock size={13}/>{tier.chat_enabled ? `BIX CHAT unlocks with staking from $${tier.min.chat}.` : 'BIX CHAT is currently closed by Admin.'}</p>}
+    {tier && !tier.chat && <p className="comm-lock"><Lock size={13}/>{tier.chat_enabled ? `BIX CHAT terbuka dengan staking mulai $${tier.min.chat}.` : 'BIX CHAT sedang ditutup oleh Admin.'}</p>}
     <nav className="bc-wa-chips">{(['all', 'unread', 'fav'] as const).map(k => <button key={k} type="button" className={flt === k ? 'is-on' : ''} aria-pressed={flt === k} onClick={() => setFlt(k)}>{k === 'all' ? 'Semua' : k === 'unread' ? 'Belum dibaca' : 'Favorit'}{k === 'unread' && unreadChats > 0 && <i className="bc-chip-n">{unreadChats}</i>}</button>)}<Link to="/call" search={{ tab: 'group' }}>Grup</Link></nav>
     <section className="comm-card bc-wa-list">
-      {threads === null ? <p className="text-xs text-muted-foreground">Loading…</p> : threads.length === 0 ? <p className="text-xs text-muted-foreground">No chats yet. Search for members above to start chatting.</p> : shown.length === 0 ? <p className="text-xs text-muted-foreground">{flt === 'fav' ? 'Belum ada chat favorit. Tekan ⋮ pada chat lalu pilih Tambah ke Favorit.' : 'Semua pesan sudah dibaca.'}</p> :
+      {threads === null ? <p className="text-xs text-muted-foreground">Memuat…</p> : threads.length === 0 ? <p className="text-xs text-muted-foreground">Belum ada obrolan. Ketuk tombol emas di kanan bawah untuk mulai chat baru.</p> : shown.length === 0 ? <p className="text-xs text-muted-foreground">{flt === 'fav' ? 'Belum ada chat favorit. Tekan ⋮ pada chat lalu pilih Tambah ke Favorit.' : 'Semua pesan sudah dibaca.'}</p> :
         <ul className="comm-list">{shown.map(t => <li key={t.peer} className="comm-thread bx-chat-history"><Button variant="ghost" type="button" className="bx-chat-history-open" onClick={() => onOpen(t.peer, t.name)} onPointerDown={() => { holdT.current = window.setTimeout(() => { try { navigator.vibrate?.(12); } catch { /* optional */ } setAct(t); }, 480); }} onPointerUp={() => window.clearTimeout(holdT.current)} onPointerLeave={() => window.clearTimeout(holdT.current)} onContextMenu={e => { e.preventDefault(); setAct(t); }}><BixAvatar app="bixcall" userId={t.peer} name={t.name} online={t.online}/>
-          <span className="min-w-0 flex-1 text-left"><b className="block truncate text-sm">@{t.name}{flagOf(flags, t.peer).favorite && <Heart size={11} className="bc-fav" aria-label="Favorit"/>}</b><small className="block truncate text-muted-foreground">{t.mine ? 'You: ' : ''}{t.body}</small></span>
+          <span className="min-w-0 flex-1 text-left"><b className="block truncate text-sm">@{t.name}{flagOf(flags, t.peer).favorite && <Heart size={11} className="bc-fav" aria-label="Favorit"/>}</b><small className="block truncate text-muted-foreground">{t.mine ? 'Anda: ' : ''}{t.body}</small></span>
           <span className="bx-chat-history-stamp">{flagOf(flags, t.peer).pinned && <Pin size={12} className="bc-pin" aria-label="Disematkan"/>}<small className="block text-[10px] text-muted-foreground">{new Date(t.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>{t.unread > 0 && <i className="comm-badge">{t.unread}</i>}</span></Button><Button variant="ghost" size="icon" type="button" className="comm-thread-more" aria-label={`Opsi @${t.name}`} onClick={() => setAct(t)}><MoreVertical size={16}/></Button></li>)}</ul>}
     </section>
   </>;
@@ -447,11 +449,12 @@ function CallTab({ me, tier, onChat }: { me: string; tier: Tier | null; onChat: 
   const [pad, setPad] = useState(false);
   return <>
     {pad && <Dialpad me={me} tier={tier} onChat={onChat}/>}
-    <button type="button" className={`comm-fab${pad ? ' is-open' : ''}`} aria-label={pad ? 'Close dial pad' : 'Open dial pad'} onClick={() => setPad(v => !v)}>{pad ? <X size={22}/> : <Grid3x3 size={22}/>}</button>
-    <section className="comm-card"><h3 className="comm-h">Call history</h3>
-      {hist.length === 0 ? <p className="text-xs text-muted-foreground">No calls yet.</p> : <ul className="comm-list">{hist.map(h => <li key={h.id} className="comm-row">
-        <span className={`comm-dir ${h.status === 'missed' || h.status === 'declined' ? 'is-miss' : h.caller_id === me ? 'is-out' : 'is-in'}`}>{h.caller_id === me ? '↗' : '↙'}</span>
-        <span className="min-w-0 flex-1"><b className="block truncate text-sm">@{h.peer}</b><small className="text-muted-foreground"><em className={`comm-hbadge ${h.status === 'missed' || h.status === 'declined' ? 'is-miss' : h.caller_id === me ? 'is-out' : 'is-in'}`}>{h.status === 'missed' ? 'Tak terjawab' : h.status === 'declined' ? 'Rejected' : h.caller_id === me ? 'Leave' : 'Join'}</em> {h.kind === 'video' ? 'Video' : 'Voice'} · {new Date(h.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</small></span>
+    <button type="button" className={`comm-fab${pad ? ' is-open' : ''}`} aria-label={pad ? 'Tutup papan tombol angka' : 'Buka papan tombol angka'} onClick={() => setPad(v => !v)}>{pad ? <X size={22}/> : <Grid3x3 size={22}/>}</button>
+    <section className="comm-card"><h3 className="comm-h">Riwayat Panggilan</h3>
+      {hist.length === 0 ? <p className="text-xs text-muted-foreground">Belum ada riwayat panggilan.</p> : <ul className="comm-list">{hist.map(h => <li key={h.id} className="comm-row">
+        {(() => { const out = h.caller_id === me; const tone = callTone(h.status, out); return <>
+        <span className={`comm-dir is-${tone}`} aria-hidden="true">{tone === 'miss' ? <PhoneMissed size={17}/> : out ? <PhoneOutgoing size={17}/> : <PhoneIncoming size={17}/>}</span>
+        <span className="min-w-0 flex-1"><b className="block truncate text-sm">@{h.peer}</b><small className="text-muted-foreground"><em className={`comm-hbadge is-${tone}`}>{callLabel(h.status, out)}</em> {h.kind === 'video' ? 'Video' : 'Suara'} · {new Date(h.created_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}</small></span></>; })()}
         <button type="button" className="bc-redial" aria-label={`Panggil ulang @${h.peer}`} onClick={() => startBixCall(h.peerId, h.peer, h.kind === 'video' ? 'video' : 'voice')}>{h.kind === 'video' ? <Video size={16}/> : <Phone size={16}/>}</button>
         <ActionButtons peerId={h.peerId} name={h.peer} tier={tier} canCall={h.canCall} onChat={onChat}/><SaveContactBtn id={h.peerId} name={h.peer}/></li>)}</ul>}
     </section>
@@ -471,23 +474,35 @@ function Dialpad({ me, tier, onChat }: { me: string; tier: Tier | null; onChat: 
     setFound((data as Found | null) ?? null);
   };
   return <section className="comm-card comm-dial">
-    <h3 className="comm-h">Dial pad</h3>
-    <div className="comm-dial-num"><input value={num} onChange={e => { setNum(e.target.value.slice(0, 20)); setFound(undefined); }} inputMode="tel" placeholder="BIX-ID or WA number"/>
-      {num && <button type="button" aria-label="Delete digit" onClick={() => { setNum(n => n.slice(0, -1)); setFound(undefined); }}>⌫</button>}</div>
+    <h3 className="comm-h">Papan Tombol Angka</h3>
+    <div className="comm-dial-num"><input value={num} onChange={e => { setNum(e.target.value.slice(0, 20)); setFound(undefined); }} inputMode="tel" placeholder="BIX-ID atau nomor WA"/>
+      {num && <button type="button" aria-label="Hapus angka" onClick={() => { setNum(n => n.slice(0, -1)); setFound(undefined); }}>⌫</button>}</div>
     <div className="comm-dial-pad">{PAD.map(k => <button key={k} type="button" onClick={() => press(k)}><b>{k}</b><small>{SUB[k] ?? ''}</small></button>)}</div>
-    <button type="button" className="comm-dial-go" onClick={() => void find()} disabled={busy || num.trim().length < 3}><Phone size={18}/>{busy ? 'Mencari…' : 'Search & call'}</button>
-    {found === null && <p className="mt-2 text-center text-xs text-muted-foreground">Member not found.</p>}
+    <button type="button" className="comm-dial-go" onClick={() => void find()} disabled={busy || num.trim().length < 3}><Phone size={18}/>{busy ? 'Mencari…' : 'Cari & Panggil'}</button>
+    {found === null && <p className="mt-2 text-center text-xs text-muted-foreground">Member tidak ditemukan.</p>}
     {found && <div className="comm-peer"><BixAvatar app="bixcall" userId={found.user_id} name={found.name}/><b className="min-w-0 flex-1 truncate">@{found.name}</b>
-      {found.user_id === me ? <small>Your account</small> : <ActionButtons peerId={found.user_id} name={found.name} tier={tier} canCall={found.can_call} onChat={onChat}/>}</div>}
+      {found.user_id === me ? <small>Akun Anda</small> : <ActionButtons peerId={found.user_id} name={found.name} tier={tier} canCall={found.can_call} onChat={onChat}/>}</div>}
     {found && found.user_id !== me && <SaveContactBtn id={found.user_id} name={found.name} code={found.code}/>}
     <SaveNumber/>
   </section>;
 }
 
-function DialFab({ me, tier, onChat }: { me: string; tier: Tier | null; onChat: (id: string, name: string) => void }) {
-  const [pad, setPad] = useState(false);
-  return <>{pad && <Dialpad me={me} tier={tier} onChat={onChat}/>}
-    <button type="button" className={`comm-fab${pad ? ' is-open' : ''}`} aria-label={pad ? 'Tutup keypad' : 'Buka keypad angka'} onClick={() => setPad(v => !v)}>{pad ? <X size={22}/> : <Grid3x3 size={22}/>}</button></>;
+/** Gold "new chat" button on the Chat tab: saved contacts, member search and the number pad in one sheet. */
+function NewChatFab({ me, tier, onChat }: { me: string; tier: Tier | null; onChat: (id: string, name: string) => void }) {
+  const [open, setOpen] = useState(false); const [pad, setPad] = useState(false);
+  const [ready, setReady] = useState(false); useEffect(() => { setReady(true); }, []);
+  const pick = (id: string, name: string) => { setOpen(false); setPad(false); onChat(id, name); };
+  return <>
+    {/* Rendered on the body so the button stays at the bottom-right corner above the dock, whatever the list length. */}
+    {ready && createPortal(<button type="button" className="comm-fab bc-newchat-fab" aria-label="Mulai chat baru" aria-haspopup="dialog" onClick={() => setOpen(true)}><MessageCirclePlus size={24}/></button>, document.body)}
+    {open && createPortal(<div className="bixcall-page bc-newchat-bg" onClick={() => setOpen(false)}><div className="bc-newchat" role="dialog" aria-modal="true" aria-label="Mulai chat baru" onClick={e => e.stopPropagation()}>
+      <header><b>Mulai chat baru</b><button type="button" aria-label="Tutup" onClick={() => setOpen(false)}><X size={18}/></button></header>
+      <FindMember me={me} tier={tier} onChat={pick}/>
+      <SavedContacts onChat={pick}/>
+      <button type="button" className="bc-newchat-pad" aria-expanded={pad} onClick={() => setPad(v => !v)}><Grid3x3 size={16}/>{pad ? 'Tutup papan tombol angka' : 'Papan tombol angka'}</button>
+      {pad && <Dialpad me={me} tier={tier} onChat={pick}/>}
+    </div></div>, document.body)}
+  </>;
 }
 
 function SaveNumber() {
@@ -612,7 +627,7 @@ function Ticks({ two }: { two: boolean }) {
   return <svg viewBox="0 0 18 11" width="17" height="11" aria-hidden style={{ display: 'inline-block', marginLeft: 4, verticalAlign: '-1px' }} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M1 6l3 3 6-7"/>{two && <path d="M7.5 8.6L8.5 9l6-7"/>}</svg>;
 }
-const QUICK = ['Halo! 👋', 'Can you talk now?', 'Sebentar ya', 'Siap 👍', 'Cek BIX PAY 🪙', 'Thank you 🙏'];
+const QUICK = ['Halo! 👋', 'Bisa bicara sekarang?', 'Sebentar ya', 'Siap 👍', 'Cek BIX PAY 🪙', 'Terima kasih 🙏'];
 function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; name: string }; tier: Tier | null; onBack: () => void }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [calls, setCalls] = useState<Row[]>([]);
@@ -745,7 +760,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
   const [amt, setAmt] = useState('');
   const [note, setNote] = useState('');
   const pay = async () => {
-    const a = Number(amt); if (!(a > 0)) return fail('Enter BIX amount');
+    const a = Number(amt); if (!(a > 0)) return fail('Masukkan jumlah BIX');
     setBusy(true);
     const { data, error } = await supabase.rpc('bix_chat_pay' as never, { p_to: peer.id, p_amount: a, p_note: note } as never);
     setBusy(false);
@@ -766,16 +781,16 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     if (error) return fail(error.message);
     const p = (data as { path?: string | null } | null)?.path;
     if (p) void supabase.storage.from('bix-chat').remove([p]);
-    setMsgs(list => everyone ? list.map(x => x.id === m.id ? { ...x, deleted_at: new Date().toISOString(), body: 'Message deleted', kind: 'text', media_path: null } : x) : list.filter(x => x.id !== m.id));
+    setMsgs(list => everyone ? list.map(x => x.id === m.id ? { ...x, deleted_at: new Date().toISOString(), body: 'Pesan dihapus', kind: 'text', media_path: null } : x) : list.filter(x => x.id !== m.id));
   };
   const forward = async (m: Msg, to: { id: string; name: string }) => {
     setFwd(null);
     if (m.kind === 'image' || m.kind === 'voice') {
-      if (!m.media_path) return fail('Attachment unavailable');
+      if (!m.media_path) return fail('Lampiran tidak tersedia');
       setBusy(true);
       const dl = await supabase.storage.from('bix-chat').download(m.media_path);
       setBusy(false);
-      if (dl.error || !dl.data) return fail('Failed to load attachment');
+      if (dl.error || !dl.data) return fail('Gagal memuat lampiran');
       const ext = (m.media_path.split('.').pop() || 'bin').slice(0, 5);
       if (await upload(dl.data, m.kind, ext, to.id, true)) toastOk(`Diteruskan ke @${to.name}`);
       return;
@@ -799,18 +814,27 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     added(data);
   };
   const camRef = useRef<HTMLInputElement>(null);
-  const sendPicked = async (f: File) => {
-    if (f.type.startsWith('video/')) {
-      if (f.size > 10 * 1024 * 1024) return fail('Video maksimal 10 MB');
-      return sendFile(f);
-    }
+  // Picking a photo or video only opens the review screen; nothing is sent until the member confirms.
+  const [draft, setDraft] = useState<{ file: File; url: string; video: boolean } | null>(null);
+  const [cap, setCap] = useState('');
+  const closeDraft = () => { setDraft(d => { if (d) URL.revokeObjectURL(d.url); return null; }); setCap(''); };
+  const pickMedia = (f: File) => {
+    const video = f.type.startsWith('video/');
+    if (!video && !f.type.startsWith('image/')) return fail('Pilih file foto atau video.');
+    if (video && f.size > 10 * 1024 * 1024) return fail('Video maksimal 10 MB');
+    setCap(''); setDraft({ file: f, url: URL.createObjectURL(f), video });
+  };
+  const sendDraft = async () => {
+    const d = draft; if (!d || busy) return;
+    const note = cap.trim().slice(0, 1000);
+    if (d.video) { await sendFile(d.file); closeDraft(); return; }
     setBusy(true);
-    const b = await compressImage(f);
+    const b = await compressImage(d.file);
     setBusy(false);
-    await upload(b, 'image', b === f ? (f.name.split('.').pop() || 'jpg').toLowerCase().slice(0, 5) : 'jpg');
+    if (await upload(b, 'image', b === d.file ? (d.file.name.split('.').pop() || 'jpg').toLowerCase().slice(0, 5) : 'jpg', peer.id, false, note)) closeDraft();
   };
   const request = async () => {
-    const a = Number(amt); if (!(a > 0)) return fail('Enter BIX amount');
+    const a = Number(amt); if (!(a > 0)) return fail('Masukkan jumlah BIX');
     setBusy(true);
     const { data, error } = await supabase.rpc('bix_chat_request' as never, { p_to: peer.id, p_amount: a, p_note: note } as never);
     setBusy(false);
@@ -818,7 +842,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     setPayOpen(false); setAmt(''); setNote(''); added(data);
   };
   const reqAct = async (m: Msg, a: 'pay' | 'decline' | 'cancel') => {
-    if (a === 'pay' && !window.confirm(`Pay ${fmtBix(m.meta?.amount)} BIX to @${name} via BIX PAY?`)) return;
+    if (a === 'pay' && !window.confirm(`Kirim ${fmtBix(m.meta?.amount)} BIX ke @${name} via BIX PAY?`)) return;
     setBusy(true);
     const { data, error } = await supabase.rpc('bix_chat_request_act' as never, { p_id: m.id, p_action: a } as never);
     setBusy(false);
@@ -842,18 +866,19 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
   };
   const [ok, setOk] = useState('');
   const [quick, setQuick] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null); const skipTap = useRef(false);
   const toastOk = (t: string) => { setOk(t); setTimeout(() => setOk(''), 2500); };
 
   // long-press to open the message menu
   const press = useRef<number | undefined>(undefined);
-  const holdStart = (m: Msg) => { if (m.deleted_at) return; press.current = window.setTimeout(() => { try { navigator.vibrate?.(12); } catch { /* optional */ } setMenu(m); }, 420); };
+  const holdStart = (m: Msg) => { if (m.deleted_at) return; press.current = window.setTimeout(() => { try { navigator.vibrate?.(12); } catch { /* optional */ } skipTap.current = true; setPicked(null); setMenu(m); }, 420); };
   const holdEnd = () => { window.clearTimeout(press.current); };
   // Swipe right on a bubble to reply (WhatsApp gesture); vertical scrolling is left alone.
   const swipe = useRef<{ x: number; y: number; m: Msg; el: HTMLElement; dx: number } | null>(null);
   const swipeStart = (e: React.PointerEvent<HTMLElement>, m: Msg) => { if (m.deleted_at || locked || e.pointerType === 'mouse') return; swipe.current = { x: e.clientX, y: e.clientY, m, el: e.currentTarget, dx: 0 }; };
   const swipeMove = (e: React.PointerEvent<HTMLElement>) => { const s0 = swipe.current; if (!s0) return; const dx = e.clientX - s0.x; const dy = Math.abs(e.clientY - s0.y);
     if (dy > 24 && dx < 24) { s0.el.style.transform = ''; swipe.current = null; return; }
-    if (dx > 8) { holdEnd(); s0.dx = Math.min(dx, 90); s0.el.style.transform = `translateX(${s0.dx}px)`; s0.el.classList.toggle('is-swipe-ready', s0.dx > 60); } };
+    if (dx > 8) { holdEnd(); skipTap.current = true; s0.dx = Math.min(dx, 90); s0.el.style.transform = `translateX(${s0.dx}px)`; s0.el.classList.toggle('is-swipe-ready', s0.dx > 60); } };
   const swipeEnd = (_e: React.PointerEvent<HTMLElement>, cancel = false) => { const s0 = swipe.current; swipe.current = null; if (!s0) return; s0.el.style.transform = ''; s0.el.classList.remove('is-swipe-ready');
     if (!cancel && s0.dx > 60) { try { navigator.vibrate?.(10); } catch { /* optional */ } setReplyTo(s0.m); } };
   const findMsg = (id?: string | null) => msgs.find(x => x.id === id);
@@ -862,7 +887,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
 
   return <main ref={roomRef} className="comm-room is-full mx-auto max-w-xl">
     <header className="comm-room-head">
-      <button onClick={async () => { await supabase.rpc('bix_chat_read' as never, { p_peer: peer.id } as never); onBack(); }} aria-label="Back"><ArrowLeft size={18}/></button>
+      <button onClick={async () => { await supabase.rpc('bix_chat_read' as never, { p_peer: peer.id } as never); onBack(); }} aria-label="Kembali"><ArrowLeft size={18}/></button>
       <button type="button" className="comm-head-id" aria-label={`Profil @${name}`} onClick={() => setQuick(true)}><BixAvatar app="bixcall" userId={peer.id} name={name} online={state.online}/></button>
       <span className="min-w-0 flex-1 cursor-pointer" role="button" tabIndex={0} onClick={() => setQuick(true)} onKeyDown={e => { if (e.key === 'Enter') setQuick(true); }}><b className="block truncate text-sm">@{name}</b><small className={`comm-status${state.typing ? ' is-typing' : state.online ? ' is-online' : ' is-off'}`}><i/>{seenText(state)}</small>{peerCard?.status_text && <em className="comm-statusline">{peerCard.status_text}</em>}</span>
       <ActionButtons compact peerId={peer.id} name={name} tier={tier} canCall={canCall} onChat={() => {}}/>
@@ -888,7 +913,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     </div></div>, document.body)}
     {starOpen && <div className="comm-sheet-bg" onClick={() => setStarOpen(false)}><div className="comm-sheet" onClick={e => e.stopPropagation()}><StarredList peer={peer.id} onOpen={() => setStarOpen(false)}/><button type="button" className="ghost" onClick={() => setStarOpen(false)}>Tutup</button></div></div>}
     {pinned && <button type="button" className="comm-pinbar" onClick={() => jump(pinned.id)}><b>📌 Disematkan</b><span>{pinned.body}</span></button>}
-    <div className="comm-msgs">
+    <div className="comm-msgs" onClick={() => setPicked(null)}>
       {msgs.length === 0 && <p className="text-center text-xs text-muted-foreground">Mulai percakapan dengan @{name}</p>}
       {[...msgs.map(m => ({ at: m.created_at, m, c: null as Row | null })), ...calls.map(c => ({ at: c.created_at, m: null as Msg | null, c }))].sort((a, b) => a.at.localeCompare(b.at)).map(({ at, m, c }, i, all) => {
         const day = dayLabel(at); const sep = i === 0 || dayLabel(all[i - 1]!.at) !== day ? <div key={`day-${at}`} className="comm-daysep"><span>{day}</span></div> : null;
@@ -901,13 +926,19 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
         if (!m) return null;
         const mine = m.sender_id === me;
         const q = m.reply_to ? findMsg(m.reply_to) : undefined;
-        return <p key={m.id} id={`msg-${m.id}`} onDoubleClick={() => { if (!m.deleted_at && !locked) void react(m, '❤️'); }} className={`${mine ? 'is-me' : ''}${m.kind && m.kind !== 'text' ? ' is-media' : ''}${m.kind === 'voice' && !m.deleted_at ? ' is-voice' : ''}${m.kind === 'image' && m.body === STICKER_BODY && !m.deleted_at ? ' is-sticker' : ''}${m.deleted_at ? ' is-deleted' : ''}`}
-          onPointerDown={e => { if ((e.target as HTMLElement).closest('.comm-voice, .comm-vopt, button, a, audio, video')) return; holdStart(m); swipeStart(e, m); }} onPointerMove={swipeMove} onPointerUp={e => { holdEnd(); swipeEnd(e); }} onPointerLeave={holdEnd} onPointerCancel={e => { holdEnd(); swipeEnd(e, true); }} onContextMenu={e => { e.preventDefault(); if ((e.target as HTMLElement).closest('.comm-voice, .comm-vopt, button')) return; if (!m.deleted_at) setMenu(m); }}>
+        return <p key={m.id} id={`msg-${m.id}`} onDoubleClick={() => { if (!m.deleted_at && !locked) void react(m, '❤️'); }} className={`${mine ? 'is-me' : ''}${m.kind && m.kind !== 'text' ? ' is-media' : ''}${m.kind === 'voice' && !m.deleted_at ? ' is-voice' : ''}${m.kind === 'image' && m.body === STICKER_BODY && !m.deleted_at ? ' is-sticker' : ''}${m.deleted_at ? ' is-deleted' : ''}${picked === m.id ? ' is-picked' : ''}`}
+          onClick={e => { if ((e.target as HTMLElement).closest('.comm-voice, .comm-vopt, .bc-quick, button, a, audio, video')) return; e.stopPropagation(); if (skipTap.current) { skipTap.current = false; return; } if (m.deleted_at) return; setPicked(v => v === m.id ? null : m.id); }}
+          onPointerDown={e => { skipTap.current = false; if ((e.target as HTMLElement).closest('.comm-voice, .comm-vopt, button, a, audio, video')) return; holdStart(m); swipeStart(e, m); }} onPointerMove={swipeMove} onPointerUp={e => { holdEnd(); swipeEnd(e); }} onPointerLeave={holdEnd} onPointerCancel={e => { holdEnd(); swipeEnd(e, true); }} onContextMenu={e => { e.preventDefault(); if ((e.target as HTMLElement).closest('.comm-voice, .comm-vopt, button')) return; if (!m.deleted_at) setMenu(m); }}>
           {m.forwarded && !m.deleted_at && <em className="comm-fwd">↪ Diteruskan</em>}
           {m.reply_to && !m.deleted_at && <span className="comm-quote"><b>{q ? (q.sender_id === me ? 'Anda' : `@${name}`) : 'Balasan'}</b>{q?.deleted_at ? 'Pesan dihapus' : q?.body ?? m.reply_body ?? 'Pesan sebelumnya'}</span>}
           {m.deleted_at ? <span>🚫 {mine ? 'Anda menghapus pesan ini' : 'Pesan ini telah dihapus'}</span> : m.kind && m.kind !== 'text' ? <ChatMedia m={m} me={me} onAct={(x, a) => void reqAct(x, a)}/> : m.body}
           <small className="comm-message-time">{m.pinned_at && '📌 '}{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{mine && !m.deleted_at && <span className={`comm-tick ${m.read_at ? 'is-read' : m.delivered_at ? 'is-delivered' : 'is-sent'}`} aria-label={m.read_at ? 'Dibaca (centang 2 hijau)' : m.delivered_at ? 'Diterima perangkat' : 'Terkirim, penerima offline'}><Ticks two={!!(m.read_at || m.delivered_at)}/></span>}</small>
           {!m.deleted_at && Object.keys(m.reactions ?? {}).length > 0 && <span className="comm-reacts">{Object.entries(Object.values(m.reactions ?? {}).reduce<Record<string, number>>((a, e) => { a[e] = (a[e] ?? 0) + 1; return a; }, {})).map(([e, n]) => <button type="button" key={e} className={m.reactions?.[me] === e ? 'is-mine' : ''} onClick={ev => { ev.stopPropagation(); void react(m, e); }}>{e}{n > 1 && <i>{n}</i>}</button>)}</span>}
+          {picked === m.id && !m.deleted_at && <span className="bc-quick" role="group" aria-label="Reaksi cepat" ref={el => { el?.scrollIntoView({ block: 'nearest' }); }} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
+            {REACTS.map(e => <button key={e} type="button" aria-pressed={m.reactions?.[me] === e} aria-label={`Reaksi cepat ${e}`} disabled={locked} onClick={() => { setPicked(null); void react(m, e); }}>{e}</button>)}
+            <button type="button" className="is-tool" aria-label="Balas pesan ini" disabled={locked} onClick={() => { setPicked(null); setReplyTo(m); }}>↩</button>
+            <button type="button" className="is-tool" aria-label="Opsi pesan lainnya" onClick={() => { setPicked(null); setMenu(m); }}>⋯</button>
+          </span>}
           {!m.deleted_at && m.kind !== 'voice' && <button type="button" className="comm-more" aria-label="Opsi pesan" onClick={() => setMenu(m)}>⋯</button>}
           {!m.deleted_at && m.kind === 'voice' && <button type="button" className="comm-vopt" aria-label="Opsi pesan suara" onPointerDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); setMenu(m); }}>⋯</button>}
         </p>;
@@ -933,6 +964,16 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
       {menu.sender_id === me && menu.kind !== 'pay' && <button type="button" className="danger" onClick={() => void remove(menu, true)}>🗑 Hapus untuk semua</button>}
       <button type="button" className="ghost" onClick={() => setMenu(null)}>Batal</button>
     </div></div>}
+    {draft && createPortal(<div className="bx-grp-draft" role="dialog" aria-modal="true" aria-label="Tinjau sebelum dikirim">
+      <header><button type="button" aria-label="Batal kirim" disabled={busy} onClick={closeDraft}><X size={20}/></button><span><b>{draft.video ? 'Tinjau video' : 'Tinjau foto'}</b><small>@{name}</small></span></header>
+      <div className="bx-grp-draft-img">{draft.video ? <video src={draft.url} controls playsInline preload="metadata"/> : <img src={draft.url} alt="Pratinjau foto yang akan dikirim"/>}</div>
+      {err && <p className="bx-grp-msg">{err}</p>}
+      <form onSubmit={e => { e.preventDefault(); void sendDraft(); }}>
+        {!draft.video && <input placeholder="Tambah keterangan (opsional)…" aria-label="Keterangan foto" value={cap} maxLength={1000} onChange={e => setCap(e.target.value)}/>}
+        <button type="button" className="is-cancel" disabled={busy} onClick={closeDraft}>Batal</button>
+        <button type="submit" className="is-send" disabled={busy}><Send size={16}/> {busy ? 'Mengirim…' : draft.video ? 'Kirim video' : 'Kirim foto'}</button>
+      </form>
+    </div>, document.body)}
     {fwd && <ForwardSheet me={me} msg={fwd} onPick={to => void forward(fwd, to)} onClose={() => setFwd(null)}/>}
     {payOpen && <div className="comm-payform"><div className="comm-paytabs"><button type="button" className={payMode === 'send' ? 'is-on' : ''} onClick={() => setPayMode('send')}>🪙 Kirim BIX</button><button type="button" className={payMode === 'request' ? 'is-on' : ''} onClick={() => setPayMode('request')}>🧾 Minta BIX</button></div><input inputMode="decimal" value={amt} onChange={e => setAmt(e.target.value.replace(/[^0-9.]/g, ''))} placeholder="Jumlah BIX" className="comm-input"/><input value={note} onChange={e => setNote(e.target.value)} maxLength={120} placeholder="Catatan (opsional)" className="comm-input"/><div><button type="button" onClick={() => setPayOpen(false)}>Batal</button><button type="button" className="comm-save" onClick={() => void (payMode === 'send' ? pay() : request())} disabled={busy}>{payMode === 'send' ? 'Kirim BIX' : 'Kirim Tagihan'}</button></div><small>{payMode === 'send' ? 'Transfer instan lewat BIX PAY dari saldo BIX Wallet Anda.' : `@${name} menerima kartu tagihan dan bisa membayar dengan satu ketukan.`}</small></div>}
     {replyTo && <div className="comm-replybar"><span><b>↩ Membalas {replyTo.sender_id === me ? 'diri sendiri' : `@${name}`}</b>{replyTo.body}</span><button type="button" aria-label="Batal balas" onClick={() => setReplyTo(null)}>✕</button></div>}
@@ -948,8 +989,8 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
         <button type="button" onClick={() => { setMenuOpen(false); setPayMode('request'); setPayOpen(true); }}><i className="is-amber"><Receipt size={22}/></i>Minta BIX</button>
         <button type="button" disabled={busy} onClick={() => { setMenuOpen(false); setStkOpen(true); }}><i className="is-pink"><Smile size={22}/></i>Stiker</button>
       </div></div>}
-      <input ref={fileRef} type="file" accept="image/*,video/*" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void sendPicked(f); }}/>
-      <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void sendPicked(f); }}/>
+      <input ref={fileRef} type="file" accept="image/*,video/*" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) pickMedia(f); }}/>
+      <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) pickMedia(f); }}/>
       <input ref={docRef} type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt,.zip" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void sendFile(f); }}/>
       {stkOpen && <StickerSheet onClose={() => setStkOpen(false)} onSend={b => upload(b, 'image', b.type === 'image/png' ? 'png' : 'webp', peer.id, false, STICKER_BODY)}/>}
       {recording ? <span className="comm-rec"><button type="button" aria-label="Batalkan rekaman" onClick={cancelRec}><Trash2 size={15}/></button><i/>{String(Math.floor(recSecs / 60)).padStart(2, '0')}:{String(recSecs % 60).padStart(2, '0')} · ketuk ■ untuk kirim</span> : <span className={`bc-wa-pill${text.trim() ? ' is-typing' : ''}`}>
@@ -969,7 +1010,7 @@ function ForwardSheet({ me, msg, onPick, onClose }: { me: string; msg: Msg; onPi
   return <div className="comm-sheet-bg" onClick={onClose}><div className="comm-sheet" role="dialog" aria-label="Teruskan pesan" onClick={e => e.stopPropagation()}>
     <b className="comm-sheet-title">↪ Teruskan ke…</b>
     <p className="comm-sheet-preview">{msg.body}</p>
-    {threads === null ? <small>Loading…</small> : threads.filter(t => t.peer !== me).length === 0 ? <small>Belum ada percakapan lain.</small> :
+    {threads === null ? <small>Memuat…</small> : threads.filter(t => t.peer !== me).length === 0 ? <small>Belum ada percakapan lain.</small> :
       <ul className="comm-fwd-list">{threads.filter(t => t.peer !== me).map(t => <li key={t.peer}><button type="button" onClick={() => onPick({ id: t.peer, name: t.name })}><span className={`comm-ava${t.online ? ' is-online' : ''}`}>{t.name.slice(0, 1).toUpperCase()}</span><b>@{t.name}</b></button></li>)}</ul>}
     <button type="button" className="ghost" onClick={onClose}>Batal</button>
   </div></div>;

@@ -9881,3 +9881,29 @@ html body .bx-grp-draft[role="dialog"]{position:fixed;inset:0;z-index:2147483000
 .bx-grp-draft>form button.is-cancel{color:var(--gr-ink);border:1px solid var(--gr-line)}
 .bx-grp-draft>form button.is-send{color:#0a0a0a;background:linear-gradient(145deg,#FFE766,#E2B500)}
 .bx-grp-draft>form button:disabled{opacity:.5}
+
+/* BIX CALL 1-on-1 polish: quick reactions, photo caption, gold voice player, coloured call history, new-chat sheet */
+.comm-msgs>p.is-picked{z-index:6}
+.bc-quick{position:absolute;top:calc(100% + 5px);left:0;z-index:7;display:flex;align-items:center;gap:1px;padding:4px;border-radius:999px;background:#181c26;border:1px solid rgb(255 215 0 / .35);box-shadow:0 10px 26px rgb(0 0 0 / .55);animation:bc-quick-in .16s ease-out}
+.comm-msgs>p.is-me>.bc-quick{left:auto;right:0}
+.bc-quick button{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%;font-size:20px;line-height:1;transition:transform .12s,background .12s}
+.bc-quick button:active{transform:scale(1.25)}
+.bc-quick button[aria-pressed=true]{background:rgb(255 215 0 / .2)}
+.bc-quick button:disabled{opacity:.4}
+.bc-quick button.is-tool{width:34px;font-size:17px;color:#aeb6c2;border-left:1px solid rgb(255 255 255 / .1);border-radius:0}
+.bc-quick button.is-tool:last-child{border-radius:0 999px 999px 0}
+@keyframes bc-quick-in{from{opacity:0;transform:translateY(-4px) scale(.94)}to{opacity:1;transform:none}}
+.bc-cap{display:block;margin-top:5px;font-size:13px;line-height:1.35;white-space:pre-wrap;word-break:break-word}
+.bx-grp-draft-img video{max-width:100%;max-height:100%;border-radius:14px;border:1px solid var(--gr-line)}
+html body .comm-room .comm-voice .comm-vplay{background:linear-gradient(145deg,#FFE766,#E2B500)!important;color:#0a0a0a!important}
+html body .comm-room .comm-voice .comm-vwave i.is-on,html body .comm-room .comm-voice .comm-vwave b{background:#FFD700}
+.bixcall-page .comm-dir svg{width:17px;height:17px}
+.comm-fab.bc-newchat-fab{background:linear-gradient(145deg,#FFE766,#E2B500);color:#0a0a0a}
+.bc-newchat-bg{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgb(0 0 0 / .62);backdrop-filter:blur(3px)}
+html body .bc-newchat[role="dialog"]{width:min(100%,34rem);max-height:86dvh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px 12px calc(16px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;color:#eef0f4;background:#0c0e13;border:1px solid rgb(255 215 0 / .35);border-bottom:0;box-shadow:0 -14px 40px rgb(0 0 0 / .6)}
+.bc-newchat>header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bc-newchat>header b{font-size:15px;letter-spacing:.04em;color:#FFD700}
+.bc-newchat>header button{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:#eef0f4;background:rgb(255 255 255 / .07)}
+.bc-newchat-pad{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:999px;font-size:13px;font-weight:800;color:#FFD700;border:1px solid rgb(255 215 0 / .35);background:rgb(255 215 0 / .06)}
+@media (prefers-reduced-motion:reduce){.bc-quick{animation:none}}
+html body .bixcall-page.bc-newchat-bg{position:fixed;min-height:0;padding:0!important;background:rgb(0 0 0 / .62)!important}
