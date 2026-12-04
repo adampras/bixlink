@@ -5668,6 +5668,9 @@ export type Database = {
         Returns: Json
       }
       bix_leader_extend_30d: { Args: { p_user: string }; Returns: Json }
+      bix_leader_extend_30d_core: { Args: { p_user: string }; Returns: Json }
+      bix_leader_lanes: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_leader_restore_expired: { Args: { p_users: string[] }; Returns: Json }
       bix_leader_set_access: {
         Args: { p_access: string; p_note?: string; p_user: string }
         Returns: Json

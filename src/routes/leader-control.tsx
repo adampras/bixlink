@@ -18,6 +18,7 @@ import { type LoanConfig } from '@/lib/loan-packages';
 import { HUB_ITEMS, hubVisible } from '@/lib/dock-hub';
 import { AdminHubMenu } from '@/components/AdminHubMenu';
 import { matchesLeaderSearch } from '@/lib/leader-search';
+import { laneOf, rosterState, rosterSummary, type Lane, type RosterState } from '@/lib/leader-roster';
 
 export const Route = createFileRoute('/leader-control')({
   head: () => ({ meta: [
@@ -72,7 +73,28 @@ function Roster({ kind }: { kind: 'leader' | 'loan' }) {
   const [edit, setEdit] = useState<Record<string, string>>({}); const [msg, setMsg] = useState('');
   const [search, setSearch] = useState('');
   const accounts = (q.data?.leaders ?? []).filter(l => kind === 'loan' ? (l.support_kind === 'loan' || !!l.loan_package_id) : !(l.support_kind === 'loan' || !!l.loan_package_id));
-  const rows = accounts.filter(l => matchesLeaderSearch(l, search));
+  const lanesQ = useQuery({ queryKey: ['owner-leader-lanes'], queryFn: async () => { const { data, error } = await supabase.rpc('bix_leader_lanes' as never); if (error) throw error; return (data ?? {}) as unknown as Record<string, string>; } });
+  const lanes = lanesQ.data;
+  const [lane, setLane] = useState<'all' | Lane>('all'); const [state, setState] = useState<'all' | RosterState>('all'); const [busy, setBusy] = useState(false);
+  const sum = rosterSummary(accounts, lanes);
+  const inLane = accounts.filter(l => lane === 'all' || laneOf(lanes, l.user_id) === lane);
+  const count = (s: RosterState) => inLane.filter(l => rosterState(l) === s).length;
+  const rows = inLane.filter(l => matchesLeaderSearch(l, search) && (state === 'all' || rosterState(l) === state));
+  const expiredShown = rows.filter(l => rosterState(l) === 'expired');
+  const restoreAll = async () => {
+    const n = expiredShown.length;
+    if (!n || !confirm(`Pulihkan ${n} akun yang hangus? Masa 30 hari dimulai ulang, paket aktif lagi dan profit pinjaman mulai dari 0.`)) return;
+    setMsg(''); setBusy(true);
+    try {
+      const { data, error } = await supabase.rpc('bix_leader_restore_expired' as never, { p_users: expiredShown.map(l => l.user_id) } as never);
+      if (error) throw new Error(error.message);
+      setMsg(`${(data as unknown as { restored?: number } | null)?.restored ?? 0} akun dipulihkan.`);
+      qc.invalidateQueries({ queryKey: ['owner-leaders'] }); qc.invalidateQueries({ queryKey: ['leader-30d'] });
+    } catch (e) { setMsg(e instanceof Error ? e.message : 'Gagal memulihkan'); } finally { setBusy(false); }
+  };
+  const chip = (on: boolean) => `shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold ${on ? 'border-primary bg-primary/15 text-primary' : 'border-border text-muted-foreground'}`;
+  const LANES: { id: 'all' | Lane; label: string }[] = [{ id: 'all', label: 'Semua jalur' }, { id: 'owner1', label: 'Jalur Admin 1' }, { id: 'owner2', label: 'Jalur Admin 2' }];
+  const STATES: { id: 'all' | RosterState; label: string }[] = [{ id: 'all', label: `Semua (${inLane.length})` }, { id: 'active', label: `Aktif (${count('active')})` }, { id: 'expired', label: `Perlu pemulihan (${count('expired')})` }, { id: 'qualified', label: `Qualified (${count('qualified')})` }];
   const act = async (id: string, status: 'approved' | 'rejected', cur: number, req: boolean) => {
     setMsg('');
     try { await review({ data: { userId: id, status, virtualUsd: Number(edit[id] ?? cur), requireTurnover: req } }); setMsg('Saved.'); qc.invalidateQueries({ queryKey: ['owner-leaders'] }); }
@@ -82,6 +104,16 @@ function Roster({ kind }: { kind: 'leader' | 'loan' }) {
   if (q.error) return <p className="text-sm text-destructive">{(q.error as Error).message}</p>;
   return <div className="space-y-2">
     <p className="text-xs text-muted-foreground">{kind === 'leader' ? 'Target 3× of personal real staking turnover.' : 'Target 5× of L1 team real staking turnover.'} Kunci 360 hari. Hangus otomatis bila dalam 30 hari omset riil kurang dari 10% nilai paket. Akun virtual, clone dan loan lain tidak dihitung.</p>
+    <div className="grid grid-cols-2 gap-2">{(['owner1', 'owner2'] as const).map(k => <div key={k} className="rounded-2xl border border-border bg-card/70 p-3">
+      <div className="text-[10px] font-black tracking-widest text-muted-foreground">{k === 'owner1' ? 'JALUR ADMIN 1' : 'JALUR ADMIN 2'}</div>
+      <div className="mt-1 text-lg font-black text-primary">{usd(sum[k].capital)}</div>
+      <div className="text-[11px] text-muted-foreground">Modal berjalan</div>
+      <div className="mt-1.5 text-[11px]"><span className="text-foreground">{sum[k].active + sum[k].qualified} aktif</span> · <span className={sum[k].expired ? 'text-destructive' : 'text-muted-foreground'}>{sum[k].expired} perlu pemulihan</span></div>
+    </div>)}</div>
+    {lanesQ.error && <p className="text-xs text-destructive">Jalur admin belum terbaca: {(lanesQ.error as Error).message}</p>}
+    <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter jalur">{LANES.map(o => <button key={o.id} type="button" aria-pressed={lane === o.id} onClick={() => setLane(o.id)} className={chip(lane === o.id)}>{o.label}</button>)}</div>
+    <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter status">{STATES.map(o => <button key={o.id} type="button" aria-pressed={state === o.id} onClick={() => setState(o.id)} className={chip(state === o.id)}>{o.label}</button>)}</div>
+    {state === 'expired' && expiredShown.length > 0 && <Button size="sm" variant="secondary" disabled={busy} onClick={restoreAll}>{busy ? 'Memulihkan…' : `Pulihkan semua yang tampil (${expiredShown.length})`}</Button>}
     <div className="relative">
       <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/>
       <Input type="search" aria-label="Cari ID BIX atau username" placeholder="Cari ID BIX / username…" value={search} onChange={e => setSearch(e.target.value)} className="h-11 pl-9 pr-11"/>
@@ -94,10 +126,11 @@ function Roster({ kind }: { kind: 'leader' | 'loan' }) {
       const s = l.stats; const base = Number(s?.base ?? l.virtual_usd); const mult = kind === 'leader' ? 3 : 5;
       const done = kind === 'leader' ? Number(s?.own_stake ?? 0) : Number(s?.turnover ?? 0); const target = base * mult;
       const pct = target > 0 ? Math.min(100, (done / target) * 100) : 0;
+      const st = rosterState(l); const ln = laneOf(lanes, l.user_id);
       return <div key={l.user_id} className="rounded-2xl border border-border bg-card/70 p-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0"><div className="truncate text-sm font-bold">{l.username || l.full_name || l.user_id.slice(0, 8)}</div>{l.code && <div className="text-[11px] text-muted-foreground">{l.code}</div>}<div className="text-[11px] text-muted-foreground">Paket {usd(base)}{l.loan_package_id ? ` · ${l.loan_package_id}` : ''}</div></div>
-          <span className={`rounded-full px-2 py-0.5 text-[10px] font-black ${s?.qualified ? 'bg-chart-2/15 text-chart-2' : l.status === 'approved' ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'}`}>{s?.qualified ? 'QUALIFIED' : l.status.toUpperCase()}</span>
+          <div className="min-w-0"><div className="truncate text-sm font-bold">{l.username || l.full_name || l.user_id.slice(0, 8)}</div>{l.code && <div className="text-[11px] text-muted-foreground">{l.code}</div>}{lanes && <div className={`mt-0.5 inline-block rounded-full border px-1.5 py-px text-[9px] font-black tracking-wider ${ln === 'owner2' ? 'border-chart-2/50 text-chart-2' : 'border-primary/50 text-primary'}`}>{ln === 'owner2' ? 'JALUR ADMIN 2' : 'JALUR ADMIN 1'}</div>}<div className="text-[11px] text-muted-foreground">Paket {usd(base)}{l.loan_package_id ? ` · ${l.loan_package_id}` : ''}</div></div>
+          <span className={`rounded-full px-2 py-0.5 text-[10px] font-black ${st === 'expired' ? 'bg-destructive/15 text-destructive' : s?.qualified ? 'bg-chart-2/15 text-chart-2' : l.status === 'approved' ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'}`}>{st === 'expired' ? 'HANGUS' : s?.qualified ? 'QUALIFIED' : l.status.toUpperCase()}</span>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{ width: `${pct}%` }}/></div>
         <div className="mt-1 flex justify-between text-[11px] text-muted-foreground"><span>{usd(done)} / {usd(target)} ({mult}×)</span><span>{pct.toFixed(0)}%</span></div>
