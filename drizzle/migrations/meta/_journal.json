@@ -1842,6 +1842,13 @@
       "when": 1796317279148,
       "tag": "0262_loan_close_largest_package_first",
       "breakpoints": true
+    },
+    {
+      "idx": 263,
+      "version": "7",
+      "when": 1796350857349,
+      "tag": "0263_bix_group_chat_reply_media_reactions_pin",
+      "breakpoints": true
     }
   ]
 }

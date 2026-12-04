@@ -9767,3 +9767,31 @@ html body .profit-page .profit-summary{padding-block:14px!important}
 .bc-theme-row.is-accent>button>i{width:22px;height:22px;background:linear-gradient(135deg,#4c1d95,#FFD700)}
 html body[data-bc-chat-accent]:not([data-bc-chat-accent=default]) .comm-msgs>p.is-me{background:linear-gradient(135deg,var(--bc-accent),color-mix(in oklab,var(--bc-accent) 62%,#000))!important;border-color:color-mix(in oklab,var(--bc-accent) 65%,#fff)!important;color:#fff!important;box-shadow:0 4px 14px color-mix(in oklab,var(--bc-accent) 30%,transparent)!important}
 html body[data-bc-chat-accent]:not([data-bc-chat-accent=default]) .comm-msgs>p.is-me small,html body[data-bc-chat-accent]:not([data-bc-chat-accent=default]) .comm-msgs>p.is-me .comm-tick:not(.is-read){color:rgb(255 255 255 / .8)!important}
+
+/* BIX CALL group chat: role tags, quotes, photos, reactions, pin and search (additive) */
+.bx-grp-msg-row{cursor:pointer}
+.bx-grp-role{margin-left:6px;padding:1px 6px;border-radius:999px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.02em;vertical-align:middle}
+.bx-grp-role.is-host{background:rgb(255 215 0 / .16);color:#FFD700;border:1px solid rgb(255 215 0 / .45)}
+.bx-grp-role.is-admin{background:rgb(168 85 247 / .16);color:#d8b4fe;border:1px solid rgb(168 85 247 / .45)}
+.bx-grp-quote{display:block;width:100%;margin:4px 0;padding:5px 8px;text-align:left;border-left:3px solid var(--tk);border-radius:8px;background:color-mix(in oklab,var(--tk) 10%,transparent)}
+.bx-grp-quote b{display:block;font-size:10px;color:var(--tk)}.bx-grp-quote span{display:block;font-size:12px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx-grp-photo{display:grid;place-items:center;width:min(240px,62vw);min-height:150px;margin:4px 0;overflow:hidden;border-radius:12px;background:color-mix(in oklab,var(--foreground) 6%,transparent)}
+.bx-grp-photo img{display:block;width:100%;max-height:300px;object-fit:cover}.bx-grp-photo span{font-size:11px;color:var(--muted-foreground)}
+.bx-grp-rx{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.bx-grp-rx button{padding:2px 8px;border-radius:999px;font-size:12px;line-height:1.5;border:1px solid var(--border);background:color-mix(in oklab,var(--foreground) 5%,transparent)}
+.bx-grp-rx button[aria-pressed=true]{border-color:var(--tk);background:color-mix(in oklab,var(--tk) 20%,transparent)}
+.bx-grp-rx-pick{display:flex;justify-content:space-between;gap:6px;margin-bottom:10px}
+.bx-grp-rx-pick button{flex:1;height:44px;border-radius:14px;font-size:22px;border:1px solid var(--border);background:color-mix(in oklab,var(--foreground) 5%,transparent)}
+.bx-grp-rx-pick button[aria-pressed=true]{border-color:var(--tk);background:color-mix(in oklab,var(--tk) 22%,transparent)}
+.bx-grp-pin,.bx-grp-find,.bx-grp-replying{display:flex;align-items:center;gap:8px;margin:8px 10px 0;padding:6px 10px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--foreground)}
+.bx-grp-pin{border-color:rgb(255 215 0 / .4)}
+.bx-grp-pin>button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;color:#FFD700}
+.bx-grp-pin span{flex:1;min-width:0;font-size:12px;color:var(--foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx-grp-find input{flex:1;min-width:0;height:34px}.bx-grp-find small{flex:none;font-size:10px;color:var(--muted-foreground)}
+.bx-grp-replying{margin:0;border-radius:0;border-width:1px 0 0;border-left:3px solid var(--tk)}
+.bx-grp-replying span{flex:1;min-width:0}.bx-grp-replying b{display:block;font-size:11px;color:var(--tk)}.bx-grp-replying small{display:block;font-size:12px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx-grp-pin>button:last-child,.bx-grp-find>button,.bx-grp-replying>button{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:var(--muted-foreground)}
+.bx-grp-compose button.is-attach{background:transparent;color:var(--tk);border:1px solid var(--border)}
+.bx-grp-zoom{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:12px;background:rgb(0 0 0 / .92)}
+.bx-grp-zoom img{max-width:100%;max-height:90dvh;object-fit:contain;border-radius:10px}
+.bx-grp-zoom button{position:absolute;top:max(env(safe-area-inset-top),14px);right:14px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:#fff;background:rgb(255 255 255 / .14)}

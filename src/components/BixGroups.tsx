@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Camera, Copy, Check, GraduationCap, MoreVertical, LogOut, Radio, Search, Send, Share2, UserPlus, Users, X, Lock, MessageSquare, FileText, Settings, ShieldCheck, Crown, Hexagon, Link2, ChevronLeft, SlidersHorizontal, Home } from 'lucide-react';
+import { ArrowLeft, Camera, Copy, Check, GraduationCap, MoreVertical, LogOut, Radio, Search, Send, Share2, ImagePlus, Pin, Reply, UserPlus, Users, X, Lock, MessageSquare, FileText, Settings, ShieldCheck, Crown, Hexagon, Link2, ChevronLeft, SlidersHorizontal, Home } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { copyText } from '@/lib/copy-text';
 import { MeetingStage } from '@/components/BixGroupMeeting';
@@ -11,13 +11,14 @@ import { shrinkImage } from '@/lib/bix-avatar';
 import { readContacts } from '@/lib/bix-contacts';
 import { ProposalsTab, TreasuryTab } from '@/components/BixGroupGov';
 
-type Group = { id: string; name: string; about: string; code: string; live_code: string | null; owner_id: string; avatar_path: string | null; admins_only?: boolean; invite_limit?: number | null; invite_uses?: number; invite_expires_at?: string | null };
-type Msg = { id: string; sender_id: string; name: string; body: string; created_at: string };
+type Group = { id: string; name: string; about: string; code: string; live_code: string | null; owner_id: string; avatar_path: string | null; admins_only?: boolean; invite_limit?: number | null; invite_uses?: number; invite_expires_at?: string | null; pinned_message_id?: string | null };
+type Msg = { id: string; sender_id: string; name: string; body: string; created_at: string; kind: string; media_path: string | null; reply_to: string | null; reply_name: string | null; reply_snip: string | null; reactions: Record<string, number> | null; my_reaction: string | null; deleted: boolean };
+const REACTS = ['👍', '❤️', '🔥', '👏', '🚀', '🙏'] as const;
 type Cand = { id: string; code: string; name: string; src: 'Kontak' | 'Jaringan'; depth?: number };
 type Mem = { id: string; code: string | null; name: string; host: boolean; admin?: boolean; last_seen?: string | null };
 const presence = (iso?: string | null): 'online' | 'away' | 'offline' => { if (!iso) return 'offline'; const m = (Date.now() - new Date(iso).getTime()) / 6e4; return m < 3 ? 'online' : m < 60 ? 'away' : 'offline'; };
 const inactive = (iso?: string | null) => !iso || Date.now() - new Date(iso).getTime() > 7 * 864e5;
-const COLS = 'id,name,about,code,live_code,owner_id,avatar_path,admins_only,invite_limit,invite_uses,invite_expires_at';
+const COLS = 'id,name,about,code,live_code,owner_id,avatar_path,admins_only,invite_limit,invite_uses,invite_expires_at,pinned_message_id';
 const newCode = (n = 6) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
 
 function GroupAvatar({ g, size = 44 }: { g: Group; size?: number }) {
@@ -284,6 +285,31 @@ function AddMembers({ g, inGroup, onClose }: { g: Group; inGroup: Set<string>; o
   </GroupSheet>;
 }
 
+/** Fit a picked photo inside 1600px so lesson slides stay readable but light to load. */
+async function fitImage(file: File, max = 1600): Promise<Blob> {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const ctx = c.getContext('2d'); if (!ctx) throw new Error('Canvas tidak tersedia');
+  ctx.drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
+  const out = await new Promise<Blob | null>(r => c.toBlob(r, 'image/jpeg', 0.84));
+  if (!out) throw new Error('Gagal memproses foto');
+  return out;
+}
+
+const photoUrls = new Map<string, { at: number; p: Promise<string> }>();
+/** Group photos are private: members get a short-lived link, cached per file. */
+function GroupPhoto({ path, onOpen }: { path: string; onOpen: (url: string) => void }) {
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    let on = true; let hit = photoUrls.get(path);
+    if (!hit || Date.now() - hit.at > 50 * 60_000) { hit = { at: Date.now(), p: Promise.resolve(supabase.storage.from('bix-chat').createSignedUrl(path, 3600)).then(({ data }) => data?.signedUrl ?? '').catch(() => '') }; photoUrls.set(path, hit); }
+    void hit.p.then(u => { if (on) setUrl(u); });
+    return () => { on = false; };
+  }, [path]);
+  return <button type="button" className="bx-grp-photo" aria-label="Buka foto" onClick={e => { e.stopPropagation(); if (url) onOpen(url); }}>{url ? <img src={url} alt="Foto materi grup" loading="lazy"/> : <span>Memuat foto…</span>}</button>;
+}
+
 function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; fresh?: boolean; onBack: () => void; onChange: () => Promise<void> }) {
   const [msgs, setMsgs] = useState<Msg[]>([]); const [text, setText] = useState('');
   const [live, setLive] = useState<string | null>(null); const [copied, setCopied] = useState(false); const [err, setErr] = useState('');
@@ -292,6 +318,9 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
   const [adding, setAdding] = useState(!!fresh && g.owner_id === me);
   const [roster, setRoster] = useState<Mem[]>([]); const [showMem, setShowMem] = useState(false);
   const [menu, setMenu] = useState<Msg | null>(null); const [more, setMore] = useState(false);
+  const [reply, setReply] = useState<Msg | null>(null); const [zoom, setZoom] = useState(''); const [sending, setSending] = useState(false);
+  const [finding, setFinding] = useState(false); const [q, setQ] = useState(''); const qRef = useRef(''); const photo = useRef<HTMLInputElement>(null);
+  const [pin, setPin] = useState<{ id: string; body: string } | null>(null);
   const hideKey = `bx-grp-hidden-${g.id}`;
   const [hidden, setHidden] = useState<string[]>([]);
   useEffect(() => { try { setHidden(JSON.parse(localStorage.getItem(hideKey) ?? '[]')); } catch { setHidden([]); } }, [hideKey]);
@@ -321,13 +350,50 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
     const { error } = await supabase.from('bix_group_members').delete().eq('group_id', g.id).eq('user_id', me);
     if (error) { setErr('Gagal keluar dari grup.'); return; } onBack();
   };
-  const load = async () => { const { data } = await supabase.rpc('bix_group_feed', { p_group: g.id }); setMsgs(((data as Msg[] | null) ?? []).slice().reverse()); };
+  const load = async () => {
+    const s = qRef.current.trim();
+    const { data } = await supabase.rpc('bix_group_feed2' as never, { p_group: g.id, p_q: s.length >= 2 ? s : null } as never);
+    if (qRef.current.trim() === s) setMsgs(((data as Msg[] | null) ?? []).slice().reverse());
+  };
+  useEffect(() => { if (qRef.current === q) return; qRef.current = q; const t = setTimeout(() => void load(), 300); return () => clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const id = g.pinned_message_id; if (!id) { setPin(null); return; } let on = true;
+    void supabase.from('bix_group_messages').select('id,body').eq('id', id).maybeSingle().then(({ data }) => { if (on) setPin(data ? { id: data.id, body: data.body } : null); });
+    return () => { on = false; };
+  }, [g.pinned_message_id]);
+  const roles = new Map(roster.map(m => [m.id, m.host ? 'host' : m.admin ? 'admin' : ''] as const));
+  const jump = (id: string | null) => { if (id) document.getElementById(`bxm-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+  const react = async (m: Msg, emoji: string) => {
+    setMenu(null); const { error } = await supabase.rpc('bix_group_react' as never, { p_id: m.id, p_emoji: emoji } as never);
+    if (error) setErr('Gagal memberi reaksi.'); else void load();
+  };
+  const setPinned = async (id: string | null) => {
+    setMenu(null); const { error } = await supabase.rpc('bix_group_pin' as never, { p_group: g.id, p_id: id } as never);
+    if (error) setErr(error.message); else await onChange();
+  };
+  const copyMsg = async (m: Msg) => { const ok = await copyText(m.body); setMenu(null); setErr(ok ? 'Teks pesan tersalin.' : 'Gagal menyalin teks.'); };
+  const sendPhoto = async (f?: File) => {
+    if (!f) return; setErr('');
+    if (!f.type.startsWith('image/')) { setErr('Pilih file foto (JPG, PNG, WebP).'); return; }
+    if (f.size > 15 * 1024 * 1024) { setErr('Ukuran foto maksimal 15 MB.'); return; }
+    setSending(true);
+    try {
+      const blob = await fitImage(f); const path = `${me}/grp/${g.id}/${crypto.randomUUID()}.jpg`;
+      const up = await supabase.storage.from('bix-chat').upload(path, blob, { contentType: blob.type });
+      if (up.error) throw new Error(up.error.message);
+      const cap = text.trim();
+      const { error } = await supabase.from('bix_group_messages').insert({ group_id: g.id, sender_id: me, body: cap ? cap.slice(0, 2000) : '📷 Foto', kind: 'image', media_path: path, ...(reply ? { reply_to: reply.id } : {}) });
+      if (error) { await supabase.storage.from('bix-chat').remove([path]); throw new Error(error.message); }
+      setText(''); setReply(null); await load();
+    } catch { setErr('Gagal mengirim foto. Coba lagi.'); }
+    setSending(false);
+  };
   useEffect(() => { void load(); void supabase.rpc('bix_group_touch' as never, { p_group: g.id } as never); let n = 0; const t = setInterval(() => { if (!document.hidden) { void load(); if (++n % 12 === 0) void supabase.rpc('bix_group_touch' as never, { p_group: g.id } as never); } }, 5000); return () => clearInterval(t); }, [g.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [msgs.length]);
   const send = async () => {
     const b = text.trim(); if (!b) return; setText('');
-    const { error } = await supabase.from('bix_group_messages').insert({ group_id: g.id, sender_id: me, body: b.slice(0, 2000) });
-    if (error) setErr('Message failed to send.'); else void load();
+    const { error } = await supabase.from('bix_group_messages').insert({ group_id: g.id, sender_id: me, body: b.slice(0, 2000), ...(reply ? { reply_to: reply.id } : {}) });
+    if (error) setErr('Message failed to send.'); else { setReply(null); void load(); }
   };
   const startLive = async () => {
     setErr(''); const c = newCode();
@@ -357,21 +423,35 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
       </nav>
     </header>
     {g.live_code && <Button variant="ghost" type="button" className="bx-grp-livebar is-on" onClick={() => setLive(g.live_code)}><Radio size={14}/> Live Class berlangsung · Gabung</Button>}
+    {finding && <div className="bx-grp-find"><Search size={15}/><input className="form-input" autoFocus placeholder="Cari pesan di grup…" value={q} maxLength={60} onChange={e => setQ(e.target.value)}/><small>{q.trim().length >= 2 ? `${msgs.length} hasil` : 'Min. 2 huruf'}</small><button type="button" aria-label="Tutup pencarian" onClick={() => { setFinding(false); setQ(''); }}><X size={16}/></button></div>}
+    {pin && !finding && <div className="bx-grp-pin"><button type="button" aria-label="Lihat pesan tersemat" onClick={() => jump(pin.id)}><Pin size={13}/><span>{pin.body}</span></button>{canMod && <button type="button" aria-label="Lepas sematan" onClick={() => void setPinned(null)}><X size={14}/></button>}</div>}
     {err && <p className="bx-grp-msg">{err}</p>}
     <div className="bx-grp-feed bc-chatbox">
-      {msgs.length === 0 && <p className="bx-grp-empty">Share the first lesson, tip or link with your group.</p>}
-      {msgs.filter(m => !hidden.includes(m.id)).map(m => <div key={m.id} className={`bx-grp-msg-row${m.sender_id === me ? ' is-me' : ''}`} onContextMenu={e => { e.preventDefault(); setMenu(m); }}>
-        {m.sender_id !== me && <i>@{m.name}</i>}<p>{m.body}</p>
-        <button type="button" className="comm-more" aria-label="Opsi pesan" onClick={() => setMenu(m)}>⋯</button><small>{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
-      </div>)}
+      {msgs.length === 0 && <p className="bx-grp-empty">{q.trim().length >= 2 ? 'Tidak ada pesan yang cocok.' : 'Share the first lesson, tip or link with your group.'}</p>}
+      {msgs.filter(m => !hidden.includes(m.id)).map(m => { const role = roles.get(m.sender_id); const rx = Object.entries(m.reactions ?? {}); return <div key={m.id} id={`bxm-${m.id}`} className={`bx-grp-msg-row${m.sender_id === me ? ' is-me' : ''}`} onClick={() => setMenu(m)} onContextMenu={e => { e.preventDefault(); setMenu(m); }}>
+        {m.sender_id !== me && <i>@{m.name}{role === 'host' && <em className="bx-grp-role is-host">👑 Host</em>}{role === 'admin' && <em className="bx-grp-role is-admin">🛡️ Admin</em>}</i>}
+        {m.reply_to && m.reply_snip && <button type="button" className="bx-grp-quote" onClick={e => { e.stopPropagation(); jump(m.reply_to); }}><b>@{m.reply_name ?? 'Member'}</b><span>{m.reply_snip}</span></button>}
+        {m.kind === 'image' && m.media_path && <GroupPhoto path={m.media_path} onOpen={setZoom}/>}
+        {!(m.kind === 'image' && m.body === '📷 Foto') && <p>{m.body}</p>}
+        <button type="button" className="comm-more" aria-label="Opsi pesan" onClick={e => { e.stopPropagation(); setMenu(m); }}>⋯</button><small>{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
+        {rx.length > 0 && <span className="bx-grp-rx">{rx.map(([e, n]) => <button key={e} type="button" aria-pressed={m.my_reaction === e} aria-label={`Reaksi ${e}, ${n}`} onClick={ev => { ev.stopPropagation(); void react(m, e); }}>{e} {n}</button>)}</span>}
+      </div>; })}
       <div ref={end}/>
     </div>
-    {g.admins_only && !host && !roster.some(m => m.id === me && m.admin) ? <p className="bx-grp-empty">🔒 Hanya Host & Admin yang dapat mengirim pesan di grup ini.</p> : <form className="bx-grp-compose" onSubmit={e => { e.preventDefault(); void send(); }}>
+    {g.admins_only && !host && !roster.some(m => m.id === me && m.admin) ? <p className="bx-grp-empty">🔒 Hanya Host & Admin yang dapat mengirim pesan di grup ini.</p> : <>{reply && <div className="bx-grp-replying"><span><b>Membalas @{reply.name}</b><small>{reply.body.slice(0, 90)}</small></span><button type="button" aria-label="Batal membalas" onClick={() => setReply(null)}><X size={16}/></button></div>}
+    <form className="bx-grp-compose" onSubmit={e => { e.preventDefault(); void send(); }}>
+      <input ref={photo} type="file" accept="image/*" hidden onChange={e => { void sendPhoto(e.target.files?.[0]); e.target.value = ''; }}/>
+      <Button variant="ghost" type="button" className="is-attach" aria-label="Kirim foto" disabled={sending} onClick={() => photo.current?.click()}><ImagePlus size={18}/></Button>
       <input className="form-input" placeholder="Tulis pesan atau materi…" value={text} maxLength={2000} onChange={e => setText(e.target.value)}/>
       <Button variant="ghost" type="submit" aria-label="Send" disabled={!text.trim()}><Send size={18}/></Button>
-    </form>}
+    </form></>}
+    {zoom && createPortal(<div className="bx-grp-zoom" onClick={() => setZoom('')}><img src={zoom} alt="Foto materi grup"/><button type="button" aria-label="Tutup foto"><X size={20}/></button></div>, document.body)}
     {menu && <GroupSheet title="Opsi pesan" description={menu.body.slice(0, 60)} onClose={() => setMenu(null)}>
+      {!menu.deleted && <div className="bx-grp-rx-pick" role="group" aria-label="Beri reaksi">{REACTS.map(e => <button key={e} type="button" aria-pressed={menu.my_reaction === e} aria-label={`Reaksi ${e}`} onClick={() => void react(menu, e)}>{e}</button>)}</div>}
       <div className="bx-grp-roles">
+        {!menu.deleted && <Button variant="outline" type="button" onClick={() => { setReply(menu); setMenu(null); }}><Reply size={14}/> Balas</Button>}
+        {!menu.deleted && <Button variant="outline" type="button" onClick={() => void copyMsg(menu)}><Copy size={14}/> Salin teks</Button>}
+        {!menu.deleted && canMod && <Button variant="outline" type="button" onClick={() => void setPinned(g.pinned_message_id === menu.id ? null : menu.id)}><Pin size={14}/> {g.pinned_message_id === menu.id ? 'Lepas sematan' : 'Sematkan pesan'}</Button>}
         <Button variant="outline" type="button" onClick={() => delMine(menu)}>🗑 Hapus untuk saya</Button>
         {(menu.sender_id === me || canMod) && !menu.body.startsWith('🚫') && <Button variant="destructive" type="button" onClick={() => void delAll(menu)}>🗑 Hapus untuk semua{menu.sender_id !== me ? ' (Admin)' : ''}</Button>}
       </div>
@@ -380,6 +460,7 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
       <div className="bx-grp-roles">
         <Button variant="outline" type="button" onClick={async () => { setMore(false); const m = await shareGroup(g); if (m) setErr(m); }}><Share2 size={14}/> Bagikan link undangan</Button>
         <Button variant="outline" type="button" onClick={async () => { if (await copyText(g.code)) { setCopied(true); setTimeout(() => setCopied(false), 1600); } }}>{copied ? <Check size={14}/> : <Copy size={14}/>} {copied ? 'Kode tersalin' : `Salin kode ${g.code}`}</Button>
+        <Button variant="outline" type="button" onClick={() => { setMore(false); setFinding(true); }}><Search size={14}/> Cari pesan</Button>
         <Button variant="outline" type="button" onClick={() => { setMore(false); setShowMem(true); }}><Users size={14}/> Info, anggota & admin{host ? ' · Pengaturan' : ''}</Button>
         {host && <Button variant="outline" type="button" onClick={() => { setMore(false); setShowMem(true); }}>🛡️ Angkat / kelola admin grup</Button>}
         {canMod && <Button variant="outline" type="button" onClick={() => { setMore(false); setAdding(true); }}><UserPlus size={14}/> Tambah anggota</Button>}

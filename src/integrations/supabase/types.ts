@@ -522,6 +522,12 @@ export type Database = {
           deleted_at: string | null
           group_id: string
           id: string
+          kind: string
+          media_path: string | null
+          reactions: NonNullable<Json>
+          reply_name: string | null
+          reply_snip: string | null
+          reply_to: string | null
           sender_id: string
         }
         ComputedFields: never
@@ -531,6 +537,12 @@ export type Database = {
           deleted_at?: string | null
           group_id: string
           id?: string
+          kind?: string
+          media_path?: string | null
+          reactions?: NonNullable<Json>
+          reply_name?: string | null
+          reply_snip?: string | null
+          reply_to?: string | null
           sender_id: string
         }
         Update: {
@@ -539,6 +551,12 @@ export type Database = {
           deleted_at?: string | null
           group_id?: string
           id?: string
+          kind?: string
+          media_path?: string | null
+          reactions?: NonNullable<Json>
+          reply_name?: string | null
+          reply_snip?: string | null
+          reply_to?: string | null
           sender_id?: string
         }
         Relationships: [
@@ -679,6 +697,7 @@ export type Database = {
           live_code: string | null
           name: string
           owner_id: string
+          pinned_message_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -694,6 +713,7 @@ export type Database = {
           live_code?: string | null
           name: string
           owner_id: string
+          pinned_message_id?: string | null
         }
         Update: {
           about?: string
@@ -708,6 +728,7 @@ export type Database = {
           live_code?: string | null
           name?: string
           owner_id?: string
+          pinned_message_id?: string | null
         }
         Relationships: []
       }
@@ -5521,12 +5542,35 @@ export type Database = {
           sender_id: string
         }[]
       }
+      bix_group_feed2: {
+        Args: { p_group: string; p_q?: string }
+        Returns: {
+          body: string
+          created_at: string
+          deleted: boolean
+          id: string
+          kind: string
+          media_path: string
+          my_reaction: string
+          name: string
+          reactions: Json
+          reply_name: string
+          reply_snip: string
+          reply_to: string
+          sender_id: string
+        }[]
+      }
+      bix_group_file_member: { Args: { p_name: string }; Returns: boolean }
       bix_group_invite_reset: {
         Args: { p_days: number; p_group: string; p_limit: number }
         Returns: Json
       }
       bix_group_is_member: { Args: { _g: string }; Returns: boolean }
       bix_group_join: { Args: { p_code: string }; Returns: string }
+      bix_group_pin: {
+        Args: { p_group: string; p_id: string }
+        Returns: undefined
+      }
       bix_group_proposal_close: {
         Args: { p_proposal: string }
         Returns: undefined
@@ -5541,6 +5585,10 @@ export type Database = {
         Returns: string
       }
       bix_group_proposals_list: { Args: { p_group: string }; Returns: Json }
+      bix_group_react: {
+        Args: { p_emoji: string; p_id: string }
+        Returns: undefined
+      }
       bix_group_remove_member: {
         Args: { p_group: string; p_user: string }
         Returns: undefined
