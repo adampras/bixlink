@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Camera, Copy, Check, GraduationCap, MoreVertical, LogOut, Radio, Search, Send, Share2, ImagePlus, Pin, Reply, UserPlus, Users, X, Lock, MessageSquare, FileText, Settings, ShieldCheck, Crown, Hexagon, Link2, ChevronLeft, SlidersHorizontal, Home } from 'lucide-react';
+import { ArrowLeft, Camera, Copy, Check, GraduationCap, MoreVertical, LogOut, Radio, Search, Send, Share2, ImagePlus, Mic, Pin, Reply, Square, Trash2, UserPlus, Users, X, Lock, MessageSquare, FileText, Settings, ShieldCheck, Crown, Hexagon, Link2, ChevronLeft, SlidersHorizontal, Home } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { copyText } from '@/lib/copy-text';
 import { MeetingStage } from '@/components/BixGroupMeeting';
@@ -10,6 +10,8 @@ import { useSignedUrl } from '@/components/BixAvatar';
 import { shrinkImage } from '@/lib/bix-avatar';
 import { readContacts } from '@/lib/bix-contacts';
 import { ProposalsTab, TreasuryTab } from '@/components/BixGroupGov';
+import { GroupVoice, useVoiceRecorder } from '@/components/BixGroupVoice';
+import { PHOTO_BODY, VOICE_BODY, clock, dayLabel, isSystemNote, senderTone, swipeOffset, swipeReplies } from '@/lib/bix-group-chat';
 
 type Group = { id: string; name: string; about: string; code: string; live_code: string | null; owner_id: string; avatar_path: string | null; admins_only?: boolean; invite_limit?: number | null; invite_uses?: number; invite_expires_at?: string | null; pinned_message_id?: string | null };
 type Msg = { id: string; sender_id: string; name: string; body: string; created_at: string; kind: string; media_path: string | null; reply_to: string | null; reply_name: string | null; reply_snip: string | null; reactions: Record<string, number> | null; my_reaction: string | null; deleted: boolean };
@@ -321,10 +323,34 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
   const [reply, setReply] = useState<Msg | null>(null); const [zoom, setZoom] = useState(''); const [sending, setSending] = useState(false);
   const [finding, setFinding] = useState(false); const [q, setQ] = useState(''); const qRef = useRef(''); const photo = useRef<HTMLInputElement>(null);
   const [pin, setPin] = useState<{ id: string; body: string } | null>(null);
+  const [draft, setDraft] = useState<{ file: File; url: string } | null>(null); const [cap, setCap] = useState('');
+  const [quick, setQuick] = useState<string | null>(null); const box = useRef<HTMLInputElement>(null);
+  const closeDraft = () => { setDraft(d => { if (d) URL.revokeObjectURL(d.url); return null; }); setCap(''); };
+  const rec = useVoiceRecorder((blob, ext) => void sendVoice(blob, ext), setErr);
+  // Swipe a bubble to the right to reply; a long press opens the full options sheet.
+  const swipe = useRef<{ x: number; y: number; m: Msg; el: HTMLElement; dx: number; hold: number } | null>(null); const skipTap = useRef(false);
+  const eatTap = () => { skipTap.current = true; setTimeout(() => { skipTap.current = false; }, 350); };
+  const swStart = (e: React.PointerEvent<HTMLElement>, m: Msg) => {
+    if (m.deleted || (e.target as HTMLElement).closest('button, a, audio, .comm-voice')) return;
+    const hold = window.setTimeout(() => { swipe.current = null; eatTap(); setQuick(null); setMenu(m); }, 520);
+    swipe.current = { x: e.clientX, y: e.clientY, m, el: e.currentTarget, dx: 0, hold };
+  };
+  const swMove = (e: React.PointerEvent<HTMLElement>) => {
+    const s0 = swipe.current; if (!s0) return; const off = swipeOffset(e.clientX - s0.x, e.clientY - s0.y);
+    if (off === null) { window.clearTimeout(s0.hold); s0.el.style.transform = ''; s0.el.classList.remove('is-swipe-ready', 'is-swiping'); swipe.current = null; return; }
+    if (off > 0) { window.clearTimeout(s0.hold); s0.dx = off; s0.el.style.transform = `translateX(${off}px)`; s0.el.classList.add('is-swiping'); s0.el.classList.toggle('is-swipe-ready', swipeReplies(off)); }
+  };
+  const swEnd = (cancel = false) => {
+    const s0 = swipe.current; swipe.current = null; if (!s0) return;
+    window.clearTimeout(s0.hold); s0.el.style.transform = ''; s0.el.classList.remove('is-swipe-ready', 'is-swiping');
+    if (s0.dx > 0) eatTap();
+    if (!cancel && swipeReplies(s0.dx)) { try { navigator.vibrate?.(10); } catch { /* optional */ } setQuick(null); setReply(s0.m); box.current?.focus(); }
+  };
   const hideKey = `bx-grp-hidden-${g.id}`;
   const [hidden, setHidden] = useState<string[]>([]);
   useEffect(() => { try { setHidden(JSON.parse(localStorage.getItem(hideKey) ?? '[]')); } catch { setHidden([]); } }, [hideKey]);
   const canMod = host || roster.some(m => m.id === me && m.admin);
+  const canSend = !g.admins_only || canMod;
   const delMine = (m: Msg) => { const n = [...hidden, m.id].slice(-500); setHidden(n); try { localStorage.setItem(hideKey, JSON.stringify(n)); } catch { /* optional */ } setMenu(null); };
   const delAll = async (m: Msg) => {
     if (!confirm('Hapus pesan ini untuk semua anggota?')) return;
@@ -372,19 +398,36 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
     if (error) setErr(error.message); else await onChange();
   };
   const copyMsg = async (m: Msg) => { const ok = await copyText(m.body); setMenu(null); setErr(ok ? 'Teks pesan tersalin.' : 'Gagal menyalin teks.'); };
-  const sendPhoto = async (f?: File) => {
+  /** Picking a photo only opens the review screen; nothing is sent until the member confirms. */
+  const pickPhoto = (f?: File) => {
     if (!f) return; setErr('');
     if (!f.type.startsWith('image/')) { setErr('Pilih file foto (JPG, PNG, WebP).'); return; }
     if (f.size > 15 * 1024 * 1024) { setErr('Ukuran foto maksimal 15 MB.'); return; }
+    setCap(text.trim()); setDraft({ file: f, url: URL.createObjectURL(f) });
+  };
+  const sendVoice = async (blob: Blob, ext: string) => {
+    setErr(''); setSending(true);
+    try {
+      const path = `${me}/grp/${g.id}/${crypto.randomUUID()}.${ext}`;
+      const up = await supabase.storage.from('bix-chat').upload(path, blob, { contentType: blob.type });
+      if (up.error) throw new Error(up.error.message);
+      const { error } = await supabase.from('bix_group_messages').insert({ group_id: g.id, sender_id: me, body: VOICE_BODY, kind: 'voice', media_path: path, ...(reply ? { reply_to: reply.id } : {}) });
+      if (error) { await supabase.storage.from('bix-chat').remove([path]); throw new Error(error.message); }
+      setReply(null); await load();
+    } catch { setErr('Gagal mengirim pesan suara. Coba lagi.'); }
+    setSending(false);
+  };
+  const sendPhoto = async () => {
+    const f = draft?.file; if (!f || sending) return; setErr('');
     setSending(true);
     try {
       const blob = await fitImage(f); const path = `${me}/grp/${g.id}/${crypto.randomUUID()}.jpg`;
       const up = await supabase.storage.from('bix-chat').upload(path, blob, { contentType: blob.type });
       if (up.error) throw new Error(up.error.message);
-      const cap = text.trim();
-      const { error } = await supabase.from('bix_group_messages').insert({ group_id: g.id, sender_id: me, body: cap ? cap.slice(0, 2000) : '📷 Foto', kind: 'image', media_path: path, ...(reply ? { reply_to: reply.id } : {}) });
+      const note = cap.trim();
+      const { error } = await supabase.from('bix_group_messages').insert({ group_id: g.id, sender_id: me, body: note ? note.slice(0, 2000) : PHOTO_BODY, kind: 'image', media_path: path, ...(reply ? { reply_to: reply.id } : {}) });
       if (error) { await supabase.storage.from('bix-chat').remove([path]); throw new Error(error.message); }
-      setText(''); setReply(null); await load();
+      setText(''); closeDraft(); setReply(null); await load();
     } catch { setErr('Gagal mengirim foto. Coba lagi.'); }
     setSending(false);
   };
@@ -426,31 +469,64 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
     {finding && <div className="bx-grp-find"><Search size={15}/><input className="form-input" autoFocus placeholder="Cari pesan di grup…" value={q} maxLength={60} onChange={e => setQ(e.target.value)}/><small>{q.trim().length >= 2 ? `${msgs.length} hasil` : 'Min. 2 huruf'}</small><button type="button" aria-label="Tutup pencarian" onClick={() => { setFinding(false); setQ(''); }}><X size={16}/></button></div>}
     {pin && !finding && <div className="bx-grp-pin"><button type="button" aria-label="Lihat pesan tersemat" onClick={() => jump(pin.id)}><Pin size={13}/><span>{pin.body}</span></button>{canMod && <button type="button" aria-label="Lepas sematan" onClick={() => void setPinned(null)}><X size={14}/></button>}</div>}
     {err && <p className="bx-grp-msg">{err}</p>}
-    <div className="bx-grp-feed bc-chatbox">
+    <div className="bx-grp-feed bc-chatbox" onClick={() => setQuick(null)}>
       {msgs.length === 0 && <p className="bx-grp-empty">{q.trim().length >= 2 ? 'Tidak ada pesan yang cocok.' : 'Share the first lesson, tip or link with your group.'}</p>}
-      {msgs.filter(m => !hidden.includes(m.id)).map(m => { const role = roles.get(m.sender_id); const rx = Object.entries(m.reactions ?? {}); return <div key={m.id} id={`bxm-${m.id}`} className={`bx-grp-msg-row${m.sender_id === me ? ' is-me' : ''}`} onClick={() => setMenu(m)} onContextMenu={e => { e.preventDefault(); setMenu(m); }}>
-        {m.sender_id !== me && <i>@{m.name}{role === 'host' && <em className="bx-grp-role is-host">👑 Host</em>}{role === 'admin' && <em className="bx-grp-role is-admin">🛡️ Admin</em>}</i>}
-        {m.reply_to && m.reply_snip && <button type="button" className="bx-grp-quote" onClick={e => { e.stopPropagation(); jump(m.reply_to); }}><b>@{m.reply_name ?? 'Member'}</b><span>{m.reply_snip}</span></button>}
-        {m.kind === 'image' && m.media_path && <GroupPhoto path={m.media_path} onOpen={setZoom}/>}
-        {!(m.kind === 'image' && m.body === '📷 Foto') && <p>{m.body}</p>}
-        <button type="button" className="comm-more" aria-label="Opsi pesan" onClick={e => { e.stopPropagation(); setMenu(m); }}>⋯</button><small>{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
-        {rx.length > 0 && <span className="bx-grp-rx">{rx.map(([e, n]) => <button key={e} type="button" aria-pressed={m.my_reaction === e} aria-label={`Reaksi ${e}, ${n}`} onClick={ev => { ev.stopPropagation(); void react(m, e); }}>{e} {n}</button>)}</span>}
-      </div>; })}
+      {msgs.filter(m => !hidden.includes(m.id)).flatMap((m, i, list) => {
+        const prev = list[i - 1]; const day = dayLabel(m.created_at); const out: ReactNode[] = [];
+        if (!prev || dayLabel(prev.created_at) !== day) out.push(<div key={`d-${m.id}`} className="bx-grp-day"><span>{day}</span></div>);
+        const time = new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (m.kind === 'text' && !m.deleted && isSystemNote(m.body)) { out.push(<div key={m.id} id={`bxm-${m.id}`} className="bx-grp-note" onContextMenu={e => { e.preventDefault(); setMenu(m); }}><span>{m.body}</span><small>{time}</small></div>); return out; }
+        const role = roles.get(m.sender_id); const rx = Object.entries(m.reactions ?? {}); const mine = m.sender_id === me;
+        const cont = !!prev && prev.sender_id === m.sender_id && dayLabel(prev.created_at) === day && !isSystemNote(prev.body);
+        out.push(<div key={m.id} id={`bxm-${m.id}`} className={`bx-grp-msg-row${mine ? ' is-me' : ''}${cont ? ' is-cont' : ''}${quick === m.id ? ' is-picked' : ''}${m.deleted ? ' is-gone' : ''}`}
+          onClick={e => { e.stopPropagation(); if (skipTap.current) { skipTap.current = false; return; } if (m.deleted) setMenu(m); else setQuick(v => v === m.id ? null : m.id); }}
+          onContextMenu={e => { e.preventDefault(); setQuick(null); setMenu(m); }}
+          onPointerDown={e => swStart(e, m)} onPointerMove={swMove} onPointerUp={() => swEnd()} onPointerCancel={() => swEnd(true)}>
+          <span className="bx-grp-swipe" aria-hidden="true"><Reply size={15}/></span>
+          {!mine && !cont && <i data-tone={senderTone(m.sender_id)}>@{m.name}{role === 'host' && <em className="bx-grp-role is-host">👑 Host</em>}{role === 'admin' && <em className="bx-grp-role is-admin">🛡️ Admin</em>}</i>}
+          {m.reply_to && m.reply_snip && <button type="button" className="bx-grp-quote" onClick={e => { e.stopPropagation(); jump(m.reply_to); }}><b>@{m.reply_name ?? 'Member'}</b><span>{m.reply_snip}</span></button>}
+          {m.kind === 'image' && m.media_path && <GroupPhoto path={m.media_path} onOpen={setZoom}/>}
+          {m.kind === 'voice' && m.media_path && <GroupVoice path={m.media_path}/>}
+          {!(m.kind === 'image' && m.body === PHOTO_BODY) && !(m.kind === 'voice' && m.body === VOICE_BODY) && <p>{m.body}</p>}
+          <small>{time}</small>
+          {rx.length > 0 && <span className="bx-grp-rx">{rx.map(([e, n]) => <button key={e} type="button" aria-pressed={m.my_reaction === e} aria-label={`Reaksi ${e}, ${n}`} onClick={ev => { ev.stopPropagation(); void react(m, e); }}>{e} {n}</button>)}</span>}
+          {quick === m.id && !m.deleted && <div className="bx-grp-quick" role="group" aria-label="Reaksi cepat" ref={el => { el?.scrollIntoView({ block: 'nearest' }); }} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
+            {REACTS.map(e => <button key={e} type="button" aria-pressed={m.my_reaction === e} aria-label={`Reaksi cepat ${e}`} onClick={() => { setQuick(null); void react(m, e); }}>{e}</button>)}
+            {canSend && <button type="button" className="is-tool" aria-label="Balas pesan ini" onClick={() => { setQuick(null); setReply(m); box.current?.focus(); }}><Reply size={16}/></button>}
+            <button type="button" className="is-tool" aria-label="Opsi pesan lainnya" onClick={() => { setQuick(null); setMenu(m); }}>⋯</button>
+          </div>}
+        </div>);
+        return out;
+      })}
       <div ref={end}/>
     </div>
-    {g.admins_only && !host && !roster.some(m => m.id === me && m.admin) ? <p className="bx-grp-empty">🔒 Hanya Host & Admin yang dapat mengirim pesan di grup ini.</p> : <>{reply && <div className="bx-grp-replying"><span><b>Membalas @{reply.name}</b><small>{reply.body.slice(0, 90)}</small></span><button type="button" aria-label="Batal membalas" onClick={() => setReply(null)}><X size={16}/></button></div>}
+    {!canSend ? <p className="bx-grp-empty">🔒 Hanya Host & Admin yang dapat mengirim pesan di grup ini.</p> : <>{reply && <div className="bx-grp-replying"><Reply size={15}/><span><b>Membalas @{reply.name}</b><small>{reply.body.slice(0, 90)}</small></span><button type="button" aria-label="Batal membalas" onClick={() => setReply(null)}><X size={16}/></button></div>}
     <form className="bx-grp-compose" onSubmit={e => { e.preventDefault(); void send(); }}>
-      <input ref={photo} type="file" accept="image/*" hidden onChange={e => { void sendPhoto(e.target.files?.[0]); e.target.value = ''; }}/>
-      <Button variant="ghost" type="button" className="is-attach" aria-label="Kirim foto" disabled={sending} onClick={() => photo.current?.click()}><ImagePlus size={18}/></Button>
-      <input className="form-input" placeholder="Tulis pesan atau materi…" value={text} maxLength={2000} onChange={e => setText(e.target.value)}/>
-      <Button variant="ghost" type="submit" aria-label="Send" disabled={!text.trim()}><Send size={18}/></Button>
+      <input ref={photo} type="file" accept="image/*" hidden onChange={e => { pickPhoto(e.target.files?.[0]); e.target.value = ''; }}/>
+      {rec.recording ? <span className="bx-grp-rec" role="status"><button type="button" aria-label="Batalkan rekaman" onClick={rec.cancel}><Trash2 size={16}/></button><i/><b>{clock(rec.secs)}</b><small>Merekam… ketuk ■ untuk kirim</small></span>
+        : <span className="bx-grp-pill">
+          <button type="button" className="is-attach" aria-label="Pilih foto untuk ditinjau" disabled={sending} onClick={() => photo.current?.click()}><ImagePlus size={18}/></button>
+          <input ref={box} placeholder={sending ? 'Mengirim…' : 'Tulis pesan atau materi…'} aria-label="Tulis pesan grup" value={text} maxLength={2000} onChange={e => setText(e.target.value)}/>
+        </span>}
+      {text.trim() && !rec.recording ? <button type="submit" className="bx-grp-fab" aria-label="Kirim pesan"><Send size={18}/></button>
+        : <button type="button" className={`bx-grp-fab${rec.recording ? ' is-rec' : ''}`} aria-label={rec.recording ? 'Stop & kirim pesan suara' : 'Rekam pesan suara'} disabled={sending} onClick={() => { if (rec.recording) rec.stop(); else void rec.start(); }}>{rec.recording ? <Square size={15} fill="currentColor"/> : <Mic size={18}/>}</button>}
     </form></>}
+    {draft && createPortal(<div className="bx-grp-draft" role="dialog" aria-modal="true" aria-label="Tinjau foto sebelum dikirim">
+      <header><button type="button" aria-label="Batal kirim foto" disabled={sending} onClick={closeDraft}><X size={20}/></button><span><b>Tinjau foto</b><small>{g.name}</small></span></header>
+      <div className="bx-grp-draft-img"><img src={draft.url} alt="Pratinjau foto yang akan dikirim"/></div>
+      {err && <p className="bx-grp-msg">{err}</p>}
+      <form onSubmit={e => { e.preventDefault(); void sendPhoto(); }}>
+        <input autoFocus placeholder="Tambah keterangan (opsional)…" aria-label="Keterangan foto" value={cap} maxLength={2000} onChange={e => setCap(e.target.value)}/>
+        <button type="button" className="is-cancel" disabled={sending} onClick={closeDraft}>Batal</button>
+        <button type="submit" className="is-send" disabled={sending}><Send size={16}/> {sending ? 'Mengirim…' : 'Kirim foto'}</button>
+      </form>
+    </div>, document.body)}
     {zoom && createPortal(<div className="bx-grp-zoom" onClick={() => setZoom('')}><img src={zoom} alt="Foto materi grup"/><button type="button" aria-label="Tutup foto"><X size={20}/></button></div>, document.body)}
     {menu && <GroupSheet title="Opsi pesan" description={menu.body.slice(0, 60)} onClose={() => setMenu(null)}>
       {!menu.deleted && <div className="bx-grp-rx-pick" role="group" aria-label="Beri reaksi">{REACTS.map(e => <button key={e} type="button" aria-pressed={menu.my_reaction === e} aria-label={`Reaksi ${e}`} onClick={() => void react(menu, e)}>{e}</button>)}</div>}
       <div className="bx-grp-roles">
         {!menu.deleted && <Button variant="outline" type="button" onClick={() => { setReply(menu); setMenu(null); }}><Reply size={14}/> Balas</Button>}
-        {!menu.deleted && <Button variant="outline" type="button" onClick={() => void copyMsg(menu)}><Copy size={14}/> Salin teks</Button>}
+        {!menu.deleted && menu.kind !== 'voice' && <Button variant="outline" type="button" onClick={() => void copyMsg(menu)}><Copy size={14}/> Salin teks</Button>}
         {!menu.deleted && canMod && <Button variant="outline" type="button" onClick={() => void setPinned(g.pinned_message_id === menu.id ? null : menu.id)}><Pin size={14}/> {g.pinned_message_id === menu.id ? 'Lepas sematan' : 'Sematkan pesan'}</Button>}
         <Button variant="outline" type="button" onClick={() => delMine(menu)}>🗑 Hapus untuk saya</Button>
         {(menu.sender_id === me || canMod) && !menu.body.startsWith('🚫') && <Button variant="destructive" type="button" onClick={() => void delAll(menu)}>🗑 Hapus untuk semua{menu.sender_id !== me ? ' (Admin)' : ''}</Button>}
