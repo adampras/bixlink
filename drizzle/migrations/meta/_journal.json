@@ -1863,6 +1863,13 @@
       "when": 1796360792350,
       "tag": "0265_loan_lane_control_and_restore",
       "breakpoints": true
+    },
+    {
+      "idx": 266,
+      "version": "7",
+      "when": 1796484588149,
+      "tag": "0266_real_deposit_stake_after_loan_package",
+      "breakpoints": true
     }
   ]
 }

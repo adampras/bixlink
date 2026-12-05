@@ -1,3 +1,7 @@
+## Real deposit stakes on loan accounts
+- [x] Loan allowance can no longer absorb a deposit-funded stake (190 at-risk loan accounts secured); sailormoon $10 and zaneti3102011 $10 stakes corrected to real with unchanged balances; held bonuses released to caricuan (0.50 USDT + 1 BIX) and kayaterus (25 matching rows). In-database regression passed on apply.
+- [ ] eman78's $100 stake is the loan package itself, so cryptocuanyess's $10.105 stays held until target — by rule, not a fault.
+
 ## Loan accounts: real-cash protection and settlement
 - [x] Real deposits can no longer be absorbed by an ended loan; ended loans close their package (22 existing expired accounts tidied, fighter88 corrected); 5x target settles the loan once and restarts loan profit from zero. In-database regression passed on apply.
 - [ ] ali and kayaterus keep a $400 gap between loan record and running package — owner chose to leave them for now.

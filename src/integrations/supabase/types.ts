@@ -5686,6 +5686,10 @@ export type Database = {
           rank: number
         }[]
       }
+      bix_loan_capital_staked: {
+        Args: { p_capital: number; p_user: string }
+        Returns: boolean
+      }
       bix_loan_close: {
         Args: { p_capital: number; p_user: string }
         Returns: Json
