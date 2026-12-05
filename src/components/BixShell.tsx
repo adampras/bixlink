@@ -11,7 +11,6 @@ import { Home, Wallet, Layers, Zap, User, Network, LogIn, ShieldCheck, Lock, Bad
 import { useMember, usePublicConfig, useReviewerAccess } from '@/lib/useMember';
 import { usePresaleStatus, presaleOpen } from '@/components/PresaleEntry';
 import headerLogo from '@/assets/bixlink-logo-gold.webp';
-import hubGem from '@/assets/hub-emerald.webp';
 const headerMark = { url: headerLogo };
 import { FLAG_CODE, LANGUAGES, type Language, useI18n } from '@/lib/i18n';
 import { getMarketUpdates } from '@/lib/updates.functions';
@@ -20,7 +19,7 @@ import { isBlockedByMaintenance } from '@/lib/site-control';
 import { TxFeedbackHost } from '@/components/TxFeedback';
 import { MarketTicker } from '@/components/TradingFlair';
 import { createPortal } from 'react-dom';
-import { Sun, Moon, MessageCircle, Phone, Users, Settings, CircleDot, GraduationCap } from 'lucide-react';
+import { LayoutGrid, Sun, Moon, MessageCircle, Phone, Users, Settings, CircleDot, GraduationCap } from 'lucide-react';
 import { SiteSearch } from '@/components/SiteSearch';
 import { SitePopup } from '@/components/SitePopup';
 import { MemberWelcome } from '@/components/MemberWelcome';
@@ -155,7 +154,7 @@ export function BixShell({ children }: { children: React.ReactNode }) {
     </nav> : null}
     {user && path === '/call' && <nav aria-label="BIX CALL lux" data-no-translate className="bcl-dock xl:hidden">
       <Link to="/call" search={{ tab: 'chat' }} className={(callTab ?? 'chat') === 'chat' ? 'is-on' : ''} aria-label="Chat"><MessageCircle size={21}/><span className="bcl-dock-lbl">Chats</span></Link><Link to="/call" search={{ tab: 'updates' }} className={callTab === 'updates' ? 'is-on' : ''} aria-label="Pembaruan"><CircleDot size={21}/><span className="bcl-dock-lbl">Pembaruan</span></Link>
-      <button type="button" className="bcl-cube" aria-label="Pusat HUB — kembali ke BIX HUB" title="Pusat HUB — kembali ke BIX HUB" onClick={() => window.dispatchEvent(new Event('bix-hub-open'))}><img src={hubGem} alt="" width={58} height={58} className="bcl-gem"/><span className="bcl-cube-label">HUB</span></button>
+      <button type="button" className="bcl-hub" aria-label="Pusat HUB — kembali ke BIX HUB" title="Pusat HUB — kembali ke BIX HUB" onClick={() => window.dispatchEvent(new Event('bix-hub-open'))}><LayoutGrid size={21}/><span className="bcl-dock-lbl">HUB</span></button>
       <Link to="/call" search={{ tab: 'group' }} className={callTab === 'group' ? 'is-on' : ''} aria-label="Groups"><Users size={21}/><span className="bcl-dock-lbl">Groups</span></Link>
       <Link to="/call" search={{ tab: 'call' }} className={callTab === 'call' ? 'is-on' : ''} aria-label="Panggilan"><Phone size={21}/><span className="bcl-dock-lbl">Panggilan</span></Link>
     </nav>}

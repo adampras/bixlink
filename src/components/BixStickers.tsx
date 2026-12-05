@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Smile, Plus, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -66,7 +67,8 @@ export function StickerSheet({ onSend, onClose }: { onSend: (blob: Blob) => Prom
     catch { setErr('Gambar tidak bisa dijadikan stiker.'); }
   };
   const pack = PACKS.find(p => p.id === tab);
-  return <div className="bc-stk-bg" onClick={onClose}><div className="bc-stk" role="dialog" aria-label="Stiker" onClick={e => e.stopPropagation()}>
+  // Rendered on the body so composer button styles never reach the sheet.
+  return createPortal(<div className="bc-stk-bg" onClick={onClose}><div className="bc-stk" role="dialog" aria-label="Stiker" onClick={e => e.stopPropagation()}>
     <div className="bc-stk-head"><b>Stiker</b><Button variant="ghost" size="icon" type="button" aria-label="Tutup" onClick={onClose}><X size={18}/></Button></div>
     <div className="bc-stk-tabs" role="tablist">{PACKS.map(p => <button key={p.id} type="button" role="tab" aria-selected={tab === p.id} className={tab === p.id ? 'is-on' : ''} onClick={() => setTab(p.id)}>{p.label}</button>)}<button type="button" role="tab" aria-selected={tab === 'mine'} className={tab === 'mine' ? 'is-on' : ''} onClick={() => setTab('mine')}>Kreasi Saya</button></div>
     {err && <p className="bc-stk-err" role="alert">{err}</p>}
@@ -79,5 +81,5 @@ export function StickerSheet({ onSend, onClose }: { onSend: (blob: Blob) => Prom
     {tab === 'mine' && <small className="bc-stk-note">Stiker kreasi tersimpan di HP ini. Unggah foto/gambar (PNG transparan paling bagus).</small>}
     {busy && <small className="bc-stk-note">Mengirim…</small>}
     <input ref={ref} type="file" accept="image/*" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void add(f); }}/>
-  </div></div>;
+  </div></div>, document.body);
 }

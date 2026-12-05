@@ -454,8 +454,7 @@ function CallTab({ me, tier, onChat }: { me: string; tier: Tier | null; onChat: 
       {hist.length === 0 ? <p className="text-xs text-muted-foreground">Belum ada riwayat panggilan.</p> : <ul className="comm-list">{hist.map(h => <li key={h.id} className="comm-row">
         {(() => { const out = h.caller_id === me; const tone = callTone(h.status, out); return <>
         <span className={`comm-dir is-${tone}`} aria-hidden="true">{tone === 'miss' ? <PhoneMissed size={17}/> : out ? <PhoneOutgoing size={17}/> : <PhoneIncoming size={17}/>}</span>
-        <span className="min-w-0 flex-1"><b className="block truncate text-sm">@{h.peer}</b><small className="text-muted-foreground"><em className={`comm-hbadge is-${tone}`}>{callLabel(h.status, out)}</em> {h.kind === 'video' ? 'Video' : 'Suara'} · {new Date(h.created_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}</small></span></>; })()}
-        <button type="button" className="bc-redial" aria-label={`Panggil ulang @${h.peer}`} onClick={() => startBixCall(h.peerId, h.peer, h.kind === 'video' ? 'video' : 'voice')}>{h.kind === 'video' ? <Video size={16}/> : <Phone size={16}/>}</button>
+        <span className="min-w-0 flex-1"><b className="block truncate text-sm">@{h.peer}</b><small className="text-muted-foreground"><em data-no-translate className={`comm-hbadge is-${tone}`}>{callLabel(h.status, out)}</em> {h.kind === 'video' ? 'Video' : 'Suara'} · {new Date(h.created_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}</small></span></>; })()}
         <ActionButtons peerId={h.peerId} name={h.peer} tier={tier} canCall={h.canCall} onChat={onChat}/><SaveContactBtn id={h.peerId} name={h.peer}/></li>)}</ul>}
     </section>
   </>;
@@ -756,6 +755,8 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
   };
   const [payOpen, setPayOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // The composer's blur traps the fixed backdrop inside it, so outside taps are caught on the document instead.
+  useEffect(() => { if (!menuOpen) return; const h = (e: PointerEvent) => { if (!(e.target instanceof Element) || !e.target.closest('.bc-attach, .bc-plus')) setMenuOpen(false); }; document.addEventListener('pointerdown', h, true); return () => document.removeEventListener('pointerdown', h, true); }, [menuOpen]);
   const [roomMenu, setRoomMenu] = useState(false); const [starOpen, setStarOpen] = useState(false);
   const [amt, setAmt] = useState('');
   const [note, setNote] = useState('');

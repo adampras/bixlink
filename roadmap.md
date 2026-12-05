@@ -312,3 +312,7 @@
 - [x] Sellers save a QR image and bank account; buyers check out with QR or bank transfer, report payment, sellers confirm the money and ship with courier/tracking, buyers confirm arrival. No balance moves.
 - [x] Page split into Shop / My orders / My store with waiting-order badges; Indonesian and Malay wording added.
 - [ ] Run one real order between two member accounts (place → pay → confirm → ship → received) — needs two member sessions, one with an active stake for a product slot.
+
+## BIX CALL polish (stickers, attachments, call history, scanner, HUB icon)
+- [x] Sticker sheet tidy, attachment panel closes on outside tap, extra redial button removed, scanner centred with a compact member pass, plain grid HUB icon in the BIX CALL dock.
+- [ ] Confirm the scanner with a real phone camera — the sandbox browser has no camera, only the layout was checked.
