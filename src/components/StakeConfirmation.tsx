@@ -5,13 +5,15 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { money, number, type Package } from '@/lib/bixlink';
 import { confirmPin } from '@/components/TxFeedback';
+import { allowanceCheck, spendableUsdt } from '@/lib/loan-allowance';
 
-export function StakeConfirmation({ pkg, usdt, bix, reference, close, submit }: {
-  pkg: Package; usdt: number; bix: number; reference: number; close: () => void;
+export function StakeConfirmation({ pkg, usdt, bix, reference, allowance = 0, close, submit }: {
+  pkg: Package; usdt: number; bix: number; reference: number; allowance?: number; close: () => void;
   submit: (mode: 'usdt' | 'hybrid') => Promise<{ id: string; status: string }>;
 }) {
   const [mode, setMode] = useState<'usdt' | 'hybrid'>('usdt');
   const [agree, setAgree] = useState(false);
+  const [agreeCancel, setAgreeCancel] = useState(false);
   const [busy, setBusy] = useState(false);
   const [awaitingPin, setAwaitingPin] = useState(false);
   const submitting = useRef(false);
@@ -21,7 +23,10 @@ export function StakeConfirmation({ pkg, usdt, bix, reference, close, submit }: 
   const usdtNeed = mode === 'hybrid' ? price * .7 : price;
   const bixNeed = mode === 'hybrid' ? price * .3 / reference : 0;
   const profit = price * pkg.apy / 100 / 365 * pkg.lock_days;
-  const insufficient = usdt < usdtNeed || bix < bixNeed;
+  const check = allowanceCheck(allowance, price, pkg.lock_days, mode);
+  const insufficient = spendableUsdt(usdt, allowance, check) < usdtNeed || bix < bixNeed;
+  // A wrong amount may be sent without own USDT: the server then cancels the assistance package and refuses the stake.
+  const blocked = !agree || check === 'terms' || (check === 'wrong' ? !agreeCancel : insufficient);
   return <Dialog open onOpenChange={open => { if (!open && !busy) close(); }}><DialogContent className="stake-detail-dialog" onEscapeKeyDown={e => { if (busy) e.preventDefault(); }} onInteractOutside={e => { if (busy) e.preventDefault(); }}>
     <div className="flex items-center gap-2 text-primary"><ShieldCheck size={18}/><span className="text-xs font-bold">BIXLINK · STAKING</span></div>
     <DialogTitle className="pr-8 font-display text-2xl">{receipt ? 'Request receipt' : pkg.id}</DialogTitle>
@@ -32,14 +37,22 @@ export function StakeConfirmation({ pkg, usdt, bix, reference, close, submit }: 
       <Button asChild><Link to="/wallet"><Wallet size={16}/> Open wallet</Link></Button><Button variant="outline" onClick={close}>View staking history</Button>
     </> : <>
       <strong className="numeric text-3xl text-foreground">{money(price)}</strong>
-      <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Payment method">{(['usdt', 'hybrid'] as const).map(m => <Button key={m} disabled={busy} variant="outline" role="radio" aria-checked={m === mode} className={`h-auto min-h-16 whitespace-normal px-3 py-3 text-left ${m === mode ? 'border-primary bg-primary/10' : ''}`} onClick={() => { setMode(m); setAgree(false); }}>{m === 'usdt' ? '100% USDT' : '70% USDT · 30% BIX'}</Button>)}</div>
+      <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Payment method">{(['usdt', 'hybrid'] as const).map(m => <Button key={m} disabled={busy} variant="outline" role="radio" aria-checked={m === mode} className={`h-auto min-h-16 whitespace-normal px-3 py-3 text-left ${m === mode ? 'border-primary bg-primary/10' : ''}`} onClick={() => { setMode(m); setAgree(false); setAgreeCancel(false); }}>{m === 'usdt' ? '100% USDT' : '70% USDT · 30% BIX'}</Button>)}</div>
       <dl className="grid grid-cols-2 gap-4 border-y border-border py-4 text-xs"><div><dt className="text-muted-foreground">Daily projection</dt><dd className="mt-1 text-lg font-bold text-primary">{money(price * pkg.apy / 100 / 365)}</dd></div><div><dt className="text-muted-foreground">Profit · {pkg.lock_days} days</dt><dd className="mt-1 text-lg font-bold text-primary">{money(profit)}</dd></div><div><dt className="text-muted-foreground">Principal + projected yield</dt><dd className="mt-1 text-xl font-bold">{money(price + profit)}</dd></div><div><dt className="text-muted-foreground">Annual rate snapshot</dt><dd className="mt-1 text-lg font-bold">{number(pkg.apy)}%</dd></div></dl>
       <p className="text-xs text-muted-foreground">Required: {money(usdtNeed)} USDT{bixNeed > 0 ? ` + ${number(bixNeed, { maximumFractionDigits: 2 })} BIX at internal reference ${number(reference, { maximumFractionDigits: 6 })}` : ''}. Available: {money(usdt)} USDT · {number(bix, { maximumFractionDigits: 2 })} BIX. Internal ledger only, not a blockchain payment.</p>
-      {insufficient && <p role="alert" className="text-xs text-destructive">Insufficient balance for this payment method.</p>}
+      {insufficient && check !== 'wrong' && <p role="alert" className="text-xs text-destructive">Insufficient balance for this payment method.</p>}
+      {check === 'match' && <p className="text-xs text-chart-2">This request uses your assistance package.</p>}
+      {check === 'terms' && <p role="alert" className="text-xs text-destructive">Your assistance package requires 100% USDT and a 360-day lock.</p>}
+      {check === 'wrong' && <div role="alert" className="rounded-xl border border-destructive/50 bg-destructive/10 p-3 text-xs leading-5">
+        <p className="font-bold text-destructive"><span>This amount does not match your assistance package</span> <b className="numeric">{money(allowance)}</b></p>
+        <p className="mt-1 text-muted-foreground">Continuing cancels the assistance package and your account becomes a regular account. This stake will use only your own USDT.</p>
+        {insufficient && <p className="mt-1 font-bold text-destructive">You do not have enough own USDT: this staking will be refused and the assistance package is still cancelled.</p>}
+        <label className="mt-2 flex items-start gap-3"><input type="checkbox" checked={agreeCancel} disabled={busy} onChange={e => setAgreeCancel(e.target.checked)} className="mt-1"/>I understand: cancel my assistance package and continue as a regular account.</label>
+      </div>}
       <label className="flex items-start gap-3 text-xs leading-5"><input type="checkbox" checked={agree} disabled={busy} onChange={e => setAgree(e.target.checked)} className="mt-1"/>I accept the lock period, estimated yield and early-unstake penalties. At completion, certificate and settlement terms apply; no guaranteed cash return.</label>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <Button disabled={busy || !agree || insufficient} onClick={async () => {
-        if (submitting.current || !agree || insufficient) return;
+      <Button disabled={busy || blocked} onClick={async () => {
+        if (submitting.current || blocked) return;
         submitting.current = true; setBusy(true); setAwaitingPin(true); setError('');
         try {
           if (!(await confirmPin())) { setError('Confirmation cancelled. No staking request was sent.'); return; }

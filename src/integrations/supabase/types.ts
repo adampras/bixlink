@@ -879,6 +879,7 @@ export type Database = {
       }
       bix_leaders: {
         Row: {
+          cancel_reason: string | null
           created_at: string
           created_by: string | null
           expired_at: string | null
@@ -899,6 +900,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cancel_reason?: string | null
           created_at?: string
           created_by?: string | null
           expired_at?: string | null
@@ -918,6 +920,7 @@ export type Database = {
           virtual_usd?: number
         }
         Update: {
+          cancel_reason?: string | null
           created_at?: string
           created_by?: string | null
           expired_at?: string | null
@@ -5713,6 +5716,10 @@ export type Database = {
       bix_loan_quota: { Args: { p_sponsor: string }; Returns: Json }
       bix_loan_settle: { Args: { p_user: string }; Returns: boolean }
       bix_loan_shortfall: { Args: { p_user: string }; Returns: number }
+      bix_loan_wrong_package: {
+        Args: { p_price: number; p_user: string }
+        Returns: boolean
+      }
       bix_lock_exempt_reason: { Args: { p_user: string }; Returns: string }
       bix_locked_bonus_bix: { Args: { p_user: string }; Returns: number }
       bix_mall_order_payee: { Args: { p_id: string }; Returns: Json }
@@ -5786,6 +5793,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      bix_my_loan_allowance: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_network_bix_metrics: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -6020,6 +6028,10 @@ export type Database = {
         }[]
       }
       bix_release_pending_bonuses: { Args: { p_user: string }; Returns: number }
+      bix_request_stake_mode_core: {
+        Args: { p_days: number; p_mode: string; p_package: string }
+        Returns: string
+      }
       bix_requires_360: { Args: { p_user: string }; Returns: boolean }
       bix_resolve_member: { Args: { p_q: string }; Returns: string }
       bix_review_referral_bonus: {

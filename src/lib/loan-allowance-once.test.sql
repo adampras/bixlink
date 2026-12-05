@@ -21,7 +21,7 @@ BEGIN
  IF u2 IS NOT NULL THEN
   msg := NULL;
   BEGIN
-   PERFORM public.bix_assert_real_stake_funds(u2, 1);
+   PERFORM public.bix_assert_real_stake_funds(u2, (SELECT virtual_usd FROM public.bix_leaders WHERE user_id = u2));
    RAISE EXCEPTION 'ROLLBACK %', (COALESCE(current_setting('bix.loan_stake', true),'') = u2::text);
   EXCEPTION WHEN OTHERS THEN msg := SQLERRM; END;
   IF msg IS DISTINCT FROM 'ROLLBACK t' THEN RAISE EXCEPTION 'FAIL: unused allowance no longer granted (%)', msg; END IF;

@@ -1870,6 +1870,20 @@
       "when": 1796484588149,
       "tag": "0266_real_deposit_stake_after_loan_package",
       "breakpoints": true
+    },
+    {
+      "idx": 267,
+      "version": "7",
+      "when": 1796514437358,
+      "tag": "0267_loan_wrong_package_returns_normal_account",
+      "breakpoints": true
+    },
+    {
+      "idx": 268,
+      "version": "7",
+      "when": 1796514594346,
+      "tag": "0268_loan_wrong_package_cancels_even_when_refused",
+      "breakpoints": true
     }
   ]
 }
