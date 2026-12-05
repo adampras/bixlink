@@ -1,4 +1,5 @@
 import { BonusLanes } from '@/components/BonusLanes';
+import { ActiveBonusCard } from '@/components/ActiveBonusCard';
 import { ChronoBadge } from '@/components/ChronoWatch';
 import { CallButtons } from '@/components/BixCall';
 import { createFileRoute, Link } from '@tanstack/react-router';
@@ -76,7 +77,7 @@ function NetworkPage() {
  </section>
  {user && <PlacementRegister open={regOpen} onOpenChange={setRegOpen} initial={regTarget || user.id} options={[{ id: user.id, label: `YOU · ${data?.referral?.code ?? ''} (L1)` }, ...tree.map(n => ({ id: n.user_id, label: `${n.member_code ?? ''} ${identity(n)} → member jadi L${n.depth+1}` }))]}/>}
  <div className="nx-tabs" role="tablist" aria-label="Network sections">{([['team','Team',Users],['bonus','Bonus',BadgeCheck],['history','History',GitBranch]] as const).map(([k,l,I]) => <button key={k} type="button" role="tab" aria-selected={tab===k} onClick={() => {setTab(k); if(k!=='history') setHistFrom(null);}}><I size={14}/>{l}{k==='history' && history.length>0 && <em>{history.length}</em>}</button>)}</div>
- {tab==='bonus' && <><BonusLanes userId={user?.id}/>
+ {tab==='bonus' && <><ActiveBonusCard userId={user?.id} weekly={weeklyReward} always/><div className="mt-4"><BonusLanes userId={user?.id}/></div>
  <section aria-label="Leader bonus hub" className="rm-network-panel mt-6 rounded-2xl border border-chart-3/50 bg-card p-4 md:p-5">
   <div className="eyebrow">LEADER BONUS HUB</div><h2 className="mt-1 font-display text-lg font-bold">My network bonuses</h2>
   <div className="mt-4 grid grid-cols-3 gap-2">{[

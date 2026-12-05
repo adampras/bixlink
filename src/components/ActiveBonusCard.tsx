@@ -8,8 +8,8 @@ import { confirmPin, txFeedback } from '@/components/TxFeedback';
 import type { BonusLanes as Lanes } from '@/lib/bonus-lanes';
 import type { BonusVault } from '@/lib/bonus-vault';
 
-/** Real active bonuses (sponsor, matching profit, matching WD) wait here until the member moves them into the main balance; the server decides the amounts, the lock and the transfer. */
-export function ActiveBonusCard({ userId, hidden }: { userId?: string | undefined; hidden?: boolean }) {
+/** Shown on /wallet and (with the weekly projection row, always visible) on /network. Real active bonuses (sponsor, matching profit, matching WD) wait here until the member moves them into the main balance; the server decides the amounts, the lock and the transfer. */
+export function ActiveBonusCard({ userId, hidden, weekly, always }: { userId?: string | undefined; hidden?: boolean; weekly?: number; always?: boolean }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const { data: lanes } = useQuery({
@@ -30,7 +30,7 @@ export function ActiveBonusCard({ userId, hidden }: { userId?: string | undefine
       return data as unknown as BonusVault | null;
     },
   });
-  if (!vault || (vault.n === 0 && !(lanes && lanes.real.n > 0))) return null;
+  if (!vault || (!always && vault.n === 0 && !(lanes && lanes.real.n > 0))) return null;
   const m = (v: number) => (hidden ? '••••' : money(Number(v)));
   const b = (v: number) => (hidden ? '••••' : `${number(Number(v), { maximumFractionDigits: 2 })} BIX`);
   const rows: [string, number, number | null][] = [
@@ -56,7 +56,10 @@ export function ActiveBonusCard({ userId, hidden }: { userId?: string | undefine
     <dl className="mt-3 divide-y divide-border/60 text-xs">{rows.map(([label, usdt, bix]) => <div key={label} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 py-1.5">
       <dt className="min-w-0 truncate text-muted-foreground">{label}</dt>
       <dd className="numeric text-right font-semibold">{m(usdt)}{bix === null ? '' : ` + ${b(bix)}`}</dd>
-    </div>)}</dl>
+    </div>)}{weekly !== undefined && <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 py-1.5">
+      <dt className="min-w-0 truncate text-muted-foreground">Weekly Reward <em className="not-italic opacity-70">· proyeksi</em></dt>
+      <dd className="numeric text-right font-semibold">{m(weekly)}</dd>
+    </div>}</dl>
     <Button disabled={busy || vault.locked || vault.n === 0} className="mt-3 h-10 w-full rounded-full" onClick={move}>
       {vault.locked ? <><Lock size={16}/> Menunggu target</> : <><ArrowDownToLine size={16}/> Pindahkan ke Saldo Utama</>}
     </Button>

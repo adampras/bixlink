@@ -25,8 +25,8 @@ export const Route = createFileRoute('/profit')({
 });
 
 const PROFIT_GROUPS = [
-  { source: 'real', icon: BadgeCheck, title: 'REAL PROFIT', hint: 'From staking funded by your own verified deposit', action: 'Claim to main wallet' },
-  { source: 'bantuan', icon: HandCoins, title: 'ASSISTANCE PROFIT', hint: 'From sponsored / assistance staking', action: 'Claim to main wallet' },
+  { source: 'real', icon: BadgeCheck, title: 'ACTIVE PROFIT', hint: 'Ready to claim', action: 'Claim to main wallet' },
+  { source: 'bantuan', icon: HandCoins, title: 'MILESTONE PROFIT', hint: 'Opens at your team turnover target', action: 'Claim to main wallet' },
 ] as const;
 const MINUTE = 60_000;
 const YEAR = 365 * 24 * 60 * MINUTE;
@@ -115,7 +115,7 @@ function ProfitPage() {
             {gate === 'closed'
               ? <div className="profit-withdraw__lock"><Lock size={16}/><div><b>Account closed by Owner 1</b><small>Claims are frozen for this account.</small></div></div>
               : gate === 'target'
-                ? <div className="profit-withdraw__lock"><Lock size={16}/><div><b>Assistance profit locked</b><small className="numeric">Team turnover {money(leader?.turnover ?? 0)} / {money(leader?.target ?? 0)} target</small></div></div>
+                ? <div className="profit-withdraw__lock"><Lock size={16}/><div><b>Opens at team target</b><small className="numeric">Team turnover {money(leader?.turnover ?? 0)} / {money(leader?.target ?? 0)} target</small></div></div>
                 : <button type="button" className="profit-withdraw__btn" disabled={busy !== null || group.totals.accrued < 0.01} onClick={() => withdraw(group.source)}><ArrowDownToLine size={18}/>{busy === group.source ? 'Processing…' : group.action}</button>}
             {msg?.source === group.source && <p className="profit-withdraw__msg">{msg.text}</p>}
           </article>;
@@ -125,13 +125,12 @@ function ProfitPage() {
       <h2 className="mt-6"><Button variant="ghost" className="h-auto w-full justify-between gap-3 px-0 py-3 hover:bg-transparent" aria-expanded={showPositions} aria-controls="profit-positions" onClick={() => setShowPositions(value => !value)}><span className="font-display text-sm font-bold sm:text-lg">PROFIT PER STAKE</span><span className="flex items-center gap-2"><span className="numeric text-xs text-muted-foreground">{rows.length} active</span><ChevronDown size={16} className={`transition-transform motion-reduce:transition-none ${showPositions ? 'rotate-180' : ''}`}/></span></Button></h2>
       <section id="profit-positions" aria-label="Profit per stake" hidden={!showPositions} className="mt-2 space-y-3">
         {rows.map(row => <article key={row.id} className={`profit-position profit-position--${row.source}`}>
-          <div className="flex flex-wrap items-start justify-between gap-3"><div><span className="flex items-center gap-2"><span className="text-[10px] font-extrabold uppercase text-chart-2">Yield active</span><span className={`profit-tag profit-tag--${row.source}`}>{row.source === 'real' ? 'Real' : 'Assistance'}</span></span><h3 className="mt-1 font-display text-lg font-black">{row.package_id}</h3><p className="numeric text-xs text-muted-foreground">{money(Number(row.amount_usd))} · {row.apy}% APY</p></div><div className="text-right"><span className="text-[10px] uppercase text-muted-foreground">Accrued total</span><strong className="numeric block text-xl text-chart-3">{number(row.accrued, { minimumFractionDigits: 8, maximumFractionDigits: 8 })} USD</strong></div></div>
+          <div className="flex flex-wrap items-start justify-between gap-3"><div><span className="flex items-center gap-2"><span className="text-[10px] font-extrabold uppercase text-chart-2">Yield active</span>{row.source !== 'real' && <span className={`profit-tag profit-tag--${row.source}`}>Milestone</span>}</span><h3 className="mt-1 font-display text-lg font-black">{row.package_id}</h3><p className="numeric text-xs text-muted-foreground">{money(Number(row.amount_usd))} · {row.apy}% APY</p></div><div className="text-right"><span className="text-[10px] uppercase text-muted-foreground">Accrued total</span><strong className="numeric block text-xl text-chart-3">{number(row.accrued, { minimumFractionDigits: 8, maximumFractionDigits: 8 })} USD</strong></div></div>
           <div className="mt-4 grid grid-cols-3 gap-2 border-t border-border pt-4 text-xs"><div><span className="text-muted-foreground">USDT</span><b className="numeric mt-1 block text-chart-2">{number(row.usdt, { minimumFractionDigits: 8, maximumFractionDigits: 8 })}</b></div><div><span className="text-muted-foreground">BIX</span><b className="numeric mt-1 block text-primary">{number(row.bix, { minimumFractionDigits: 8, maximumFractionDigits: 8 })}</b></div><div><span className="text-muted-foreground">Per minute</span><b className="numeric mt-1 block">{money(row.minute)}</b></div></div>
         </article>)}
         {!rows.length && <div className="profit-empty"><ShieldCheck/><h3>No active staking profit yet</h3><p>Activate a staking package to start the one-minute profit projection.</p><Button asChild className="mt-5 rounded-full"><Link to="/stake">Choose a package <ArrowUpRight/></Link></Button></div>}
       </section>
       <p className="mt-6 flex items-start gap-2 text-xs leading-5 text-muted-foreground"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-chart-3"/>Profit values are live internal projections, not paid or withdrawable balances. They stop increasing when a stake ends or is unstaked.</p>
-      {groups.length > 1 && <p className="mt-2 text-xs leading-5 text-muted-foreground">Real profit and assistance profit are recorded separately in your main wallet.</p>}
     </MemberGate>
   </main></BixShell>;
 }

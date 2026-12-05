@@ -18,14 +18,14 @@ export function targetProgress(d: Pick<BonusLanes, 'turnover' | 'target' | 'pers
   return Math.max(0, Math.min(100, Math.floor(Math.max(pct(d.turnover, d.target), pct(d.personal_turnover, d.personal_target)))));
 }
 
-/** Why the conditional lane is locked, in the member's words. The server decides the reason. */
+/** Why the conditional lane is locked, in neutral member wording (never names the funding source). The server decides the reason. */
 export function holdNote(reason: BonusHoldReason): string {
   switch (reason) {
-    case 'closed': return 'Akun ini ditutup oleh Owner 1. Bonus tertahan sampai dibuka kembali.';
-    case 'target': return 'Otomatis cair setelah target omzet riil tercapai (5× tim atau 3× pribadi) atau dibuka oleh Owner 1.';
-    case 'review': return 'Menunggu peninjauan akun support oleh Owner 1.';
-    case 'deposit': return 'Bonus tertahan otomatis masuk setelah deposit pertama Anda disetujui.';
-    case 'source': return 'Bersumber dari staking bantuan: tercatat terpisah dan tidak dapat ditarik.';
-    default: return 'Syarat terpenuhi — bonus bantuan sudah terbuka.';
+    case 'closed': return 'Menunggu pembukaan oleh admin.';
+    case 'target': return 'Terbuka otomatis saat target omzet tim tercapai.';
+    case 'review': return 'Menunggu peninjauan.';
+    case 'deposit': return 'Terbuka setelah deposit pertama Anda disetujui.';
+    case 'source': return 'Tercatat sebagai bonus milestone, belum dapat ditarik.';
+    default: return 'Target tercapai — bonus milestone terbuka.';
   }
 }
