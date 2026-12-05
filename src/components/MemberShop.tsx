@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Check, Heart, ImagePlus, Search, Store, Trash2, X } from 'lucide-react';
+import { Check, Heart, ImagePlus, Pencil, Plus, Search, Store, Trash2, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -63,7 +63,7 @@ function ProductCard({ p, children, editorial, liked, onLike, onSeller, buy }: {
   </div>;
 }
 
-export function MemberShop({ userId, onMessage, syncCategory, section, onOrders }: { userId?: string | undefined; onMessage?: (m: string) => void; syncCategory?: string; section?: 'browse' | 'sell'; onOrders?: () => void }) {
+export function MemberShop({ userId, onMessage, syncCategory, syncSearch, section, onOrders }: { userId?: string | undefined; onMessage?: (m: string) => void; syncCategory?: string; syncSearch?: string; section?: 'browse' | 'sell'; onOrders?: () => void }) {
   const pay = useMallSellers(userId);
   /** Direct QR/bank checkout when the seller set a payment account; otherwise the seller's own link, or a sign-in prompt. */
   const buyFor = (p: Product): React.ReactNode => {
@@ -82,6 +82,7 @@ export function MemberShop({ userId, onMessage, syncCategory, section, onOrders 
   const [seller, setSeller] = useState<string | null>(null);
   const [cat, setCat] = useState('ALL'), [find, setFind] = useState(''), [sort, setSort] = useState('new'), [onlyLiked, setOnlyLiked] = useState(false), [liked, setLiked] = useState<string[]>([]);
   useEffect(() => { if (syncCategory) setCat(syncCategory); }, [syncCategory]);
+  useEffect(() => { if (syncSearch !== undefined) setFind(syncSearch); }, [syncSearch]);
   useEffect(() => { try { setLiked(JSON.parse(localStorage.getItem('bix-wishlist') ?? '[]')); } catch { /* ignore */ } }, []);
   const like = (id: string) => setLiked(l => { const n = l.includes(id) ? l.filter(x => x !== id) : [...l, id]; localStorage.setItem('bix-wishlist', JSON.stringify(n)); return n; });
   const list = (approved.data ?? []).filter(p => (!seller || p.user_id === seller) && (cat === 'ALL' || (p.category ?? 'General') === cat) && p.title.toLowerCase().includes(find.toLowerCase()) && (!onlyLiked || liked.includes(p.id))).sort((a, b) => sort === 'low' ? a.price_usd - b.price_usd : sort === 'high' ? b.price_usd - a.price_usd : 0);
@@ -91,16 +92,23 @@ export function MemberShop({ userId, onMessage, syncCategory, section, onOrders 
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState(''); const [editorial, setEditorial] = useState(false);
   const say = (m: string) => { setMsg(m); onMessage?.(m); };
   const used = (mine.data?.items ?? []).filter(p => p.status !== 'rejected').length, slots = mine.data?.slots ?? 0;
+  /** null = list only, 'new' = add form, otherwise the id of the product being edited. */
+  const [editing, setEditing] = useState<string | null>(null), [confirmDel, setConfirmDel] = useState<string | null>(null);
+  const closeForm = () => { setEditing(null); setForm(blank); setMsg(''); };
+  const startEdit = (p: Product) => { setMsg(''); setForm({ title: p.title, description: p.description, price: String(p.price_usd), orderUrl: p.order_url ?? '', studio: p.studio, image: p.image_url ?? '', category: p.category ?? 'General', terms: true }); setEditing(p.id); requestAnimationFrame(() => document.getElementById('sell-product')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true);
     try {
-      if (!form.terms) throw new Error('Please accept the seller terms.');
-      const { data, error } = await supabase.from('bix_member_products').insert({ title: form.title.trim(), description: form.description.trim(), price_usd: Number(form.price), image_url: form.image || null, studio: form.studio, order_url: form.orderUrl.trim() || null, category: form.category, terms_accepted_at: new Date().toISOString() }).select('status, review_note').single();
-      if (error) throw error; setForm(blank); await Promise.all([mine.refetch(), approved.refetch()]);
-      if (data.status === 'approved') { say('Product is live in the Member Store.'); toast.success('Product approved automatically and now live'); } else { say(`Sent to owner review: ${data.review_note ?? 'manual check'}.`); toast.message('Product sent to owner review'); }
-    } catch (err) { say(err instanceof Error ? err.message : 'Could not submit product.'); } finally { setBusy(false); }
+      if (!form.terms) throw new Error('Setujui ketentuan penjual terlebih dahulu.');
+      const row = { title: form.title.trim(), description: form.description.trim(), price_usd: Number(form.price), image_url: form.image || null, studio: form.studio, order_url: form.orderUrl.trim() || null, category: form.category };
+      const q = editing && editing !== 'new' ? supabase.from('bix_member_products').update(row).eq('id', editing) : supabase.from('bix_member_products').insert({ ...row, terms_accepted_at: new Date().toISOString() });
+      const { data, error } = await q.select('status, review_note').single();
+      if (error) throw error; closeForm(); await Promise.all([mine.refetch(), approved.refetch()]);
+      if (data.status === 'approved') { toast.success(editing === 'new' ? 'Barang sudah tayang di BIXMALL' : 'Perubahan tersimpan dan barang tayang'); } else { toast.message(`Menunggu tinjauan: ${data.review_note ?? 'pemeriksaan manual'}`); }
+    } catch (err) { say(err instanceof Error ? err.message : 'Barang belum bisa disimpan.'); } finally { setBusy(false); }
   }
-  async function remove(id: string) { await supabase.from('bix_member_products').delete().eq('id', id); await mine.refetch(); }
+  async function remove(id: string) { const { error } = await supabase.from('bix_member_products').delete().eq('id', id); setConfirmDel(null); if (error) toast.error(error.message); else toast.success('Barang dihapus'); await Promise.all([mine.refetch(), approved.refetch()]); }
+  const STATUS: Record<string, [string, string]> = { approved: ['Tayang', 'is-on'], pending: ['Menunggu tinjauan', 'is-wait'], rejected: ['Ditolak', 'is-off'] };
   return <section id="member-store" className={section === 'sell' ? '' : 'mx-auto max-w-7xl px-5 py-10 md:px-8'}>
     {section !== 'sell' && <><div className="eyebrow"><Store size={13}/> MEMBER MERCHANT HUB</div><h2 className="section-title">MEMBER <span>STORE</span></h2>
     <p className="mt-2 text-xs text-muted-foreground">Products listed by members. Pay the seller directly by QR or bank transfer. BIXLINK does not hold or process payments.</p>
@@ -114,28 +122,40 @@ export function MemberShop({ userId, onMessage, syncCategory, section, onOrders 
     <div className="boutique-toggle" role="group" aria-label="Store view"><button type="button" aria-pressed={!editorial} onClick={() => setEditorial(false)}>Grid</button><button type="button" aria-pressed={editorial} onClick={() => setEditorial(true)}>Editorial</button></div>
     <div className={`mt-4 grid gap-3 ${editorial ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'}`}>{list.map(p => <ProductCard key={p.id} p={p} editorial={editorial} liked={liked.includes(p.id)} onLike={() => like(p.id)} onSeller={() => openSeller(p.user_id)} buy={buyFor(p)}/>)}{approved.isLoading && Array.from({ length: 5 }, (_, i) => <div key={i} className="skeleton-shimmer aspect-[3/4] rounded-2xl"/>)}</div>
     {!approved.isLoading && !list.length && <p className="mt-3 text-sm text-muted-foreground">{onlyLiked ? 'Your wishlist is empty.' : 'No matching member products.'}</p>}</>}
-    {section !== 'browse' && userId && <div id="sell-product" className={`${section === 'sell' ? '' : 'mt-10 '}rounded-3xl border border-primary/40 bg-card/70 p-5`}>
-      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-display text-lg font-black">Sell your product</h3><span className="numeric rounded-full border border-primary px-3 py-1 text-xs font-bold text-primary">Slots {used} / {slots}</span></div>
-      {slots === 0 ? <p className="mt-3 text-sm text-muted-foreground">Activate a staking package of at least $100 to unlock product slots. Larger stakes unlock more slots.</p> :
-      <form onSubmit={submit} className="mt-4 grid gap-4 md:grid-cols-[220px_1fr]">
-        <label className={`studio-stage ${STUDIOS[form.studio]} flex aspect-[3/4] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border`}>
-          {form.image ? <img src={form.image} alt="Preview" className="h-full w-full object-cover"/> : <span className="flex flex-col items-center gap-1 text-xs text-muted-foreground"><ImagePlus/> Upload photo · Auto-Studio</span>}
-          <input type="file" accept="image/*" className="sr-only" onChange={async e => { const f = e.target.files?.[0]; if (!f) return; if (f.size > 12e6) return say('Image too large (max 12 MB).'); setForm(v => ({ ...v, image: '' })); const img = await autoStudio(f); setForm(v => ({ ...v, image: img })); }}/>
-        </label>
-        <div className="grid content-start gap-2">
-          <input required minLength={2} maxLength={80} placeholder="Product name" className="form-input" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })}/>
-          <select aria-label="Category" className="form-input" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{SHOP_CATEGORIES.map(c => <option key={c}>{c}</option>)}</select>
-          <textarea minLength={20} maxLength={600} placeholder="Description (min. 20 characters)" className="form-input min-h-20" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}/>
-          <input required type="number" min="1" step="0.01" placeholder="Price (USD)" className="form-input" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })}/>
-          <input type="url" pattern="https://.*" placeholder="Order link (https://…, optional)" className="form-input" value={form.orderUrl} onChange={e => setForm({ ...form, orderUrl: e.target.value })}/>
-          <div className="flex gap-2 text-xs">{Object.keys(STUDIOS).map(k => <button type="button" key={k} onClick={() => setForm({ ...form, studio: k })} className={`rounded-full border px-3 py-1 capitalize ${form.studio === k ? 'border-primary text-primary' : 'border-border'}`}>{k} studio</button>)}</div>
-          <div className="rounded-xl border border-border p-3 text-[11px] leading-5 text-muted-foreground"><b className="text-foreground">Instant approval rules</b><br/>Clear photo, name, description of 20+ characters and a fair price. No investment or profit promises, gambling, weapons, drugs, replicas or fake goods. Listings that pass go live instantly; others wait for owner review. The owner may remove any listing.</div>
-          <label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={form.terms} onChange={e => setForm({ ...form, terms: e.target.checked })} className="mt-0.5"/> I agree to the seller terms and confirm this product is genuine and mine to sell.</label>
-          <Button disabled={busy || used >= slots || !form.terms || !form.image} className="rounded-full">{used >= slots ? 'All slots used' : 'Publish product'}</Button>
-          {msg && <p className="text-xs text-muted-foreground">{msg}</p>}
-        </div>
+    {section !== 'browse' && userId && <div id="sell-product" className={`mall-studio${section === 'sell' ? '' : ' mt-10'}`}>
+      <div className="mall-studio-head"><div className="min-w-0"><h3>{editing === 'new' ? 'Tambah barang' : editing ? 'Edit barang' : 'Barang saya'}</h3><p className="numeric">{used} dari {slots} slot terpakai</p></div>
+        {editing ? <button type="button" className="mall-ghost" onClick={closeForm}><X size={14}/><span>Tutup</span></button> : slots > 0 && <button type="button" className="mall-primary" disabled={used >= slots} onClick={() => { setForm(blank); setMsg(''); setEditing('new'); }}><Plus size={16} className="mr-1 inline"/>{used >= slots ? 'Slot penuh' : 'Tambah barang'}</button>}</div>
+      {slots === 0 && <p className="mall-note">Aktifkan paket staking minimal $100 untuk membuka slot barang. Semakin besar paket, semakin banyak slot.</p>}
+      {editing && slots > 0 && <form onSubmit={submit} className="mall-form">
+        <fieldset><legend><i>1</i>Foto barang</legend>
+          <label className={`${STUDIOS[form.studio] ?? STUDIOS['obsidian']} mall-photo`}>
+            {form.image ? <img src={form.image} alt="Pratinjau foto barang" className="h-full w-full object-cover"/> : <span><ImagePlus size={26}/>Ketuk untuk pilih foto<small>Foto dirapikan otomatis</small></span>}
+            <input type="file" accept="image/*" className="sr-only" onChange={async e => { const f = e.target.files?.[0]; if (!f) return; if (f.size > 12e6) return say('Foto terlalu besar (maks. 12 MB).'); try { const img = await autoStudio(f); setForm(v => ({ ...v, image: img })); } catch { say('Foto tidak bisa dibaca. Coba foto lain.'); } }}/>
+          </label>
+          <div className="mall-chips" role="group" aria-label="Latar foto">{Object.keys(STUDIOS).map(k => <button type="button" key={k} aria-pressed={form.studio === k} onClick={() => setForm({ ...form, studio: k })}>{k === 'obsidian' ? 'Latar gelap' : k === 'white' ? 'Latar putih' : 'Latar emas'}</button>)}</div>
+        </fieldset>
+        <fieldset><legend><i>2</i>Nama &amp; kategori</legend>
+          <label>Nama barang<input required minLength={3} maxLength={80} placeholder="Contoh: Kaos BIXLINK hitam" className="form-input" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })}/></label>
+          <label>Kategori<select className="form-input" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{SHOP_CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
+        </fieldset>
+        <fieldset><legend><i>3</i>Deskripsi &amp; harga</legend>
+          <label>Deskripsi <small className="numeric">{form.description.trim().length}/600 · min. 20</small><textarea required minLength={20} maxLength={600} placeholder="Jelaskan ukuran, bahan, kondisi, dan isi paket" className="form-input min-h-28" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}/></label>
+          <label>Harga (USD)<input required type="number" inputMode="decimal" min="1" step="0.01" placeholder="0.00" className="form-input numeric" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })}/></label>
+          <label>Link pesanan sendiri <small>opsional</small><input type="url" pattern="https://.*" placeholder="https://…" className="form-input" value={form.orderUrl} onChange={e => setForm({ ...form, orderUrl: e.target.value })}/></label>
+        </fieldset>
+        <p className="mall-note">Foto jelas, nama, deskripsi 20+ karakter, dan harga wajar akan langsung tayang. Barang palsu, judi, senjata, obat terlarang, dan janji keuntungan tidak diperbolehkan.</p>
+        {editing === 'new' && <label className="mall-terms"><input type="checkbox" checked={form.terms} onChange={e => setForm({ ...form, terms: e.target.checked })}/> Saya setuju dengan ketentuan penjual dan barang ini asli milik saya.</label>}
+        {msg && <p role="alert" className="text-xs text-destructive">{msg}</p>}
+        <div className="mall-form-actions"><button type="button" className="mall-ghost" onClick={closeForm}>Batal</button><button className="mall-primary" disabled={busy || !form.terms || !form.image || (editing === 'new' && used >= slots)}>{busy ? 'Menyimpan…' : editing === 'new' ? 'Terbitkan barang' : 'Simpan perubahan'}</button></div>
       </form>}
-      {!!mine.data?.items.length && <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{mine.data.items.map(p => <ProductCard key={p.id} p={p}><button onClick={() => remove(p.id)} className="mt-2 flex items-center gap-1 text-destructive"><Trash2 size={12}/> Remove</button></ProductCard>)}</div>}
+      {!editing && <div className="mall-items">{(mine.data?.items ?? []).map(p => { const [label, cls] = STATUS[p.status] ?? [p.status, '']; return <article key={p.id} className="mall-item">
+        <div className={`${STUDIOS[p.studio] ?? STUDIOS['obsidian']} mall-item-art`}>{p.image_url && <img src={p.image_url} alt={p.title} loading="lazy"/>}</div>
+        <div className="min-w-0"><b className="block truncate">{p.title}</b><span className="numeric block text-primary">{money(Number(p.price_usd))}</span><span className="mt-1 flex flex-wrap gap-1"><em className={`mall-pill ${cls}`}>{label}</em><em className="mall-pill">{p.category ?? 'General'}</em></span>{p.status !== 'approved' && p.review_note && <small className="mt-1 block text-muted-foreground">{p.review_note}</small>}</div>
+        <div className="mall-item-actions">{confirmDel === p.id ? <><button type="button" className="mall-danger" onClick={() => remove(p.id)}>Ya, hapus</button><button type="button" className="mall-ghost" onClick={() => setConfirmDel(null)}>Batal</button></> : <><button type="button" className="mall-ghost" aria-label={`Edit ${p.title}`} onClick={() => startEdit(p)}><Pencil size={13}/><span>Edit</span></button><button type="button" className="mall-ghost is-danger" aria-label={`Hapus ${p.title}`} onClick={() => setConfirmDel(p.id)}><Trash2 size={13}/><span>Hapus</span></button></>}</div>
+      </article>; })}
+        {mine.isLoading && <div className="skeleton-shimmer h-24 rounded-2xl"/>}
+        {!mine.isLoading && slots > 0 && !mine.data?.items.length && <div className="mall-empty"><Store size={22}/>Belum ada barang. Ketuk “Tambah barang” untuk mulai berjualan.</div>}
+      </div>}
     </div>}
   </section>;
 }
