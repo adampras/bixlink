@@ -9982,3 +9982,35 @@ html body .bixcall-page.bc-newchat-bg{position:fixed;min-height:0;padding:0!impo
 @media (min-width:640px){.mall-item{grid-template-columns:76px minmax(0,1fr) auto}.mall-item-actions{grid-column:auto;grid-template-columns:auto auto}}
 .mall-mode-body,.mall-studio,.mall-items,.mall-form{grid-template-columns:minmax(0,1fr);justify-items:stretch;justify-content:stretch}
 .mall-mode-body>*,.mall-studio>*,.mall-items>*{width:100%;max-width:none;justify-self:stretch}
+/* BIXTOK comment threads, more-options sheet and hashtag bar */
+.bxt-cmt-v2 li.bxt-thread{display:block}
+.bxt-cmt-row{display:flex;gap:.6rem;align-items:flex-start}
+.bxt-cmt-row.reply{margin:.6rem 0 0 2.6rem}
+.bxt-cmt-row>span{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:oklch(0.42 0.09 195)}
+.bxt-cmt-row.reply>span{width:24px;height:24px;font-size:.7rem}
+.bxt-cmt-row>div{flex:1;min-width:0}
+.bxt-cmt-row b i{font-style:normal;margin-left:.4rem;padding:.05rem .4rem;border-radius:999px;font-size:.6rem;background:oklch(0.55 0.2 300 / .35);color:oklch(0.95 0.03 300);display:inline-flex;align-items:center;gap:.2rem}
+.bxt-cmt-row b i.pin{background:oklch(0.85 0.12 90 / .2);color:oklch(0.88 0.12 90)}
+.bxt-cmt-act{display:flex;align-items:center;gap:.9rem;margin-top:.2rem;font-size:.72rem;color:oklch(0.72 0 0)}
+.bxt-cmt-act button{font-weight:700;color:inherit;min-height:24px}
+.bxt-cmt-like{flex:none;display:flex;flex-direction:column;align-items:center;gap:.1rem;min-width:32px;padding:.2rem;color:oklch(0.72 0 0);font-size:.65rem}
+.bxt-cmt-like.on{color:oklch(0.68 0.22 15)}
+.bxt-cmt-more{margin:.4rem 0 0 2.6rem;font-size:.72rem;font-weight:700;color:oklch(0.72 0 0)}
+.bxt-cmt-replying{display:flex;justify-content:space-between;align-items:center;padding:.4rem 1rem;font-size:.75rem;color:oklch(0.85 0.12 90);background:oklch(1 0 0 / .05)}
+.bxt-more-list{display:flex;flex-direction:column;padding:.4rem .6rem 1rem}
+.bxt-more-list button{display:flex;align-items:center;gap:.7rem;min-height:48px;padding:0 .7rem;border-radius:12px;font-size:.92rem;font-weight:600;text-align:left}
+.bxt-more-list button:active{background:oklch(1 0 0 / .08)}
+.bxt-more-list button.danger{color:oklch(0.72 0.19 25)}
+.bxt-tagbar{position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 3.4rem);left:.6rem;right:.6rem;display:flex;align-items:center;gap:.4rem;overflow-x:auto;scrollbar-width:none;pointer-events:none}
+.bxt-tagbar>*{pointer-events:auto;flex:none}
+.bxt-tagbar button,.bxt-tagbar.on{border-radius:999px;background:oklch(0.1 0.01 280 / .6);border:1px solid oklch(1 0 0 / .16);color:oklch(0.97 0 0);backdrop-filter:blur(8px)}
+.bxt-tagbar button{padding:.25rem .65rem;font-size:.72rem;font-weight:700;min-height:28px}
+.bxt-tagbar.on{right:auto;max-width:calc(100% - 1.2rem);padding:.3rem .4rem .3rem .8rem;border-color:oklch(0.85 0.12 90 / .6);gap:.5rem}
+.bxt-tagbar.on b{font-size:.82rem;color:oklch(0.88 0.12 90)}.bxt-tagbar.on small{font-size:.7rem;opacity:.8}
+.bxt-tagbar.on button{border:0;background:oklch(1 0 0 / .14);padding:0;width:26px;height:26px;display:grid;place-items:center}
+.bxt-cap .bxt-tag{font-weight:800;color:inherit;text-shadow:inherit}
+.bxt-tagbar-low .bxt-tagbar{top:calc(env(safe-area-inset-top) + 7.4rem)}
+.bxt-finder li.bxt-trend{padding:.75rem .5rem}.bxt-finder li.bxt-trend b{font-size:.8rem}
+.bxt-finder li.bxt-trend div{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
+.bxt-finder li.bxt-trend button{width:auto;min-height:36px;padding:.3rem .8rem;border-radius:999px;gap:.4rem;font-size:.82rem;font-weight:700;border:1px solid color-mix(in oklab, var(--foreground) 18%, transparent)}
+.bxt-finder li.bxt-trend button small{opacity:.6;font-weight:600}

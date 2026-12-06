@@ -1,3 +1,4 @@
+import { AdminBixtokReports } from '@/components/AdminBixtokReports';
 import { BACKDROPS, allBackdrops } from '@/lib/bixtok-backdrops';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -151,6 +152,8 @@ export function AdminBixtok({ onMessage }: { onMessage: (m: string) => void }) {
         <Button type="submit"><Plus/>Add</Button>
       </form>
     </div>
+
+    <AdminBixtokReports onMessage={onMessage}/>
 
     <div className="rounded-xl border border-border bg-card p-5">
       <h3 className="font-bold">Feed video</h3>

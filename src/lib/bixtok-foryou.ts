@@ -19,6 +19,14 @@ export function noteInterest(v: { id: string; creator_id: string | null; caption
   write(a);
 }
 
+/** "Not interested" / report: lower this creator and these hashtags in the member's own For You. */
+export function noteDisinterest(v: { creator_id: string | null; caption: string }) {
+  const a = readAffinity();
+  if (v.creator_id) a.creators[v.creator_id] = Math.max(-20, (a.creators[v.creator_id] ?? 0) - 10);
+  for (const t of tagsOf(v.caption)) a.tags[t] = Math.max(-20, (a.tags[t] ?? 0) - 5);
+  write(a);
+}
+
 type V = { id: string; creator_id: string | null; caption: string; likes: number };
 /** Rank: popularity + creator/tag interest + following, with already-watched posts pushed down. Order-stable for ties. */
 export function rankForYou<T extends V>(videos: T[], a: Affinity, following: Set<string>, now = Date.now()): T[] {

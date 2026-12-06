@@ -1,9 +1,9 @@
 import { CallButtons } from '@/components/BixCall';
 import bixtokLogo from '@/assets/bixtok-logo.png';
-import { noteInterest, rankForYou, readAffinity } from '@/lib/bixtok-foryou';
+import { noteDisinterest, noteInterest, rankForYou, readAffinity } from '@/lib/bixtok-foryou';
 import { luxConfirm } from '@/lib/bixtok-confirm';
 import { useVipHosts, VipBadge } from '@/lib/bixtok-vip';
-import { Volume2, VolumeX, Home, ShoppingBag, MessageSquare, User, Menu, Wallet, Clock, QrCode, Sparkles, Flame, Settings, ChevronRight, Bell, Zap, Bot, Grid3x3, Bookmark, Repeat2, Eye, ShieldCheck, Coins, Megaphone, BadgeDollarSign, Minimize2 } from 'lucide-react';
+import { Volume2, VolumeX, Home, ShoppingBag, MessageSquare, User, Menu, Wallet, Clock, QrCode, Sparkles, Flame, Settings, ChevronRight, Bell, Zap, Bot, Grid3x3, Bookmark, Repeat2, Eye, ShieldCheck, Coins, Megaphone, BadgeDollarSign, Minimize2, MoreHorizontal } from 'lucide-react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -20,6 +20,8 @@ import { BixtokTikTokPlayer, BIXTOK_SOUND_EVENT } from '@/components/BixtokTikTo
 import { copyText } from '@/lib/copy-text';
 import { ecosystemHead } from '@/lib/ecosystem-seo';
 import { brandBixtokPlayback } from '@/lib/bixtok-media-session';
+import { BixtokCommentsSheet, BixtokMoreSheet, BixtokTagBar, useHiddenVideos } from '@/components/BixtokSocial';
+import { hasTag, trendingTags } from '@/lib/bixtok-social';
 import { BixtokReceivedGifts, useReceivedGifts } from '@/components/BixtokReceivedGifts';
 import { useDesignAccess } from '@/lib/design-release';
 import { giftArt } from '@/lib/bixtok-gift-art';
@@ -132,14 +134,16 @@ function BixtokPage() {
   const [finder, setFinder] = useState(false);
   const [pick, setPick] = useState<{ id: string; name: string } | null>(null);
   const received = useReceivedGifts(user?.id, Boolean(q.data));
-  const baseVids = q.data ? (tab === 'following' ? q.data.videos.filter(v => v.creator_id && following.has(v.creator_id)) : tab === 'mine' ? q.data.videos.filter(v => v.creator_id === user?.id) : q.data.videos) : [];
-  const tags = [...new Set(baseVids.flatMap(v => (v.caption.match(/#[\p{L}\d_]+/gu) ?? []).map(t => t.toLowerCase())))].slice(0, 12);
-  const rankKey = q.data ? q.data.videos.map(v => v.id).join(',') : '';
-  const forYou = useMemo(() => (q.data ? rankForYou(q.data.videos, readAffinity(), following) : []), [rankKey, tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hidden = useHiddenVideos(user?.id);
+  const feedVids = useMemo(() => (q.data ? q.data.videos.filter(v => !hidden.has(v.id) || v.creator_id === user?.id) : []), [q.data, hidden, user?.id]);
+  const baseVids = q.data ? (tab === 'following' ? feedVids.filter(v => v.creator_id && following.has(v.creator_id)) : tab === 'mine' ? q.data.videos.filter(v => v.creator_id === user?.id) : feedVids) : [];
+  const trending = useMemo(() => trendingTags(feedVids), [feedVids]);
+  const rankKey = feedVids.map(v => v.id).join(',');
+  const forYou = useMemo(() => rankForYou(feedVids, readAffinity(), following), [rankKey, tab]); // eslint-disable-line react-hooks/exhaustive-deps
   const ranked = tab === 'following' || tab === 'mine' ? baseVids : forYou;
   const [seed, setSeed] = useState(0);
   const vids1 = pick ? ranked.filter(v => v.creator_id === pick.id) : ranked;
-  const vids0 = tag ? vids1.filter(v => v.caption.toLowerCase().includes(tag)) : vids1;
+  const vids0 = tag ? vids1.filter(v => hasTag(v.caption, tag)) : vids1;
   const vids = useMemo(() => { if (!seed) return vids0; const a = [...vids0]; let x = seed * 9301 + 49297; for (let i = a.length - 1; i > 0; i--) { x = (x * 9301 + 49297) % 233280; const j = Math.floor((x / 233280) * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!]; } return a; }, [vids0, seed]);
   useEffect(() => { if (!seed) return; requestAnimationFrame(() => { const f = document.querySelector('.bixtok-feed') as HTMLElement | null; if (f) f.scrollTo({ top: 0 }); }); }, [seed]);
   const ch = q.data?.cfg; const chOpen = !!(ch?.challenge_enabled && ch.challenge_tag && (!ch.challenge_ends_at || new Date(ch.challenge_ends_at).getTime() > Date.now()));
@@ -168,7 +172,7 @@ function BixtokPage() {
       </>}
       {section === 'home' && (tab === 'live'
         ? <>{top.length > 0 && <div className="bxt-board" aria-label="Top creators"><b>🏆 Top creators</b>{top.map((c, i) => <span key={c.name + i}><i>{['👑','🥈','🥉','4','5'][i]}</i>@{c.name}<small>{fmtCount(c.likes)} ♥</small></span>)}</div>}<LiveLobby data={q.data} onEnter={setRoom} onNote={setNote}/></>
-        : <>{chOpen && tab !== 'mine' && <button type="button" className={`bxt-challenge${tag === chTag ? ' on' : ''}`} onClick={() => setTag(t => (t === chTag ? '' : chTag))}><span>🏆 Weekly challenge</span><b>{ch!.challenge_title || chTag}</b><small>{chTag}{ch!.challenge_prize ? ` · Prize: ${ch!.challenge_prize}` : ''}{ch!.challenge_ends_at ? ` · ends ${new Date(ch!.challenge_ends_at).toLocaleDateString()}` : ''}{tag === chTag ? ' · showing entries' : ' · tap to see entries'}</small></button>}<Feed muted={muted} videos={vids} cfg={q.data.cfg} me={user!.id} following={following} followers={followers} onFollow={toggleFollow} onGift={id => setGiftTarget({ video: id })} onNote={setNote} liveHosts={new Map(q.data.lives.map(l => [l.host_id, l]))} onEnterLive={setRoom}/></>)}
+        : <>{chOpen && tab !== 'mine' && <button type="button" className={`bxt-challenge${tag === chTag ? ' on' : ''}`} onClick={() => setTag(t => (t === chTag ? '' : chTag))}><span>🏆 Weekly challenge</span><b>{ch!.challenge_title || chTag}</b><small>{chTag}{ch!.challenge_prize ? ` · Prize: ${ch!.challenge_prize}` : ''}{ch!.challenge_ends_at ? ` · ends ${new Date(ch!.challenge_ends_at).toLocaleDateString()}` : ''}{tag === chTag ? ' · showing entries' : ' · tap to see entries'}</small></button>}{tag && tag !== chTag && <div className={chOpen && tab !== 'mine' ? 'bxt-tagbar-low' : undefined}><BixtokTagBar tag={tag} count={vids.length} trending={[]} onTag={setTag}/></div>}<Feed onTag={setTag} muted={muted} videos={vids} cfg={q.data.cfg} me={user!.id} following={following} followers={followers} onFollow={toggleFollow} onGift={id => setGiftTarget({ video: id })} onNote={setNote} liveHosts={new Map(q.data.lives.map(l => [l.host_id, l]))} onEnterLive={setRoom}/></>)}
       {section === 'inbox' && <Inbox followers={followers.size} lives={q.data.lives} mine={q.data.videos.filter(v => v.creator_id === user!.id)} onLive={setRoom} onCreate={() => setStudio(true)} onGo={k => { if (k === 'live') { setSection('home'); setTab('live'); } else setSection('profile'); }}/>}
       {section === 'profile' && <ProfilePage follow={{ following, followers }} me={user!.id} email={user!.email ?? ''} videos={q.data.videos.filter(v => v.creator_id === user!.id)} all={q.data.videos} onCreate={() => setStudio(true)} onBalance={() => setSection('balance')} onOpen={() => { setSection('home'); setTab('mine'); }} onNote={setNote}/>}
       {section === 'balance' && <BalancePage stake={q.data.stake} cfg={q.data.cfg} onBack={() => setSection('profile')} onLive={() => { setSection('home'); setTab('live'); }}/>}
@@ -183,7 +187,7 @@ function BixtokPage() {
       {giftTarget && <GiftSheet gifts={q.data.gifts.filter(g => q.data!.cfg.features[g.currency === 'BIX' ? 'bix_gifts' : 'bixp_gifts'] !== false)} target={giftTarget} closed={!q.data.cfg.gifts_enabled} onClose={() => setGiftTarget(null)} onNote={setNote}/>}
       {user && <BixtokReceivedGifts userId={user.id} rows={received.rows} unread={received.unread} acknowledge={received.acknowledge} activeVideo={section === 'home' && tab !== 'live' ? (currentVid?.id ?? null) : null} balanceOpen={section === 'balance'} blocked={studio || !!room || !!giftTarget} muted={muted} onBalance={() => setSection('balance')}/>}
       {pick && section === 'home' && <button type="button" className="bxt-pick-chip" onClick={() => setPick(null)}>@{pick.name} ✕</button>}
-      {finder && <CreatorFinder onClose={() => setFinder(false)} onPick={c => { setFinder(false); setSection('home'); setTab('foryou'); setPick(c); if (!q.data?.videos.some(v => v.creator_id === c.id)) setNote(`@${c.name} has no recent videos in this feed yet`); }}/>}
+      {finder && <CreatorFinder trending={trending} onTag={t => { setFinder(false); setPick(null); setSection('home'); if (tab === 'live' || tab === 'mine') setTab('foryou'); setTag(t); }} onClose={() => setFinder(false)} onPick={c => { setFinder(false); setSection('home'); setTab('foryou'); setPick(c); if (!q.data?.videos.some(v => v.creator_id === c.id)) setNote(`@${c.name} has no recent videos in this feed yet`); }}/>}
       {note && <div className="bixtok-toast" role="status">{note}</div>}
     </>}
   </main></MemberGate>;
@@ -195,7 +199,7 @@ function useSaved() { const [ids, setIds] = useState<string[]>([]); useEffect(()
   const toggle = (id: string) => { const cur = readSaved(); const next = cur.includes(id) ? cur.filter(x => x !== id) : [id, ...cur].slice(0, 200); localStorage.setItem(SAVED_KEY, JSON.stringify(next)); setIds(next); return next.includes(id); };
   return { ids, toggle }; }
 
-function Feed({ muted, videos, cfg, me, following = new Set<string>(), followers = new Set<string>(), onFollow, onGift, onNote, liveHosts = new Map<string, Live>(), onEnterLive }: { muted: boolean; videos: Video[]; cfg: Cfg; me: string; following?: Set<string>; followers?: Set<string>; onFollow: (id: string) => void; onGift: (id: string) => void; onNote: (m: string) => void; liveHosts?: Map<string, Live>; onEnterLive?: (l: Live) => void }) {
+function Feed({ onTag, muted, videos, cfg, me, following = new Set<string>(), followers = new Set<string>(), onFollow, onGift, onNote, liveHosts = new Map<string, Live>(), onEnterLive }: { onTag?: (t: string) => void; muted: boolean; videos: Video[]; cfg: Cfg; me: string; following?: Set<string>; followers?: Set<string>; onFollow: (id: string) => void; onGift: (id: string) => void; onNote: (m: string) => void; liveHosts?: Map<string, Live>; onEnterLive?: (l: Live) => void }) {
   const qc = useQueryClient();
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [resume] = useState(() => bixtokMini.peekLastId());
@@ -203,6 +207,7 @@ function Feed({ muted, videos, cfg, me, following = new Set<string>(), followers
   const products = useVideoProducts(videos.map(x => x.product_id));
   const [railOpen, setRailOpen] = useState(true); const saved = useSaved();
   const [comments, setComments] = useState<Video | null>(null);
+  const [more, setMore] = useState<Video | null>(null);
   const [share, setShare] = useState<Video | null>(null);
   const [peek, setPeek] = useState<Video | null>(null);
   const ref = useQuery({ queryKey: ['bixtok-refcode', me], staleTime: 600_000, queryFn: async () => (await supabase.from('referral_codes').select('code').eq('user_id', me).maybeSingle()).data?.code ?? null });
@@ -255,7 +260,7 @@ function Feed({ muted, videos, cfg, me, following = new Set<string>(), followers
     <Media v={v} muted={muted}/>
     {tapRef.current.id === v.id && bursts.map(b => <Heart key={b.k} className="bxt-dbl-heart" style={{ left: b.x, top: b.y }} fill="currentColor" aria-hidden/>)}
     {v.overlay && <DraggableText text={v.overlay} style={{ ...DEFAULT_TEXT, ...(v.text_style ?? {}) }}/>}
-    <div className="bixtok-meta"><BixtokCart videoId={v.id} product={v.product_id ? products.get(v.product_id) : undefined} mine={v.creator_id === me} me={me} onNote={onNote}/><button type="button" className="bxt-name" onClick={() => setPeek(v)}><BixAvatar app="bixtok" userId={v.creator_id} name={v.creator_name} className={`bxt-meta-av${v.creator_id && liveHosts.has(v.creator_id) ? ' bxt-live-ring' : ''}`} ring={false}/><b>@{v.creator_name}</b>{v.creator_id && vip.has(v.creator_id) && <VipBadge small/>}</button><BixtokCaption text={v.caption}/>{v.music_title && <small className="bixtok-music">♫ {v.music_title}</small>}</div>
+    <div className="bixtok-meta"><BixtokCart videoId={v.id} product={v.product_id ? products.get(v.product_id) : undefined} mine={v.creator_id === me} me={me} onNote={onNote}/><button type="button" className="bxt-name" onClick={() => setPeek(v)}><BixAvatar app="bixtok" userId={v.creator_id} name={v.creator_name} className={`bxt-meta-av${v.creator_id && liveHosts.has(v.creator_id) ? ' bxt-live-ring' : ''}`} ring={false}/><b>@{v.creator_name}</b>{v.creator_id && vip.has(v.creator_id) && <VipBadge small/>}</button><BixtokCaption text={v.caption} {...(onTag ? { onTag } : {})}/>{v.music_title && <small className="bixtok-music">♫ {v.music_title}</small>}</div>
     <div className={`bxt-vinyl${muted ? ' still' : ''}`} aria-hidden><em className="bxt-arm"/><span>{v.creator_name.slice(0, 1).toUpperCase()}</span>{!muted && <><i>♪</i><i>♫</i></>}</div>
     <aside className={`bixtok-rail bxt-rail-shield${railOpen ? '' : ' closed'}`}>
       {railOpen && <>
@@ -267,10 +272,12 @@ function Feed({ muted, videos, cfg, me, following = new Set<string>(), followers
       <button aria-label="Save" className={saved.ids.includes(v.id) ? 'on' : ''} onClick={() => onNote(saved.toggle(v.id) ? (noteInterest(v, 4), 'Saved to your profile') : 'Removed from saved')}><Bookmark/><small>Save</small></button>
       {cfg.features['share'] !== false && <button aria-label="Share" onClick={() => { noteInterest(v, 3); setShare(v); }}><Share2/><small>Share</small></button>}
       <button aria-label="Send gift" className="gift" onClick={() => v.creator_id && v.allow_gifts !== false ? onGift(v.id) : onNote('This post cannot receive gifts.')}><Gift/><small>Gift</small></button>
+      {v.creator_id !== me && <button aria-label="More options" onClick={() => setMore(v)}><MoreHorizontal/><small>More</small></button>}
       </>}
       <button type="button" className="bxt-rail-toggle" aria-label={railOpen ? 'Collapse menu' : 'Expand menu'} onClick={() => setRailOpen(o => !o)}>{railOpen ? '›' : '‹'}</button>
     </aside>
-  </section>)}{comments && <CommentsSheet video={comments} me={me} onClose={() => setComments(null)} onNote={onNote}/>}
+  </section>)}{comments && <BixtokCommentsSheet video={comments} me={me} onClose={() => setComments(null)} onNote={onNote}/>}
+  {more && <BixtokMoreSheet video={more} me={me} onClose={() => setMore(null)} onNote={onNote} onHidden={noteDisinterest}/>}
   {share && <ShareSheet video={share} code={ref.data ?? null} onClose={() => setShare(null)} onNote={onNote}/>}
   {peek && <div className="bxt-cmt-wrap" onClick={() => setPeek(null)}><div className="bxt-cmt bxt-peek" role="dialog" aria-label="Creator" onClick={e => e.stopPropagation()}>
     <header><b>Creator</b><button aria-label="Close" onClick={() => setPeek(null)}><X size={18}/></button></header>
@@ -301,21 +308,6 @@ function ShareSheet({ video, code, onClose, onNote }: { video: Video; code: stri
       {typeof navigator !== 'undefined' && 'share' in navigator && <button onClick={() => { void navigator.share({ title: 'BIXTOK', text: video.caption, url }).catch(() => {}); }}><span>📤</span>More</button>}
     </div>
     <p className="bxt-share-note">{code ? `Your referral code ${code} is included — new members who sign up join your network.` : 'Referral code not found; a plain BIXTOK link is shared.'}</p>
-  </div></div>;
-}
-
-type Cmt = { id: string; user_id: string; author_name: string; body: string; created_at: string };
-function CommentsSheet({ video, me, onClose, onNote }: { video: Video; me: string; onClose: () => void; onNote: (m: string) => void }) {
-  const qc = useQueryClient(); const [text, setText] = useState(''); const [busy, setBusy] = useState(false);
-  const q = useQuery({ queryKey: ['bixtok-comments', video.id], queryFn: async () => { const { data, error } = await supabase.from('bixtok_comments').select('id,user_id,author_name,body,created_at').eq('video_id', video.id).order('created_at', { ascending: false }).limit(100); if (error) throw error; return (data ?? []) as Cmt[]; }, refetchInterval: 5000 });
-  const send = async () => { const body = text.trim(); if (!body) return; setBusy(true);
-    const { error } = await supabase.from('bixtok_comments').insert({ video_id: video.id, body, user_id: me });
-    setBusy(false); if (error) { onNote(`Comment could not be sent: ${error.message}`); return; } setText(''); qc.invalidateQueries({ queryKey: ['bixtok-comments', video.id] }); };
-  return <div className="bxt-cmt-wrap" onClick={onClose}><div className="bxt-cmt" role="dialog" aria-label="Comments" onClick={e => e.stopPropagation()}>
-    <header><b>{q.data?.length ?? 0} comments</b>{video.creator_id && video.creator_id !== me && <Link to="/call" search={{ chat: video.creator_id } as never} className="bxt-dm" onClick={onClose}><MessageCircle size={14}/> Chat @{video.creator_name}</Link>}<button aria-label="Close comments" onClick={onClose}><X size={18}/></button></header>
-    <ul>{q.isLoading ? <li className="muted">Loading…</li> : !q.data?.length ? <li className="muted">No comments yet. Be the first!</li> : q.data.map(c => <li key={c.id}><span>{c.author_name.slice(0, 1).toUpperCase()}</span><div><b>@{c.author_name}</b><p>{c.body}</p></div>
-      {c.user_id === me && <button aria-label="Delete comment" onClick={async () => { await supabase.from('bixtok_comments').delete().eq('id', c.id); qc.invalidateQueries({ queryKey: ['bixtok-comments', video.id] }); }}><Trash2 size={14}/></button>}</li>)}</ul>
-    <form onSubmit={e => { e.preventDefault(); void send(); }}><input value={text} maxLength={300} onChange={e => setText(e.target.value)} placeholder="Add a comment…"/><button disabled={busy || !text.trim()}>Send</button></form>
   </div></div>;
 }
 
@@ -630,7 +622,7 @@ function CreatorEarnings() {
 function fmtCount(n: number) { return n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, '')}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1).replace(/\.0$/, '')}K` : String(n); }
 
 /** Search creators by @username (server returns only creators with published videos). */
-function CreatorFinder({ onClose, onPick }: { onClose: () => void; onPick: (c: { id: string; name: string }) => void }) {
+function CreatorFinder({ onClose, onPick, trending, onTag }: { onClose: () => void; onPick: (c: { id: string; name: string }) => void; trending: { tag: string; count: number }[]; onTag: (t: string) => void }) {
   const [text, setText] = useState('');
   const [rows, setRows] = useState<{ user_id: string; name: string; posts: number }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -645,6 +637,6 @@ function CreatorFinder({ onClose, onPick }: { onClose: () => void; onPick: (c: {
   }, [text]);
   return <div className="bxt-finder" role="dialog" aria-label="Search creators">
     <header><Search size={18}/><input autoFocus value={text} onChange={e => setText(e.target.value)} placeholder="Search @username" aria-label="Creator username"/><button type="button" aria-label="Close search" onClick={onClose}><X size={18}/></button></header>
-    <ul>{!text.trim() ? <li className="muted">Type a creator username</li> : busy ? <li className="muted">Searching…</li> : !rows.length ? <li className="muted">No creator found</li> : rows.map(r => <li key={r.user_id}><button type="button" onClick={() => onPick({ id: r.user_id, name: r.name })}><BixAvatar app="bixtok" userId={r.user_id} name={r.name} className="bxt-finder-av" ring={false}/><span><b>@{r.name}</b><small>{r.posts} videos</small></span></button></li>)}</ul>
+    <ul>{!text.trim() ? (trending.length ? <li className="bxt-trend"><b>🔥 Trending hashtags</b><div>{trending.map(t => <button type="button" key={t.tag} onClick={() => onTag(t.tag)}>{t.tag}<small>{t.count}</small></button>)}</div></li> : <li className="muted">Type a creator username</li>) : busy ? <li className="muted">Searching…</li> : !rows.length ? <li className="muted">No creator found</li> : rows.map(r => <li key={r.user_id}><button type="button" onClick={() => onPick({ id: r.user_id, name: r.name })}><BixAvatar app="bixtok" userId={r.user_id} name={r.name} className="bxt-finder-av" ring={false}/><span><b>@{r.name}</b><small>{r.posts} videos</small></span></button></li>)}</ul>
   </div>;
 }

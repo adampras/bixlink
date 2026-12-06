@@ -1,3 +1,4 @@
+import { captionParts } from '@/lib/bixtok-social';
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from '@tanstack/react-router';
@@ -13,7 +14,7 @@ const COLS = 'id,title,price_usd,image_url,user_id';
 const usd = (v: number) => `$${Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 
 /** Caption folded to two lines with a "banyak" toggle and an on-demand translation. */
-export function BixtokCaption({ text }: { text: string }) {
+export function BixtokCaption({ text, onTag }: { text: string; onTag?: (tag: string) => void }) {
   const { language } = useI18n();
   const [open, setOpen] = useState(false);
   const [tr, setTr] = useState<{ state: 'idle' | 'busy' | 'done' | 'same' | 'fail'; text: string; show: boolean }>({ state: 'idle', text: '', show: false });
@@ -34,7 +35,7 @@ export function BixtokCaption({ text }: { text: string }) {
   };
   const shown = tr.show ? tr.text : text;
   return <>
-    <p className={`bxt-cap${open ? ' open' : long ? ' line-clamp-2' : ''}`} onClick={long ? () => setOpen(o => !o) : undefined}>{shown}{tr.show && <span className="bxt-cap-tr">Diterjemahkan otomatis oleh AI</span>}</p>
+    <p className={`bxt-cap${open ? ' open' : long ? ' line-clamp-2' : ''}`} onClick={long ? () => setOpen(o => !o) : undefined}>{tr.show || !onTag ? shown : captionParts(text).map((p, i) => p.tag ? <button type="button" key={i} className="bxt-tag" onClick={e => { e.stopPropagation(); onTag(p.tag!); }}>{p.text}</button> : p.text)}{tr.show && <span className="bxt-cap-tr">Diterjemahkan otomatis oleh AI</span>}</p>
     {(long || foreign) && <div className="bxt-cap-row">
       {long && <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}>{open ? 'tutup ▴' : '…banyak'}</button>}
       {foreign && <button type="button" className="tr" onClick={() => void translate()}><Languages size={12} className="mr-1 inline"/>{tr.state === 'busy' ? 'Menerjemahkan…' : tr.state === 'done' ? (tr.show ? 'Lihat teks asli' : 'Lihat terjemahan') : tr.state === 'same' ? 'Sudah dalam bahasa Anda' : tr.state === 'fail' ? 'Gagal, coba lagi' : 'Lihat terjemahan'}</button>}

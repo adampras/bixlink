@@ -1,3 +1,7 @@
+## BIXTOK social features
+- [x] Tappable hashtags with hashtag page and trending list in search; comment replies, likes and creator pin; Not interested / Report with Admin 1 report list. Following tab already existed.
+- [ ] Not built yet (suggested, not requested): duet/stitch, sound page, drafts and scheduling, creator statistics, per-video privacy, playback speed, subtitles, playlists.
+
 ## BIXTOK playback card
 - [x] Phone playback card shows BIXTOK / BIXLINK GLOBAL instead of the host page name; it cannot be removed from a web page.
 - [ ] Confirm on the owner's Android phone after publishing.

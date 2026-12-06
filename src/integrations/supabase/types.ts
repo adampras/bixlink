@@ -3916,12 +3916,41 @@ export type Database = {
           },
         ]
       }
+      bixtok_comment_likes: {
+        Row: {
+          comment_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          comment_id: string
+          created_at?: string
+          user_id?: string
+        }
+        Update: {
+          comment_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bixtok_comment_likes_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "bixtok_comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bixtok_comments: {
         Row: {
           author_name: string
           body: string
           created_at: string
           id: string
+          parent_id: string | null
+          pinned: boolean
           user_id: string
           video_id: string
         }
@@ -3931,6 +3960,8 @@ export type Database = {
           body: string
           created_at?: string
           id?: string
+          parent_id?: string | null
+          pinned?: boolean
           user_id?: string
           video_id: string
         }
@@ -3939,10 +3970,19 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          parent_id?: string | null
+          pinned?: boolean
           user_id?: string
           video_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "bixtok_comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "bixtok_comments"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "bixtok_comments_video_id_fkey"
             columns: ["video_id"]
@@ -4464,6 +4504,42 @@ export type Database = {
             columns: ["live_id"]
             isOneToOne: false
             referencedRelation: "bixtok_lives"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bixtok_video_flags: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          reason: string
+          user_id: string
+          video_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          reason?: string
+          user_id?: string
+          video_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          reason?: string
+          user_id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bixtok_video_flags_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "bixtok_videos"
             referencedColumns: ["id"]
           },
         ]
@@ -6518,6 +6594,10 @@ export type Database = {
       bixtok_am_owner1: { Args: Record<PropertyKey, never>; Returns: boolean }
       bixtok_can_bypass: { Args: Record<PropertyKey, never>; Returns: boolean }
       bixtok_claim_earnings: { Args: Record<PropertyKey, never>; Returns: Json }
+      bixtok_comment_pin: {
+        Args: { p_comment: string; p_on: boolean }
+        Returns: undefined
+      }
       bixtok_creator_search: {
         Args: { p_q: string }
         Returns: {
