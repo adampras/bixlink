@@ -71,3 +71,5 @@
 - BIX CALL shares gesture-based audio unlocking in bix-tones, schedules tones only after resume, cancels pending tones on stop, and retains playback-retry controls until actual playback succeeds; browser autoplay restrictions cannot be bypassed.
 - Use usePageErrorRecovery for route retries and eager PageLoadError as router fallback; local lazy screens show loading/errors to prevent blank screens.
 - Split funding/debits to prevent double credit.
+
+- BIXTOK reward settlement follows src/lib/AGENTS.md.

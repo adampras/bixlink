@@ -8,8 +8,7 @@ describe('BIXTOK reward guide', () => {
     const s = rewardSources(cfg);
     expect(s.find(x => x.key === 'post')?.title).toContain('+0.05 BIX');
     expect(s.find(x => x.key === 'post')?.detail).toContain('10 konten');
-    expect(s.find(x => x.key === 'promo')?.title).toContain('+0.2 BIX');
-    expect(s.find(x => x.key === 'promo')?.detail).toContain('70–100%');
+    expect(s.some(x => x.key === 'promo')).toBe(false);
     expect(s.find(x => x.key === 'gift')?.title).toContain('60%');
   });
   it('never advertises a reward that is switched off', () => {

@@ -1,10 +1,10 @@
 import { supabase } from '@/integrations/supabase/client';
 import { rewardNote, type RewardItem } from '@/lib/bixtok-promo-verify';
 
-type Reply = { items: RewardItem[]; min: number; retry?: boolean };
+type Reply = { items: RewardItem[]; retry?: boolean };
 const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 
-/** Asks the server to review the member's fresh posts and record their reward; returns the line to show (empty when nothing was recorded). */
+/** Asks the server to settle the member's fresh posts and record their reward; returns the line to show (empty when nothing was recorded). */
 export async function reviewPostReward(): Promise<string> {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -13,10 +13,10 @@ export async function reviewPostReward(): Promise<string> {
       const res = await fetch('/api/bixtok-post-reward', { method: 'POST', headers: { authorization: `Bearer ${token}` } });
       if (res.ok) {
         const r = (await res.json()) as Reply;
-        if (!r.retry || r.items.length) return rewardNote(r.items, r.min);
+        if (!r.retry || r.items.length) return rewardNote(r.items);
       }
     } catch { /* retried once below */ }
     if (attempt === 0) await wait(20_000);
   }
-  return 'Penilaian AI sedang sibuk · hadiah konten ini belum tercatat';
+  return 'Hadiah konten ini belum tercatat · coba lagi nanti';
 }

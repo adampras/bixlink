@@ -157,7 +157,7 @@ export function BixtokStudio({ userId, onClose, onDone, onReward, slots = 5, max
     const { error } = await supabase.rpc('bixtok_publish', { p_path: path, p_kind: kind, p_caption: caption, p_filter: filter, p_overlay: overlay, p_allow_gifts: gifts });
     setBusy(false); setPct('');
     if (error) { await supabase.storage.from('bixtok-media').remove([path]); return setErr(error.message); }
-    onDone('Terbit di BIXTOK · AI sedang menilai konten untuk hadiah');
+    onDone('Terbit di BIXTOK');
     void reviewPostReward().then(m => { if (m) onReward?.(m); });
   };
   const onFile = (f: File | undefined) => { if (f) void postBlob(f, f.name.split('.').pop() ?? ''); if (fileRef.current) fileRef.current.value = ''; };
@@ -170,7 +170,7 @@ export function BixtokStudio({ userId, onClose, onDone, onReward, slots = 5, max
     const { data, error } = await supabase.rpc('bixtok_publish_links', { p_urls: urls, p_caption: caption, p_filter: filter, p_overlay: overlay, p_text_style: ts as never, p_music_title: music?.title ?? '', p_music_url: music?.url ?? '', p_allow_gifts: gifts });
     setBusy(false);
     if (error) return setErr(error.message);
-    onDone(`${data} konten terbit di BIXTOK · AI sedang menilai untuk hadiah`);
+    onDone(`${data} konten terbit di BIXTOK`);
     void reviewPostReward().then(m => { if (m) onReward?.(m); });
   };
 

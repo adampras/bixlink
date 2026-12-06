@@ -316,3 +316,7 @@
 ## BIX CALL polish (stickers, attachments, call history, scanner, HUB icon)
 - [x] Sticker sheet tidy, attachment panel closes on outside tap, extra redial button removed, scanner centred with a compact member pass, plain grid HUB icon in the BIX CALL dock.
 - [ ] Confirm the scanner with a real phone camera — the sandbox browser has no camera, only the layout was checked.
+
+## BIXTOK remove paid video verification
+- [x] Remove video AI calls, preserve ordinary owner-configured rewards and clean AI reward controls/labels.
+- [x] Eight focused tests passed; signed-in test video earned 0.05 BIX without a review score and read back in Balance history; test video and allocation removed, automatic build OK.

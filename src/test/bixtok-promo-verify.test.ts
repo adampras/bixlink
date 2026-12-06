@@ -1,27 +1,40 @@
-import { describe, expect, it } from 'vitest';
-import { linkSource, parseVerdict, rewardNote } from '@/lib/bixtok-promo-verify';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-describe('BIXTOK promo review', () => {
-  it('reads the reviewer score and clamps it to 0-100', () => {
-    expect(parseVerdict('{"score": 85, "reason": "Presentasi BIXLINK"}')).toEqual({ score: 85, reason: 'Presentasi BIXLINK' });
-    expect(parseVerdict('```json\n{"score": 140, "reason": ""}\n```')?.score).toBe(100);
-    expect(parseVerdict('{"score": -5}')?.score).toBe(0);
+const mocked = vi.hoisted(() => ({
+  getUser: vi.fn(), rpc: vi.fn(),
+}));
+vi.mock('@tanstack/react-router', () => ({ createFileRoute: () => (options: unknown) => options }));
+vi.mock('@/integrations/supabase/client.server', () => ({ supabaseAdmin: { auth: { getUser: mocked.getUser }, rpc: mocked.rpc } }));
+import { Route } from '@/routes/api/bixtok-post-reward';
+const handler = (Route as unknown as { server: { handlers: { POST: (input: { request: Request }) => Promise<Response> } } }).server.handlers.POST;
+const request = () => new Request('http://localhost/api/bixtok-post-reward', { method: 'POST', headers: { authorization: 'Bearer test-session' } });
+
+describe('BIXTOK ordinary rewards without paid verification', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mocked.getUser.mockResolvedValue({ data: { user: { id: 'test-member' } } });
   });
-  it('treats an unreadable answer as not reviewed, never as a pass', () => {
-    expect(parseVerdict('this is clearly a BIXLINK ad, 100%')).toBeNull();
-    expect(parseVerdict('{"score": "tinggi"}')).toBeNull();
-    expect(parseVerdict('{"reason": "ok"}')).toBeNull();
+  it('settles the existing 0.05 BIX ordinary reward without AI or any media fetch', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('No external requests permitted'));
+    mocked.rpc.mockResolvedValueOnce({ data: { videos: [{ id: 'post-1' }] } }).mockResolvedValueOnce({ data: { amount: 0.05, promo: false, score: null } });
+    const result = await handler({ request: request() });
+    expect(await result.json()).toEqual({ items: [{ amount: 0.05, promo: false, score: null }], retry: false });
+    expect(mocked.rpc.mock.calls[1]?.[0]).toBe('bixtok_post_reward_settle');
+    expect(mocked.rpc.mock.calls[1]?.[1]).toEqual({ p_user: 'test-member', p_video: 'post-1', p_score: null, p_verdict: 'Hadiah unggah sesuai pengaturan Admin 1' });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
   });
-  it('only previews links from known video platforms', () => {
-    expect(linkSource('https://youtu.be/-DPvSU8GLrs?si=x')).toEqual({ kind: 'youtube', id: '-DPvSU8GLrs' });
-    expect(linkSource('https://vt.tiktok.com/ZSs71KXgs/')).toEqual({ kind: 'tiktok' });
-    expect(linkSource('https://eviltiktok.com/x')).toBeNull();
-    expect(linkSource('http://youtu.be/-DPvSU8GLrs')).toBeNull();
-    expect(linkSource('https://example.com/video')).toBeNull();
+  it('reads the owner-configured amount rather than hardcoding a reward', async () => {
+    mocked.rpc.mockResolvedValueOnce({ data: { videos: [{ id: 'post-1' }] } }).mockResolvedValueOnce({ data: { amount: 0.12 } });
+    expect((await (await handler({ request: request() })).json()).items[0].amount).toBe(0.12);
   });
-  it('tells the member the score and what was paid', () => {
-    expect(rewardNote([{ amount: 0.2, promo: true, score: 88 }], 70)).toBe('Iklan BIXLINK terverifikasi AI 88% · +0.20 BIX');
-    expect(rewardNote([{ amount: 0.05, promo: false, score: 25 }], 70)).toBe('Skor iklan AI 25% (minimal 70%) · hadiah unggah +0.05 BIX');
-    expect(rewardNote([], 70)).toBe('');
+  it('does not report an already rewarded post as a new payment', async () => {
+    mocked.rpc.mockResolvedValueOnce({ data: { videos: [{ id: 'post-1' }] } }).mockResolvedValueOnce({ data: { amount: 0, skipped: 'post' } });
+    expect((await (await handler({ request: request() })).json()).items).toEqual([]);
+  });
+  it('rejects an invalid session before reading or settling rewards', async () => {
+    mocked.getUser.mockResolvedValue({ data: { user: null } });
+    expect((await handler({ request: request() })).status).toBe(401);
+    expect(mocked.rpc).not.toHaveBeenCalled();
   });
 });
