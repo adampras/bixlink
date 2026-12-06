@@ -40,7 +40,7 @@ export const getBixRoomToken = createServerFn({ method: 'POST' })
     if (!room || room.status !== 'open') throw new Error('Room not found or already closed');
     const { data: tier } = await context.supabase.rpc('bix_comm_me' as never);
     const t = tier as { voice?: boolean; video?: boolean } | null;
-    if (!t?.voice) throw new Error('Group calls require CALLER tier ($30 active staking)');
+    if (!t?.voice) throw new Error('Panggilan grup memerlukan staking aktif sesuai ketentuan jaringan Anda');
     const { data: prof } = await context.supabase.from('profiles').select('username').eq('user_id', context.userId).maybeSingle();
     const { AccessToken } = await import('livekit-server-sdk');
     const at = new AccessToken(key, secret, { identity: context.userId, name: prof?.username ?? 'Member', ttl: '3h' });

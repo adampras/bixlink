@@ -44,12 +44,13 @@ export function BixtokCommentsSheet({ video, me, onClose, onNote }: { video: Vid
     const { data, error } = await supabase.from('bixtok_comments').select('id,user_id,author_name,body,created_at,parent_id,pinned').eq('video_id', video.id).order('created_at', { ascending: false }).limit(200);
     if (error) throw error;
     const rows = (data ?? []) as Cmt[]; const ids = rows.map(r => r.id);
-    const likes = ids.length ? (await supabase.from('bixtok_comment_likes').select('comment_id,user_id').in('comment_id', ids).limit(5000)).data ?? [] : [];
-    return { rows, likes };
+    if (!ids.length) return { rows, counts: [], own: [] };
+    const [cnt, own] = await Promise.all([supabase.rpc('bixtok_comment_like_counts', { p_ids: ids }), supabase.from('bixtok_comment_likes').select('comment_id').in('comment_id', ids).eq('user_id', me)]);
+    return { rows, counts: cnt.data ?? [], own: own.data ?? [] };
   } });
   const threads = useMemo(() => threadComments(q.data?.rows ?? []), [q.data]);
-  const likeCount = useMemo(() => { const m = new Map<string, number>(); for (const l of q.data?.likes ?? []) m.set(l.comment_id, (m.get(l.comment_id) ?? 0) + 1); return m; }, [q.data]);
-  const mine = useMemo(() => new Set((q.data?.likes ?? []).filter(l => l.user_id === me).map(l => l.comment_id)), [q.data, me]);
+  const likeCount = useMemo(() => new Map((q.data?.counts ?? []).map(l => [l.comment_id, Number(l.likes)])), [q.data]);
+  const mine = useMemo(() => new Set((q.data?.own ?? []).map(l => l.comment_id)), [q.data]);
   const owner = video.creator_id === me;
   const refresh = () => qc.invalidateQueries({ queryKey: key });
   const send = async () => { const body = text.trim(); if (!body) return; setBusy(true);

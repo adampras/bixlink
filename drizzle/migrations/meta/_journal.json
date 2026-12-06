@@ -1905,6 +1905,13 @@
       "when": 1796521861815,
       "tag": "0271_bixtok_comment_threads_and_video_flags",
       "breakpoints": true
+    },
+    {
+      "idx": 272,
+      "version": "7",
+      "when": 1796526981632,
+      "tag": "0272_bixcall_network_call_rules_group_5000",
+      "breakpoints": true
     }
   ]
 }

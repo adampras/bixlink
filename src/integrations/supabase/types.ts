@@ -4004,6 +4004,12 @@ export type Database = {
           clips_enabled: boolean
           comm_chat_enabled: boolean
           comm_chat_min_usd: number
+          comm_o1_paid: boolean
+          comm_o1_video_min_usd: number
+          comm_o1_voice_min_usd: number
+          comm_o2_paid: boolean
+          comm_o2_video_min_usd: number
+          comm_o2_voice_min_usd: number
           comm_video_min_usd: number
           comm_vip_min_usd: number
           comm_voice_min_usd: number
@@ -4050,6 +4056,12 @@ export type Database = {
           clips_enabled?: boolean
           comm_chat_enabled?: boolean
           comm_chat_min_usd?: number
+          comm_o1_paid?: boolean
+          comm_o1_video_min_usd?: number
+          comm_o1_voice_min_usd?: number
+          comm_o2_paid?: boolean
+          comm_o2_video_min_usd?: number
+          comm_o2_voice_min_usd?: number
           comm_video_min_usd?: number
           comm_vip_min_usd?: number
           comm_voice_min_usd?: number
@@ -4095,6 +4107,12 @@ export type Database = {
           clips_enabled?: boolean
           comm_chat_enabled?: boolean
           comm_chat_min_usd?: number
+          comm_o1_paid?: boolean
+          comm_o1_video_min_usd?: number
+          comm_o1_voice_min_usd?: number
+          comm_o2_paid?: boolean
+          comm_o2_video_min_usd?: number
+          comm_o2_voice_min_usd?: number
           comm_video_min_usd?: number
           comm_vip_min_usd?: number
           comm_voice_min_usd?: number
@@ -5543,6 +5561,10 @@ export type Database = {
       }
       bix_claim_stake_profit_src: { Args: { p_source: string }; Returns: Json }
       bix_claim_vip: { Args: { p_level: number }; Returns: string }
+      bix_comm_lane_allows: {
+        Args: { p_min: number; p_paid: boolean; p_stake: number }
+        Returns: boolean
+      }
       bix_comm_me: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_comm_tier: { Args: { p_uid: string }; Returns: Json }
       bix_consume_wallet_challenge: {
@@ -6594,6 +6616,13 @@ export type Database = {
       bixtok_am_owner1: { Args: Record<PropertyKey, never>; Returns: boolean }
       bixtok_can_bypass: { Args: Record<PropertyKey, never>; Returns: boolean }
       bixtok_claim_earnings: { Args: Record<PropertyKey, never>; Returns: Json }
+      bixtok_comment_like_counts: {
+        Args: { p_ids: string[] }
+        Returns: {
+          comment_id: string
+          likes: number
+        }[]
+      }
       bixtok_comment_pin: {
         Args: { p_comment: string; p_on: boolean }
         Returns: undefined

@@ -25,7 +25,7 @@ export function BixGroupMeeting({ me, tier }: { me: string; tier: Tier }) {
   useEffect(() => { void load(); const t = setInterval(() => void load(), 15000); return () => clearInterval(t); }, []);
   const create = async () => {
     setMsg('');
-    if (!tier?.voice) { setMsg('Group calls require CALLER tier ($30 active staking).'); return; }
+    if (!tier?.voice) { setMsg('Panggilan grup memerlukan staking aktif sesuai ketentuan jaringan Anda.'); return; }
     if (title.trim().length < 2) { setMsg('Isi nama room dulu.'); return; }
     const c = newCode();
     const { error } = await supabase.from('bix_call_rooms').insert({ host_id: me, title: title.trim().slice(0, 60), code: c, video: video && !!tier.video });

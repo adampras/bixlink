@@ -178,7 +178,7 @@ function MembersSheet({ g, me, roster, onClose, onAdd, onReload, onPhoto }: { g:
           </div>
           <button type="button" className="bx-grp-lux-wide" onClick={async () => { const m = await shareGroup(g); if (m) setErr(m); }}><Link2 size={15}/> View & Copy Invite Link</button>
           {manage && <div className="bx-grp-lux-inv-ctl">
-            <select aria-label="Kuota link" value={lim} onChange={e => setLim(e.target.value)}>{['10', '25', '50', '100', '250', '500'].map(v => <option key={v} value={v}>{v} uses</option>)}<option value="none">Unlimited</option></select>
+            <select aria-label="Kuota link" value={lim} onChange={e => setLim(e.target.value)}>{['10', '50', '100', '500', '1000', '2500', '5000'].map(v => <option key={v} value={v}>{v} uses</option>)}<option value="none">Unlimited</option></select>
             <select aria-label="Masa berlaku" value={days} onChange={e => setDays(e.target.value)}>{['1', '7', '30', '90'].map(v => <option key={v} value={v}>{v} hari</option>)}<option value="none">Never</option></select>
             <button type="button" onClick={() => void resetInvite()}>New link</button>
           </div>}
