@@ -18,6 +18,7 @@ import { BixAvatar, useBixCard } from '@/components/BixAvatar';
 import { StoryBar } from '@/components/BixStories';
 import { pushNotify } from '@/lib/bix-push';
 import { compressImage } from '@/lib/bix-image';
+import { BixPhotoEditor, type PhotoEditorHandle } from '@/components/BixPhotoEditor';
 import { Grid3x3 } from 'lucide-react';
 import { Camera, MoreVertical, QrCode, ScanLine, UserPlus, Trash2, Info, MapPin, FileText, Receipt, Images, Smile } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -818,6 +819,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
   // Picking a photo or video only opens the review screen; nothing is sent until the member confirms.
   const [draft, setDraft] = useState<{ file: File; url: string; video: boolean } | null>(null);
   const [cap, setCap] = useState('');
+  const editRef = useRef<PhotoEditorHandle>(null);
   const closeDraft = () => { setDraft(d => { if (d) URL.revokeObjectURL(d.url); return null; }); setCap(''); };
   const pickMedia = (f: File) => {
     const video = f.type.startsWith('video/');
@@ -830,9 +832,11 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     const note = cap.trim().slice(0, 1000);
     if (d.video) { await sendFile(d.file); closeDraft(); return; }
     setBusy(true);
-    const b = await compressImage(d.file);
+    let src = d.file;
+    try { src = (await editRef.current?.exportFile()) ?? d.file; } catch { setBusy(false); return fail('Gagal menyimpan hasil edit foto. Coba lagi.'); }
+    const b = await compressImage(src);
     setBusy(false);
-    if (await upload(b, 'image', b === d.file ? (d.file.name.split('.').pop() || 'jpg').toLowerCase().slice(0, 5) : 'jpg', peer.id, false, note)) closeDraft();
+    if (await upload(b, 'image', b === src ? (src.name.split('.').pop() || 'jpg').toLowerCase().slice(0, 5) : 'jpg', peer.id, false, note)) closeDraft();
   };
   const request = async () => {
     const a = Number(amt); if (!(a > 0)) return fail('Masukkan jumlah BIX');
@@ -967,7 +971,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     </div></div>}
     {draft && createPortal(<div className="bx-grp-draft" role="dialog" aria-modal="true" aria-label="Tinjau sebelum dikirim">
       <header><button type="button" aria-label="Batal kirim" disabled={busy} onClick={closeDraft}><X size={20}/></button><span><b>{draft.video ? 'Tinjau video' : 'Tinjau foto'}</b><small>@{name}</small></span></header>
-      <div className="bx-grp-draft-img">{draft.video ? <video src={draft.url} controls playsInline preload="metadata"/> : <img src={draft.url} alt="Pratinjau foto yang akan dikirim"/>}</div>
+      {draft.video ? <div className="bx-grp-draft-img"><video src={draft.url} controls playsInline preload="metadata"/></div> : <BixPhotoEditor ref={editRef} url={draft.url} disabled={busy}/>}
       {err && <p className="bx-grp-msg">{err}</p>}
       <form onSubmit={e => { e.preventDefault(); void sendDraft(); }}>
         {!draft.video && <input placeholder="Tambah keterangan (opsional)…" aria-label="Keterangan foto" value={cap} maxLength={1000} onChange={e => setCap(e.target.value)}/>}

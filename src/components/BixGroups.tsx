@@ -9,6 +9,7 @@ import { MeetingStage } from '@/components/BixGroupMeeting';
 import { useSignedUrl } from '@/components/BixAvatar';
 import { shrinkImage } from '@/lib/bix-avatar';
 import { readContacts } from '@/lib/bix-contacts';
+import { BixPhotoEditor, type PhotoEditorHandle } from '@/components/BixPhotoEditor';
 import { ProposalsTab, TreasuryTab } from '@/components/BixGroupGov';
 import { GroupVoice, useVoiceRecorder } from '@/components/BixGroupVoice';
 import { PHOTO_BODY, VOICE_BODY, clock, dayLabel, isSystemNote, senderTone, swipeOffset, swipeReplies } from '@/lib/bix-group-chat';
@@ -323,7 +324,7 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
   const [reply, setReply] = useState<Msg | null>(null); const [zoom, setZoom] = useState(''); const [sending, setSending] = useState(false);
   const [finding, setFinding] = useState(false); const [q, setQ] = useState(''); const qRef = useRef(''); const photo = useRef<HTMLInputElement>(null);
   const [pin, setPin] = useState<{ id: string; body: string } | null>(null);
-  const [draft, setDraft] = useState<{ file: File; url: string } | null>(null); const [cap, setCap] = useState('');
+  const [draft, setDraft] = useState<{ file: File; url: string } | null>(null); const [cap, setCap] = useState(''); const editRef = useRef<PhotoEditorHandle>(null);
   const [quick, setQuick] = useState<string | null>(null); const box = useRef<HTMLInputElement>(null);
   const closeDraft = () => { setDraft(d => { if (d) URL.revokeObjectURL(d.url); return null; }); setCap(''); };
   const rec = useVoiceRecorder((blob, ext) => void sendVoice(blob, ext), setErr);
@@ -421,7 +422,7 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
     const f = draft?.file; if (!f || sending) return; setErr('');
     setSending(true);
     try {
-      const blob = await fitImage(f); const path = `${me}/grp/${g.id}/${crypto.randomUUID()}.jpg`;
+      const blob = await fitImage((await editRef.current?.exportFile()) ?? f); const path = `${me}/grp/${g.id}/${crypto.randomUUID()}.jpg`;
       const up = await supabase.storage.from('bix-chat').upload(path, blob, { contentType: blob.type });
       if (up.error) throw new Error(up.error.message);
       const note = cap.trim();
@@ -513,10 +514,10 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
     </form></>}
     {draft && createPortal(<div className="bx-grp-draft" role="dialog" aria-modal="true" aria-label="Tinjau foto sebelum dikirim">
       <header><button type="button" aria-label="Batal kirim foto" disabled={sending} onClick={closeDraft}><X size={20}/></button><span><b>Tinjau foto</b><small>{g.name}</small></span></header>
-      <div className="bx-grp-draft-img"><img src={draft.url} alt="Pratinjau foto yang akan dikirim"/></div>
+      <BixPhotoEditor ref={editRef} url={draft.url} disabled={sending}/>
       {err && <p className="bx-grp-msg">{err}</p>}
       <form onSubmit={e => { e.preventDefault(); void sendPhoto(); }}>
-        <input autoFocus placeholder="Tambah keterangan (opsional)…" aria-label="Keterangan foto" value={cap} maxLength={2000} onChange={e => setCap(e.target.value)}/>
+        <input placeholder="Tambah keterangan (opsional)…" aria-label="Keterangan foto" value={cap} maxLength={2000} onChange={e => setCap(e.target.value)}/>
         <button type="button" className="is-cancel" disabled={sending} onClick={closeDraft}>Batal</button>
         <button type="submit" className="is-send" disabled={sending}><Send size={16}/> {sending ? 'Mengirim…' : 'Kirim foto'}</button>
       </form>
