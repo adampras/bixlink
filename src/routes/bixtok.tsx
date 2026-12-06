@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { BixtokTikTokPlayer, BIXTOK_SOUND_EVENT } from '@/components/BixtokTikTokPlayer';
 import { copyText } from '@/lib/copy-text';
 import { ecosystemHead } from '@/lib/ecosystem-seo';
+import { brandBixtokPlayback } from '@/lib/bixtok-media-session';
 import { BixtokReceivedGifts, useReceivedGifts } from '@/components/BixtokReceivedGifts';
 import { useDesignAccess } from '@/lib/design-release';
 import { giftArt } from '@/lib/bixtok-gift-art';
@@ -337,7 +338,7 @@ function Media({ v, muted }: { v: Video; muted: boolean }) {
   muted = muted || silent;
   const audio = useRef<HTMLAudioElement | null>(null);
   useEffect(() => { const el = ref.current; if (!el) return; const io = new IntersectionObserver(([e]) => setShow(!!e?.isIntersecting), { threshold: 0.6 }); io.observe(el); return () => io.disconnect(); }, []);
-  useEffect(() => { if (!v.music_url) return undefined; if (show && !muted) { audio.current ??= new Audio(v.music_url); audio.current.loop = true; audio.current.volume = 1; audio.current.play().catch(() => {}); } else audio.current?.pause(); return () => audio.current?.pause(); }, [show, muted, v.music_url]);
+  useEffect(() => { if (!v.music_url) return undefined; if (show && !muted) { audio.current ??= new Audio(v.music_url); audio.current.loop = true; audio.current.volume = 1; brandBixtokPlayback(bixtokLogo); audio.current.play().catch(() => {}); } else audio.current?.pause(); return () => audio.current?.pause(); }, [show, muted, v.music_url]);
   useEffect(() => { if (show) { currentVid = v; bixtokMini.rememberId(v.id); } }, [show, v]);
   return <div ref={ref} className="bixtok-media">
     {v.clean ? <AutoVideo src={v.clean} filter={v.filter} muted={muted || !!v.music_url} paused={silent}/> : embed ? (show ? (new URL(embed).hostname === 'www.tiktok.com'
@@ -372,7 +373,7 @@ function AutoVideo({ src, filter, muted, paused = false }: { src: string; filter
     onError={e => { const el = e.currentTarget; if (tries.current++ < 1) { el.load(); return; } setFailed(true); }}
     onLoadedMetadata={e => { const t = bixtokMini.getPos(src); const el = e.currentTarget; if (t > 0.5 && (!el.duration || t < el.duration - 0.5)) el.currentTime = t; }}
     onTimeUpdate={e => { const el = e.currentTarget; bixtokMini.savePos(src, el.currentTime); if (bar.current && el.duration) bar.current.style.transform = `scaleX(${el.currentTime / el.duration})`; }}
-    onPlay={e => { const me = e.currentTarget; document.querySelectorAll('video').forEach(o => { if (o !== me && !o.closest('.bixtok-room') && !o.closest('.bxl-mini')) { o.pause(); o.muted = true; } }); }}/>
+    onPlay={e => { const me = e.currentTarget; brandBixtokPlayback(bixtokLogo); document.querySelectorAll('video').forEach(o => { if (o !== me && !o.closest('.bixtok-room') && !o.closest('.bxl-mini')) { o.pause(); o.muted = true; } }); }}/>
     <span className="bxt-progress" aria-hidden><span ref={bar}/></span>
     {failed && <div className="bixtok-embed bxt-fallback"><p>Video could not load on this device.</p><button type="button" className="bixtok-cta" onClick={() => { const el = ref.current; tries.current = 0; setFailed(false); if (el) { el.load(); void el.play().catch(() => {}); } }}>Try again</button><a href={src} target="_blank" rel="noreferrer" className="text-xs underline">Open in browser</a></div>}
     {icon && <span className="bxt-playicon" aria-hidden>{icon === 'pause' ? '❚❚' : '▶'}</span>}</>;

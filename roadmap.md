@@ -1,3 +1,7 @@
+## BIXTOK playback card
+- [x] Phone playback card shows BIXTOK / BIXLINK GLOBAL instead of the host page name; it cannot be removed from a web page.
+- [ ] Confirm on the owner's Android phone after publishing.
+
 ## Real deposit stakes on loan accounts
 - [x] Loan allowance can no longer absorb a deposit-funded stake (190 at-risk loan accounts secured); sailormoon $10 and zaneti3102011 $10 stakes corrected to real with unchanged balances; held bonuses released to caricuan (0.50 USDT + 1 BIX) and kayaterus (25 matching rows). In-database regression passed on apply.
 - [ ] eman78's $100 stake is the loan package itself, so cryptocuanyess's $10.105 stays held until target — by rule, not a fault.
