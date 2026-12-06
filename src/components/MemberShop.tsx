@@ -52,7 +52,7 @@ function CheckoutButton({ p }: { p: Product }) {
 
 function ProductCard({ p, children, editorial, liked, onLike, onSeller, buy }: { p: Product; children?: React.ReactNode; editorial?: boolean; liked?: boolean; onLike?: () => void; onSeller?: () => void; buy?: React.ReactNode }) {
   const lot = `LOT ${p.id.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
-  return <div className={`boutique-card ${editorial ? 'boutique-card--editorial' : ''}`}>
+  return <div id={`mall-p-${p.id}`} className={`boutique-card ${editorial ? 'boutique-card--editorial' : ''}`}>
     <div className={`studio-stage ${STUDIOS[p.studio] ?? STUDIOS['obsidian']} boutique-art relative`}>{p.image_url && <img src={p.image_url} alt={p.title} loading="lazy" className="h-full w-full object-cover"/>}<span className="boutique-lot">{lot}</span>{onLike && <button type="button" aria-label={liked ? 'Remove from wishlist' : 'Save to wishlist'} aria-pressed={liked} onClick={onLike} className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full border border-border bg-background/80"><Heart size={14} className={liked ? 'fill-primary text-primary' : ''}/></button>}</div>
     <div className="boutique-body"><div className="flex min-w-0 items-center justify-between gap-2"><b className="block min-w-0 truncate text-sm">{p.title}</b>{p.status === 'approved' && <span className="boutique-badge"><Check size={10}/> Curated</span>}</div>
       <div className="mt-1 flex flex-wrap gap-1 text-[9px] font-bold uppercase tracking-wider">{onSeller ? <button type="button" onClick={onSeller} aria-label="Open seller store" className={`rounded-full border px-2 underline-offset-2 hover:underline ${TIER_CLS[p.seller_tier ?? 'Bronze']}`}>{p.seller_tier ?? 'Bronze'} store ›</button> : <span className={`rounded-full border px-2 ${TIER_CLS[p.seller_tier ?? 'Bronze']}`}>{p.seller_tier ?? 'Bronze'} merchant</span>}<span className="rounded-full border border-border px-2 text-muted-foreground">{p.category ?? 'General'}</span></div>
@@ -73,6 +73,8 @@ export function MemberShop({ userId, onMessage, syncCategory, syncSearch, sectio
     return undefined;
   };
   const approved = useQuery({ queryKey: ['member-products', 'approved'], queryFn: async () => { const { data, error } = await supabase.from('bix_member_products').select('*').eq('status', 'approved').order('created_at', { ascending: false }).limit(60); if (error) throw error; return data as Product[]; } });
+  // A BIXTOK yellow-cart link lands on its product.
+  useEffect(() => { const id = typeof location !== 'undefined' ? location.hash.slice(1) : ''; if (!id.startsWith('mall-p-') || !approved.data) return undefined; const t = setTimeout(() => { const el = document.getElementById(id); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('mall-spot'); } }, 250); return () => clearTimeout(t); }, [approved.data]);
   const mine = useQuery({ queryKey: ['member-products', 'mine', userId], enabled: !!userId, queryFn: async () => {
     const [{ data, error }, slots] = await Promise.all([supabase.from('bix_member_products').select('*').eq('user_id', userId!).order('created_at', { ascending: false }), supabase.rpc('bix_member_shop_slots', { p_user: userId! })]);
     if (error) throw error; return { items: data as Product[], slots: Number(slots.data ?? 0) };

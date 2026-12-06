@@ -59,6 +59,7 @@ import { Route as TransferRouteImport } from './routes/transfer'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as WhitepaperRouteImport } from './routes/whitepaper'
 import { Route as YieldControlRouteImport } from './routes/yield-control'
+import { Route as ApiBixtokTranslateRouteImport } from './routes/api/bixtok-translate'
 import { Route as ApiCsTriageRouteImport } from './routes/api/cs-triage'
 import { Route as ApiFoxChatRouteImport } from './routes/api/fox-chat'
 import { Route as ContentGroupIndexRouteImport } from './routes/content.$group.$index'
@@ -317,6 +318,11 @@ const YieldControlRoute = YieldControlRouteImport.update({
   path: '/yield-control',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBixtokTranslateRoute = ApiBixtokTranslateRouteImport.update({
+  id: '/api/bixtok-translate',
+  path: '/api/bixtok-translate',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCsTriageRoute = ApiCsTriageRouteImport.update({
   id: '/api/cs-triage',
   path: '/api/cs-triage',
@@ -406,6 +412,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof WalletRoute
   '/whitepaper': typeof WhitepaperRoute
   '/yield-control': typeof YieldControlRoute
+  '/api/bixtok-translate': typeof ApiBixtokTranslateRoute
   '/api/cs-triage': typeof ApiCsTriageRoute
   '/api/fox-chat': typeof ApiFoxChatRoute
   '/content/$group/$index': typeof ContentGroupIndexRoute
@@ -465,6 +472,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof WalletRoute
   '/whitepaper': typeof WhitepaperRoute
   '/yield-control': typeof YieldControlRoute
+  '/api/bixtok-translate': typeof ApiBixtokTranslateRoute
   '/api/cs-triage': typeof ApiCsTriageRoute
   '/api/fox-chat': typeof ApiFoxChatRoute
   '/content/$group/$index': typeof ContentGroupIndexRoute
@@ -525,6 +533,7 @@ export interface FileRoutesById {
   '/wallet': typeof WalletRoute
   '/whitepaper': typeof WhitepaperRoute
   '/yield-control': typeof YieldControlRoute
+  '/api/bixtok-translate': typeof ApiBixtokTranslateRoute
   '/api/cs-triage': typeof ApiCsTriageRoute
   '/api/fox-chat': typeof ApiFoxChatRoute
   '/content/$group/$index': typeof ContentGroupIndexRoute
@@ -586,6 +595,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/whitepaper'
     | '/yield-control'
+    | '/api/bixtok-translate'
     | '/api/cs-triage'
     | '/api/fox-chat'
     | '/content/$group/$index'
@@ -645,6 +655,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/whitepaper'
     | '/yield-control'
+    | '/api/bixtok-translate'
     | '/api/cs-triage'
     | '/api/fox-chat'
     | '/content/$group/$index'
@@ -704,6 +715,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/whitepaper'
     | '/yield-control'
+    | '/api/bixtok-translate'
     | '/api/cs-triage'
     | '/api/fox-chat'
     | '/content/$group/$index'
@@ -764,6 +776,7 @@ export interface RootRouteChildren {
   WalletRoute: typeof WalletRoute
   WhitepaperRoute: typeof WhitepaperRoute
   YieldControlRoute: typeof YieldControlRoute
+  ApiBixtokTranslateRoute: typeof ApiBixtokTranslateRoute
   ApiCsTriageRoute: typeof ApiCsTriageRoute
   ApiFoxChatRoute: typeof ApiFoxChatRoute
   ContentGroupIndexRoute: typeof ContentGroupIndexRoute
@@ -1125,6 +1138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YieldControlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/bixtok-translate': {
+      id: '/api/bixtok-translate'
+      path: '/api/bixtok-translate'
+      fullPath: '/api/bixtok-translate'
+      preLoaderRoute: typeof ApiBixtokTranslateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/cs-triage': {
       id: '/api/cs-triage'
       path: '/api/cs-triage'
@@ -1228,6 +1248,7 @@ const rootRouteChildren: RootRouteChildren = {
   WalletRoute: WalletRoute,
   WhitepaperRoute: WhitepaperRoute,
   YieldControlRoute: YieldControlRoute,
+  ApiBixtokTranslateRoute: ApiBixtokTranslateRoute,
   ApiCsTriageRoute: ApiCsTriageRoute,
   ApiFoxChatRoute: ApiFoxChatRoute,
   ContentGroupIndexRoute: ContentGroupIndexRoute,

@@ -1884,6 +1884,13 @@
       "when": 1796514594346,
       "tag": "0268_loan_wrong_package_cancels_even_when_refused",
       "breakpoints": true
+    },
+    {
+      "idx": 269,
+      "version": "7",
+      "when": 1796517201107,
+      "tag": "0269_bixtok_video_product_cart",
+      "breakpoints": true
     }
   ]
 }

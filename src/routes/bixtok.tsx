@@ -26,6 +26,7 @@ import '@/components/bixtok-lux.css';
 import { createPortal } from 'react-dom';
 import { StoryComposer, StoryViewer, useStoryFeed } from '@/components/BixStories';
 import { BixAvatar } from '@/components/BixAvatar';
+import { BixtokCaption, BixtokCart, BixtokRewardGuide, useVideoProducts } from '@/components/BixtokCommerce';
 import { appAvatarPath, loadCard, uploadAppAvatar, type BixCard } from '@/lib/bix-avatar';
 
 export const Route = createFileRoute('/bixtok')({
@@ -37,7 +38,7 @@ const TAB_ICONS: Record<string, typeof Heart> = { foryou: Sparkles, live: Radio,
 type Cfg = { challenge_enabled?: boolean; challenge_tag?: string | null; challenge_title?: string | null; challenge_prize?: string | null; challenge_ends_at?: string | null; clips_enabled?: boolean; link_slots?: number; max_links?: number; enabled: boolean; live_enabled: boolean; gifts_enabled: boolean; live_min_stake_usd: number; live_host_min_stake_usd?: number; live_max_minutes: number; features: Record<string, boolean>; menus: { key: string; label: string; enabled: boolean }[]; stage_max?: number; live_cta?: boolean; host_gifts?: boolean; replay_enabled?: boolean; soundboard?: boolean; pk_enabled?: boolean; showcase_enabled?: boolean };
 type Sched = { id: string; title: string; host_name: string; starts_at: string; reminded: boolean; count: number };
 type Gift = { id: string; name: string; emoji: string; currency: string; price: number };
-type Video = { id: string; creator_name: string; creator_id: string | null; caption: string; video_url: string; likes: number; media_path: string | null; media_kind: string; filter: string; overlay: string; allow_gifts: boolean; src: string; text_style: Partial<TextStyle> | null; music_title: string | null; music_url: string | null; source_kind: string; clean?: string | undefined };
+type Video = { id: string; creator_name: string; creator_id: string | null; caption: string; video_url: string; likes: number; media_path: string | null; media_kind: string; filter: string; overlay: string; allow_gifts: boolean; src: string; text_style: Partial<TextStyle> | null; music_title: string | null; music_url: string | null; source_kind: string; product_id?: string | null; clean?: string | undefined };
 type Live = { id: string; host_id: string; host_name: string; title: string; started_at: string; kind?: string };
 type Msg = { id: string; name: string; body: string; kind: string };
 
@@ -51,7 +52,7 @@ function BixtokPage() {
     const [c, g, v, l, s, f, o, sc, rm, rc, bp] = await Promise.all([
       supabase.from('bixtok_config').select('*').eq('id', 1).single(),
       supabase.from('bixtok_gifts').select('id,name,emoji,currency,price').eq('enabled', true).order('sort'),
-      supabase.from('bixtok_videos').select('id,creator_name,creator_id,caption,video_url,likes,media_path,media_kind,filter,overlay,allow_gifts,text_style,music_title,music_url,source_kind').eq('enabled', true).order('created_at', { ascending: false }).limit(60),
+      supabase.from('bixtok_videos').select('id,creator_name,creator_id,caption,video_url,likes,media_path,media_kind,filter,overlay,allow_gifts,text_style,music_title,music_url,source_kind,product_id').eq('enabled', true).order('created_at', { ascending: false }).limit(60),
       supabase.from('bixtok_lives').select('id,host_id,host_name,title,started_at,kind').eq('status', 'live').order('started_at', { ascending: false }),
       supabase.rpc('bixtok_my_stake_usd'),
       supabase.from('bixtok_follows').select('follower_id,followee_id').or(`follower_id.eq.${user!.id},followee_id.eq.${user!.id}`),
@@ -198,6 +199,7 @@ function Feed({ muted, videos, cfg, me, following = new Set<string>(), followers
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [resume] = useState(() => bixtokMini.peekLastId());
   const vip = useVipHosts(videos.map(x => x.creator_id));
+  const products = useVideoProducts(videos.map(x => x.product_id));
   const [railOpen, setRailOpen] = useState(true); const saved = useSaved();
   const [comments, setComments] = useState<Video | null>(null);
   const [share, setShare] = useState<Video | null>(null);
@@ -252,7 +254,7 @@ function Feed({ muted, videos, cfg, me, following = new Set<string>(), followers
     <Media v={v} muted={muted}/>
     {tapRef.current.id === v.id && bursts.map(b => <Heart key={b.k} className="bxt-dbl-heart" style={{ left: b.x, top: b.y }} fill="currentColor" aria-hidden/>)}
     {v.overlay && <DraggableText text={v.overlay} style={{ ...DEFAULT_TEXT, ...(v.text_style ?? {}) }}/>}
-    <div className="bixtok-meta"><button type="button" className="bxt-name" onClick={() => setPeek(v)}><BixAvatar app="bixtok" userId={v.creator_id} name={v.creator_name} className={`bxt-meta-av${v.creator_id && liveHosts.has(v.creator_id) ? ' bxt-live-ring' : ''}`} ring={false}/><b>@{v.creator_name}</b>{v.creator_id && vip.has(v.creator_id) && <VipBadge small/>}</button><p>{v.caption}</p>{v.music_title && <small className="bixtok-music">♫ {v.music_title}</small>}</div>
+    <div className="bixtok-meta"><BixtokCart videoId={v.id} product={v.product_id ? products.get(v.product_id) : undefined} mine={v.creator_id === me} me={me} onNote={onNote}/><button type="button" className="bxt-name" onClick={() => setPeek(v)}><BixAvatar app="bixtok" userId={v.creator_id} name={v.creator_name} className={`bxt-meta-av${v.creator_id && liveHosts.has(v.creator_id) ? ' bxt-live-ring' : ''}`} ring={false}/><b>@{v.creator_name}</b>{v.creator_id && vip.has(v.creator_id) && <VipBadge small/>}</button><BixtokCaption text={v.caption}/>{v.music_title && <small className="bixtok-music">♫ {v.music_title}</small>}</div>
     <div className={`bxt-vinyl${muted ? ' still' : ''}`} aria-hidden><em className="bxt-arm"/><span>{v.creator_name.slice(0, 1).toUpperCase()}</span>{!muted && <><i>♪</i><i>♫</i></>}</div>
     <aside className={`bixtok-rail bxt-rail-shield${railOpen ? '' : ' closed'}`}>
       {railOpen && <>
@@ -618,6 +620,7 @@ function CreatorEarnings() {
     <button className="bixtok-cta mt-3 w-full" disabled={busy || !ok} onClick={claim}>{busy ? 'Memproses…' : ok ? `Withdraw ${bix.toLocaleString('en-US', { maximumFractionDigits: 4 })} BIX to Wallet` : `${(min - bix).toLocaleString('en-US', { maximumFractionDigits: 2 })} more BIX needed`}</button>
     {msg && <p className="mt-2 text-xs">{msg}</p>}
     <ul className="mt-2 space-y-0.5 text-[10px] text-muted-foreground"><li>• Tips & bonuses go here first, then you withdraw manually.</li><li>• Minimal penarikan {min} BIX ke saldo utama BIXLINK Wallet.</li><li>• BIXP stays in BIXTOK to be used for tipping other creators.</li><li>Sudah ditarik: {Number(e?.claimed_bix ?? 0)} BIX.</li></ul>
+    <BixtokRewardGuide/>
     <button className="mt-2 flex w-full items-center justify-between text-xs" onClick={() => setOpen(o => !o)}><span>Gift history</span><ChevronRight size={14} style={{ transform: open ? 'rotate(90deg)' : undefined }}/></button>
     {open && <ul className="mt-2 space-y-1 text-xs">{(e?.recent ?? []).length === 0 ? <li className="text-muted-foreground">No rewards yet.</li> : e!.recent.map((r, i) => <li key={i} className="flex justify-between gap-2"><span>@{r.sender} · {r.gift_name}</span><span>{Number(r.amount)} {r.currency} {r.claimed_at ? '✓' : '•'}</span></li>)}</ul>}
   </div>;

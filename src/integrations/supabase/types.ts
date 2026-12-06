@@ -4476,6 +4476,7 @@ export type Database = {
           music_url: string | null
           overlay: string
           poster_url: string | null
+          product_id: string | null
           sort: number
           source_kind: string
           text_style: NonNullable<Json>
@@ -4498,6 +4499,7 @@ export type Database = {
           music_url?: string | null
           overlay?: string
           poster_url?: string | null
+          product_id?: string | null
           sort?: number
           source_kind?: string
           text_style?: NonNullable<Json>
@@ -4519,12 +4521,21 @@ export type Database = {
           music_url?: string | null
           overlay?: string
           poster_url?: string | null
+          product_id?: string | null
           sort?: number
           source_kind?: string
           text_style?: NonNullable<Json>
           video_url?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "bixtok_videos_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "bix_member_products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       bixtok_watch_rewards: {
         Row: {
@@ -6616,6 +6627,10 @@ export type Database = {
       bixtok_stage_request: { Args: { p_live: string }; Returns: string }
       bixtok_start_live: { Args: { p_title: string }; Returns: string }
       bixtok_start_official_live: { Args: { p_title: string }; Returns: string }
+      bixtok_video_set_product: {
+        Args: { p_product: string; p_video: string }
+        Returns: undefined
+      }
       bixtok_vip_hosts: { Args: { p_uids: string[] }; Returns: string[] }
       bixtok_visible_to_me: { Args: { p_other: string }; Returns: boolean }
       bixtok_watch_claim: {
