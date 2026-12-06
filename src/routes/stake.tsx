@@ -18,12 +18,14 @@ import { Odometer, GlowSurface } from '@/components/FuturisticCore';
 import { StakeCalculator } from '@/components/StakeCalculator';
 import { StakeConfirmation } from '@/components/StakeConfirmation';
 import { revealStakingHistory } from '@/lib/interaction-comfort';
+import { useStakePromo } from '@/lib/stake-promo';
 
 export const Route = createFileRoute('/stake')({ head: () => ({ meta: [{ title: 'Stake — BIXLINK' }, { name: 'description', content: 'Choose a BIXLINK staking package and submit a request.' }, { property: 'og:title', content: 'Stake — BIXLINK' }, { property: 'og:description', content: 'Eight BIXLINK staking packages from $10 to $10,000.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }), component: StakePage });
 
 function StakePage() {
   const { user, ready, data } = useMember();
   const { data: cfg } = usePublicConfig();
+  const promo = useStakePromo(user?.id);
   const [chosen, setChosenRaw] = useState<Package | null>(null);
   const [agree, setAgree] = useState(false);
   const historyRef = useRef<HTMLDivElement>(null);
@@ -72,6 +74,7 @@ function StakePage() {
         <div className="min-w-0 stake-metric px-2 py-3 text-center sm:px-4"><dt className="text-[9px] font-semibold uppercase text-muted-foreground sm:text-xs">Live profit</dt><dd title={`$${liveTotal.toFixed(6)}`} className="numeric mt-1 font-display text-[11px] font-bold leading-4 text-chart-2 sm:text-lg">${liveTotal.toFixed(6)}</dd></div>
       </dl></GlowSurface>
       
+      {promo.data?.enabled && <section aria-label="Promo Join Staking" className="mb-5 border-y border-chart-3/30 py-3"><h2 className="text-sm font-bold text-chart-3">PROMO JOIN STAKING</h2><div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-xs">{(cfg?.packages ?? []).filter(p => (promo.data?.amounts[p.id] ?? 0) > 0).map(p => <span key={p.id}>{p.id} <b className="numeric text-chart-3">+{promo.data?.amounts[p.id]} BIX</b></span>)}</div><p className="mt-2 text-[11px] text-muted-foreground">Hadiah untuk staking dana riil yang sukses; bukan proyeksi profit.</p></section>}
       {skin.data && <InstitutionalStakeHeader active={activeStakes.length} principal={activeStakes.reduce((n, s) => n + Number(s.amount_usd), 0)} live={liveTotal} perDay={perDay}/>}
       {skin.data ? <StakePackageLayouts packages={cfg?.packages ?? []} layout="institutional" onStake={setChosen}/> : <StakeCalculator packages={cfg?.packages ?? []} onPick={setChosen}/>}
       <div ref={historyRef} tabIndex={-1} className="staking-history-anchor mt-12 flex items-end justify-between gap-4"><div><div className="eyebrow">ACTIVITY</div><h2 className="mt-2 font-display text-2xl font-black">My requests</h2></div><div className="flex items-center gap-2"><span className="numeric text-xs text-muted-foreground">{data?.stakes.length ?? 0} total</span><Button variant="outline" size="icon" aria-label={requestsVisible ? "Hide my requests" : "Show my requests"} aria-expanded={requestsVisible} aria-controls="stake-requests" onClick={() => setRequestsVisible(current => !current)}>{requestsVisible ? <ChevronUp/> : <ChevronDown/>}</Button></div></div>
@@ -89,7 +92,8 @@ function StakePage() {
         try { result = await submit({ data: { packageId: chosen.id, days: chosen.lock_days, mode: paymentMode } }); }
         finally { await Promise.allSettled([refreshAll(), bixBal.refetch(), allowance.refetch()]); }
         setRequestsVisible(true); setHistoryJump(true);
-        setNotice('Request recorded. Your wallet tracks authoritative staking status; yield remains a projection.');
+        const reward = await supabase.from('bix_stake_promo_rewards').select('amount_bix').eq('stake_id', result.id).maybeSingle();
+        setNotice(reward.data ? `Staking berhasil — promo ${Number(reward.data.amount_bix)} BIX masuk ke saldo utama.` : 'Request recorded. Your wallet tracks authoritative staking status; yield remains a projection.');
         return result;
       }}/>}
       {unstaking && (() => { const pct = penaltyFor(unstaking); const amt = Number(unstaking.amount_usd); const fee = amt * pct / 100; return <div className="modal-backdrop" onClick={() => setUnstaking(null)}><div role="dialog" aria-modal="true" className="modal-panel" onClick={e => e.stopPropagation()}>

@@ -137,7 +137,6 @@ function ExchangePage() {
 
     <section className="ex-unlock grid grid-cols-3 gap-1.5 text-center">{[['1', 'Verifikasi KYC', '+20 BIX terkunci'], ['2', 'Stake min. $100', 'Paket aktif'], ['3', 'BIX terbuka', 'Masuk saldo']].map(([n, a, b]) =>
       <div key={n} className="ex-unlock-step"><b>{n}</b><span>{a}</span><small>{b}</small></div>)}</section>
-    <p className="text-center text-[11px] text-muted-foreground">Bonus staking aktif: <b className="text-chart-3">$500 → +50 BIX</b> · <b className="text-chart-3">$1.000 → +100 BIX</b> (sekali per member, langsung bisa dipakai).</p>
     <section id="kyc" className="ex-panel rounded-2xl p-4">
       <h2 className="mb-1 text-xs font-black tracking-widest text-primary">IDENTITY VERIFICATION</h2>
       <p className="mb-3 text-xs text-muted-foreground">Member terverifikasi mendapat <b className="text-primary">20 BIX</b> (terkunci). Reward otomatis <b className="text-chart-3">terbuka dan bisa dipakai</b> setelah Anda memiliki staking aktif minimal <b>$100</b>.</p>

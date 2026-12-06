@@ -1,3 +1,9 @@
+## Admin 1 staking join promo
+- [x] Replace fixed tier awards with per-success package rewards, scoped to Admin 1 network; preserve past payouts.
+- [x] Owner-only open/close switch and 14 non-retired package BIX values; closed at zero until owner sets amounts, real funds only by default.
+- [x] Three Vitest tests and privileged rollback regression passed: real/assistance, Admin 2 ancestry, closed/pending/clone/email gates, per-stake credits, duplicate protection and retired tier no-op. Owner panel save/reload verified on phone/desktop without changing any reward amount.
+- [ ] Live rewarded staking through member UI awaits owner opening promo and assigning package amounts; no actual member funds used for testing.
+
 ## Bank/QRIS per network
 - [x] Admin 1 switches for the Admin 1 and Admin 2 networks in Saklar Sentral, server guard on new fiat ads/orders, Kripto | Bank / QRIS choice in Wallet Deposit/Withdraw.
 - [x] Seven local currencies (IDR, MYR, SGD, CNY, INR, AED, ZAR), Official Merchants with BIX collateral reviewed by Admin 1, merchant buy ads for fast cash-out; in-database regression passed on apply.

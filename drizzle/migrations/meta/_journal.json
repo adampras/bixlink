@@ -1933,6 +1933,13 @@
       "when": 1796530197926,
       "tag": "0275_fiat_usdt_through_official_merchants",
       "breakpoints": true
+    },
+    {
+      "idx": 276,
+      "version": "7",
+      "when": 1796534180319,
+      "tag": "0276_staking_join_promo_owner1",
+      "breakpoints": true
     }
   ]
 }

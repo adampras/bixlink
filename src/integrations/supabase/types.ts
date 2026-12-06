@@ -2330,6 +2330,67 @@ export type Database = {
           },
         ]
       }
+      bix_stake_promo_config: {
+        Row: {
+          amounts: NonNullable<Json>
+          created_at: string
+          enabled: boolean
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amounts?: NonNullable<Json>
+          created_at?: string
+          enabled?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          amounts?: NonNullable<Json>
+          created_at?: string
+          enabled?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      bix_stake_promo_rewards: {
+        Row: {
+          allocation_id: string | null
+          amount_bix: number
+          created_at: string
+          package_id: string
+          stake_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          allocation_id?: string | null
+          amount_bix: number
+          created_at?: string
+          package_id: string
+          stake_id: string
+          user_id: string
+        }
+        Update: {
+          allocation_id?: string | null
+          amount_bix?: number
+          created_at?: string
+          package_id?: string
+          stake_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bix_stake_promo_rewards_stake_id_fkey"
+            columns: ["stake_id"]
+            isOneToOne: true
+            referencedRelation: "stakes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bix_stake_tier_bonus: {
         Row: {
           paid_bix: number
@@ -6309,6 +6370,23 @@ export type Database = {
       bix_stake_onchain_backed: {
         Args: { p_member: string; p_stake: string }
         Returns: boolean
+      }
+      bix_stake_promo_admin: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_stake_promo_eligible: {
+        Args: {
+          p_active: boolean
+          p_assistance: boolean
+          p_clone: boolean
+          p_enabled: boolean
+          p_owner2: boolean
+          p_verified: boolean
+        }
+        Returns: boolean
+      }
+      bix_stake_promo_me: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_stake_promo_save: {
+        Args: { p_amounts: Json; p_enabled: boolean; p_expected: string }
+        Returns: Json
       }
       bix_stake_tier_award: { Args: { p_user: string }; Returns: undefined }
       bix_staking_skin_admin: {
