@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { AlertTriangle, Banknote, CheckCircle2, Clock, Copy, QrCode, ShieldCheck, Upload, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { useFiatOpen } from '@/components/FiatGateway';
 
 type Ad = { id: string; seller_id: string; price_idr: number; remaining_bix: number; min_idr: number; methods: string[]; status: string };
 type Order = { id: string; ad_id: string; seller_id: string; buyer_id: string; amount_bix: number; price_idr: number; total_idr: number; method: string; status: string; proof_path: string | null; note: string | null; expires_at: string; paid_at: string | null; created_at: string };
@@ -55,17 +56,25 @@ export function P2PFiatDesk({ userId }: { userId: string }) {
   const d = q.data;
   const active = (d?.orders ?? []).filter(o => ['pending_pay', 'paid', 'disputed'].includes(o.status)).length;
   const order = d?.orders.find(o => o.id === open) ?? null;
+  // Closed for this member's network: nothing new can start, but running orders and own ads can still be finished.
+  const closed = useFiatOpen(userId) === false;
+  const mine = (d?.ads ?? []).filter(a => a.seller_id === userId);
+  const view = closed ? 'orders' : tab;
+  // Arriving from Wallet: the desks above load late and push this one down, so settle the scroll once more.
+  useEffect(() => { if (window.location.hash !== '#p2p-fiat') return; const go = () => document.getElementById('p2p-fiat')?.scrollIntoView({ block: 'start' }); go(); const t = setTimeout(go, 1500); return () => clearTimeout(t); }, []);
+  if (closed && !(d?.orders ?? []).length && !mine.length) return null;
 
-  return <section className="p2p-panel grid gap-3" aria-label="P2P Bank dan QRIS">
+  return <section id="p2p-fiat" className="p2p-panel grid scroll-mt-24 gap-3" aria-label="P2P Bank dan QRIS">
     <header className="flex items-center justify-between gap-2">
       <div><b className="text-sm tracking-wide">P2P BANK / QRIS · ANTAR MEMBER</b><p className="text-[11px] text-muted-foreground">BIX penjual dikunci di escrow · dilepas hanya setelah penjual cek uang masuk</p></div>
       <ShieldCheck size={20} className="shrink-0 text-chart-2" />
     </header>
-    <div className="grid grid-cols-3 gap-1 rounded-xl border border-border p-1 text-xs font-bold">
+    {closed && <p role="status" className="rounded-xl border border-chart-3/40 bg-chart-3/10 p-2 text-xs">Pembayaran Bank/QRIS sedang ditutup untuk jaringan Anda. Pesanan yang berjalan tetap bisa diselesaikan.</p>}
+    {!closed && <div className="grid grid-cols-3 gap-1 rounded-xl border border-border p-1 text-xs font-bold">
       {(['buy', 'sell', 'orders'] as const).map(t => <button key={t} onClick={() => setTab(t)} className={`rounded-lg py-2 ${tab === t ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}>{t === 'buy' ? 'Beli BIX' : t === 'sell' ? 'Jual BIX' : `Pesanan${active ? ` (${active})` : ''}`}</button>)}
-    </div>
+    </div>}
 
-    {tab === 'buy' && <div className="grid gap-2">
+    {view === 'buy' && <div className="grid gap-2">
       {(d?.ads ?? []).filter(a => a.seller_id !== userId).length === 0 && <p className="text-xs text-muted-foreground">Belum ada iklan jual Bank/QRIS. Jadilah yang pertama di tab Jual BIX.</p>}
       {(d?.ads ?? []).filter(a => a.seller_id !== userId).map(a => <button key={a.id} onClick={() => setTake(a)} className="flex items-center justify-between rounded-xl border border-border bg-background/60 px-3 py-2 text-left active:scale-[.98]">
         <span><b className="text-sm">Penjual ·{a.seller_id.slice(-5).toUpperCase()}</b><br /><small className="text-muted-foreground">Stok {Number(a.remaining_bix).toLocaleString()} BIX · min {idr(a.min_idr)} · {a.methods.map(m => m === 'bank' ? 'Bank' : 'QRIS').join(' / ')}</small></span>
@@ -73,9 +82,10 @@ export function P2PFiatDesk({ userId }: { userId: string }) {
       </button>)}
     </div>}
 
-    {tab === 'sell' && <SellPanel userId={userId} profile={d?.profile ?? null} ads={(d?.ads ?? []).filter(a => a.seller_id === userId)} onDone={refresh} />}
+    {view === 'sell' && <SellPanel userId={userId} profile={d?.profile ?? null} ads={mine} onDone={refresh} />}
+    {closed && <MyAds ads={mine} onDone={refresh} />}
 
-    {tab === 'orders' && <div className="grid gap-2">
+    {view === 'orders' && <div className="grid gap-2">
       {(d?.orders ?? []).length === 0 && <p className="text-xs text-muted-foreground">Belum ada pesanan.</p>}
       {(d?.orders ?? []).map(o => { const st = FIAT_STATUS[o.status] ?? { label: o.status, cls: '' }; return <button key={o.id} onClick={() => setOpen(o.id)} className="grid gap-1 rounded-xl border border-border bg-background/60 px-3 py-2 text-left text-xs">
         <span className="flex justify-between"><b>{o.buyer_id === userId ? 'Beli' : 'Jual'} {Number(o.amount_bix).toLocaleString()} BIX</b><b>{idr(o.total_idr)}</b></span>
@@ -196,8 +206,12 @@ function SellPanel({ userId, profile, ads, onDone }: { userId: string; profile: 
       <p className="rounded-lg bg-background p-2">Nilai iklan ≈ <b className="text-primary">{idr(total)}</b> · BIX langsung dikunci sampai terjual atau iklan ditutup.</p>
       <button disabled={busy || !(Number(amt) > 0) || !methods.length || (!hasBank && !hasQr)} onClick={post} className="rounded-xl bg-primary py-3 font-bold text-primary-foreground disabled:opacity-50">Pasang iklan</button>
     </div>
-    {ads.length > 0 && <div className="grid gap-1"><small className="font-bold text-muted-foreground">IKLAN SAYA</small>
-      {ads.map(a => <div key={a.id} className="flex items-center justify-between rounded-lg bg-background/50 px-2 py-1.5 text-xs"><span>{Number(a.remaining_bix).toLocaleString()} BIX @ {idr(a.price_idr)}</span><button disabled={busy} className="underline" onClick={async () => { try { await rpc('bix_p2p_fiat_close', { p_ad: a.id }); toast.success('Iklan ditutup · sisa BIX kembali'); onDone(); } catch (e) { toast.error((e as Error).message); } }}>Tutup</button></div>)}
-    </div>}
+    <MyAds ads={ads} onDone={onDone} />
   </div>;
+}
+
+function MyAds({ ads, onDone }: { ads: Ad[]; onDone: () => void }) {
+  return ads.length > 0 ? <div className="grid gap-1"><small className="font-bold text-muted-foreground">IKLAN SAYA</small>
+      {ads.map(a => <div key={a.id} className="flex items-center justify-between rounded-lg bg-background/50 px-2 py-1.5 text-xs"><span>{Number(a.remaining_bix).toLocaleString()} BIX @ {idr(a.price_idr)}</span><button className="underline" onClick={async () => { try { await rpc('bix_p2p_fiat_close', { p_ad: a.id }); toast.success('Iklan ditutup · sisa BIX kembali'); onDone(); } catch (e) { toast.error((e as Error).message); } }}>Tutup</button></div>)}
+    </div> : null;
 }

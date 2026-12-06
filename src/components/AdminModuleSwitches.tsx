@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { FIAT_LANES, readFiatGateway, type FiatGateway } from '@/lib/fiat-gateway';
 import { Power } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { updateSetting } from '@/lib/bixlink.functions';
@@ -27,6 +29,10 @@ export function AdminModuleSwitches({ readiness, simple, onMessage, onSaved }: {
   const [ready, setReady] = useState<Readiness>({ ...defaultReadiness, ...readiness });
   const [flags, setFlags] = useState(simple);
   const [busy, setBusy] = useState(false);
+  // Owner 1 only on the server; other consoles get an error and simply do not see these two switches.
+  const fiatQ = useQuery({ queryKey: ['fiat-gateway-admin'], retry: false, queryFn: async () => { const { data, error } = await supabase.rpc('bix_fiat_gateway_admin'); if (error) throw error; return readFiatGateway(data); } });
+  const [fiat, setFiat] = useState<FiatGateway | null>(null);
+  useEffect(() => { if (fiatQ.data) setFiat(fiatQ.data); }, [fiatQ.data]);
   async function run(task: () => Promise<unknown>, note: string) {
     setBusy(true);
     try { await task(); await onSaved(); await qc.invalidateQueries({ queryKey: ['bix-public-config'] }); onMessage(note); }
@@ -52,6 +58,10 @@ export function AdminModuleSwitches({ readiness, simple, onMessage, onSaved }: {
       {SIMPLE.map(s => row(s.key, s.label, s.detail, flags[s.key], () => {
         const on = !flags[s.key];
         run(async () => { await save({ data: { key: s.key, value: { enabled: on } } }); setFlags(f => ({ ...f, [s.key]: on })); }, `${s.label} ${on ? 'dibuka' : 'ditutup'}.`);
+      }))}
+      {fiat && FIAT_LANES.map(({ lane, label }) => row(lane, label, 'Bayar dan terima rupiah antar member. OFF: tidak ada iklan atau pesanan baru di jaringan ini.', fiat[lane], () => {
+        const next = { ...fiat, [lane]: !fiat[lane] };
+        run(async () => { const { data, error } = await supabase.rpc('bix_fiat_gateway_set', { p_admin1: next.admin1, p_admin2: next.admin2 }); if (error) throw new Error(error.message); setFiat(readFiatGateway(data)); await qc.invalidateQueries({ queryKey: ['fiat-gateway'] }); }, `${label} ${next[lane] ? 'dibuka' : 'ditutup'}.`);
       }))}
     </div>
   </section>;

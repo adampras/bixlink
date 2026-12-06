@@ -1912,6 +1912,13 @@
       "when": 1796526981632,
       "tag": "0272_bixcall_network_call_rules_group_5000",
       "breakpoints": true
+    },
+    {
+      "idx": 273,
+      "version": "7",
+      "when": 1796528127491,
+      "tag": "0273_fiat_gateway_network_switches",
+      "breakpoints": true
     }
   ]
 }

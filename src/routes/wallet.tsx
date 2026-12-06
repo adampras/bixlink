@@ -18,6 +18,7 @@ import { getMyWallet, requestWithdraw, requestSwap } from '@/lib/bixlink.functio
 import { BalanceLedgerCard } from '@/components/BalanceLedgerCard';
 import { ActiveBonusCard } from '@/components/ActiveBonusCard';
 import { getFiatRates } from '@/lib/market.functions';
+import { FiatRailPanel, FiatRailTabs, useFiatOpen, type FiatRail } from '@/components/FiatGateway';
 import { getMyDepositWallets, createDepositIntent, checkDepositIntent, claimDepositIntent, verifyDeposit } from '@/lib/deposit.functions';
 import { dateTime, money, number } from '@/lib/bixlink';
 import { confirmPin, getFiatCodes, txFeedback } from '@/components/TxFeedback';
@@ -78,7 +79,8 @@ function WalletPage() {
   const swapEnabled = cfg?.swap.enabled ?? false;
   const bixPrice = Number(cfg?.bixMarket.priceUsd ?? 0.84291);
   const amt = Number(amount) || 0;
-  const close = () => { setModal(null); setAmount(''); setField(''); setNotice(''); setIntent(null); setClaimed(false); };
+  const fiatOpen = useFiatOpen(user?.id) === true; const [rail, setRail] = useState<FiatRail>('crypto');
+  const close = () => { setRail('crypto'); setModal(null); setAmount(''); setField(''); setNotice(''); setIntent(null); setClaimed(false); };
   const poll = async (id: string) => {
     const r = await checkIntent({ data: { id } });
     if (r.status === 'credited') { setMatched(true); await new Promise(res => setTimeout(res, 1200)); setMatched(false); setSuccess({ amount: r.amount, walletCode: r.walletCode, network: r.network, txHash: r.txHash }); close(); await qc.invalidateQueries({ queryKey: ['my-wallet'] }); }
@@ -164,6 +166,8 @@ function WalletPage() {
 
       {modal && <div className="modal-backdrop" onClick={close}><div role="dialog" aria-modal="true" className={`modal-panel${modal === 'deposit' ? ' deposit-panel' : ''}`} onClick={e => e.stopPropagation()}>
         <div className="flex justify-between"><h3 className="font-display text-2xl font-black capitalize">{modal}</h3><Button variant="ghost" size="icon" onClick={close}><X/></Button></div>
+        {fiatOpen && <FiatRailTabs rail={rail} onChange={setRail}/>}
+        {fiatOpen && rail === 'fiat' ? <FiatRailPanel kind={modal === 'deposit' ? 'deposit' : 'withdraw'}/> : <>
         {modal === 'deposit' ? <>
           {!intent && <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Deposit method"><Button size="sm" variant={flex ? 'default' : 'outline'} className="h-auto min-h-9 whitespace-normal rounded-full" onClick={() => { setFlex(true); setWalletCode(''); setNotice(''); }}>Any amount · TxID</Button><Button size="sm" variant={!flex ? 'default' : 'outline'} className="h-auto min-h-9 whitespace-normal rounded-full" onClick={() => { setFlex(false); setWalletCode(''); setNotice(''); }}>Auto-match · 3 unique digits</Button></div>}
           {!depWallets.length ? <p className="mt-4 text-sm text-destructive">No wallet is set for this deposit method yet. Try the other method or check back later. Please check back later.</p> : <>
@@ -195,6 +199,7 @@ function WalletPage() {
         <Button disabled={busy || (modal === 'deposit' ? !addr || (flex && !intent ? txHash.trim().length < 10 : (!intent && !(amt >= 1))) : !field || !amt || amt < 10 || amt > 10000)} className="mt-5 w-full rounded-full bg-chart-3 text-background" onClick={submit}>{busy ? 'Checking blockchain…' : modal === 'deposit' ? (flex && !intent ? 'Verify TxID & credit' : intent ? 'Waiting for transfer… Check now' : 'Get exact deposit amount') : 'Submit withdraw'}</Button>
         <VaultStage open={vault} label="Withdrawal request" onDone={submit} onCancel={() => setVault(false)}/>
         <p className="tx-hint">{modal === 'deposit' ? 'Send the exact amount on-chain; one credit per transaction ID after the matcher confirms it.' : 'Creates a withdrawal request for review; USDT is not sent until it is approved.'}</p>
+        </>}
       </div></div>}
       {success && <div className="modal-backdrop" onClick={() => setSuccess(null)}><div role="dialog" aria-modal="true" className="deposit-success" onClick={e => e.stopPropagation()}>
         <div className="deposit-success-ring"><CheckCircle2 size={56}/></div>

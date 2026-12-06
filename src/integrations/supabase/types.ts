@@ -5644,6 +5644,20 @@ export type Database = {
         Returns: number
       }
       bix_feature_enabled: { Args: { p_feature: string }; Returns: boolean }
+      bix_fiat_gateway_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      bix_fiat_gateway_me: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_fiat_gateway_set: {
+        Args: { p_admin1: boolean; p_admin2: boolean }
+        Returns: Json
+      }
+      bix_fiat_lane_allows: {
+        Args: { p_admin2: boolean; p_cfg: Json }
+        Returns: boolean
+      }
+      bix_fiat_lane_open: { Args: { p_user: string }; Returns: boolean }
       bix_find_user_by_email: { Args: { p_email: string }; Returns: string }
       bix_grant_welcome: { Args: { p_user: string }; Returns: undefined }
       bix_group_add_member: {

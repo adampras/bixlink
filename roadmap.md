@@ -1,3 +1,7 @@
+## Bank/QRIS per network
+- [x] Admin 1 switches for the Admin 1 and Admin 2 networks in Saklar Sentral, server guard on new fiat ads/orders, Kripto | Bank / QRIS choice in Wallet Deposit/Withdraw.
+- [ ] Not built yet: currencies other than rupiah, official merchant nodes with collateral, buying USDT with fiat.
+
 ## BIXTOK social features
 - [x] Tappable hashtags with hashtag page and trending list in search; comment replies, likes and creator pin; Not interested / Report with Admin 1 report list. Following tab already existed.
 - [ ] Not built yet (suggested, not requested): duet/stitch, sound page, drafts and scheduling, creator statistics, per-video privacy, playback speed, subtitles, playlists.
