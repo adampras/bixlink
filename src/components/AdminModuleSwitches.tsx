@@ -59,7 +59,7 @@ export function AdminModuleSwitches({ readiness, simple, onMessage, onSaved }: {
         const on = !flags[s.key];
         run(async () => { await save({ data: { key: s.key, value: { enabled: on } } }); setFlags(f => ({ ...f, [s.key]: on })); }, `${s.label} ${on ? 'dibuka' : 'ditutup'}.`);
       }))}
-      {fiat && FIAT_LANES.map(({ lane, label }) => row(lane, label, 'Bayar dan terima rupiah antar member. OFF: tidak ada iklan atau pesanan baru di jaringan ini.', fiat[lane], () => {
+      {fiat && FIAT_LANES.map(({ lane, label }) => row(lane, label, 'Bayar dan terima mata uang lokal antar member dan Merchant Resmi. OFF: tidak ada iklan atau pesanan baru di jaringan ini.', fiat[lane], () => {
         const next = { ...fiat, [lane]: !fiat[lane] };
         run(async () => { const { data, error } = await supabase.rpc('bix_fiat_gateway_set', { p_admin1: next.admin1, p_admin2: next.admin2 }); if (error) throw new Error(error.message); setFiat(readFiatGateway(data)); await qc.invalidateQueries({ queryKey: ['fiat-gateway'] }); }, `${label} ${next[lane] ? 'dibuka' : 'ditutup'}.`);
       }))}

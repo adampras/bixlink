@@ -433,6 +433,37 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_fiat_merchants: {
+        Row: {
+          collateral_bix: number
+          created_at: string
+          note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          collateral_bix: number
+          created_at?: string
+          note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          collateral_bix?: number
+          created_at?: string
+          note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bix_fleet_orders: {
         Row: {
           address: string
@@ -1650,38 +1681,47 @@ export type Database = {
       bix_p2p_fiat_ads: {
         Row: {
           amount_bix: number
+          asset: string
           created_at: string
+          currency: string
           id: string
           methods: string[]
           min_idr: number
           price_idr: number
           remaining_bix: number
           seller_id: string
+          side: string
           status: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           amount_bix: number
+          asset?: string
           created_at?: string
+          currency?: string
           id?: string
           methods?: string[]
           min_idr?: number
           price_idr: number
           remaining_bix: number
           seller_id: string
+          side?: string
           status?: string
           updated_at?: string
         }
         Update: {
           amount_bix?: number
+          asset?: string
           created_at?: string
+          currency?: string
           id?: string
           methods?: string[]
           min_idr?: number
           price_idr?: number
           remaining_bix?: number
           seller_id?: string
+          side?: string
           status?: string
           updated_at?: string
         }
@@ -1691,8 +1731,10 @@ export type Database = {
         Row: {
           ad_id: string
           amount_bix: number
+          asset: string
           buyer_id: string
           created_at: string
+          currency: string
           disputed_by: string | null
           expires_at: string
           id: string
@@ -1704,14 +1746,17 @@ export type Database = {
           released_at: string | null
           seller_id: string
           status: string
+          taker_id: string | null
           total_idr: number
         }
         ComputedFields: never
         Insert: {
           ad_id: string
           amount_bix: number
+          asset?: string
           buyer_id: string
           created_at?: string
+          currency?: string
           disputed_by?: string | null
           expires_at?: string
           id?: string
@@ -1723,13 +1768,16 @@ export type Database = {
           released_at?: string | null
           seller_id: string
           status?: string
+          taker_id?: string | null
           total_idr: number
         }
         Update: {
           ad_id?: string
           amount_bix?: number
+          asset?: string
           buyer_id?: string
           created_at?: string
+          currency?: string
           disputed_by?: string | null
           expires_at?: string
           id?: string
@@ -1741,6 +1789,7 @@ export type Database = {
           released_at?: string | null
           seller_id?: string
           status?: string
+          taker_id?: string | null
           total_idr?: number
         }
         Relationships: [
@@ -5644,6 +5693,20 @@ export type Database = {
         Returns: number
       }
       bix_feature_enabled: { Args: { p_feature: string }; Returns: boolean }
+      bix_fiat_assert_usdt: {
+        Args: { p_amount: number; p_user: string }
+        Returns: undefined
+      }
+      bix_fiat_currency: {
+        Args: { p_code: string }
+        Returns: {
+          code: string
+          decimals: number
+          max_price: number
+          min_order: number
+          min_price: number
+        }[]
+      }
       bix_fiat_gateway_admin: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -5653,11 +5716,39 @@ export type Database = {
         Args: { p_admin1: boolean; p_admin2: boolean }
         Returns: Json
       }
+      bix_fiat_is_merchant: { Args: { p_user: string }; Returns: boolean }
       bix_fiat_lane_allows: {
         Args: { p_admin2: boolean; p_cfg: Json }
         Returns: boolean
       }
       bix_fiat_lane_open: { Args: { p_user: string }; Returns: boolean }
+      bix_fiat_merchant_apply: {
+        Args: { p_collateral: number }
+        Returns: string
+      }
+      bix_fiat_merchant_end: {
+        Args: { p_note: string; p_status: string; p_user: string }
+        Returns: undefined
+      }
+      bix_fiat_merchant_resign: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      bix_fiat_merchant_review: {
+        Args: { p_action: string; p_note: string; p_user: string }
+        Returns: string
+      }
+      bix_fiat_rules: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_fiat_rules_set: {
+        Args: { p_merchant_only: boolean; p_min_collateral: number }
+        Returns: Json
+      }
+      bix_fiat_usdt_delta: { Args: { p_user: string }; Returns: number }
+      bix_fiat_usdt_in: {
+        Args: { p_before: string; p_user: string }
+        Returns: number
+      }
+      bix_fiat_usdt_out: { Args: { p_user: string }; Returns: number }
       bix_find_user_by_email: { Args: { p_email: string }; Returns: string }
       bix_grant_welcome: { Args: { p_user: string }; Returns: undefined }
       bix_group_add_member: {
@@ -5994,9 +6085,12 @@ export type Database = {
       bix_p2p_fiat_post: {
         Args: {
           p_amount: number
+          p_asset?: string
+          p_currency?: string
           p_methods: string[]
           p_min: number
           p_price: number
+          p_side?: string
         }
         Returns: string
       }

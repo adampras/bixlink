@@ -1919,6 +1919,20 @@
       "when": 1796528127491,
       "tag": "0273_fiat_gateway_network_switches",
       "breakpoints": true
+    },
+    {
+      "idx": 274,
+      "version": "7",
+      "when": 1796529733140,
+      "tag": "0274_fiat_multi_currency_merchants_buy_side",
+      "breakpoints": true
+    },
+    {
+      "idx": 275,
+      "version": "7",
+      "when": 1796530197926,
+      "tag": "0275_fiat_usdt_through_official_merchants",
+      "breakpoints": true
     }
   ]
 }

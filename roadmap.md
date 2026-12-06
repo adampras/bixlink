@@ -1,6 +1,9 @@
 ## Bank/QRIS per network
 - [x] Admin 1 switches for the Admin 1 and Admin 2 networks in Saklar Sentral, server guard on new fiat ads/orders, Kripto | Bank / QRIS choice in Wallet Deposit/Withdraw.
-- [ ] Not built yet: currencies other than rupiah, official merchant nodes with collateral, buying USDT with fiat.
+- [x] Seven local currencies (IDR, MYR, SGD, CNY, INR, AED, ZAR), Official Merchants with BIX collateral reviewed by Admin 1, merchant buy ads for fast cash-out; in-database regression passed on apply.
+- [x] Admin 1 panel (Wallet → P2P): merchant review, minimum collateral and merchant-only switch.
+- [x] USDT through Official Merchants, counted as a real deposit (owner answered 2026-12-06); only withdrawable USDT can be sold; in-database regression passed on apply.
+- [ ] Not exercised with real people yet: no merchant has applied, so no real local-currency trade has run. Selling USDT to a merchant skips the on-chain withdrawal fee and WD matching — owner not yet asked whether that is intended.
 
 ## BIXTOK social features
 - [x] Tappable hashtags with hashtag page and trending list in search; comment replies, likes and creator pin; Not interested / Report with Admin 1 report list. Following tab already existed.
