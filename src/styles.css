@@ -9931,7 +9931,7 @@ html body .bixcall-page.bc-newchat-bg{position:fixed;min-height:0;padding:0!impo
 .mall-hero-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.2rem}
 .mall-hero-actions button{display:inline-flex;align-items:center;gap:.4rem}
 .mall-hero-ghost{min-height:44px;padding:.55rem 1rem;border-radius:999px;font-size:13px;font-weight:800;border:1px solid color-mix(in oklab,var(--chart-3) 60%,transparent);color:var(--chart-3);background:color-mix(in oklab,var(--background) 55%,transparent)}
-.mall-hero-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin-top:.4rem}
+.mall-hero-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin-top:.4rem}
 .mall-hero-tiles button{display:grid;gap:.15rem;justify-items:start;min-width:0;padding:.7rem .65rem;border-radius:16px;text-align:left;border:1px solid color-mix(in oklab,var(--foreground) 14%,transparent);background:color-mix(in oklab,var(--card) 72%,transparent);backdrop-filter:blur(10px);transition:transform .15s}
 .mall-hero-tiles button:active{transform:scale(.97)}
 .mall-hero-tiles svg{color:var(--chart-3)}

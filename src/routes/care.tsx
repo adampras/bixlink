@@ -65,6 +65,7 @@ function CarePage() {
         <p className="text-[9px] font-bold uppercase tracking-[0.32em] text-primary">BIXCARE · Rawat Lebih Pasti</p>
         <p className="text-[10.5px] font-semibold text-muted-foreground">Harga resmi · Mitra terkurasi · Tanpa getok</p>
       </div>
+      {tab === 'explore' && <>
       <section className="relative mx-3 mt-3 overflow-hidden rounded-3xl border border-primary/40 p-1 shadow-lg">
         <div className="relative overflow-hidden rounded-[1.25rem]">
           <img src={heroImg} alt="BIXCARE kendaraan, laundry dan rental" width={1536} height={864} className="care-hero-img h-52 w-full object-cover sm:h-72" />
@@ -81,6 +82,7 @@ function CarePage() {
       <CityMarquee/>
       <ol className="lux-guide mx-4 mt-3 grid grid-cols-3 gap-2" aria-label="Cara pakai BIXCARE">{([['1', 'Pilih layanan', 'Bengkel, Cuci, Laundry, Rental'], ['2', 'Pilih outlet', 'Lihat harga & jadwal'], ['3', 'Pesan & bayar', 'Pantau status di Pesanan']] as const).map(([n, t, d]) => <li key={n} className="rounded-2xl border border-primary/25 bg-card/80 p-2.5"><span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-[11px] font-black text-primary-foreground">{n}</span><b className="mt-1.5 block text-[11.5px] font-extrabold leading-tight">{t}</b><span className="mt-0.5 block text-[10px] leading-tight text-muted-foreground">{d}</span></li>)}</ol>
       <GlobalRegions service="BIXCARE"/>
+      </>}
       <div className="space-y-4 px-4 pt-2">
         {tab === 'explore' && <Explore uid={uid} onBooked={() => setTab('orders')} onPartner={() => { setTab('partner'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
         {tab === 'orders' && (uid ? <MyOrders uid={uid} /> : <SignIn />)}
@@ -135,7 +137,6 @@ function Explore({ uid, onBooked, onPartner }: { uid: string | null; onBooked: (
       </div>
       <CareDirectory onPick={term => setQ(term.split(' ')[0] ?? term)} onRegister={onPartner}/>
        <div id="care-all" className="care-sec"><b>Outlet terdekat</b><span>{shown.length} hasil</span></div>
-      <input className={`${input} care-search`} placeholder="Cari outlet atau kota…" value={q} onChange={e => setQ(e.target.value)} />
       {shown.length === 0 && <div className={`${card} text-center text-sm text-muted-foreground`}>Belum ada outlet buka{div !== 'all' ? ` untuk ${divName(div)}` : ''}. Punya usaha? Daftar di tombol Gerai.</div>}
       {shown.map(o => (
         <button key={o.id} onClick={() => setOpen(o)} className={`${card} care-card care-fade flex w-full items-center gap-3 text-left`}>

@@ -20,7 +20,6 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppSplash } from "../components/AppSplash";
 import { AppUpdateNotice } from "../components/AppUpdateNotice";
 import { PullToRefresh } from "../components/PullToRefresh";
-import { InstallPrompt } from "../components/InstallPrompt";
 import { InteractionComfort } from '../components/InteractionComfort';
 import { FoxChat } from "../components/FoxChat";
 import { SupportFloat } from "../components/SupportFloat";
@@ -149,7 +148,6 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <AppSplash />
-        <InstallPrompt />
         <AppUpdateNotice build={appCss} />
         <PullToRefresh />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
