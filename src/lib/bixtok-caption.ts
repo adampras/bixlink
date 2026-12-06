@@ -1,6 +1,6 @@
 /** Pure BIXTOK caption + reward-guide helpers (no balances are computed here; amounts come from bixtok_config). */
 export type RewardCfg = {
-  post_reward_bix?: number | null; post_reward_promo_bix?: number | null; post_reward_daily?: number | null; post_reward_daily_staker?: number | null;
+  post_reward_bix?: number | null; post_reward_promo_bix?: number | null; post_reward_daily?: number | null; post_reward_daily_staker?: number | null; post_reward_min_score?: number | null;
   creator_share_pct?: number | null; withdraw_min_bix?: number | null; features?: Record<string, boolean> | null;
   challenge_enabled?: boolean | null; challenge_title?: string | null; challenge_prize?: string | null; challenge_tag?: string | null;
 };
@@ -13,7 +13,7 @@ export function rewardSources(c: RewardCfg): RewardSource[] {
   const f = c.features ?? {}; const out: RewardSource[] = [];
   if (f['post_rewards'] && Number(c.post_reward_bix ?? 0) > 0) {
     out.push({ key: 'post', icon: '🎬', title: `Upload video / foto: +${n(c.post_reward_bix)} BIX per konten`, detail: `Maks. ${n(c.post_reward_daily)} konten berhadiah per hari (${n(c.post_reward_daily_staker)} bila staking aktif ≥ $100). Email harus terverifikasi, konten ganda tidak dihitung. Masuk langsung ke saldo BIX di Wallet.` });
-    if (Number(c.post_reward_promo_bix ?? 0) > Number(c.post_reward_bix ?? 0)) out.push({ key: 'promo', icon: '📣', title: `Konten promosi BIXLINK: +${n(c.post_reward_promo_bix)} BIX per konten`, detail: 'Berlaku bila caption menyebut BIXLINK, BIXGO, BIXCALL, BIXCARE, BIXTOK, BIXMALL, BIX PAY atau Presale.' });
+    if (Number(c.post_reward_promo_bix ?? 0) > Number(c.post_reward_bix ?? 0)) out.push({ key: 'promo', icon: '📣', title: `Iklan BIXLINK terverifikasi AI: +${n(c.post_reward_promo_bix)} BIX per konten`, detail: `Berlaku bila AI menilai isi video/foto benar-benar mengiklankan BIXLINK dengan skor ${n(c.post_reward_min_score ?? 70)}–100%. Tagar atau caption saja tidak dihitung; video unggahan ditonton AI sampai habis.` });
   }
   if (f['bix_gifts'] !== false || f['bixp_gifts'] !== false) out.push({ key: 'gift', icon: '🎁', title: `Gift dari penonton: ${n(c.creator_share_pct ?? 100)}% untuk kreator`, detail: 'Gift di video dan LIVE terkumpul di Reward Balance ini.' });
   if (f['watch_rewards']) out.push({ key: 'watch', icon: '👀', title: 'Watch & Earn: BIXP dari menonton', detail: 'Kuota harian tampil di pojok layar video. BIXP dipakai untuk memberi gift.' });

@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { captionIsLong, looksForeign, rewardSources } from '@/lib/bixtok-caption';
 
-const cfg = { post_reward_bix: 0.05, post_reward_promo_bix: 0.25, post_reward_daily: 10, post_reward_daily_staker: 50, creator_share_pct: 60, features: { post_rewards: true, watch_rewards: false, bix_gifts: true } };
+const cfg = { post_reward_bix: 0.05, post_reward_promo_bix: 0.2, post_reward_min_score: 70, post_reward_daily: 10, post_reward_daily_staker: 50, creator_share_pct: 60, features: { post_rewards: true, watch_rewards: false, bix_gifts: true } };
 
 describe('BIXTOK reward guide', () => {
   it('shows the post reward amounts set on the server', () => {
     const s = rewardSources(cfg);
     expect(s.find(x => x.key === 'post')?.title).toContain('+0.05 BIX');
     expect(s.find(x => x.key === 'post')?.detail).toContain('10 konten');
-    expect(s.find(x => x.key === 'promo')?.title).toContain('+0.25 BIX');
+    expect(s.find(x => x.key === 'promo')?.title).toContain('+0.2 BIX');
+    expect(s.find(x => x.key === 'promo')?.detail).toContain('70–100%');
     expect(s.find(x => x.key === 'gift')?.title).toContain('60%');
   });
   it('never advertises a reward that is switched off', () => {

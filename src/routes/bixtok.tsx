@@ -126,7 +126,7 @@ function BixtokPage() {
   useEffect(() => { if (room) bixtokMini.update({ following: following.has(room.host_id) }); }, [room?.host_id, following.has(room?.host_id ?? '')]);
   const [muted, setMuted] = useState(false);
   const [section, setSection] = useState<'home' | 'inbox' | 'profile' | 'balance'>('home');
-  useEffect(() => { if (!note) return undefined; const t = setTimeout(() => setNote(''), 3500); return () => clearTimeout(t); }, [note]);
+  useEffect(() => { if (!note) return undefined; const t = setTimeout(() => setNote(''), /AI|BIX\b/.test(note) ? 6500 : 3500); return () => clearTimeout(t); }, [note]);
   const [tag, setTag] = useState('');
   const [finder, setFinder] = useState(false);
   const [pick, setPick] = useState<{ id: string; name: string } | null>(null);
@@ -178,7 +178,7 @@ function BixtokPage() {
         <button className={section === 'inbox' ? 'on' : ''} onClick={() => setSection('inbox')}><MessageSquare/><small>Inbox</small>{q.data.lives.length > 0 && <i className="bxt-badge">{q.data.lives.length}</i>}</button>
         <button className={section === 'profile' ? 'on' : ''} onClick={() => setSection('profile')}><User/><small>Profile</small>{received.unread.length > 0 && <i className="bxt-badge">🎁{received.unread.length}</i>}</button>
       </nav>}
-      {studio && <BixtokStudio userId={user!.id} slots={q.data.cfg.link_slots ?? 5} maxLinks={q.data.cfg.max_links ?? 10} onClose={() => setStudio(false)} onDone={m => { setStudio(false); setNote(m); setTab('mine'); qc.invalidateQueries({ queryKey: ['bixtok'] }); }}/>}
+      {studio && <BixtokStudio userId={user!.id} slots={q.data.cfg.link_slots ?? 5} maxLinks={q.data.cfg.max_links ?? 10} onClose={() => setStudio(false)} onDone={m => { setStudio(false); setNote(m); setTab('mine'); qc.invalidateQueries({ queryKey: ['bixtok'] }); }} onReward={m => { setNote(m); qc.invalidateQueries({ queryKey: ['bixtok-post-rewards'] }); }}/>}
       {giftTarget && <GiftSheet gifts={q.data.gifts.filter(g => q.data!.cfg.features[g.currency === 'BIX' ? 'bix_gifts' : 'bixp_gifts'] !== false)} target={giftTarget} closed={!q.data.cfg.gifts_enabled} onClose={() => setGiftTarget(null)} onNote={setNote}/>}
       {user && <BixtokReceivedGifts userId={user.id} rows={received.rows} unread={received.unread} acknowledge={received.acknowledge} activeVideo={section === 'home' && tab !== 'live' ? (currentVid?.id ?? null) : null} balanceOpen={section === 'balance'} blocked={studio || !!room || !!giftTarget} muted={muted} onBalance={() => setSection('balance')}/>}
       {pick && section === 'home' && <button type="button" className="bxt-pick-chip" onClick={() => setPick(null)}>@{pick.name} ✕</button>}

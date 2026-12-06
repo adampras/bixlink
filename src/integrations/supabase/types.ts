@@ -3988,6 +3988,7 @@ export type Database = {
           post_reward_bix: number
           post_reward_daily: number
           post_reward_daily_staker: number
+          post_reward_min_score: number
           post_reward_promo_bix: number
           replay_enabled: boolean
           showcase_enabled: boolean
@@ -4033,6 +4034,7 @@ export type Database = {
           post_reward_bix?: number
           post_reward_daily?: number
           post_reward_daily_staker?: number
+          post_reward_min_score?: number
           post_reward_promo_bix?: number
           replay_enabled?: boolean
           showcase_enabled?: boolean
@@ -4077,6 +4079,7 @@ export type Database = {
           post_reward_bix?: number
           post_reward_daily?: number
           post_reward_daily_staker?: number
+          post_reward_min_score?: number
           post_reward_promo_bix?: number
           replay_enabled?: boolean
           showcase_enabled?: boolean
@@ -4367,7 +4370,9 @@ export type Database = {
           created_at: string
           id: string
           promo: boolean
+          score: number | null
           user_id: string
+          verdict: string | null
           video_id: string
         }
         ComputedFields: never
@@ -4376,7 +4381,9 @@ export type Database = {
           created_at?: string
           id?: string
           promo?: boolean
+          score?: number | null
           user_id: string
+          verdict?: string | null
           video_id: string
         }
         Update: {
@@ -4384,7 +4391,9 @@ export type Database = {
           created_at?: string
           id?: string
           promo?: boolean
+          score?: number | null
           user_id?: string
+          verdict?: string | null
           video_id?: string
         }
         Relationships: []
@@ -6569,8 +6578,20 @@ export type Database = {
         Args: { p_a: string; p_b: string; p_live: string; p_minutes: number }
         Returns: Json
       }
+      bixtok_post_is_repeat: { Args: { p_video: string }; Returns: boolean }
       bixtok_post_reward_claim: {
         Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      bixtok_post_reward_left: { Args: { p_user: string }; Returns: number }
+      bixtok_post_reward_pending: { Args: { p_user: string }; Returns: Json }
+      bixtok_post_reward_settle: {
+        Args: {
+          p_score: number
+          p_user: string
+          p_verdict: string
+          p_video: string
+        }
         Returns: Json
       }
       bixtok_publish: {

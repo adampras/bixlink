@@ -1,3 +1,4 @@
+import { reviewPostReward } from '@/lib/bixtok-post-reward';
 import { useEffect, useRef, useState } from 'react';
 import { Upload, Camera, RefreshCw, Sparkles, Smile, Sun, Wand2, Timer, Type, X, Check, Gauge, Link2, Plus, Trash2, Music2, Search, Play, Pause, Download, Bold } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -62,7 +63,7 @@ export function DraggableText({ text, style, onMove, editable }: { text: string;
   return <span ref={ref} onPointerDown={down} className={`studio-overlay${editable ? ' drag' : ''}${drag ? ' dragging' : ''}`} style={textCss(style)}>{text}</span>;
 }
 
-export function BixtokStudio({ userId, onClose, onDone, slots = 5, maxLinks = 10 }: { userId: string; onClose: () => void; onDone: (msg: string) => void; slots?: number; maxLinks?: number }) {
+export function BixtokStudio({ userId, onClose, onDone, onReward, slots = 5, maxLinks = 10 }: { userId: string; onClose: () => void; onDone: (msg: string) => void; onReward?: (msg: string) => void; slots?: number; maxLinks?: number }) {
   const [mode, setMode] = useState<'link' | 'camera'>('link');
   const [links, setLinks] = useState<string[]>(() => Array.from({ length: Math.max(1, slots) }, () => ''));
   const [filter, setFilter] = useState('none');
@@ -156,8 +157,8 @@ export function BixtokStudio({ userId, onClose, onDone, slots = 5, maxLinks = 10
     const { error } = await supabase.rpc('bixtok_publish', { p_path: path, p_kind: kind, p_caption: caption, p_filter: filter, p_overlay: overlay, p_allow_gifts: gifts });
     setBusy(false); setPct('');
     if (error) { await supabase.storage.from('bixtok-media').remove([path]); return setErr(error.message); }
-    const { data: rw } = await supabase.rpc('bixtok_post_reward_claim' as never); const r = rw as { amount?: number } | null;
-    onDone(`Posted to BIXTOK${r?.amount ? ` · +${Number(r.amount).toFixed(2)} BIX` : ''}`);
+    onDone('Terbit di BIXTOK · AI sedang menilai konten untuk hadiah');
+    void reviewPostReward().then(m => { if (m) onReward?.(m); });
   };
   const onFile = (f: File | undefined) => { if (f) void postBlob(f, f.name.split('.').pop() ?? ''); if (fileRef.current) fileRef.current.value = ''; };
   const postShot = async () => { if (!shot) return; const b = await (await fetch(shot.url)).blob(); await postBlob(b, shot.ext); };
@@ -169,9 +170,8 @@ export function BixtokStudio({ userId, onClose, onDone, slots = 5, maxLinks = 10
     const { data, error } = await supabase.rpc('bixtok_publish_links', { p_urls: urls, p_caption: caption, p_filter: filter, p_overlay: overlay, p_text_style: ts as never, p_music_title: music?.title ?? '', p_music_url: music?.url ?? '', p_allow_gifts: gifts });
     setBusy(false);
     if (error) return setErr(error.message);
-    const { data: rw } = await supabase.rpc('bixtok_post_reward_claim' as never);
-    const r = rw as { amount?: number } | null;
-    onDone(`${data} post${Number(data) > 1 ? 's' : ''} published to BIXTOK${r?.amount ? ` · +${Number(r.amount).toFixed(2)} BIX` : ''}`);
+    onDone(`${data} konten terbit di BIXTOK · AI sedang menilai untuk hadiah`);
+    void reviewPostReward().then(m => { if (m) onReward?.(m); });
   };
 
   const textBtn = <button onClick={() => { if (!overlay) setOverlay('Your text'); setTextOpen(true); }}><Type/><small>Text</small></button>;

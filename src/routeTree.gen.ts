@@ -59,6 +59,7 @@ import { Route as TransferRouteImport } from './routes/transfer'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as WhitepaperRouteImport } from './routes/whitepaper'
 import { Route as YieldControlRouteImport } from './routes/yield-control'
+import { Route as ApiBixtokPostRewardRouteImport } from './routes/api/bixtok-post-reward'
 import { Route as ApiBixtokTranslateRouteImport } from './routes/api/bixtok-translate'
 import { Route as ApiCsTriageRouteImport } from './routes/api/cs-triage'
 import { Route as ApiFoxChatRouteImport } from './routes/api/fox-chat'
@@ -318,6 +319,11 @@ const YieldControlRoute = YieldControlRouteImport.update({
   path: '/yield-control',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBixtokPostRewardRoute = ApiBixtokPostRewardRouteImport.update({
+  id: '/api/bixtok-post-reward',
+  path: '/api/bixtok-post-reward',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBixtokTranslateRoute = ApiBixtokTranslateRouteImport.update({
   id: '/api/bixtok-translate',
   path: '/api/bixtok-translate',
@@ -412,6 +418,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof WalletRoute
   '/whitepaper': typeof WhitepaperRoute
   '/yield-control': typeof YieldControlRoute
+  '/api/bixtok-post-reward': typeof ApiBixtokPostRewardRoute
   '/api/bixtok-translate': typeof ApiBixtokTranslateRoute
   '/api/cs-triage': typeof ApiCsTriageRoute
   '/api/fox-chat': typeof ApiFoxChatRoute
@@ -472,6 +479,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof WalletRoute
   '/whitepaper': typeof WhitepaperRoute
   '/yield-control': typeof YieldControlRoute
+  '/api/bixtok-post-reward': typeof ApiBixtokPostRewardRoute
   '/api/bixtok-translate': typeof ApiBixtokTranslateRoute
   '/api/cs-triage': typeof ApiCsTriageRoute
   '/api/fox-chat': typeof ApiFoxChatRoute
@@ -533,6 +541,7 @@ export interface FileRoutesById {
   '/wallet': typeof WalletRoute
   '/whitepaper': typeof WhitepaperRoute
   '/yield-control': typeof YieldControlRoute
+  '/api/bixtok-post-reward': typeof ApiBixtokPostRewardRoute
   '/api/bixtok-translate': typeof ApiBixtokTranslateRoute
   '/api/cs-triage': typeof ApiCsTriageRoute
   '/api/fox-chat': typeof ApiFoxChatRoute
@@ -595,6 +604,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/whitepaper'
     | '/yield-control'
+    | '/api/bixtok-post-reward'
     | '/api/bixtok-translate'
     | '/api/cs-triage'
     | '/api/fox-chat'
@@ -655,6 +665,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/whitepaper'
     | '/yield-control'
+    | '/api/bixtok-post-reward'
     | '/api/bixtok-translate'
     | '/api/cs-triage'
     | '/api/fox-chat'
@@ -715,6 +726,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/whitepaper'
     | '/yield-control'
+    | '/api/bixtok-post-reward'
     | '/api/bixtok-translate'
     | '/api/cs-triage'
     | '/api/fox-chat'
@@ -776,6 +788,7 @@ export interface RootRouteChildren {
   WalletRoute: typeof WalletRoute
   WhitepaperRoute: typeof WhitepaperRoute
   YieldControlRoute: typeof YieldControlRoute
+  ApiBixtokPostRewardRoute: typeof ApiBixtokPostRewardRoute
   ApiBixtokTranslateRoute: typeof ApiBixtokTranslateRoute
   ApiCsTriageRoute: typeof ApiCsTriageRoute
   ApiFoxChatRoute: typeof ApiFoxChatRoute
@@ -1138,6 +1151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YieldControlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/bixtok-post-reward': {
+      id: '/api/bixtok-post-reward'
+      path: '/api/bixtok-post-reward'
+      fullPath: '/api/bixtok-post-reward'
+      preLoaderRoute: typeof ApiBixtokPostRewardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/bixtok-translate': {
       id: '/api/bixtok-translate'
       path: '/api/bixtok-translate'
@@ -1248,6 +1268,7 @@ const rootRouteChildren: RootRouteChildren = {
   WalletRoute: WalletRoute,
   WhitepaperRoute: WhitepaperRoute,
   YieldControlRoute: YieldControlRoute,
+  ApiBixtokPostRewardRoute: ApiBixtokPostRewardRoute,
   ApiBixtokTranslateRoute: ApiBixtokTranslateRoute,
   ApiCsTriageRoute: ApiCsTriageRoute,
   ApiFoxChatRoute: ApiFoxChatRoute,

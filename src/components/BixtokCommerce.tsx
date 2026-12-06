@@ -98,7 +98,10 @@ export function BixtokCart({ videoId, product, mine, me, onNote }: { videoId: st
 
 /** Where BIXTOK rewards come from, with the amounts the server pays right now. */
 export function BixtokRewardGuide() {
-  const q = useQuery({ queryKey: ['bixtok-reward-cfg'], staleTime: 300_000, queryFn: async () => (await supabase.from('bixtok_config').select('post_reward_bix,post_reward_promo_bix,post_reward_daily,post_reward_daily_staker,creator_share_pct,withdraw_min_bix,features,challenge_enabled,challenge_title,challenge_prize,challenge_tag').eq('id', 1).maybeSingle()).data as RewardCfg | null });
+  const q = useQuery({ queryKey: ['bixtok-reward-cfg'], staleTime: 300_000, queryFn: async () => (await supabase.from('bixtok_config').select('post_reward_bix,post_reward_promo_bix,post_reward_daily,post_reward_daily_staker,post_reward_min_score,creator_share_pct,withdraw_min_bix,features,challenge_enabled,challenge_title,challenge_prize,challenge_tag').eq('id', 1).maybeSingle()).data as RewardCfg | null });
+  const h = useQuery({ queryKey: ['bixtok-post-rewards'], queryFn: async () => ((await supabase.from('bixtok_post_rewards').select('id,promo,amount_vbix,score,verdict,created_at').order('created_at', { ascending: false }).limit(5)).data ?? []) });
   if (!q.data) return null;
-  return <div className="bxt-src"><h4>Sumber hadiah BIXTOK</h4><ul className="grid gap-1.5">{rewardSources(q.data).map(s => <li key={s.key}><span aria-hidden>{s.icon}</span><div><b>{s.title}</b><small>{s.detail}</small></div></li>)}</ul></div>;
+  return <div className="bxt-src"><h4>Sumber hadiah BIXTOK</h4><ul className="grid gap-1.5">{rewardSources(q.data).map(s => <li key={s.key}><span aria-hidden>{s.icon}</span><div><b>{s.title}</b><small>{s.detail}</small></div></li>)}</ul>
+    {(h.data ?? []).length > 0 && <><h4 className="mt-3">Penilaian konten terakhir</h4><ul className="grid gap-1.5">{h.data!.map(r => <li key={r.id}><span aria-hidden>{r.promo ? '✅' : '🎬'}</span><div><b>{r.score === null ? 'Tidak dinilai AI' : `Skor iklan ${r.score}%`} · +{Number(r.amount_vbix).toLocaleString('en-US', { maximumFractionDigits: 4 })} BIX</b><small>{r.verdict || (r.promo ? 'Iklan BIXLINK terverifikasi' : 'Hadiah unggah biasa')} · {new Date(r.created_at).toLocaleDateString()}</small></div></li>)}</ul></>}
+  </div>;
 }

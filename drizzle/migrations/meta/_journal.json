@@ -1891,6 +1891,13 @@
       "when": 1796517201107,
       "tag": "0269_bixtok_video_product_cart",
       "breakpoints": true
+    },
+    {
+      "idx": 270,
+      "version": "7",
+      "when": 1796519651868,
+      "tag": "0270_bixtok_ai_verified_promo_reward",
+      "breakpoints": true
     }
   ]
 }
