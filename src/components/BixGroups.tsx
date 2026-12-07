@@ -486,7 +486,6 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
         <Button variant="ghost" type="button" className="bx-grp-act" aria-label="Menu grup" onClick={() => setMore(true)}><span style={{ fontSize: 20, lineHeight: 1 }}>⋯</span></Button>
       </nav>
     </header>
-    {g.live_code && <Button variant="ghost" type="button" className="bx-grp-livebar is-on" onClick={() => setLive(g.live_code)}><Radio size={14}/> Live Class berlangsung · Gabung</Button>}
     {finding && <div className="bx-grp-find"><Search size={15}/><input className="form-input" autoFocus placeholder="Cari pesan di grup…" value={q} maxLength={60} onChange={e => setQ(e.target.value)}/><small>{q.trim().length >= 2 ? `${msgs.length} hasil` : 'Min. 2 huruf'}</small><button type="button" aria-label="Tutup pencarian" onClick={() => { setFinding(false); setQ(''); }}><X size={16}/></button></div>}
     {pin && !finding && <div className="bx-grp-pin"><button type="button" aria-label="Lihat pesan tersemat" onClick={() => jump(pin.id)}><Pin size={13}/><span>{pin.body}</span></button>{canMod && <button type="button" aria-label="Lepas sematan" onClick={() => void setPinned(null)}><X size={14}/></button>}</div>}
     {err && <p className="bx-grp-msg">{err}</p>}

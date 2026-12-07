@@ -346,3 +346,7 @@
 ## BIXTOK remove paid video verification
 - [x] Remove video AI calls, preserve ordinary owner-configured rewards and clean AI reward controls/labels.
 - [x] Eight focused tests passed; signed-in test video earned 0.05 BIX without a review score and read back in Balance history; test video and allocation removed, automatic build OK.
+
+## BIXCALL compact group header and menu alignment
+- [x] Remove the duplicate Live Class banner; retain the red header join action.
+- [x] Verify header menu alignment and compact group presentation on mobile and desktop (signed-in test account, mocked chat/group data; menu centres within 1px in classic/lux, one join action; nine existing chat tests passed).

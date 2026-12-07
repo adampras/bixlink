@@ -823,6 +823,8 @@ html[data-bc-lux] .bcl-dock>a{height:56px;width:58px;display:flex;flex-direction
 html[data-bc-lux] .bcl-dock-lbl{font-size:10px;font-weight:700;line-height:1}
 
 /* WA-simple chat list */
+/* Let the negative-margin header span its parent; align menu centres with chat rows. */
+.bixcall-page .bc-head.bc-head--wa{width:calc(100% + 20px);max-width:none;padding-right:14px!important}
 .bc-wa-chips{display:flex;gap:6px;margin:.4rem 0 .5rem;overflow-x:auto;scrollbar-width:none}
 .bc-wa-chips>*{flex:none;padding:5px 13px;border-radius:999px;font-size:12.5px;background:color-mix(in oklab,var(--foreground) 8%,transparent);color:var(--muted-foreground)}
 .bc-wa-chips>.is-on{background:color-mix(in oklab,#10b981 25%,transparent);color:var(--foreground);font-weight:700}
