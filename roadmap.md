@@ -1,3 +1,7 @@
+## Maintenance per network
+- [x] Add separate Admin 1 / Admin 2 maintenance switches and messages, retaining global maintenance and operator/login access; no artificial delays or financial changes.
+- [x] Twenty focused tests pass for independent network gates, messages and server owner-only access; signed-in owner panel fits 384px/1280px, save/reload verified with both switches normal. No live member outage induced; activated network views covered by tests only.
+
 ## Admin 1 staking join promo
 - [x] Replace fixed tier awards with per-success package rewards, scoped to Admin 1 network; preserve past payouts.
 - [x] Owner-only open/close switch and 14 non-retired package BIX values; closed at zero until owner sets amounts, real funds only by default.

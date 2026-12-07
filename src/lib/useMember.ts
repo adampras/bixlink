@@ -10,6 +10,7 @@ import { defaultLandingContent, type LandingContent } from '@/lib/landing-conten
 import { defaultReadiness, type Readiness } from '@/lib/readiness';
 import { defaultSiteControl, effectiveSettings, type SiteControl } from '@/lib/site-control';
 import { defaultMarketing, marketingSchema } from '@/lib/marketing';
+import { getMaintenanceAccess } from '@/lib/site-control.functions';
 
 // The member session is resolved once per app load and shared by every route, so
 // switching menus reuses the known session instead of re-asking the auth service
@@ -105,8 +106,10 @@ export function useMember() {
 }
 
 export function usePublicConfig() {
+  const { user } = useSession();
+  const maintenanceAccess = useServerFn(getMaintenanceAccess);
   return useQuery({
-    queryKey: ['bix-public-config'],
+    queryKey: ['bix-public-config', user?.id ?? 'public'],
     queryFn: async () => {
       const [p, s, a] = await Promise.all([
         supabase.from('packages').select('*').eq('enabled', true).eq('retired', false).order('price_usd'),
@@ -115,11 +118,13 @@ export function usePublicConfig() {
       ]);
       const live = Object.fromEntries((s.data ?? []).map(r => [r.key, r.value as Record<string, any>]));
       const siteControl = { ...defaultSiteControl, ...live['site_control'] } as SiteControl;
+      const access = user ? await maintenanceAccess() : null;
       const isAdmin = a;
       const settings = effectiveSettings(live, siteControl, live['site_snapshot'], isAdmin);
       return {
         siteControl,
         isAdmin,
+        maintenanceAccess: access,
         packages: (p.data ?? []) as Package[],
         booster: (settings['booster'] ?? { enabled: true, rate: 25 }) as { enabled: boolean; rate: number; maxApy?: number },
         boosterVisual: (settings['booster_visual'] ?? { visual: 'video' }) as { visual: 'video' | 'reactor' | 'orbital' | 'crystal' | 'rocket'; stakeLayout?: 'quantum3d' | 'matrix' | 'auric' | 'capsule' | 'carousel' | 'spotlight' | 'accordion' },
