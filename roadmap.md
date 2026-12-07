@@ -1,4 +1,5 @@
 ## Maintenance per network
+- [x] Fix service-only ancestry lookup using only the authenticated caller ID; role exemptions still use caller RLS. Twenty-three regressions pass; temporary Admin 2 member sees maintenance in Wallet/BIXCALL after refresh and can open sign-in; same test member outside Admin 2 sees normal Wallet. Live switches and financial data unchanged; published site needs release.
 - [x] Add separate Admin 1 / Admin 2 maintenance switches and messages, retaining global maintenance and operator/login access; no artificial delays or financial changes.
 - [x] Twenty focused tests pass for independent network gates, messages and server owner-only access; signed-in owner panel fits 384px/1280px, save/reload verified with both switches normal. No live member outage induced; activated network views covered by tests only.
 

@@ -5,15 +5,17 @@ import { SNAPSHOT_KEYS, PUBLIC_SNAPSHOT_KEYS, type MaintenanceNetwork } from '@/
 
 const siteControlInput = z.object({ maintenance: z.boolean(), staging: z.boolean(), message: z.string().trim().max(240).optional(), maintenanceAdmin1: z.boolean().optional(), maintenanceAdmin2: z.boolean().optional(), messageAdmin1: z.string().trim().max(240).optional(), messageAdmin2: z.string().trim().max(240).optional(), landingClosed: z.boolean().optional(), landingMessage: z.string().trim().max(240).optional() }).strict();
 
-// The caller's network and operator exemption are always resolved as that caller.
+// Operator roles use caller RLS; service-only ancestry accepts only the validated caller ID.
 export const getMaintenanceAccess = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const [owner, roles, network] = await Promise.all([
+    const [owner, roles] = await Promise.all([
       context.supabase.rpc('is_bix_admin'),
       context.supabase.from('user_roles').select('role').eq('user_id', context.userId).eq('role', 'reviewer').maybeSingle(),
-      context.supabase.rpc('bix_growth_excluded', { p_user: context.userId }),
     ]);
-    if (owner.error || roles.error || network.error) throw new Error('Tidak dapat memeriksa akses pemeliharaan. Coba kembali.');
+    if (owner.error || roles.error) throw new Error('Tidak dapat memeriksa akses pemeliharaan. Coba kembali.');
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const network = await supabaseAdmin.rpc('bix_growth_excluded', { p_user: context.userId });
+    if (network.error || typeof network.data !== 'boolean') throw new Error('Tidak dapat memeriksa akses pemeliharaan. Coba kembali.');
     return { isOperator: Boolean(owner.data || roles.data), network: (network.data ? 'admin2' : 'admin1') as MaintenanceNetwork };
   });
 
