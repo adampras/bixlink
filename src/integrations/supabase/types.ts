@@ -600,6 +600,82 @@ export type Database = {
           },
         ]
       }
+      bix_group_packet_claims: {
+        Row: {
+          amount_bix: number
+          created_at: string
+          packet_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_bix: number
+          created_at?: string
+          packet_id: string
+          user_id: string
+        }
+        Update: {
+          amount_bix?: number
+          created_at?: string
+          packet_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bix_group_packet_claims_packet_id_fkey"
+            columns: ["packet_id"]
+            isOneToOne: false
+            referencedRelation: "bix_group_packets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bix_group_packets: {
+        Row: {
+          claimed_bix: number
+          claimed_count: number
+          created_at: string
+          expires_at: string
+          group_id: string
+          id: string
+          message_id: string | null
+          mode: string
+          note: string | null
+          sender_id: string
+          shares: number[]
+          total_bix: number
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_bix?: number
+          claimed_count?: number
+          created_at?: string
+          expires_at: string
+          group_id: string
+          id?: string
+          message_id?: string | null
+          mode: string
+          note?: string | null
+          sender_id: string
+          shares: number[]
+          total_bix: number
+        }
+        Update: {
+          claimed_bix?: number
+          claimed_count?: number
+          created_at?: string
+          expires_at?: string
+          group_id?: string
+          id?: string
+          message_id?: string | null
+          mode?: string
+          note?: string | null
+          sender_id?: string
+          shares?: number[]
+          total_bix?: number
+        }
+        Relationships: []
+      }
       bix_group_proposals: {
         Row: {
           author_id: string
@@ -5854,6 +5930,18 @@ export type Database = {
       }
       bix_group_is_member: { Args: { _g: string }; Returns: boolean }
       bix_group_join: { Args: { p_code: string }; Returns: string }
+      bix_group_packet_claim: { Args: { p_id: string }; Returns: Json }
+      bix_group_packet_send: {
+        Args: {
+          p_count: number
+          p_group: string
+          p_mode: string
+          p_note?: string
+          p_total: number
+        }
+        Returns: string
+      }
+      bix_group_packets_state: { Args: { p_group: string }; Returns: Json }
       bix_group_pin: {
         Args: { p_group: string; p_id: string }
         Returns: undefined
@@ -6178,6 +6266,11 @@ export type Database = {
         Returns: string
       }
       bix_p2p_usdt_delta: { Args: { p_user: string }; Returns: number }
+      bix_packet_bix_delta: { Args: { p_user: string }; Returns: number }
+      bix_packet_split: {
+        Args: { p_count: number; p_mode: string; p_total: number }
+        Returns: number[]
+      }
       bix_pay_lookup: { Args: { p_code: string }; Returns: boolean }
       bix_pay_send: {
         Args: { p_amount: number; p_code: string; p_note: string }

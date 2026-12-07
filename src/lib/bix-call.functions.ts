@@ -45,5 +45,5 @@ export const getBixRoomToken = createServerFn({ method: 'POST' })
     const { AccessToken } = await import('livekit-server-sdk');
     const at = new AccessToken(key, secret, { identity: context.userId, name: prof?.username ?? 'Member', ttl: '3h' });
     at.addGrant({ room: `bixroom-${room.id}`, roomJoin: true, canPublish: true, canSubscribe: true, canPublishData: true });
-    return { url, token: await at.toJwt(), title: room.title, video: room.video && !!t.video, isHost: room.host_id === context.userId, id: room.id };
+    return { url, token: await at.toJwt(), title: room.title, video: room.video && !!t.video, share: !!t.video, isHost: room.host_id === context.userId, id: room.id };
   });

@@ -1940,6 +1940,13 @@
       "when": 1796534180319,
       "tag": "0276_staking_join_promo_owner1",
       "breakpoints": true
+    },
+    {
+      "idx": 277,
+      "version": "7",
+      "when": 1796652229667,
+      "tag": "0277_bix_group_angpao_packets",
+      "breakpoints": true
     }
   ]
 }

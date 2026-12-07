@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Room, RoomEvent, Track, type RemoteTrack, type Participant } from 'livekit-client';
 import { useServerFn } from '@tanstack/react-start';
-import { Users, Mic, MicOff, Video, VideoOff, PhoneOff, Copy, Check, Hand, AudioLines, UserPlus, MoreHorizontal, ShieldCheck, Crown, MessageSquare, Search, Send } from 'lucide-react';
+import { Users, Mic, MicOff, Video, VideoOff, PhoneOff, Copy, Check, Hand, AudioLines, UserPlus, MoreHorizontal, ShieldCheck, Crown, MessageSquare, Search, Send, MonitorUp, Maximize } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getBixRoomToken } from '@/lib/bix-call.functions';
 import { copyText } from '@/lib/copy-text';
@@ -58,7 +58,7 @@ export function BixGroupMeeting({ me, tier }: { me: string; tier: Tier }) {
 export function MeetingStage({ code, me, onLeave }: { code: string; me: string; onLeave: () => void }) {
   const getToken = useServerFn(getBixRoomToken);
   const roomRef = useRef<Room | null>(null); const shield = useRef<VoiceShield | null>(null);
-  const [info, setInfo] = useState<{ title: string; isHost: boolean; id: string; video: boolean } | null>(null);
+  const [info, setInfo] = useState<{ title: string; isHost: boolean; id: string; video: boolean; share: boolean } | null>(null);
   const [people, setPeople] = useState<Participant[]>([]);
   const [mic, setMic] = useState(true); const [cam, setCam] = useState(false);
   const [err, setErr] = useState(''); const [copied, setCopied] = useState(false);
@@ -76,11 +76,11 @@ export function MeetingStage({ code, me, onLeave }: { code: string; me: string; 
     void (async () => {
       try {
         const res = await getToken({ data: { code } }); if (dead) return;
-        setInfo({ title: res.title, isHost: res.isHost, id: res.id, video: res.video });
+        setInfo({ title: res.title, isHost: res.isHost, id: res.id, video: res.video, share: res.share });
         room = new Room({ adaptiveStream: false, dynacast: true }); roomRef.current = room;
         const sync = () => setPeople([room!.localParticipant, ...Array.from(room!.remoteParticipants.values())]);
         room.on(RoomEvent.ParticipantConnected, sync).on(RoomEvent.ParticipantDisconnected, sync)
-          .on(RoomEvent.TrackMuted, sync).on(RoomEvent.TrackUnmuted, sync).on(RoomEvent.LocalTrackPublished, sync).on(RoomEvent.TrackUnsubscribed, sync)
+          .on(RoomEvent.TrackMuted, sync).on(RoomEvent.TrackUnmuted, sync).on(RoomEvent.LocalTrackPublished, sync).on(RoomEvent.LocalTrackUnpublished, sync).on(RoomEvent.TrackUnsubscribed, sync)
           .on(RoomEvent.TrackSubscribed, (t: RemoteTrack) => { if (t.kind === Track.Kind.Audio) { const el = t.attach(); el.volume = 0.8; audioBox.current?.appendChild(el); } sync(); })
           .on(RoomEvent.DataReceived, (p, who) => { try { const m = JSON.parse(new TextDecoder().decode(p)) as { hand?: boolean; muteAll?: boolean; lower?: string; chat?: { id: string; text: string } }; if (m.lower && m.lower === room?.localParticipant.identity) setHands(h => ({ ...h, [m.lower!]: false })); if (who && m.chat && typeof m.chat.text === 'string') { const c = { id: String(m.chat.id), who: who.identity, name: who.name || 'Member', text: m.chat.text.slice(0, 300) }; setChat(l => l.some(x => x.id === c.id) ? l : [...l, c].slice(-200)); if (panelRef.current !== 'chat') setUnread(n => n + 1); } if (m.muteAll) { void room?.localParticipant.setMicrophoneEnabled(false); setMic(false); } if (who && typeof m.hand === 'boolean') setHands(h => ({ ...h, [who.identity]: m.hand! })); } catch { /* ignore */ } });
         await room.connect(res.url, res.token);
@@ -102,6 +102,22 @@ export function MeetingStage({ code, me, onLeave }: { code: string; me: string; 
   const lower = (id: string) => { setHands(h => ({ ...h, [id]: false })); send({ lower: id }); };
   const openPanel = (k: 'people' | 'chat') => { setPanel(v => v === k ? null : k); if (k === 'chat') setUnread(0); };
   const close = async () => { if (info) await supabase.from('bix_call_rooms').update({ status: 'closed' }).eq('id', info.id); onLeave(); };
+  // Screen share: one presenter at a time; the stage follows whoever publishes a screen track.
+  const [shareNote, setShareNote] = useState('');
+  const sharer = people.find(p => p.getTrackPublication(Track.Source.ScreenShare)?.track);
+  const sharing = sharer?.identity === me;
+  const toggleShare = async () => {
+    const lp = roomRef.current?.localParticipant; if (!lp) { setShareNote('Ruangan masih menghubungkan. Coba lagi sebentar.'); return; } setShareNote('');
+    if (!info?.share) { setShareNote('Bagi layar memerlukan akses video sesuai ketentuan jaringan Anda.'); return; }
+    if (typeof navigator.mediaDevices?.getDisplayMedia !== 'function') { setShareNote('Bagi layar belum didukung di perangkat ini. Gunakan Chrome atau Edge di laptop/PC.'); return; }
+    if (sharer && !sharing) { setShareNote(`${sharer.name || 'Member'} sedang membagikan layar. Tunggu sampai selesai.`); return; }
+    try {
+      await lp.setScreenShareEnabled(!sharing, { audio: true, resolution: { width: 1920, height: 1080, frameRate: 15 } } as never);
+      const mt = lp.getTrackPublication(Track.Source.ScreenShare)?.track?.mediaStreamTrack; if (mt && 'contentHint' in mt) mt.contentHint = 'detail';
+    } catch { setShareNote('Bagi layar dibatalkan.'); }
+    setPeople(l => [...l]); setMore(false);
+  };
+  const shareStage = <>{sharer && <ShareStage p={sharer} self={sharing} onStop={() => void toggleShare()}/>}{shareNote && <p className="bbr-note" role="status">{shareNote}</p>}</>;
 
   if (lux && !err) {
     const sec = Math.floor((now - t0) / 1000); const dur = [Math.floor(sec / 3600), Math.floor(sec / 60) % 60, sec % 60].map(n => String(n).padStart(2, '0')).join(':');
@@ -116,6 +132,7 @@ export function MeetingStage({ code, me, onLeave }: { code: string; me: string; 
     return <section className="bbr">
       <div ref={audioBox} hidden/>
       <header className="bbr-top"><button type="button" aria-label="Keluar" onClick={onLeave} className="bbr-ic">⌄</button><div><b>{info?.title ?? 'Menghubungkan…'}</b><small>{people.length} di ruangan</small></div><span className="bbr-live"><i/>Live</span></header>
+      {shareStage}
       <div className="bbr-orbit" aria-label="Panggung pembicara">
         <span className="bbr-halo" aria-hidden/>
         {center && <div className={`bbr-core ${center.isSpeaking ? 'is-speaking' : ''}`}><Tile p={center} hand={!!hands[center.identity]} self={center.identity === me} lux/><b>{nm(center)}</b><small>{center.isSpeaking ? 'Active Speaker' : info?.isHost && center.identity === me ? 'Host' : 'Di panggung'}</small><span className="bbr-wave" aria-hidden>{Array.from({ length: 15 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 5) * 0.12}s` }}/>)}</span></div>}
@@ -129,6 +146,7 @@ export function MeetingStage({ code, me, onLeave }: { code: string; me: string; 
         <button type="button" className={more ? 'is-on' : ''} onClick={() => setMore(v => !v)}><MoreHorizontal size={18}/><span>More</span></button>
       </div>
       {more && <div className="bbr-more">
+        <button type="button" onClick={() => void toggleShare()}><MonitorUp size={16}/> {sharing ? 'Hentikan bagi layar' : 'Bagi layar presentasi'}</button>
         {info?.video && <button type="button" onClick={() => void toggleCam()}>{cam ? <VideoOff size={16}/> : <Video size={16}/>} {cam ? 'Matikan kamera' : 'Nyalakan kamera'}</button>}
         {info?.isHost && <button type="button" onClick={() => send({ muteAll: true })}><MicOff size={16}/> Mute semua</button>}
         <button type="button" onClick={onLeave}><PhoneOff size={16}/> Keluar ruangan</button>
@@ -155,16 +173,30 @@ export function MeetingStage({ code, me, onLeave }: { code: string; me: string; 
     <div ref={audioBox} hidden/>
     <header><div><b>{info?.title ?? 'Menghubungkan…'}</b><small>{people.length} peserta · kode {code}</small></div>
       <button type="button" aria-label="Copy room code" onClick={async () => { if (await copyText(code)) { setCopied(true); setTimeout(() => setCopied(false), 1800); } }}>{copied ? <Check size={14}/> : <Copy size={14}/>}</button></header>
+    {shareStage}
     <div className="comm-meet-grid">{people.map(p => <Tile key={p.identity} p={p} hand={!!hands[p.identity]} self={p.identity === me}/>)}</div>
     <div className="comm-meet-bar">
       <button type="button" className={mic ? '' : 'is-off'} onClick={() => void toggleMic()} aria-label="Mikrofon">{mic ? <Mic size={18}/> : <MicOff size={18}/>}</button>
       {info?.video && <button type="button" className={cam ? '' : 'is-off'} onClick={() => void toggleCam()} aria-label="Camera">{cam ? <Video size={18}/> : <VideoOff size={18}/>}</button>}
       <button type="button" className={hands[me] ? 'is-hand' : ''} onClick={hand} aria-label="Angkat tangan"><Hand size={18}/></button>
+      <button type="button" className={sharing ? 'is-hand' : ''} onClick={() => void toggleShare()} aria-label={sharing ? 'Hentikan bagi layar' : 'Bagi layar'} aria-pressed={sharing}><MonitorUp size={18}/></button>
       {info?.isHost && <button type="button" onClick={() => send({ muteAll: true })} className="is-text">Mute all</button>}
       <button type="button" className="is-end" onClick={onLeave} aria-label="Leave"><PhoneOff size={18}/></button>
       {info?.isHost && <button type="button" className="is-text is-danger" onClick={() => void close()}>Close room</button>}
     </div>
   </section>;
+}
+
+/** Presenter's screen: fitted (never cropped) so slide text stays readable; its audio plays through the room audio box. */
+function ShareStage({ p, self, onStop }: { p: Participant; self: boolean; onStop: () => void }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const track = p.getTrackPublication(Track.Source.ScreenShare)?.track;
+  useEffect(() => { const el = ref.current; if (track && el) { track.attach(el); return () => { track.detach(el); }; } return undefined; }, [track]);
+  return <div className="bbr-share">
+    <video ref={ref} autoPlay playsInline muted aria-label={`Layar ${p.name || 'Member'}`}/>
+    <div className="bbr-share-bar"><span><MonitorUp size={14}/> {self ? 'Anda sedang membagikan layar' : `Layar ${p.name || 'Member'}`}</span>
+      {self ? <button type="button" onClick={onStop}>Hentikan</button> : <button type="button" aria-label="Layar penuh" onClick={() => void ref.current?.requestFullscreen?.().catch(() => {})}><Maximize size={14}/></button>}</div>
+  </div>;
 }
 
 function Tile({ p, hand, self, lux }: { p: Participant; hand: boolean; self: boolean; lux?: boolean }) {

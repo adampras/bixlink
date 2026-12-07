@@ -10037,3 +10037,38 @@ html body .bixcall-page.bc-newchat-bg{position:fixed;min-height:0;padding:0!impo
 .bx-pe-panel input[type=range]{width:100%;accent-color:var(--gr-gold)}
 .bx-pe-icons{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .bx-pe-icons button{flex:none;width:42px;min-height:42px;padding:0;justify-content:center;font-size:22px;border-radius:12px}
+
+/* BIX CALL · Angpao BIX (group red packet) and Boardroom screen share */
+.bx-angpao{display:grid;gap:8px;min-width:214px;max-width:270px;margin:4px 0;padding:12px;border-radius:16px;text-align:left;color:oklch(0.97 0.02 90);background:linear-gradient(145deg,oklch(0.36 0.17 300),oklch(0.14 0.03 290));border:1px solid color-mix(in oklab,oklch(0.88 0.17 92) 60%,transparent);box-shadow:0 8px 22px oklch(0.1 0.02 290 / .45)}
+.bx-angpao.is-done{background:linear-gradient(145deg,oklch(0.26 0.06 300),oklch(0.15 0.02 290));border-color:color-mix(in oklab,oklch(0.88 0.17 92) 28%,transparent)}
+.bx-angpao-h{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
+.bx-angpao-h>i{font-style:normal;font-size:28px;line-height:1}
+.bx-angpao-h b{display:block;font-size:13px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bx-angpao-h small{display:block;font-size:11px;line-height:1.3;color:oklch(0.9 0.1 92)}
+.bx-angpao-open{height:38px;border-radius:999px;font-size:13px;font-weight:700;color:oklch(0.16 0.02 90);background:linear-gradient(135deg,oklch(0.9 0.17 92),oklch(0.74 0.15 80))}
+.bx-angpao-open:disabled{opacity:.6}
+.bx-angpao-open.is-ghost{height:32px;font-size:12px;font-weight:600;color:oklch(0.9 0.1 92);background:transparent;border:1px solid color-mix(in oklab,oklch(0.88 0.17 92) 40%,transparent)}
+.bx-angpao-meta{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:oklch(0.82 0.03 290)}
+.bx-angpao-form{display:grid;gap:10px;padding:4px 2px 8px}
+.bx-angpao-form label{display:grid;gap:4px;font-size:12px;color:var(--muted-foreground)}
+.bx-angpao-bal{font-size:12px;color:var(--muted-foreground)}.bx-angpao-bal b{color:oklch(0.88 0.17 92)}
+.bx-angpao-hint{font-size:11px;line-height:1.4;color:var(--muted-foreground)}
+.bx-angpao-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bx-angpao-modes button{display:grid;gap:2px;padding:10px;border-radius:14px;text-align:left;border:1px solid var(--border)}
+.bx-angpao-modes button b{font-size:13px}.bx-angpao-modes button small{font-size:10.5px;color:var(--muted-foreground)}
+.bx-angpao-modes button[aria-pressed="true"]{border-color:oklch(0.88 0.17 92);background:color-mix(in oklab,oklch(0.88 0.17 92) 12%,transparent)}
+.bx-angpao-send{height:46px;border-radius:999px;font-weight:700;color:oklch(0.16 0.02 90);background:linear-gradient(135deg,oklch(0.9 0.17 92),oklch(0.74 0.15 80))}
+.bx-angpao-send:disabled{opacity:.6}
+.bx-angpao-detail{display:grid;gap:8px;padding:4px 2px 10px}
+.bx-angpao-detail ul{display:grid;gap:2px;max-height:50dvh;overflow:auto}
+.bx-angpao-detail li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 4px;font-size:13px;border-bottom:1px solid var(--border)}
+.bx-angpao-detail li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bx-angpao-detail li em{margin-left:6px;font-style:normal;font-size:10.5px;color:oklch(0.88 0.17 92)}
+.bx-angpao-detail li b{color:oklch(0.88 0.17 92)}
+.bbr-share{position:relative;overflow:hidden;border-radius:18px;background:oklch(0.08 0.01 290);border:1px solid color-mix(in oklab,oklch(0.88 0.17 92) 35%,transparent);margin:.5rem 0}
+.bbr-share video{display:block;width:100%;max-height:62dvh;aspect-ratio:16/9;object-fit:contain;background:oklch(0.05 0 0)}
+.bbr-share video:fullscreen{max-height:none;aspect-ratio:auto}
+.bbr-share-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 10px;font-size:12px;color:oklch(0.95 0.02 90);background:oklch(0.16 0.02 290)}
+.bbr-share-bar span{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bbr-share-bar button{display:grid;place-items:center;min-width:34px;height:30px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;color:oklch(0.16 0.02 90);background:oklch(0.88 0.17 92)}
+.bbr-note{margin:.4rem 0;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.4;color:oklch(0.95 0.02 90);background:oklch(0.2 0.03 290);border:1px solid color-mix(in oklab,oklch(0.88 0.17 92) 30%,transparent)}

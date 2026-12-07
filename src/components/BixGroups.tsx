@@ -12,6 +12,8 @@ import { readContacts } from '@/lib/bix-contacts';
 import { BixPhotoEditor, type PhotoEditorHandle } from '@/components/BixPhotoEditor';
 import { ProposalsTab, TreasuryTab } from '@/components/BixGroupGov';
 import { GroupVoice, useVoiceRecorder } from '@/components/BixGroupVoice';
+import { AngpaoCard, AngpaoDetail, AngpaoForm } from '@/components/BixGroupAngpao';
+import { bixText, type Angpao } from '@/lib/bix-angpao';
 import { PHOTO_BODY, VOICE_BODY, clock, dayLabel, isSystemNote, senderTone, swipeOffset, swipeReplies } from '@/lib/bix-group-chat';
 
 type Group = { id: string; name: string; about: string; code: string; live_code: string | null; owner_id: string; avatar_path: string | null; admins_only?: boolean; invite_limit?: number | null; invite_uses?: number; invite_expires_at?: string | null; pinned_message_id?: string | null };
@@ -326,6 +328,22 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
   const [pin, setPin] = useState<{ id: string; body: string } | null>(null);
   const [draft, setDraft] = useState<{ file: File; url: string } | null>(null); const [cap, setCap] = useState(''); const editRef = useRef<PhotoEditorHandle>(null);
   const [quick, setQuick] = useState<string | null>(null); const box = useRef<HTMLInputElement>(null);
+  // Angpao BIX: packet state is keyed by its chat message and re-read only while a visible packet is still open.
+  const [packets, setPackets] = useState<Record<string, Angpao>>({}); const packetsRef = useRef(packets); packetsRef.current = packets;
+  const [angpao, setAngpao] = useState(false); const [detail, setDetail] = useState<string | null>(null); const [claiming, setClaiming] = useState('');
+  const loadPackets = async () => {
+    const { data } = await supabase.rpc('bix_group_packets_state' as never, { p_group: g.id } as never);
+    const map: Record<string, Angpao> = {}; for (const p of (data as Angpao[] | null) ?? []) if (p.message_id) map[p.message_id] = p;
+    setPackets(map);
+  };
+  const claimPacket = async (msgId: string) => {
+    const p = packetsRef.current[msgId]; if (!p || claiming) return; setClaiming(msgId); setErr('');
+    const { data, error } = await supabase.rpc('bix_group_packet_claim' as never, { p_id: p.id } as never);
+    setClaiming(''); await loadPackets();
+    if (error) { setErr(error.message); return; }
+    try { navigator.vibrate?.([15, 40, 15]); } catch { /* optional */ }
+    setErr(`🧧 Anda mendapat ${bixText(Number((data as { amount: number } | null)?.amount ?? 0))} BIX — masuk ke saldo BIX Anda.`); setDetail(msgId);
+  };
   const closeDraft = () => { setDraft(d => { if (d) URL.revokeObjectURL(d.url); return null; }); setCap(''); };
   const rec = useVoiceRecorder((blob, ext) => void sendVoice(blob, ext), setErr);
   // Swipe a bubble to the right to reply; a long press opens the full options sheet.
@@ -380,7 +398,9 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
   const load = async () => {
     const s = qRef.current.trim();
     const { data } = await supabase.rpc('bix_group_feed2' as never, { p_group: g.id, p_q: s.length >= 2 ? s : null } as never);
-    if (qRef.current.trim() === s) setMsgs(((data as Msg[] | null) ?? []).slice().reverse());
+    if (qRef.current.trim() !== s) return;
+    const rows = ((data as Msg[] | null) ?? []).slice().reverse(); setMsgs(rows);
+    if (rows.some(m => m.kind === 'packet' && !m.deleted && (packetsRef.current[m.id]?.open ?? true))) void loadPackets();
   };
   useEffect(() => { if (qRef.current === q) return; qRef.current = q; const t = setTimeout(() => void load(), 300); return () => clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -488,7 +508,8 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
           {m.reply_to && m.reply_snip && <button type="button" className="bx-grp-quote" onClick={e => { e.stopPropagation(); jump(m.reply_to); }}><b>@{m.reply_name ?? 'Member'}</b><span>{m.reply_snip}</span></button>}
           {m.kind === 'image' && m.media_path && <GroupPhoto path={m.media_path} onOpen={setZoom}/>}
           {m.kind === 'voice' && m.media_path && <GroupVoice path={m.media_path}/>}
-          {!(m.kind === 'image' && m.body === PHOTO_BODY) && !(m.kind === 'voice' && m.body === VOICE_BODY) && <p>{m.body}</p>}
+          {m.kind === 'packet' && !m.deleted && <AngpaoCard p={packets[m.id]} me={me} busy={claiming === m.id} onClaim={() => void claimPacket(m.id)} onDetail={() => setDetail(m.id)}/>}
+          {!(m.kind === 'packet' && !m.deleted) && !(m.kind === 'image' && m.body === PHOTO_BODY) && !(m.kind === 'voice' && m.body === VOICE_BODY) && <p>{m.body}</p>}
           <small>{time}</small>
           {rx.length > 0 && <span className="bx-grp-rx">{rx.map(([e, n]) => <button key={e} type="button" aria-pressed={m.my_reaction === e} aria-label={`Reaksi ${e}, ${n}`} onClick={ev => { ev.stopPropagation(); void react(m, e); }}>{e} {n}</button>)}</span>}
           {quick === m.id && !m.deleted && <div className="bx-grp-quick" role="group" aria-label="Reaksi cepat" ref={el => { el?.scrollIntoView({ block: 'nearest' }); }} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
@@ -507,6 +528,7 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
       {rec.recording ? <span className="bx-grp-rec" role="status"><button type="button" aria-label="Batalkan rekaman" onClick={rec.cancel}><Trash2 size={16}/></button><i/><b>{clock(rec.secs)}</b><small>Merekam… ketuk ■ untuk kirim</small></span>
         : <span className="bx-grp-pill">
           <button type="button" className="is-attach" aria-label="Pilih foto untuk ditinjau" disabled={sending} onClick={() => photo.current?.click()}><ImagePlus size={18}/></button>
+          <button type="button" className="is-attach is-angpao" aria-label="Kirim Angpao BIX" disabled={sending} onClick={() => setAngpao(true)}><span aria-hidden="true">🧧</span></button>
           <input ref={box} placeholder={sending ? 'Mengirim…' : 'Tulis pesan atau materi…'} aria-label="Tulis pesan grup" value={text} maxLength={2000} onChange={e => setText(e.target.value)}/>
         </span>}
       {text.trim() && !rec.recording ? <button type="submit" className="bx-grp-fab" aria-label="Kirim pesan"><Send size={18}/></button>
@@ -547,6 +569,8 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
         {!host && <Button variant="destructive" type="button" onClick={() => { setMore(false); void leave(); }}><LogOut size={14}/> Keluar dari grup</Button>}
       </div>
     </GroupSheet>}
+    {angpao && <GroupSheet title="Kirim Angpao BIX" description={`${g.name} · ${roster.length} anggota`} onClose={() => setAngpao(false)}><AngpaoForm group={g.id} me={me} onSent={() => { setAngpao(false); void load(); }}/></GroupSheet>}
+    {detail && packets[detail] && <GroupSheet title={packets[detail].note || 'Angpao BIX'} description="Daftar penerima" onClose={() => setDetail(null)}><AngpaoDetail p={packets[detail]}/></GroupSheet>}
     {showMem && <MembersSheet g={g} me={me} roster={roster} onClose={() => setShowMem(false)} onAdd={() => { setShowMem(false); setAdding(true); }} onReload={() => void loadRoster()} onPhoto={() => file.current?.click()}/>}
     {adding && <AddMembers g={g} inGroup={new Set(roster.map(m => m.id))} onClose={() => setAdding(false)}/>}
   </section>;
