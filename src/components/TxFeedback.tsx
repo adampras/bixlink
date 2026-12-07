@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { CheckCircle2, KeyRound, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { tactile } from '@/lib/bix-tactile';
+import './lux-fx.css';
 
 /* Device-level preferences: optional fiat display + optional transaction PIN.
    The PIN is a local confirmation step on this device (stored as a SHA-256 hash);
@@ -24,8 +26,8 @@ let askPin: ((resolve: (ok: boolean) => void) => void) | null = null;
 let pendingPin: Promise<boolean> | null = null;
 
 export const txFeedback = {
-  success: (title: string, detail?: string) => showResult({ ok: true, title, detail }),
-  fail: (title: string, error?: unknown) => showResult({ ok: false, title, detail: error instanceof Error ? error.message : typeof error === 'string' ? error : undefined }),
+  success: (title: string, detail?: string) => { tactile.success(); showResult({ ok: true, title, detail }); },
+  fail: (title: string, error?: unknown) => { tactile.error(); showResult({ ok: false, title, detail: error instanceof Error ? error.message : typeof error === 'string' ? error : undefined }); },
 };
 /** Resolves true when no PIN is set or the correct PIN is entered. */
 export const confirmPin = (): Promise<boolean> => {
@@ -80,13 +82,14 @@ export function TxFeedbackHost() {
             try {
               const valid = await checkPin(pin);
               if (pinResolver.current !== resolve) return;
-              if (valid) finishPin(true); else setErr('Wrong PIN. Try again.');
+              if (valid) { tactile.unlock(); finishPin(true); } else { tactile.error(); setErr('Wrong PIN. Try again.'); }
             } catch {
               if (pinResolver.current === resolve) setErr('PIN verification failed. Please retry.');
             } finally { checkingPin.current = false; setChecking(false); }
           }}>
-            <KeyRound className="mx-auto text-chart-3" size={34}/><DialogPrimitive.Title className="mt-3 font-display text-xl font-black">Transaction PIN</DialogPrimitive.Title><DialogPrimitive.Description className="mt-1 text-xs text-muted-foreground">Enter your 6-digit PIN to confirm.</DialogPrimitive.Description>
-            <input aria-label="Transaction PIN" autoFocus className="form-input mt-4 text-center text-2xl tracking-[0.5em]" inputMode="numeric" type="password" autoComplete="off" maxLength={6} disabled={checking} value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ''))}/>
+            <div className={`pin-hud${checking ? ' is-scan' : ''}${err ? ' is-error' : ''}`} aria-hidden><i/><i/><i/><KeyRound size={30}/></div><DialogPrimitive.Title className="mt-3 font-display text-xl font-black">Transaction PIN</DialogPrimitive.Title><DialogPrimitive.Description className="mt-1 text-xs text-muted-foreground">Enter your 6-digit PIN to confirm.</DialogPrimitive.Description>
+            <input aria-label="Transaction PIN" autoFocus className="form-input mt-4 text-center text-2xl tracking-[0.5em]" inputMode="numeric" type="password" autoComplete="off" maxLength={6} disabled={checking} value={pin} onChange={e => { const next = e.target.value.replace(/\D/g, ''); if (next.length > pin.length) tactile.tick(); setErr(''); setPin(next); }}/>
+            <div className="pin-dots" aria-hidden>{[0, 1, 2, 3, 4, 5].map(i => <i key={i} className={i < pin.length ? 'on' : ''}/>)}</div>
             {err && <p role="alert" className="mt-2 text-xs text-destructive">{err}</p>}
             <div className="mt-5 grid grid-cols-2 gap-3"><Button type="button" variant="outline" className="rounded-full" onClick={() => finishPin(false)}>Cancel</Button><Button type="submit" disabled={pin.length !== 6 || checking} className="rounded-full bg-chart-3 text-background">Confirm</Button></div>
           </form>

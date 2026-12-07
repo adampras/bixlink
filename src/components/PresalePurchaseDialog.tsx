@@ -4,7 +4,7 @@ import { BadgeCheck, Crown, LockKeyhole, ScrollText, ShieldCheck, X } from 'luci
 import { Button } from '@/components/ui/button';
 import { number } from '@/lib/bixlink';
 import { genesisTier } from '@/lib/presale-strategy';
-import { AnimatedNumber } from '@/components/AnimatedNumber';
+import { CountUpNumber as AnimatedNumber } from '@/components/AnimatedNumber';
 import { VIP_PASS_THRESHOLD } from '@/components/VaultFacility';
 
 export type PresaleSelection = { usd: number; strategy: string; bix: number; days: number; dailyUsd: number; artwork: string };

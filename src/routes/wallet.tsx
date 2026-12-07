@@ -2,6 +2,7 @@ import { Web3Connect } from '@/components/Web3Connect';
 import { ChronoTap, type ChronoAction } from '@/components/ChronoWatch';
 import { useDesignAccess } from '@/lib/design-release';
 import { AnimatedNumber } from '@/components/AnimatedNumber';
+import { LuxTilt } from '@/components/LuxTilt';
 import { VaultStage } from '@/components/TechSuite';
 import { PoweredBy } from '@/components/PoweredBy';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
@@ -120,7 +121,7 @@ function WalletPage() {
   const maskNum = (text: string) => hidden ? '••••••' : text;
   return <BixShell><main className="obsidian-page mx-auto max-w-5xl px-5 py-10 md:px-8">
     <MemberGate ready={ready} signedIn={!!user} title="WALLET">
-      <div className={`wallet-flip${flipped ? ' is-flipped' : ''}`}><div className="wallet-flip-inner">
+      <LuxTilt className={`wallet-flip rounded-[20px]${flipped ? ' is-flipped' : ''}`}><div className="wallet-flip-inner">
       <div data-sov-color={cfg?.readiness.walletCard && !skin ? (cfg?.readiness.walletCardColor ?? 'onyx') : undefined} data-wallet-skin={skin} className={`wallet-face wallet-summary wallet-vault auric-card wallet-face--front relative overflow-hidden rounded-[20px] border p-5${cfg?.readiness.walletCard ? ' wallet-sovereign' : ''}${cfg?.readiness.walletCard && cfg?.readiness.walletCardModel === 'elite' ? ' wallet-elite' : ''}`}>
         {cfg?.readiness.walletCard ? <><span className="sov-sheen" aria-hidden/>{cfg?.readiness.walletCardModel === 'elite' && <><span className="elite-grid" aria-hidden/><span className="elite-orbs" aria-hidden><i/><i/></span></>}</> : <WalletFinanceMotion settings={cfg?.readiness}/>}
         {(cfg?.readiness.walletCard || chrono) && <CardEmblem chrono={chrono} onAction={a => a === 'pay' ? navigate({ to: '/pay' }) : setModal(a)}/>}
@@ -135,7 +136,7 @@ function WalletPage() {
       <div data-sov-color={cfg?.readiness.walletCard && !skin ? (cfg?.readiness.walletCardColor ?? 'onyx') : undefined} data-wallet-skin={skin} className={`wallet-face wallet-face--back wallet-summary wallet-vault auric-card overflow-hidden rounded-[20px] border p-5${cfg?.readiness.walletCard ? ' wallet-sovereign' : ''}${cfg?.readiness.walletCard && cfg?.readiness.walletCardModel === 'elite' ? ' wallet-elite' : ''}`} aria-hidden={!flipped}>
         <WalletCardBack userId={user?.id} onFlip={() => setFlipped(false)}/>
       </div>
-      </div></div>
+      </div></LuxTilt>
         
       {Number(data?.balance ?? 0) === 0 && <section aria-label="Quick start" className="wallet-quick auric-card mt-4 rounded-2xl border p-4"><div className="eyebrow">GET STARTED IN 3 STEPS</div><ol className="mt-2 grid grid-cols-3 gap-2 text-center text-[11px]">{['Select network & copy address', 'Send USDT from exchange', 'Aktifkan paket staking'].map((s, i) => <li key={s} className="rounded-xl border border-border bg-card/60 p-2"><b className="mx-auto mb-1 grid h-6 w-6 place-items-center rounded-full bg-chart-3 text-[11px] text-background">{i + 1}</b>{s}</li>)}</ol><Button className="mt-3 w-full rounded-full" onClick={() => setModal('deposit')}><ArrowDownToLine size={16}/> Start First Deposit</Button></section>}
       <div className="mt-4 grid grid-cols-2 gap-3">

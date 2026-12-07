@@ -4,6 +4,7 @@ import { ArrowDownToLine, BadgeCheck, Lock } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { money, number } from '@/lib/bixlink';
+import { AnimatedNumber } from '@/components/AnimatedNumber';
 import { confirmPin, txFeedback } from '@/components/TxFeedback';
 import type { BonusLanes as Lanes } from '@/lib/bonus-lanes';
 import type { BonusVault } from '@/lib/bonus-vault';
@@ -52,7 +53,7 @@ export function ActiveBonusCard({ userId, hidden, weekly, always }: { userId?: s
   };
   return <section data-testid="active-bonus-card" aria-label="Bonus aktif" className="mt-4 rounded-2xl border border-chart-2/50 bg-chart-2/10 p-4 text-sm">
     <p className="flex items-center gap-2 font-bold text-chart-2"><BadgeCheck size={16} className="shrink-0"/> <span className="min-w-0">BONUS AKTIF</span></p>
-    <b className="numeric mt-1 block text-xl">{m(vault.usdt)} <span className="text-sm font-semibold text-muted-foreground">+ {b(vault.bix)}</span></b>
+    <b className="numeric mt-1 block text-xl">{hidden ? '••••' : <AnimatedNumber value={Number(vault.usdt)} format={money}/>} <span className="text-sm font-semibold text-muted-foreground">+ {hidden ? '••••' : <><AnimatedNumber value={Number(vault.bix)}/> BIX</>}</span></b>
     <dl className="mt-3 divide-y divide-border/60 text-xs">{rows.map(([label, usdt, bix]) => <div key={label} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 py-1.5">
       <dt className="min-w-0 truncate text-muted-foreground">{label}</dt>
       <dd className="numeric text-right font-semibold">{m(usdt)}{bix === null ? '' : ` + ${b(bix)}`}</dd>
