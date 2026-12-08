@@ -6166,6 +6166,7 @@ export type Database = {
         Returns: Json
       }
       bix_my_loan_allowance: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_my_shop_slots: { Args: Record<PropertyKey, never>; Returns: number }
       bix_network_bix_metrics: {
         Args: Record<PropertyKey, never>
         Returns: Json

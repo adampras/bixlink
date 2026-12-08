@@ -76,7 +76,7 @@ export function MemberShop({ userId, onMessage, syncCategory, syncSearch, sectio
   // A BIXTOK yellow-cart link lands on its product.
   useEffect(() => { const id = typeof location !== 'undefined' ? location.hash.slice(1) : ''; if (!id.startsWith('mall-p-') || !approved.data) return undefined; const t = setTimeout(() => { const el = document.getElementById(id); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('mall-spot'); } }, 250); return () => clearTimeout(t); }, [approved.data]);
   const mine = useQuery({ queryKey: ['member-products', 'mine', userId], enabled: !!userId, queryFn: async () => {
-    const [{ data, error }, slots] = await Promise.all([supabase.from('bix_member_products').select('*').eq('user_id', userId!).order('created_at', { ascending: false }), supabase.rpc('bix_member_shop_slots', { p_user: userId! })]);
+    const [{ data, error }, slots] = await Promise.all([supabase.from('bix_member_products').select('*').eq('user_id', userId!).order('created_at', { ascending: false }), supabase.rpc('bix_my_shop_slots')]);
     if (error) throw error; return { items: data as Product[], slots: Number(slots.data ?? 0) };
   } });
   const blank = { title: '', description: '', price: '', orderUrl: '', studio: 'obsidian', image: '', category: 'General', terms: false };

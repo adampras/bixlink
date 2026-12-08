@@ -19,7 +19,7 @@ export function PlacementRegister({ open, onOpenChange, options, initial }: { op
   async function submit(e: React.FormEvent) {
     e.preventDefault(); if (!strong) { toast.error('Password: uppercase, lowercase, number & symbol (min 8)'); return; }
     setBusy(true);
-    try { await run({ data: { placementId: placement || initial, ...f } }); toast.success('Member registered & active'); setF({ fullName: '', username: '', email: '', password: '' }); qc.invalidateQueries(); onOpenChange(false); }
+    try { await run({ data: { placementId: placement || initial, ...f } }); toast.success('Member registered. They must open the confirmation email before the first sign-in.', { duration: 9000 }); setF({ fullName: '', username: '', email: '', password: '' }); qc.invalidateQueries(); onOpenChange(false); }
     catch (err) { toast.error(err instanceof Error ? err.message : 'Registration failed'); } finally { setBusy(false); }
   }
   return <Dialog open={open} onOpenChange={v => { onOpenChange(v); if (v) setPlacement(initial); }}>

@@ -1,8 +1,13 @@
 import { createServerFn } from '@tanstack/react-start';
+import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { hasVerifiedEmail } from '@/lib/wallet-login';
 
-/** Leader registers a new member placed directly under the leader or one of the leader's own downlines (Model A). */
+/**
+ * A verified member registers a new member placed under themselves or one of their own downlines (Model A).
+ * The new account is never pre-confirmed: its owner must open the confirmation email, exactly like public sign-up.
+ */
 export const registerPlacedMember = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator((d: { placementId: string; email: string; password: string; fullName: string; username: string }) => z.object({
     placementId: z.string().uuid(),
@@ -13,21 +18,35 @@ export const registerPlacedMember = createServerFn({ method: 'POST' }).middlewar
   }).parse(d))
   .handler(async ({ context, data }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    // Verify placement is the caller or inside the caller's downline (walk up sponsors, cycle-safe).
-    let cur: string | null = data.placementId; const seen = new Set<string>(); let ok = false;
-    while (cur && !seen.has(cur) && seen.size < 200) {
-      if (cur === context.userId) { ok = true; break; }
-      seen.add(cur);
-      const { data: row }: { data: { referred_by: string | null } | null } = await supabaseAdmin.from('referral_codes').select('referred_by').eq('user_id', cur).maybeSingle();
-      cur = (row?.referred_by as string | null) ?? null;
-    }
-    if (!ok) throw new Error('Placement must be within your network');
+    const { data: me } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    const caller = me.user ? { ...(me.user.email ? { email: me.user.email } : {}), ...(me.user.email_confirmed_at ? { email_confirmed_at: me.user.email_confirmed_at } : {}) } : null;
+    if (!hasVerifiedEmail(caller)) throw new Error('Verify your own email before registering members');
+    const { inDownline, provisionMember } = await import('./member-account.server');
+    if (!(await inDownline(supabaseAdmin, context.userId, data.placementId))) throw new Error('Placement must be within your network');
     const { data: free } = await supabaseAdmin.rpc('bix_username_available', { p_username: data.username });
     if (!free) throw new Error('Username is already taken');
-    const { data: u, error } = await supabaseAdmin.auth.admin.createUser({ email: data.email.toLowerCase(), password: data.password, email_confirm: true, user_metadata: { full_name: data.fullName, username: data.username } });
+    const email = data.email.toLowerCase();
+    const { data: u, error } = await supabaseAdmin.auth.admin.createUser({ email, password: data.password, email_confirm: false, user_metadata: { full_name: data.fullName, username: data.username } });
     if (error) throw new Error(error.message);
     const newId = u.user?.id;
-    const { provisionMember } = await import('./member-account.server');
     if (newId) await provisionMember(supabaseAdmin, newId, data.fullName, data.username, data.placementId);
-    return { ok: true };
+    // Send the same confirmation email public sign-up sends; the member can also request it again from the sign-in page.
+    let emailSent = false;
+    try {
+      const { getRequest } = await import('@tanstack/react-start/server');
+      const origin = new URL(getRequest().url).origin;
+      const key = process.env['SUPABASE_PUBLISHABLE_KEY']!;
+      const pub = createClient(process.env['SUPABASE_URL']!, key, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+        global: { fetch: (input, init) => {
+          const headers = new Headers(init?.headers);
+          if (key.startsWith('sb_') && headers.get('Authorization') === `Bearer ${key}`) headers.delete('Authorization');
+          headers.set('apikey', key);
+          return fetch(input, { ...init, headers });
+        } },
+      });
+      const sent = await pub.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${origin}/auth?verified=1` } });
+      emailSent = !sent.error;
+    } catch (e) { console.error('placement confirmation email', e instanceof Error ? e.message : e); }
+    return { ok: true, emailSent };
   });

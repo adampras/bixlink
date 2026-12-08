@@ -5,7 +5,9 @@ export type BixCard = { user_id: string; name: string; avatar_path: string | nul
 
 const cards = new Map<string, { at: number; p: Promise<BixCard | null> }>();
 const urls = new Map<string, { at: number; p: Promise<string> }>();
-const CARD_TTL = 60_000, URL_TTL = 50 * 60_000;
+const CARD_TTL = 60_000;
+/** Signed-link lifetime in seconds. Story media is short so a link cannot outlive the viewing permission for long. */
+const LINK_SECONDS = { 'bix-avatars': 3600, 'bix-stories': 300 } as const;
 export const AVATAR_EVENT = 'bix-avatar-changed';
 
 /** Public card for a member: name, photo path, status text and story state (server decides story visibility). */
@@ -20,8 +22,9 @@ export function loadCard(userId: string, fresh = false): Promise<BixCard | null>
 /** Short-lived signed URL for a file in a private bucket, cached per path. */
 export function signedUrl(bucket: 'bix-avatars' | 'bix-stories', path: string): Promise<string> {
   const key = `${bucket}:${path}`; const hit = urls.get(key);
-  if (hit && Date.now() - hit.at < URL_TTL) return hit.p;
-  const p = Promise.resolve(supabase.storage.from(bucket).createSignedUrl(path, 3600)).then(({ data }) => data?.signedUrl ?? '').catch(() => '');
+  const life = LINK_SECONDS[bucket];
+  if (hit && Date.now() - hit.at < life * 800) return hit.p;
+  const p = Promise.resolve(supabase.storage.from(bucket).createSignedUrl(path, life)).then(({ data }) => data?.signedUrl ?? '').catch(() => '');
   urls.set(key, { at: Date.now(), p });
   return p;
 }

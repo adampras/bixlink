@@ -10,6 +10,8 @@ export const unlockConsortium = createServerFn({ method: 'POST' })
     const { data: row } = await sb.from('app_settings').select('value').eq('key', 'readiness').maybeSingle();
     const value = (row?.value ?? {}) as { consortiumVaultEnabled?: boolean };
     if (!value.consortiumVaultEnabled) return { ok: false, reason: 'closed' as const };
-    const pin = process.env['CONSORTIUM_PIN'] || '882026';
+    // No built-in PIN: the desk stays closed until the owner stores CONSORTIUM_PIN as a secret.
+    const pin = process.env['CONSORTIUM_PIN'];
+    if (!pin || pin.length < 4) return { ok: false, reason: 'closed' as const };
     return data.pin === pin ? { ok: true as const } : { ok: false, reason: 'pin' as const };
   });
