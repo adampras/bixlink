@@ -87,6 +87,7 @@ function BixgoPage() {
   const [tab, setTab] = useState<'order' | 'history'>('order');
   const [view, setView] = useState<BixgoView>('home');
   const [sub, setSub] = useState<null | 'ride' | 'car' | 'bills' | 'travel' | 'jastip'>(null);
+  const [dest, setDest] = useState<{ lat: number; lng: number; name: string; detail: string } | null>(null);
   const [mode, setMode] = useState<'rider' | 'driver' | 'merchant'>('rider');
   const [scan, setScan] = useState(false);
   const navigate = useNavigate();
@@ -152,10 +153,10 @@ function BixgoPage() {
   return <div data-bixgo-language={bixgoLanguage(language)} className={`bixgo-grab ${lux ? 'bixgo-lux' : ''} fixed inset-0 z-[60] overflow-y-auto`}><div className="mx-auto min-h-full max-w-xl pb-[calc(env(safe-area-inset-bottom)+72px)]">
     {!fullLux && <div className="sticky top-0 z-[650] flex items-center gap-2 border-b border-border bg-background px-3 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2"><b className="flex-1 text-sm">BIXGO</b><Button variant="ghost" size="icon" title="Scan QR" aria-label="Scan QR" onClick={() => setScan(true)}><ScanLine className="h-4 w-4"/></Button><Button variant="ghost" size="icon" title="Inbox" aria-label="Inbox" onClick={() => { setSub(null); go('inbox'); }}><Bell className="h-4 w-4"/></Button><BixgoLanguage/></div>}
     {!cfg.enabled && isAdmin && <p className="border-b border-accent/40 bg-accent/20 px-3 py-2 text-[11px]">Admin 1 preview · Under Reconstruction (only visible to you)</p>}
-    {sub === 'travel' && <BixgoTravel cur={cur} usdtIdr={cfg.usdtIdr} onBack={() => setSub(null)}/>}
+    {sub === 'travel' && <BixgoTravel cur={cur} usdtIdr={cfg.usdtIdr} onBack={() => setSub(null)} onRide={a => { setDest(a); setSub('car'); }}/>}
     {sub === 'jastip' && <BixgoJastip city={city} isAdmin={isAdmin} onBack={() => setSub(null)}/>}
     {sub === 'bills' && <BixgoBills onBack={() => setSub(null)}/>}
-    {(sub === 'ride' || sub === 'car') && <BixgoRideBooking lux={lux} cfg={cfg} start={sub} cur={cur} city={city} onBack={() => setSub(null)} onBooked={o => persist([{ id: 'BG-' + Date.now().toString(36).toUpperCase(), at: new Date().toISOString(), svc: o.svc, from: o.from, to: o.to, total: o.total, pay: o.pay }, ...orders])}/>}
+    {(sub === 'ride' || sub === 'car') && <BixgoRideBooking lux={lux} isAdmin={isAdmin} dest={dest} cfg={cfg} start={sub} cur={cur} city={city} onBack={() => { setSub(null); setDest(null); }} onBooked={o => persist([{ id: 'BG-' + Date.now().toString(36).toUpperCase(), at: new Date().toISOString(), svc: o.svc, from: o.from, to: o.to, total: o.total, pay: o.pay }, ...orders])}/>}
     {!sub && <>
     {!fullLux && view === 'services' && <button onClick={() => go('home')} className="mx-3 mt-[calc(env(safe-area-inset-top)+0.75rem)] rounded-full border border-primary/40 bg-card px-3 py-1.5 text-[11px] font-bold">🗺️ Kembali ke Peta</button>}
     {!fullLux && (view === 'home' || view === 'services') && <div className="px-3 py-2"><div role="tablist" aria-label="BIXGO mode" className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-card p-1 text-[11px] font-bold">{([['rider', 'Rider'], ['driver', 'Driver'], ['merchant', 'Merchant']] as const).map(([k, l]) => <Button key={k} role="tab" variant={mode === k ? 'default' : 'ghost'} aria-selected={mode === k} onClick={() => setMode(k)} className="h-9 px-1 text-[11px]">{l}</Button>)}</div></div>}

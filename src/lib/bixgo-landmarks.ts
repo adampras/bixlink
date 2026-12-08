@@ -58,6 +58,37 @@ const CURATED: Record<string, Landmark[]> = {
     { name: 'Pavilion KL', detail: 'Bukit Bintang', lat: 3.149, lng: 101.7134 },
     { name: 'KL Sentral', detail: 'Brickfields', lat: 3.134, lng: 101.6865 },
   ],
+  'sg-marina-bay': [
+    { name: 'Marina Bay Sands', detail: 'Bayfront Avenue, Singapore', lat: 1.2834, lng: 103.8607 },
+    { name: 'Gardens by the Bay', detail: 'Marina Gardens Drive', lat: 1.2816, lng: 103.8636 },
+    { name: 'Raffles Place MRT', detail: 'Downtown Core', lat: 1.284, lng: 103.8515 },
+    { name: 'Changi Airport (SIN)', detail: 'Airport Boulevard', lat: 1.3644, lng: 103.9915 },
+  ],
+  'sg-orchard': [
+    { name: 'ION Orchard', detail: 'Orchard Turn', lat: 1.304, lng: 103.8318 },
+    { name: 'Ngee Ann City', detail: 'Orchard Road', lat: 1.3026, lng: 103.8344 },
+    { name: 'Changi Airport (SIN)', detail: 'Airport Boulevard', lat: 1.3644, lng: 103.9915 },
+  ],
+  'sg-changi': [
+    { name: 'Changi Airport (SIN)', detail: 'Airport Boulevard', lat: 1.3644, lng: 103.9915 },
+    { name: 'Jewel Changi', detail: 'Airport Boulevard', lat: 1.3602, lng: 103.9898 },
+    { name: 'Singapore Expo', detail: 'Expo Drive', lat: 1.3336, lng: 103.9595 },
+  ],
+  'ae-downtown-dubai': [
+    { name: 'Burj Khalifa', detail: 'Downtown Dubai', lat: 25.1972, lng: 55.2744 },
+    { name: 'The Dubai Mall', detail: 'Financial Centre Road', lat: 25.1985, lng: 55.2796 },
+    { name: 'Dubai Airport (DXB)', detail: 'Al Garhoud', lat: 25.2532, lng: 55.3657 },
+  ],
+  'ae-dubai-marina': [
+    { name: 'Dubai Marina Mall', detail: 'Sheikh Zayed Road', lat: 25.0764, lng: 55.1403 },
+    { name: 'JBR The Walk', detail: 'Jumeirah Beach Residence', lat: 25.0786, lng: 55.1336 },
+    { name: 'Dubai Airport (DXB)', detail: 'Al Garhoud', lat: 25.2532, lng: 55.3657 },
+  ],
+  'ae-abu-dhabi': [
+    { name: 'Corniche Beach', detail: 'Corniche Road, Abu Dhabi', lat: 24.4747, lng: 54.3406 },
+    { name: 'Sheikh Zayed Grand Mosque', detail: 'Al Rawdah', lat: 24.4128, lng: 54.475 },
+    { name: 'Zayed Airport (AUH)', detail: 'Abu Dhabi', lat: 24.433, lng: 54.6511 },
+  ],
 };
 
 /** Pickup shortcuts for a city id; unknown or uncurated cities get their own center pin. */
@@ -65,5 +96,5 @@ export function landmarksFor(cityId: string): Landmark[] {
   const curated = CURATED[cityId];
   if (curated) return curated;
   const c = REGION_CITIES.find(x => x.id === cityId);
-  return c ? [{ name: `Pusat Kota ${c.city}`, detail: `${c.city}, ${c.province}`, lat: c.lat, lng: c.lng }] : [];
+  return c ? [{ name: c.cc === 'SG' || c.cc === 'AE' ? `${c.city} Centre` : `Pusat Kota ${c.city}`, detail: `${c.city}, ${c.province}`, lat: c.lat, lng: c.lng }] : [];
 }

@@ -118,7 +118,7 @@ export function BixgoDriverJobs({ online, adj = 0, onRating, lux = false, showSu
       </div>}
       {pax[j.id] && orderCategory(j.service) !== 'people' && <Button asChild variant="outline" className="h-auto min-h-10 w-full gap-2 whitespace-normal text-xs"><Link to="/call" search={{ chat: pax[j.id] ?? '', n: 'Passenger' }}><Camera className="h-4 w-4"/>Delivery photo via Chat</Link></Button>}
       <div className="flex gap-2">
-        {j.status === 'assigned' && <><Btn id={j.id} onClick={() => void advance(j.id, 'in_transit', 'Trip started')}><Play className="h-3.5 w-3.5"/>Start trip</Btn><Btn ghost id={j.id} onClick={() => setCancelId(j.id)}><X className="h-3.5 w-3.5"/>Release</Btn></>}
+        {j.status === 'assigned' && <><Btn id={j.id} onClick={() => void advance(j.id, 'in_transit', 'Trip started')}><Play className="h-3.5 w-3.5"/>Start trip</Btn><Btn ghost id={j.id} onClick={() => setCancelId(j.id)}><X className="h-3.5 w-3.5"/>Cancel trip</Btn></>}
         {isDirectTransfer(j.pay_method) && <BixgoTripPayee id={j.id} role="driver"/>}
         {j.status === 'in_transit' && <Btn id={j.id} onClick={() => void advance(j.id, 'completed', 'Trip completed')}><CheckCircle2 className="h-3.5 w-3.5"/>Confirm completed</Btn>}
       </div>

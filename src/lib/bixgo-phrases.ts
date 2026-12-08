@@ -60,4 +60,9 @@ export const bixgoExtraPhrases: Record<string, string> = {
   'Delivery photo via Chat': 'Foto pengantaran via Chat',
   'Confirm booking': 'Konfirmasi pesanan', 'Sending…': 'Mengirim…', 'Store open': 'Toko buka', 'Pickup coordinates': 'Koordinat jemput', 'GPS & road route': 'GPS & rute jalan', 'Fare estimate': 'Tarif estimasi', 'Payment as selected': 'Pembayaran sesuai pilihan',
   'Select a vehicle · fare follows your route': 'Pilih kendaraan · tarif berdasarkan rute Anda', 'Store registration': 'Pendaftaran toko', 'Closed stores are hidden from the catalog.': 'Toko tutup tidak tampil di katalog.',
+  'Use my location': 'Gunakan lokasi saya', 'Finds the nearest open BIXGO city': 'Mencari kota BIXGO terdekat yang sudah buka',
+  'BIXGO is not open at your location yet. Choose a city below.': 'BIXGO belum buka di lokasi Anda. Pilih kota di bawah.', 'Location unavailable. Allow location access or choose a city below.': 'Lokasi tidak tersedia. Izinkan akses lokasi atau pilih kota di bawah.',
+  'Pay the driver in cash on arrival.': 'Bayar tunai ke pengemudi saat tiba.', 'The driver’s QR appears after they accept.': 'QR pengemudi tampil setelah pesanan diterima.', 'The driver’s bank details appear after they accept.': 'Rekening pengemudi tampil setelah pesanan diterima.',
+  'Held when a driver accepts, settled on completion.': 'Ditahan saat pengemudi menerima, diselesaikan saat perjalanan selesai.', 'Add pickup note': 'Tambah catatan jemput',
+  'Searching nearby drivers across city borders…': 'Mencari driver terdekat lintas kota…', 'BIXGO partner': 'Mitra BIXGO', 'Bank': 'Bank', 'BIX Token': 'BIX Token', 'USDT': 'USDT', 'QRIS': 'QRIS',
 };

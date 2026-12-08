@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { QrCode, Wallet, ShieldCheck, ChevronDown } from 'lucide-react';
 import { BixgoRegionPicker } from '@/components/BixgoRegionPicker';
 import logo from '@/assets/bixlink-logo-gold.webp';
-import { FEATURED_CITY_IDS } from '@/lib/bixgo-regions';
+import { FEATURED_CITY_IDS, countryOf } from '@/lib/bixgo-regions';
 import { GLOBAL_CITIES, GLOBAL_CURRENCIES, formatMoney, type GlobalCurrency } from '@/lib/bixgo-global';
 import { cityFare, bixgoFare, type BixgoSettings } from '@/lib/bixgo';
 
@@ -25,7 +25,7 @@ export function BixgoHero({ cfg, city, cur, onCity, onCur, isAdmin }: { cfg: Bix
     <h1 className="relative mt-4 font-display text-2xl font-black leading-tight">Move anywhere.<br/><span className="bixgo-hero-gold">Pay in BIX.</span></h1>
     <p className="relative mt-1 text-xs text-muted-foreground">Executive rides, airport transfers and travel eSIM for BIXLINK members in {c.city}, {c.province} · {c.country}.</p>
     <button onClick={() => setPick(true)} className="bixgo-hero-chip is-on relative mt-3 flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left">
-      <span className="text-xl">{c.cc === 'MY' ? '🇲🇾' : '🇮🇩'}</span>
+      <span className="text-xl">{countryOf(c.cc).flag}</span>
       <span className="min-w-0 flex-1"><span className="block text-[10px] uppercase tracking-widest text-muted-foreground">Country · Province · City</span><b className="block truncate text-sm">{c.country} · {c.province} · {c.city}</b></span>
       <ChevronDown className="h-4 w-4"/>
     </button>

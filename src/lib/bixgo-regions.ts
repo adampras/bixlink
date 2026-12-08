@@ -1,7 +1,18 @@
-/** BIXGO launch regions: every Indonesian province (38) and every Malaysian state / federal territory (16).
+/** BIXGO launch regions: every Indonesian province (38), every Malaysian state / federal territory (16),
+ *  Singapore's five planning regions and the seven United Arab Emirates.
  *  Each city carries a cost-of-living fare multiplier (display pricing only). */
 type C = [name: string, lat: number, lng: number, mult?: number];
-type P = { p: string; cc: 'ID' | 'MY'; c: C[] };
+export type CountryCode = 'ID' | 'MY' | 'SG' | 'AE';
+type P = { p: string; cc: CountryCode; c: C[] };
+
+/** One entry per open country: display name, flag, local display currency, city-id prefix and default fare multiplier. */
+export const BIXGO_COUNTRIES = [
+  { cc: 'ID', name: 'Indonesia', flag: '🇮🇩', cur: 'IDR', prefix: '', mult: 1 },
+  { cc: 'MY', name: 'Malaysia', flag: '🇲🇾', cur: 'MYR', prefix: 'my-', mult: 1.15 },
+  { cc: 'SG', name: 'Singapore', flag: '🇸🇬', cur: 'SGD', prefix: 'sg-', mult: 3.2 },
+  { cc: 'AE', name: 'United Arab Emirates', flag: '🇦🇪', cur: 'AED', prefix: 'ae-', mult: 2.4 },
+] as const;
+export const countryOf = (cc: string) => BIXGO_COUNTRIES.find(c => c.cc === cc) ?? BIXGO_COUNTRIES[0];
 
 const R: P[] = [
   // ── Indonesia ──
@@ -60,17 +71,41 @@ const R: P[] = [
   { p: 'Melaka', cc: 'MY', c: [['Melaka', 2.1896, 102.2501, 1.2]] },
   { p: 'Sabah', cc: 'MY', c: [['Kota Kinabalu', 5.9804, 116.0735, 1.2], ['Sandakan', 5.8402, 118.1179, 1.15], ['Tawau', 4.2448, 117.8912, 1.15]] },
   { p: 'Sarawak', cc: 'MY', c: [['Kuching', 1.5535, 110.3593, 1.2], ['Miri', 4.3995, 113.9914, 1.15], ['Sibu', 2.2870, 111.8305, 1.1]] },
+  // ── Singapore ──
+  { p: 'Central Region', cc: 'SG', c: [['Marina Bay', 1.2834, 103.8607, 3.4], ['Orchard', 1.3048, 103.8318, 3.4], ['Chinatown', 1.2839, 103.8436], ['Sentosa', 1.2494, 103.8303, 3.4]] },
+  { p: 'East Region', cc: 'SG', c: [['Changi (Airport)', 1.3644, 103.9915, 3.4], ['Tampines', 1.3496, 103.9568]] },
+  { p: 'West Region', cc: 'SG', c: [['Jurong East', 1.3329, 103.7436]] },
+  { p: 'North Region', cc: 'SG', c: [['Woodlands', 1.4382, 103.7890]] },
+  { p: 'North-East Region', cc: 'SG', c: [['Serangoon', 1.3554, 103.8679], ['Punggol', 1.4041, 103.9025]] },
+  // ── United Arab Emirates ──
+  { p: 'Dubai', cc: 'AE', c: [['Downtown Dubai', 25.1972, 55.2744, 2.6], ['Dubai Marina', 25.0805, 55.1403, 2.6], ['Business Bay', 25.1850, 55.2727, 2.6], ['Deira', 25.2719, 55.3095], ['Jumeirah', 25.2106, 55.2530, 2.6], ['Palm Jumeirah', 25.1124, 55.1390, 2.8]] },
+  { p: 'Abu Dhabi', cc: 'AE', c: [['Abu Dhabi', 24.4747, 54.3406, 2.5], ['Yas Island', 24.4959, 54.6056, 2.6], ['Al Ain', 24.2075, 55.7447, 2.2]] },
+  { p: 'Sharjah', cc: 'AE', c: [['Sharjah', 25.3463, 55.4209, 2.2]] },
+  { p: 'Ajman', cc: 'AE', c: [['Ajman', 25.4052, 55.5136, 2.2]] },
+  { p: 'Umm Al Quwain', cc: 'AE', c: [['Umm Al Quwain', 25.5647, 55.5552, 2.2]] },
+  { p: 'Ras Al Khaimah', cc: 'AE', c: [['Ras Al Khaimah', 25.8007, 55.9762, 2.2]] },
+  { p: 'Fujairah', cc: 'AE', c: [['Fujairah', 25.1288, 56.3265, 2.2]] },
 ];
 
 const slug = (s: string) => s.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export type RegionCity = { id: string; city: string; province: string; country: string; cc: 'ID' | 'MY'; cur: 'IDR' | 'MYR'; lat: number; lng: number; mult: number };
+export type RegionCity = { id: string; city: string; province: string; country: string; cc: CountryCode; cur: 'IDR' | 'MYR' | 'SGD' | 'AED'; lat: number; lng: number; mult: number };
 
-export const REGION_CITIES: RegionCity[] = R.flatMap(r => r.c.map(([city, lat, lng, mult]) => ({
-  id: (r.cc === 'MY' ? 'my-' : '') + slug(city), city, province: r.p, cc: r.cc,
-  country: r.cc === 'ID' ? 'Indonesia' : 'Malaysia', cur: r.cc === 'ID' ? 'IDR' as const : 'MYR' as const,
-  lat, lng, mult: mult ?? (r.cc === 'MY' ? 1.15 : 1),
-})));
+export const REGION_CITIES: RegionCity[] = R.flatMap(r => { const k = countryOf(r.cc); return r.c.map(([city, lat, lng, mult]) => ({
+  id: k.prefix + slug(city), city, province: r.p, cc: r.cc, country: k.name, cur: k.cur, lat, lng, mult: mult ?? k.mult,
+})); });
+
+/** Closest open city to a GPS point, or null when the point is outside every service area (default 120 km). */
+export function nearestCity(p: { lat: number; lng: number }, maxKm = 120): RegionCity | null {
+  const rad = (x: number) => x * Math.PI / 180;
+  let best: RegionCity | null = null, bestKm = maxKm;
+  for (const c of REGION_CITIES) {
+    const h = Math.sin(rad(c.lat - p.lat) / 2) ** 2 + Math.cos(rad(p.lat)) * Math.cos(rad(c.lat)) * Math.sin(rad(c.lng - p.lng) / 2) ** 2;
+    const km = 2 * 6371 * Math.asin(Math.sqrt(h));
+    if (km <= bestKm) { best = c; bestKm = km; }
+  }
+  return best;
+}
 
 export const REGION_PROVINCES = R.map(r => ({ province: r.p, cc: r.cc }));
 
@@ -81,7 +116,8 @@ export const REGION_AIRPORTS = [
   { code: 'KNO', name: 'Kualanamu', city: 'medan' }, { code: 'YIA', name: 'Yogyakarta Intl', city: 'yogyakarta' },
   { code: 'KUL', name: 'KLIA / KLIA2', city: 'my-sepang' }, { code: 'PEN', name: 'Penang Intl', city: 'my-bayan-lepas' },
   { code: 'BKI', name: 'Kota Kinabalu Intl', city: 'my-kota-kinabalu' }, { code: 'JHB', name: 'Senai', city: 'my-johor-bahru' },
+  { code: 'SIN', name: 'Singapore Changi', city: 'sg-changi' }, { code: 'DXB', name: 'Dubai International', city: 'ae-deira' }, { code: 'AUH', name: 'Zayed International', city: 'ae-abu-dhabi' },
 ] as const;
 
 /** Featured launch cities shown as quick chips. */
-export const FEATURED_CITY_IDS = ['mataram', 'lombok-tengah', 'jakarta-selatan', 'makassar', 'denpasar', 'surabaya', 'bandung', 'medan', 'my-kuala-lumpur', 'my-johor-bahru', 'my-george-town', 'my-kota-kinabalu'];
+export const FEATURED_CITY_IDS = ['mataram', 'lombok-tengah', 'jakarta-selatan', 'makassar', 'denpasar', 'surabaya', 'bandung', 'medan', 'my-kuala-lumpur', 'my-johor-bahru', 'my-george-town', 'my-kota-kinabalu', 'sg-marina-bay', 'ae-downtown-dubai', 'ae-abu-dhabi'];
