@@ -3,9 +3,9 @@ import { Button } from '@/components/ui/button';
 import luxSedan from '@/assets/bixgo/lux-sedan.webp.asset.json';
 import luxSuv from '@/assets/bixgo/lux-suv.webp.asset.json';
 import luxVan from '@/assets/bixgo/lux-van.webp.asset.json';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ClientOnly } from '@tanstack/react-router';
-import { ArrowLeft, CalendarClock, CheckCircle2, Crosshair, Info, Loader2, MapPin, MoreHorizontal, Search, Store, Users, Wallet, QrCode, Banknote, CreditCard } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Check, CheckCircle2, Crosshair, Info, Loader2, MapPin, MoreHorizontal, Search, Store, Users, Wallet, QrCode, Banknote, CreditCard } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { BixgoVehicleIcon, vehicleKind } from '@/components/BixgoVehicleIcon';
 import { BixgoRadar } from '@/components/BixgoRadar';
@@ -55,6 +55,9 @@ export function BixgoRideBooking({ cfg, start, onBack, onBooked, cur: money = 'U
     catch (e) { setErr(e instanceof Error ? e.message : 'GPS gagal'); } finally { setBusy(null); }
   };
   useEffect(() => { void locate(); }, []);
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Each step opens from its top: the vehicle list is long, so the driver search would otherwise start scrolled past its card.
+  useEffect(() => { rootRef.current?.closest('.bixgo-grab')?.scrollTo({ top: 0 }); }, [stage]);
   useEffect(() => {
     if (!from || !to) { setRoute(null); return; }
     let live = true; setBusy('route');
@@ -79,8 +82,8 @@ export function BixgoRideBooking({ cfg, start, onBack, onBooked, cur: money = 'U
   const commission = Math.round(price(cur).final * cfg.commissionPct / 100);
   const split = splitCommission(branch, commission);
 
-  return <div className="relative min-h-[100dvh] pb-80">
-    <div className={`relative overflow-hidden bg-card ${stage === 'pickup' ? 'h-[55dvh]' : stage === 'booked' ? 'h-[52dvh]' : 'h-[36dvh]'} transition-all`}>
+  return <div ref={rootRef} className={stage === 'booked' ? 'bixgo-fit relative' : 'relative min-h-[100dvh] pb-80'}>
+    <div className={`relative overflow-hidden bg-card ${stage === 'pickup' ? 'h-[55dvh]' : stage === 'booked' ? 'bixgo-fit-map' : 'h-[36dvh]'} transition-all`}>
       <ClientOnly fallback={<div className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">Loading map…</div>}>
         <Suspense fallback={<div className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">Loading map…</div>}>
           <BixgoLiveMap from={from} to={to} active={active} path={route?.path ?? null} onPick={p => void tapMap(p)}/>
@@ -115,9 +118,10 @@ export function BixgoRideBooking({ cfg, start, onBack, onBooked, cur: money = 'U
     {stage === 'choose' && <section className={`relative z-[500] -mt-4 rounded-t-3xl bg-background px-3 pt-3 ${lux ? 'bgl-vehicle-list' : ''}`}>
       <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted"/>
       <p className="mb-2 truncate px-1 text-xs text-muted-foreground">{from?.name} → {to?.name} · {km.toFixed(1)} km</p>
-      {OPTS.filter(o => cfg.services[o.svc].enabled).map(o => { const i = OPTS.indexOf(o); const p = price(o); const vk = vehicleKind(o.name); const on = i === sel; return <Button variant="ghost" key={o.name} aria-pressed={on} onClick={() => setSel(i)} className={`h-auto whitespace-normal ${lux ? 'bgl-vehicle' : ''} mb-1 flex w-full items-center gap-3 rounded-xl border px-2.5 py-2 text-left transition ${on ? 'border-primary bg-primary/5' : 'border-transparent'}`}>
+      {OPTS.filter(o => cfg.services[o.svc].enabled).map(o => { const i = OPTS.indexOf(o); const p = price(o); const vk = vehicleKind(o.name); const on = i === sel; return <Button variant="ghost" key={o.name} aria-pressed={on} onClick={() => setSel(i)} className={`bixgo-veh-opt relative h-auto whitespace-normal ${lux ? 'bgl-vehicle' : ''} mb-1 flex w-full items-center gap-3 rounded-xl border px-2.5 py-2 text-left transition ${on ? 'border-primary bg-primary/5' : 'border-transparent'}`}>
         <span className={`bixgo-veh-tile grid shrink-0 place-items-center rounded-2xl transition-all ${vk === 'black' ? 'is-vip' : ''} h-11 w-14`}>{lux && o.svc === 'car' ? <img src={(vk === 'executive' ? luxVan : vk === 'black' ? luxSuv : luxSedan).url} alt="Ilustrasi kelas kendaraan" className="bgl-vehicle-photo"/> : <BixgoVehicleIcon kind={vk} className="w-11"/>}</span>
         <span className="bgl-vehicle-details flex-1"><b className="block text-sm">{o.name}</b><span className="bgl-vehicle-meta flex items-center gap-1 text-xs text-muted-foreground">±{eta(o)} min • <Users className="h-3 w-3"/>{o.seats}</span>{lux && <span className="bgl-vehicle-price">{idr(p.final)}<small>≈ {cryptoEquivalent(p.final, cfg.usdtIdr).usdt} USDT · {cryptoEquivalent(p.final, cfg.usdtIdr).bix} BIX</small></span>}</span>
+        {on && <span className="bixgo-veh-check" aria-hidden="true"><Check className="h-3.5 w-3.5"/></span>}
         <span className={lux ? "hidden" : "text-right"}><b className={`block text-sm ${p.final < p.base ? 'text-primary' : ''}`}>{idr(p.final)}</b>{p.final < p.base && <s className="text-[11px] text-muted-foreground">{idr(p.base)}</s>}{o.tag && <span className="block text-[10px] text-primary">{o.tag}</span>}</span>
       </Button>; })}
       <div className="mt-2 flex flex-wrap gap-1 text-[10px]">{['GPS & rute jalan', 'Tarif estimasi', 'Pembayaran sesuai pilihan'].map(b => <span key={b} className="rounded-full border border-primary/40 px-2 py-0.5 text-primary">✓ {b}</span>)}</div>
@@ -127,7 +131,7 @@ export function BixgoRideBooking({ cfg, start, onBack, onBooked, cur: money = 'U
       </div>
     </section>}
 
-    {stage === 'booked' && <section className={`relative z-[500] text-center ${bid ? 'bixgo-float mx-3 -mt-24 rounded-[28px] p-1.5' : '-mt-4 rounded-t-3xl bg-background px-4 pb-6 pt-5'}`}>
+    {stage === 'booked' && <section className={`relative z-[500] text-center ${bid ? 'bixgo-float mx-3 -mt-10 rounded-[28px] p-1.5' : '-mt-4 rounded-t-3xl bg-background px-4 pb-6 pt-5'}`}>
       {bid ? <BixgoRadar bookingId={bid} summary={{ from: from?.name ?? '', to: to?.name ?? '', fare: idr(price(cur).final), pay: PAYS[pay] ?? 'Cash', kind: vehicleKind(cur.name) }} onRetry={() => { setBid(null); setStage('choose'); }} onSwitch={() => { setBid(null); setStage('choose'); }} onClose={onBack}/> : <><CheckCircle2 className="mx-auto h-12 w-12 text-primary"/><h2 className="mt-2 text-lg font-black">{ref ? `Booking request #${ref} sent` : 'Demo booking created'}</h2>
       <p className="text-sm text-muted-foreground">{cur.name} · {from?.name} → {to?.name}</p><p className="mt-1 text-xl font-black">{idr(price(cur).final)}</p><p className="text-[11px] text-muted-foreground tabular-nums">≈ {cryptoEquivalent(price(cur).final, cfg.usdtIdr).usdt} USDT · {cryptoEquivalent(price(cur).final, cfg.usdtIdr).bix} BIX</p>
       <p className="mt-2 text-[11px] text-muted-foreground">{ref ? (pay === 0 ? 'When a driver accepts, the fare is held from your USDT wallet and settled on completion.' : pay === 1 ? 'When a driver accepts, the BIX fare (with your discount) is held from your BIX balance and settled on completion.' : pay === 2 ? 'Pay the driver in cash. The final fare may differ slightly based on the driver’s own rate.' : pay === 3 ? 'When a driver accepts, their QR appears on your trip screen. Scan it, then tap “I\'ve paid”.' : 'When a driver accepts, their bank account appears on your trip screen. Transfer, then tap “I\'ve paid”.') : 'Sign in to send a real request to the operator. Nothing was charged.'}</p>

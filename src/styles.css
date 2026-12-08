@@ -8615,6 +8615,28 @@ body { padding-top: env(safe-area-inset-top, 0px); }
 .bixgo-veh-img{filter:drop-shadow(0 4px 8px hsl(var(--background)/.8))}
 .bixgo-float{max-height:72dvh;overflow:auto}
 .bixgo-float .bixgo-sonar{width:150px;height:150px}
+/* Driver search fits one screen: map takes the space left above the card, no page scroll */
+.bixgo-fit{display:flex;flex-direction:column;overflow:hidden;height:calc(100dvh - 55px - env(safe-area-inset-top));margin-bottom:calc(-72px - env(safe-area-inset-bottom))}
+.bixgo-fit .bixgo-fit-map{flex:1 1 0%!important;min-height:110px}
+/* BIXGO themes set oklch tokens, so the radar art reads them directly */
+.bixgo-grab .bixgo-float{background:linear-gradient(180deg,color-mix(in oklab,var(--primary) 55%,transparent),color-mix(in oklab,var(--primary) 14%,transparent))}
+.bixgo-grab .bixgo-float>.bixgo-radar-card{background:radial-gradient(120% 70% at 50% 0%,color-mix(in oklab,var(--primary) 14%,transparent),transparent 60%),var(--card)}
+.bixgo-grab .bixgo-sonar{background:repeating-radial-gradient(circle,transparent 0 22px,color-mix(in oklab,var(--primary) 20%,transparent) 22px 23px);border:1px solid color-mix(in oklab,var(--primary) 38%,transparent)}
+.bixgo-grab .bixgo-sonar::before{background:conic-gradient(from 0deg,color-mix(in oklab,var(--primary) 45%,transparent),transparent 22%)}
+.bixgo-grab .bixgo-sonar .blip{background:var(--primary);box-shadow:0 0 10px var(--primary)}
+.bixgo-grab .bixgo-sonar .core{background:color-mix(in oklab,var(--background) 78%,transparent);border:1px solid color-mix(in oklab,var(--primary) 42%,transparent)}
+.bixgo-fit>section{flex:none;max-height:calc(100% - 70px);overflow-y:auto}
+.bixgo-fit .bixgo-float{margin-bottom:calc(12px + env(safe-area-inset-bottom))!important}
+@media (max-height:700px){.bixgo-fit .bixgo-radar-card{padding:14px}.bixgo-fit .bixgo-sonar{width:120px;height:120px}.bixgo-fit .bixgo-radar-card>p:first-child{margin-bottom:8px}}
+/* Chosen vehicle: gold ring, lifted art and a tick; the others step back */
+.bixgo-veh-opt{transition:border-color .2s,box-shadow .2s,background .2s,opacity .2s}
+.bixgo-veh-opt .bixgo-veh-tile{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.bixgo-veh-opt[aria-pressed=false]{opacity:.72}
+.bixgo-veh-opt[aria-pressed=true]{border-color:var(--primary)!important;box-shadow:0 0 0 1px var(--primary),0 10px 26px -12px var(--primary)}
+.bixgo-veh-opt[aria-pressed=true] .bixgo-veh-tile{transform:scale(1.07)}
+.bixgo-veh-check{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:22px;height:22px;border-radius:9999px;background:var(--primary);color:var(--primary-foreground);box-shadow:0 0 0 3px color-mix(in oklab,var(--primary) 25%,transparent);animation:bixgo-veh-pop .22s ease-out}
+@keyframes bixgo-veh-pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.bixgo-veh-check{animation:none}.bixgo-veh-opt .bixgo-veh-tile{transition:none}}
 
 /* STAKE phone guard — no horizontal overflow on narrow phones */
 @media (max-width: 480px) {

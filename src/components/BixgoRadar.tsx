@@ -66,7 +66,7 @@ export function BixgoRadar({ bookingId, summary, onRetry, onSwitch, onClose }: {
     <h2 className="mt-4 text-lg font-black tracking-wide">Mencari driver…</h2>
     <p className="text-sm text-muted-foreground">{msg}</p>
     <div className="mx-auto mt-3 flex items-center justify-center gap-3">
-      <svg viewBox="0 0 36 36" className="h-11 w-11 -rotate-90"><circle cx="18" cy="18" r="15" fill="none" stroke="hsl(var(--muted))" strokeWidth="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="hsl(var(--primary))" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${(100 - pct) * 0.942} 94.2`} className="transition-all"/></svg>
+      <svg viewBox="0 0 36 36" className="h-11 w-11 -rotate-90"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--muted)" strokeWidth="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--primary)" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${(100 - pct) * 0.942} 94.2`} className="transition-all"/></svg>
       <div className="text-left"><b className="block text-base tabular-nums">{LIMIT - sec}s</b>{summary && <span className="text-[11px] tabular-nums text-muted-foreground">{summary.fare} · {summary.pay}</span>}</div>
     </div>
     <button onClick={cancel} className="mt-4 inline-flex min-h-11 items-center gap-1 rounded-full border border-border bg-background/40 px-5 text-sm font-bold text-muted-foreground backdrop-blur"><X className="h-4 w-4"/>Batalkan</button>
