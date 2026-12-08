@@ -16,6 +16,7 @@ import { AngpaoCard, AngpaoDetail, AngpaoForm } from '@/components/BixGroupAngpa
 import { bixText, type Angpao } from '@/lib/bix-angpao';
 import { PHOTO_BODY, VOICE_BODY, clock, dayLabel, isSystemNote, seenShort, senderTone, swipeOffset, swipeReplies } from '@/lib/bix-group-chat';
 import { JumpLatest, useBatch, useJumpLatest } from '@/components/BixChatAids';
+import { ComposerLink, LinkCard, LinkText } from '@/components/BixLinkPreview';
 
 type Group = { id: string; name: string; about: string; code: string; live_code: string | null; owner_id: string; avatar_path: string | null; admins_only?: boolean; invite_limit?: number | null; invite_uses?: number; invite_expires_at?: string | null; pinned_message_id?: string | null };
 type Msg = { id: string; sender_id: string; name: string; body: string; created_at: string; kind: string; media_path: string | null; reply_to: string | null; reply_name: string | null; reply_snip: string | null; reactions: Record<string, number> | null; my_reaction: string | null; deleted: boolean };
@@ -514,7 +515,7 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
           {m.kind === 'image' && m.media_path && <GroupPhoto path={m.media_path} onOpen={setZoom}/>}
           {m.kind === 'voice' && m.media_path && <GroupVoice path={m.media_path}/>}
           {m.kind === 'packet' && !m.deleted && <AngpaoCard p={packets[m.id]} me={me} busy={claiming === m.id} onClaim={() => void claimPacket(m.id)} onDetail={() => setDetail(m.id)}/>}
-          {!(m.kind === 'packet' && !m.deleted) && !(m.kind === 'image' && m.body === PHOTO_BODY) && !(m.kind === 'voice' && m.body === VOICE_BODY) && <p>{m.body}</p>}
+          {!(m.kind === 'packet' && !m.deleted) && !(m.kind === 'image' && m.body === PHOTO_BODY) && !(m.kind === 'voice' && m.body === VOICE_BODY) && <><p><LinkText text={m.body}/></p>{!m.deleted && <LinkCard text={m.body}/>}</>}
           <small>{time}</small>
           {rx.length > 0 && <span className="bx-grp-rx">{rx.map(([e, n]) => <button key={e} type="button" aria-pressed={m.my_reaction === e} aria-label={`Reaksi ${e}, ${n}`} onClick={ev => { ev.stopPropagation(); void react(m, e); }}>{e} {n}</button>)}</span>}
           {quick === m.id && !m.deleted && <div className="bx-grp-quick" role="group" aria-label="Reaksi cepat" ref={el => { el?.scrollIntoView({ block: 'nearest' }); }} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
@@ -529,6 +530,7 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
       <div ref={end}/>
     </div>
     {!canSend ? <p className="bx-grp-empty">🔒 Hanya Host & Admin yang dapat mengirim pesan di grup ini.</p> : <>{reply && <div className="bx-grp-replying"><Reply size={15}/><span><b>Membalas @{reply.name}</b><small>{reply.body.slice(0, 90)}</small></span><button type="button" aria-label="Batal membalas" onClick={() => setReply(null)}><X size={16}/></button></div>}
+    {!rec.recording && <ComposerLink text={text}/>}
     <form className="bx-grp-compose" onSubmit={e => { e.preventDefault(); void send(); }}>
       <input ref={photo} type="file" accept="image/*" hidden onChange={e => { pickPhoto(e.target.files?.[0]); e.target.value = ''; }}/>
       {rec.recording ? <span className="bx-grp-rec" role="status"><button type="button" aria-label="Batalkan rekaman" onClick={rec.cancel}><Trash2 size={16}/></button><i/><b>{clock(rec.secs)}</b><small>Merekam… ketuk ■ untuk kirim</small></span>
@@ -545,7 +547,7 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
       <BixPhotoEditor ref={editRef} url={draft.url} disabled={sending}/>
       {err && <p className="bx-grp-msg">{err}</p>}
       <form onSubmit={e => { e.preventDefault(); void sendPhoto(); }}>
-        <input placeholder="Tambah keterangan (opsional)…" aria-label="Keterangan foto" value={cap} maxLength={2000} onChange={e => setCap(e.target.value)}/>
+        <textarea rows={1} placeholder="Tambah keterangan (opsional)… Enter untuk baris baru" aria-label="Keterangan foto" value={cap} maxLength={2000} disabled={sending} onChange={e => setCap(e.target.value)}/>
         <button type="button" className="is-cancel" disabled={sending} onClick={closeDraft}>Batal</button>
         <button type="submit" className="is-send" disabled={sending}><Send size={16}/> {sending ? 'Mengirim…' : 'Kirim foto'}</button>
       </form>

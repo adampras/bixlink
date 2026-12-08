@@ -19,6 +19,7 @@ import { StoryBar } from '@/components/BixStories';
 import { pushNotify } from '@/lib/bix-push';
 import { compressImage } from '@/lib/bix-image';
 import { BixPhotoEditor, type PhotoEditorHandle } from '@/components/BixPhotoEditor';
+import { ComposerLink, LinkCard, LinkText } from '@/components/BixLinkPreview';
 import { Grid3x3 } from 'lucide-react';
 import { Camera, MoreVertical, QrCode, ScanLine, UserPlus, Trash2, Info, MapPin, FileText, Receipt, Images, Smile } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -188,7 +189,7 @@ function ChatMedia({ m, me, onAct }: { m: Msg; me: string; onAct: (m: Msg, a: 'p
   }
   if (!url) return failed ? <button type="button" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>Muat ulang lampiran</button> : <span className="comm-media-wait">Memuat…</span>;
   if (m.kind === 'image' && m.body === STICKER_BODY) return <img src={url} alt="Stiker" className="comm-sticker" loading="lazy"/>;
-  if (m.kind === 'image') return <><a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt="Foto chat" className="comm-img" loading="lazy"/></a>{photoCaption(m.body, STICKER_BODY) && <span className="bc-cap">{photoCaption(m.body, STICKER_BODY)}</span>}</>;
+  if (m.kind === 'image') return <><a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt="Foto chat" className="comm-img" loading="lazy"/></a>{photoCaption(m.body, STICKER_BODY) && <span className="bc-cap"><LinkText text={photoCaption(m.body, STICKER_BODY)}/></span>}</>;
   if (m.kind === 'file' && (m.meta?.mime ?? '').startsWith('video/')) return <video src={url} controls playsInline preload="metadata" className="comm-img"/>;
   if (m.kind === 'file') return <a className="comm-filecard" href={url} target="_blank" rel="noopener noreferrer"><i>{fileIcon(m.meta?.name)}</i><span><b>{m.meta?.name ?? 'Dokumen'}</b><small>{fmtSize(m.meta?.size)} · Unduh</small></span></a>;
   return <VoiceNote url={url} refresh={refresh} message={m} mine={m.sender_id === me}/>;
@@ -817,6 +818,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     setBusy(false);
     if (error) return fail(error.message);
     added(data);
+    return true;
   };
   const camRef = useRef<HTMLInputElement>(null);
   // Picking a photo or video only opens the review screen; nothing is sent until the member confirms.
@@ -833,7 +835,12 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
   const sendDraft = async () => {
     const d = draft; if (!d || busy) return;
     const note = cap.trim().slice(0, 1000);
-    if (d.video) { await sendFile(d.file); closeDraft(); return; }
+    if (d.video) {
+      // The file message carries no text, so a video caption follows as its own message right below it.
+      if ((await sendFile(d.file)) !== true) return;
+      if (note) { const { data, error } = await supabase.rpc('bix_chat_send' as never, { p_to: peer.id, p_body: note } as never); if (error) fail(error.message); else added(data); }
+      closeDraft(); return;
+    }
     setBusy(true);
     let src = d.file;
     try { src = (await editRef.current?.exportFile()) ?? d.file; } catch { setBusy(false); return fail('Gagal menyimpan hasil edit foto. Coba lagi.'); }
@@ -939,7 +946,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
           onPointerDown={e => { skipTap.current = false; if ((e.target as HTMLElement).closest('.comm-voice, .comm-vopt, button, a, audio, video')) return; holdStart(m); swipeStart(e, m); }} onPointerMove={swipeMove} onPointerUp={e => { holdEnd(); swipeEnd(e); }} onPointerLeave={holdEnd} onPointerCancel={e => { holdEnd(); swipeEnd(e, true); }} onContextMenu={e => { e.preventDefault(); if ((e.target as HTMLElement).closest('.comm-voice, .comm-vopt, button')) return; if (!m.deleted_at) setMenu(m); }}>
           {m.forwarded && !m.deleted_at && <em className="comm-fwd">↪ Diteruskan</em>}
           {m.reply_to && !m.deleted_at && <span className="comm-quote"><b>{q ? (q.sender_id === me ? 'Anda' : `@${name}`) : 'Balasan'}</b>{q?.deleted_at ? 'Pesan dihapus' : q?.body ?? m.reply_body ?? 'Pesan sebelumnya'}</span>}
-          {m.deleted_at ? <span>🚫 {mine ? 'Anda menghapus pesan ini' : 'Pesan ini telah dihapus'}</span> : m.kind && m.kind !== 'text' ? <ChatMedia m={m} me={me} onAct={(x, a) => void reqAct(x, a)}/> : m.body}
+          {m.deleted_at ? <span>🚫 {mine ? 'Anda menghapus pesan ini' : 'Pesan ini telah dihapus'}</span> : m.kind && m.kind !== 'text' ? <ChatMedia m={m} me={me} onAct={(x, a) => void reqAct(x, a)}/> : <><span className="bc-txt"><LinkText text={m.body}/></span><LinkCard text={m.body}/></>}
           <small className="comm-message-time">{m.pinned_at && '📌 '}{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{mine && !m.deleted_at && <span className={`comm-tick ${m.read_at ? 'is-read' : m.delivered_at ? 'is-delivered' : 'is-sent'}`} aria-label={m.read_at ? 'Dibaca (centang 2 hijau)' : m.delivered_at ? 'Diterima perangkat' : 'Terkirim, penerima offline'}><Ticks two={!!(m.read_at || m.delivered_at)}/></span>}</small>
           {!m.deleted_at && Object.keys(m.reactions ?? {}).length > 0 && <span className="comm-reacts">{Object.entries(Object.values(m.reactions ?? {}).reduce<Record<string, number>>((a, e) => { a[e] = (a[e] ?? 0) + 1; return a; }, {})).map(([e, n]) => <button type="button" key={e} className={m.reactions?.[me] === e ? 'is-mine' : ''} onClick={ev => { ev.stopPropagation(); void react(m, e); }}>{e}{n > 1 && <i>{n}</i>}</button>)}</span>}
           {picked === m.id && !m.deleted_at && <span className="bc-quick" role="group" aria-label="Reaksi cepat" ref={el => { el?.scrollIntoView({ block: 'nearest' }); }} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
@@ -978,7 +985,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
       {draft.video ? <div className="bx-grp-draft-img"><video src={draft.url} controls playsInline preload="metadata"/></div> : <BixPhotoEditor ref={editRef} url={draft.url} disabled={busy}/>}
       {err && <p className="bx-grp-msg">{err}</p>}
       <form onSubmit={e => { e.preventDefault(); void sendDraft(); }}>
-        {!draft.video && <input placeholder="Tambah keterangan (opsional)…" aria-label="Keterangan foto" value={cap} maxLength={1000} onChange={e => setCap(e.target.value)}/>}
+        <textarea rows={1} placeholder="Tambah keterangan (opsional)… Enter untuk baris baru" aria-label={draft.video ? 'Keterangan video' : 'Keterangan foto'} value={cap} maxLength={1000} disabled={busy} onChange={e => setCap(e.target.value)}/>
         <button type="button" className="is-cancel" disabled={busy} onClick={closeDraft}>Batal</button>
         <button type="submit" className="is-send" disabled={busy}><Send size={16}/> {busy ? 'Mengirim…' : draft.video ? 'Kirim video' : 'Kirim foto'}</button>
       </form>
@@ -987,6 +994,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     {payOpen && <div className="comm-payform"><div className="comm-paytabs"><button type="button" className={payMode === 'send' ? 'is-on' : ''} onClick={() => setPayMode('send')}>🪙 Kirim BIX</button><button type="button" className={payMode === 'request' ? 'is-on' : ''} onClick={() => setPayMode('request')}>🧾 Minta BIX</button></div><input inputMode="decimal" value={amt} onChange={e => setAmt(e.target.value.replace(/[^0-9.]/g, ''))} placeholder="Jumlah BIX" className="comm-input"/><input value={note} onChange={e => setNote(e.target.value)} maxLength={120} placeholder="Catatan (opsional)" className="comm-input"/><div><button type="button" onClick={() => setPayOpen(false)}>Batal</button><button type="button" className="comm-save" onClick={() => void (payMode === 'send' ? pay() : request())} disabled={busy}>{payMode === 'send' ? 'Kirim BIX' : 'Kirim Tagihan'}</button></div><small>{payMode === 'send' ? 'Transfer instan lewat BIX PAY dari saldo BIX Wallet Anda.' : `@${name} menerima kartu tagihan dan bisa membayar dengan satu ketukan.`}</small></div>}
     {replyTo && <div className="comm-replybar"><span><b>↩ Membalas {replyTo.sender_id === me ? 'diri sendiri' : `@${name}`}</b>{replyTo.body}</span><button type="button" aria-label="Batal balas" onClick={() => setReplyTo(null)}>✕</button></div>}
     {!locked && !recording && !replyTo && <div className="comm-quick">{QUICK.map(q => <button key={q} type="button" onClick={() => onType(text ? `${text} ${q}` : q)}>{q}</button>)}</div>}
+    {!locked && !recording && <ComposerLink text={text}/>}
     <form className="comm-compose" onSubmit={e => { e.preventDefault(); void send(); }}>
       {menuOpen && <div className="bc-attach-bg" onClick={() => setMenuOpen(false)}><div className="bc-attach bc-attach-wa" role="menu" onClick={e => e.stopPropagation()}>
         <button type="button" disabled={busy} onClick={() => { setMenuOpen(false); fileRef.current?.click(); }}><i className="is-violet"><Images size={22}/></i>Galeri</button>

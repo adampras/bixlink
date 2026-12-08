@@ -847,3 +847,22 @@ html[data-bc-lux] .bc-wa-list .comm-thread .comm-badge{background:#10b981!import
 /* HUB in the BIX CALL dock: a plain grid icon that matches its neighbours */
 html[data-bc-lux] .bcl-dock>.bcl-hub{height:56px;width:58px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;color:color-mix(in oklab,var(--foreground) 70%,transparent)}
 html[data-bc-lux] .bcl-dock>.bcl-hub:active{color:var(--bcl-gold)}
+/* Link cards in BIX CALL bubbles (private and group) and above the message box. */
+.blk-a{color:#7dd3fc;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.bc-txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.blk{display:flex;flex-direction:column;width:min(100%,280px);margin:6px 0 2px;overflow:hidden;border-radius:12px;border:1px solid rgb(255 215 0 / .22);background:rgb(0 0 0 / .32);color:inherit;text-decoration:none;white-space:normal;text-align:left}
+.blk-img{position:relative;display:block;aspect-ratio:16/9;background:#0b0d12;overflow:hidden}
+.blk-img img{width:100%;height:100%;object-fit:cover;display:block}
+.blk-img.is-empty{display:grid;place-items:center;aspect-ratio:auto;height:54px;color:#FFD700;background:linear-gradient(135deg,rgb(168 85 247 / .28),rgb(255 215 0 / .1))}
+.blk-img i{position:absolute;inset:0;margin:auto;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;color:#fff;background:rgb(0 0 0 / .62);border:1px solid rgb(255 255 255 / .5)}
+.blk-body{display:grid;gap:2px;padding:8px 10px;min-width:0}
+.blk-body small{display:block;margin:0;text-align:left;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#FFD700;opacity:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blk-body b{font-size:13px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.blk-body em{font-style:normal;font-size:11.5px;line-height:1.35;opacity:.75;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.blk.is-compact{flex-direction:row;align-items:stretch;width:100%;margin:0}
+.blk.is-compact .blk-img{flex:none;width:84px;height:auto;min-height:54px;aspect-ratio:auto}
+.blk.is-compact .blk-img i{width:28px;height:28px}
+.blk.is-compact .blk-body{flex:1;align-content:center}
+.blk-compose{flex:none;padding:6px 10px 0}
+.bx-grp-draft>form textarea{grid-column:1 / -1;min-width:0;min-height:46px;max-height:132px;padding:11px 16px;border-radius:18px;outline:0;resize:none;field-sizing:content;font:inherit;font-size:16px;line-height:1.4;color:var(--gr-ink);background:var(--gr-raise);border:1px solid var(--gr-line)}
+.bx-grp-draft>form textarea:focus{border-color:rgb(255 215 0 / .5)}
