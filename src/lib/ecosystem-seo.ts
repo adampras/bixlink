@@ -22,6 +22,7 @@ export const ecosystemDescription = 'BIXLINK adalah ekosistem teknologi digital:
 export const ecosystemServices = [
   { name: 'BIX CALL', description: 'Chat, panggilan suara, video call dan ruang rapat grup real-time antaranggota.' },
   { name: 'BIXGO', description: 'Pemesanan perjalanan, pengantaran dan Jastip dengan peta, GPS dan rute nyata sesuai ketersediaan mitra.' },
+  { name: 'BIXMALL', description: 'Marketplace antaranggota dengan pembayaran langsung ke penjual; BIXLINK tidak menahan dana.' },
   { name: 'BIXTOK', description: 'Video pendek dan siaran langsung komunitas untuk anggota.' },
   { name: 'BIXCARE', description: 'Pemesanan servis bengkel, cuci kendaraan, laundry dan rental dari mitra.' },
   { name: 'BIX GOLD', description: 'Referensi harga emas per gram, kalkulator dan pratinjau rencana layanan emas.' },
