@@ -10072,3 +10072,10 @@ html body .bixcall-page.bc-newchat-bg{position:fixed;min-height:0;padding:0!impo
 .bbr-share-bar span{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bbr-share-bar button{display:grid;place-items:center;min-width:34px;height:30px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;color:oklch(0.16 0.02 90);background:oklch(0.88 0.17 92)}
 .bbr-note{margin:.4rem 0;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.4;color:oklch(0.95 0.02 90);background:oklch(0.2 0.03 290);border:1px solid color-mix(in oklab,oklch(0.88 0.17 92) 30%,transparent)}
+
+/* Chat rooms: jump-to-latest button stays at the bottom of the feed while reading older messages */
+.bx-jump{position:sticky;bottom:0;height:0;align-self:stretch;z-index:6;pointer-events:none;flex:none}
+.bx-jump button{position:absolute;right:6px;bottom:10px;pointer-events:auto;display:grid;place-items:center;width:40px;height:40px;border-radius:999px;color:#ffd700;background:linear-gradient(160deg,#14161d,#07080b);border:1px solid rgb(255 215 0 / .45);box-shadow:0 8px 20px -8px #000}
+.bx-jump button b{position:absolute;top:-7px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:#a855f7;border:1px solid #040507}
+.bx-grp-lux .bx-grp-search{margin:8px 0;border-color:rgb(255 215 0 / .2);color:#e8e8ee}
+.bx-grp-lux .bx-grp-search small{font-size:11px;color:#8b8f99}

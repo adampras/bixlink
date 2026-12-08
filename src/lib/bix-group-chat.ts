@@ -37,3 +37,29 @@ export function senderTone(id: string): number {
   let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 6;
   return h;
 }
+
+/** How many messages arrived after the one the reader last saw at the bottom of the feed. */
+export function arrivedSince(ids: string[], lastSeenId: string): number {
+  const i = ids.lastIndexOf(lastSeenId);
+  return i < 0 ? 1 : ids.length - 1 - i;
+}
+
+const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`;
+const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+/** Chat header wording for a member who is not online right now. */
+export function seenLabel(iso: string, now = new Date()): string {
+  const d = new Date(iso); const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (sameDay(d, now)) return `terakhir dilihat hari ini ${hm(d)}`;
+  if (sameDay(d, y)) return `terakhir dilihat kemarin ${hm(d)}`;
+  return `terakhir dilihat ${d.toLocaleDateString('id-ID', d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' })} ${hm(d)}`;
+}
+/** Compact last-active text for a member row; under 3 minutes counts as online. */
+export function seenShort(iso: string | null | undefined, now = new Date()): string {
+  if (!iso) return 'Offline';
+  const d = new Date(iso); const mins = Math.floor((now.getTime() - d.getTime()) / 60_000);
+  if (mins < 3) return 'Online';
+  if (mins < 60) return `${mins} mnt lalu`;
+  if (mins < 1440) return `${Math.floor(mins / 60)} jam lalu`;
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  return sameDay(d, y) ? 'Kemarin' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+}

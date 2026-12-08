@@ -1,3 +1,7 @@
+## BIXCALL groups of 5,000 (Paket 1)
+- [x] "Jaringan Saya" picker lists up to 5,000 names; member lists render 50 at a time with search; jump-to-latest button with new-message count in private and group chat; Indonesian last-seen wording. Phone check with stubbed 300-member group passed (group room); private chat button and a real 5,000-member group not exercised.
+- [ ] Paket 2 (BIXMALL/BIXGO) and Paket 3 (shimmer, menu clicks) offered, not chosen.
+
 ## Maintenance per network
 - [x] Fix service-only ancestry lookup using only the authenticated caller ID; role exemptions still use caller RLS. Twenty-three regressions pass; temporary Admin 2 member sees maintenance in Wallet/BIXCALL after refresh and can open sign-in; same test member outside Admin 2 sees normal Wallet. Live switches and financial data unchanged; published site needs release.
 - [x] Add separate Admin 1 / Admin 2 maintenance switches and messages, retaining global maintenance and operator/login access; no artificial delays or financial changes.

@@ -14,7 +14,8 @@ import { ProposalsTab, TreasuryTab } from '@/components/BixGroupGov';
 import { GroupVoice, useVoiceRecorder } from '@/components/BixGroupVoice';
 import { AngpaoCard, AngpaoDetail, AngpaoForm } from '@/components/BixGroupAngpao';
 import { bixText, type Angpao } from '@/lib/bix-angpao';
-import { PHOTO_BODY, VOICE_BODY, clock, dayLabel, isSystemNote, senderTone, swipeOffset, swipeReplies } from '@/lib/bix-group-chat';
+import { PHOTO_BODY, VOICE_BODY, clock, dayLabel, isSystemNote, seenShort, senderTone, swipeOffset, swipeReplies } from '@/lib/bix-group-chat';
+import { JumpLatest, useBatch, useJumpLatest } from '@/components/BixChatAids';
 
 type Group = { id: string; name: string; about: string; code: string; live_code: string | null; owner_id: string; avatar_path: string | null; admins_only?: boolean; invite_limit?: number | null; invite_uses?: number; invite_expires_at?: string | null; pinned_message_id?: string | null };
 type Msg = { id: string; sender_id: string; name: string; body: string; created_at: string; kind: string; media_path: string | null; reply_to: string | null; reply_name: string | null; reply_snip: string | null; reactions: Record<string, number> | null; my_reaction: string | null; deleted: boolean };
@@ -146,7 +147,9 @@ function MembersSheet({ g, me, roster, onClose, onAdd, onReload, onPhoto }: { g:
   };
   const copyLink = async () => { const ok = await copyText(inviteLink(g)); setCopied(ok); setErr(ok ? 'Link undangan tersalin.' : 'Gagal menyalin link.'); setTimeout(() => setCopied(false), 1600); };
   const founders = roster.filter(m => m.host).length; const mods = roster.filter(m => m.admin && !m.host).length;
-  const list = roster.filter(m => filt === 'all' ? true : filt === 'founders' ? m.host : filt === 'mods' ? (m.admin && !m.host) : filt === 'inactive' ? inactive(m.last_seen) : (!m.admin && !m.host));
+  const [mq, setMq] = useState(''); const mTerm = mq.trim().toLowerCase().replace(/^@/, '');
+  const list = roster.filter(m => filt === 'all' ? true : filt === 'founders' ? m.host : filt === 'mods' ? (m.admin && !m.host) : filt === 'inactive' ? inactive(m.last_seen) : (!m.admin && !m.host)).filter(m => !mTerm || `${m.name} ${m.code ?? ''}`.toLowerCase().includes(mTerm));
+  const batch = useBatch(`${filt}|${mTerm}`);
   const perms: { icon: ReactNode; t: string; d: string; on: boolean; edit?: boolean }[] = [
     { icon: <Lock size={16}/>, t: 'Member Management', d: 'Add, remove and manage roles', on: manage },
     { icon: <MessageSquare size={16}/>, t: 'Admin-only Messaging', d: 'Only Founder & Moderators can send', on: only, edit: host },
@@ -197,12 +200,13 @@ function MembersSheet({ g, me, roster, onClose, onAdd, onReload, onPhoto }: { g:
           {([['all', 'All Members', 'is-cyan'], ['founders', 'Founders', 'is-gold'], ['mods', 'Moderators', 'is-purple'], ['members', 'Members', 'is-muted'], ['inactive', 'Inactive', 'is-muted']] as const).map(([k, l, c]) =>
             <button key={k} type="button" role="tab" aria-selected={filt === k} className={`${c}${filt === k ? ' is-on' : ''}`} onClick={() => setFilt(k)}>{l}</button>)}
         </div>
-        <ul className="bx-grp-lux-list">{list.map(m => { const r = m.host ? 'founder' : m.admin ? 'mod' : 'mem'; return <li key={m.id}>
+        <label className="bx-grp-search"><Search size={15}/><input value={mq} onChange={e => setMq(e.target.value)} placeholder="Cari nama atau BIX-ID" aria-label="Cari anggota grup" maxLength={40}/><small>{list.length}</small></label>
+        <ul className="bx-grp-lux-list">{list.slice(0, batch.n).map(m => { const r = m.host ? 'founder' : m.admin ? 'mod' : 'mem'; return <li key={m.id}>
           <span className={`bx-grp-lux-av is-${r}`}>{m.name.slice(0, 1).toUpperCase()}{r === 'founder' && <i><Crown size={9}/></i>}{r === 'mod' && <i><Hexagon size={9}/></i>}<span className={`bx-grp-lux-dot is-${presence(m.last_seen)}`}/></span>
           <span className="bx-grp-lux-info"><b>@{m.name}{m.id === me ? ' (Anda)' : ''}</b><code>{m.code ? `BIX-${m.code}` : 'BIX-ID —'}</code></span>
           {r === 'founder' && <em className="bx-grp-lux-badge is-gold">FOUNDER</em>}
           {r === 'mod' && <em className="bx-grp-lux-badge is-purple">MODERATOR</em>}
-          <small className={`bx-grp-lux-st is-${presence(m.last_seen)}`}>{presence(m.last_seen) === 'online' ? 'Online' : presence(m.last_seen) === 'away' ? 'Away' : 'Offline'}</small>
+          <small className={`bx-grp-lux-st is-${presence(m.last_seen)}`}>{seenShort(m.last_seen)}</small>
           {(host || (meAdmin && !m.admin)) && !m.host && m.id !== me && <span className="bx-grp-lux-more">
             <button type="button" aria-label={`Opsi ${m.name}`} onClick={() => setRowMenu(rowMenu === m.id ? null : m.id)}><MoreVertical size={16}/></button>
             {rowMenu === m.id && <span className="bx-grp-lux-pop">
@@ -211,6 +215,7 @@ function MembersSheet({ g, me, roster, onClose, onAdd, onReload, onPhoto }: { g:
             </span>}
           </span>}
         </li>; })}
+          {list.length > batch.n && <li key={`more-${batch.n}`} ref={batch.more} className="bx-grp-lux-empty">Memuat {list.length - batch.n} anggota lagi…</li>}
           {!list.length && <li className="bx-grp-lux-empty">Tidak ada anggota di filter ini.</li>}
         </ul>
         {manage && <button type="button" className="bx-grp-lux-wide is-sticky" onClick={onAdd}><UserPlus size={15}/> Invite New Member</button>}
@@ -269,19 +274,20 @@ function AddMembers({ g, inGroup, onClose }: { g: Group; inGroup: Set<string>; o
   const [pick, setPick] = useState<Record<string, string>>({});
   const toggle = (c: Cand) => setPick(p => { const n = { ...p }; if (n[c.id]) delete n[c.id]; else n[c.id] = c.code; return n; });
   const addAll = async () => { for (const [id, code] of Object.entries(pick)) await add(code, id); setPick({}); };
-  const nPick = Object.keys(pick).length;
+  const nPick = Object.keys(pick).length; const batch = useBatch(`${tab}|${q}`);
   const manual = q.trim().length >= 3 && list.length === 0;
   return <GroupSheet title="Tambah anggota" description={g.name} onClose={onClose}>
       <div className="bx-grp-tabs">{(['Kontak', 'Jaringan'] as const).map(t => <Button variant="ghost" key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>{t === 'Kontak' ? 'Kontak Saya' : 'Jaringan Saya'}</Button>)}</div>
       <label className="bx-grp-search"><Search size={15}/><input value={q} onChange={e => setQ(e.target.value)} placeholder="Cari nama, BIX-ID atau @username"/></label>
       <ul className="bx-grp-cands">
         {tab === 'Jaringan' && net === null && <li className="bx-grp-empty">Memuat jaringan…</li>}
-        {list.map(c => { const s = inGroup.has(c.id) ? 'ok' : done[c.id]; return <li key={c.id}>
+        {list.slice(0, batch.n).map(c => { const s = inGroup.has(c.id) ? 'ok' : done[c.id]; return <li key={c.id}>
           <input type="checkbox" aria-label={`Pilih ${c.name}`} disabled={s === 'ok'} checked={!!pick[c.id]} onChange={() => toggle(c)} style={{ width: 18, height: 18, accentColor: 'var(--primary)' }}/>
           <span className="bx-grp-av" style={{ width: 36, height: 36 }}>{c.name.slice(0, 1).toUpperCase()}</span>
           <span className="bx-grp-meta"><b>{c.name}</b><small>{c.code}{c.src === 'Jaringan' ? (c.depth === 0 ? ' · Upline' : ` · L${c.depth}`) : ''}{s === 'ok' ? ' · ✓ Sudah di grup' : s ? ` · ${s}` : ''}</small></span>
           <Button variant="ghost" type="button" className="bx-grp-btn is-alt" disabled={s === 'ok' || busy === c.id} onClick={() => void add(c.code, c.id)}>{s === 'ok' ? <Check size={14}/> : <UserPlus size={14}/>}</Button>
         </li>; })}
+        {list.length > batch.n && <li key={`more-${batch.n}`} ref={batch.more} className="bx-grp-empty">Memuat {list.length - batch.n} nama lagi…</li>}
         {!manual && list.length === 0 && (tab === 'Kontak' || net) && <li className="bx-grp-empty">{tab === 'Kontak' ? 'Belum ada kontak tersimpan.' : 'Belum ada anggota jaringan.'}</li>}
         {manual && <li><span className="bx-grp-meta"><b>Tambah “{q.trim()}”</b><small>{done['manual'] && done['manual'] !== 'ok' ? done['manual'] : 'BIX-ID atau @username'}</small></span>
           <Button variant="ghost" type="button" className="bx-grp-btn is-alt" disabled={done['manual'] === 'ok'} onClick={() => void add(q.trim(), 'manual')}>{done['manual'] === 'ok' ? <Check size={14}/> : <UserPlus size={14}/>}</Button></li>}
@@ -453,7 +459,7 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
     setSending(false);
   };
   useEffect(() => { void load(); void supabase.rpc('bix_group_touch' as never, { p_group: g.id } as never); let n = 0; const t = setInterval(() => { if (!document.hidden) { void load(); if (++n % 12 === 0) void supabase.rpc('bix_group_touch' as never, { p_group: g.id } as never); } }, 5000); return () => clearInterval(t); }, [g.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [msgs.length]);
+  const feed = useRef<HTMLDivElement>(null); const jl = useJumpLatest(feed, end, msgs.map(m => m.id), msgs[msgs.length - 1]?.sender_id === me);
   const send = async () => {
     const b = text.trim(); if (!b) return; setText('');
     const { error } = await supabase.from('bix_group_messages').insert({ group_id: g.id, sender_id: me, body: b.slice(0, 2000), ...(reply ? { reply_to: reply.id } : {}) });
@@ -489,7 +495,7 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
     {finding && <div className="bx-grp-find"><Search size={15}/><input className="form-input" autoFocus placeholder="Cari pesan di grup…" value={q} maxLength={60} onChange={e => setQ(e.target.value)}/><small>{q.trim().length >= 2 ? `${msgs.length} hasil` : 'Min. 2 huruf'}</small><button type="button" aria-label="Tutup pencarian" onClick={() => { setFinding(false); setQ(''); }}><X size={16}/></button></div>}
     {pin && !finding && <div className="bx-grp-pin"><button type="button" aria-label="Lihat pesan tersemat" onClick={() => jump(pin.id)}><Pin size={13}/><span>{pin.body}</span></button>{canMod && <button type="button" aria-label="Lepas sematan" onClick={() => void setPinned(null)}><X size={14}/></button>}</div>}
     {err && <p className="bx-grp-msg">{err}</p>}
-    <div className="bx-grp-feed bc-chatbox" onClick={() => setQuick(null)}>
+    <div ref={feed} className="bx-grp-feed bc-chatbox" onScroll={jl.onScroll} onClick={() => setQuick(null)}>
       {msgs.length === 0 && <p className="bx-grp-empty">{q.trim().length >= 2 ? 'Tidak ada pesan yang cocok.' : 'Share the first lesson, tip or link with your group.'}</p>}
       {msgs.filter(m => !hidden.includes(m.id)).flatMap((m, i, list) => {
         const prev = list[i - 1]; const day = dayLabel(m.created_at); const out: ReactNode[] = [];
@@ -519,6 +525,7 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
         </div>);
         return out;
       })}
+      <JumpLatest away={jl.away} fresh={jl.fresh} onJump={jl.jump}/>
       <div ref={end}/>
     </div>
     {!canSend ? <p className="bx-grp-empty">🔒 Hanya Host & Admin yang dapat mengirim pesan di grup ini.</p> : <>{reply && <div className="bx-grp-replying"><Reply size={15}/><span><b>Membalas @{reply.name}</b><small>{reply.body.slice(0, 90)}</small></span><button type="button" aria-label="Batal membalas" onClick={() => setReply(null)}><X size={16}/></button></div>}

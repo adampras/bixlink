@@ -41,6 +41,8 @@ import { CsDeskGate } from '@/components/CsTriage';
 import { BixCallMark, IconSkinPicker } from '@/components/BixCallMark';
 import { MAX_PINS, arrangeThreads, canPin, flagOf, type ChatFilter, type ChatFlag, type ChatFlags } from '@/lib/bix-chat-flags';
 import { Pin, Heart } from 'lucide-react';
+import { seenLabel } from '@/lib/bix-group-chat';
+import { JumpLatest, useJumpLatest } from '@/components/BixChatAids';
 import { toast } from 'sonner';
 import { MessageCirclePlus, PhoneIncoming, PhoneOutgoing, PhoneMissed } from 'lucide-react';
 import { callLabel, callTone, photoCaption } from '@/lib/bix-chat-room';
@@ -77,7 +79,7 @@ type Tier = { stake: number; chat: boolean; voice: boolean; video: boolean; vip:
 type Thread = { peer: string; name: string; body: string; at: string; mine: boolean; unread: number; online?: boolean };
 type Msg = { id: string; sender_id: string; recipient_id: string; body: string; created_at: string; read_at: string | null; delivered_at?: string | null; reactions?: Record<string, string>; pinned_at?: string | null; kind?: string; media_path?: string | null; meta?: { amount?: number; note?: string | null; name?: string; size?: number; mime?: string; status?: string } | null; reply_to?: string | null; reply_body?: string | null; forwarded?: boolean; deleted_at?: string | null; hidden_by?: string[] };
 type PeerState = { online?: boolean; typing?: boolean; last_seen?: string | null };
-const seenText = (s: PeerState) => s.typing ? 'typing…' : s.online ? 'online' : s.last_seen ? `last seen ${new Date(s.last_seen).toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}` : 'ENCRYPTED CHAT';
+const seenText = (s: PeerState) => s.typing ? 'mengetik…' : s.online ? 'online' : s.last_seen ? seenLabel(s.last_seen) : 'ENCRYPTED CHAT';
 const urlCache = new Map<string, { url: string; expiresAt: number }>();
 const cachedMedia = (path?: string | null) => {
   const entry = path ? urlCache.get(path) : undefined;
@@ -667,8 +669,9 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me, peer.id]);
   const firstScroll = useRef(true);
+  const feed = useRef<HTMLDivElement>(null); const jl = useJumpLatest(feed, end, msgs.map(m => m.id), msgs[msgs.length - 1]?.sender_id === me);
   useEffect(() => {
-    const go = () => end.current?.scrollIntoView({ block: 'end' });
+    const go = () => { if (jl.pinned.current) end.current?.scrollIntoView({ block: 'end' }); };
     go(); if (!firstScroll.current || msgs.length === 0) return;
     firstScroll.current = false;
     // Images/videos finish loading later and push the list; keep pinning to the newest message briefly.
@@ -918,7 +921,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     </div></div>, document.body)}
     {starOpen && <div className="comm-sheet-bg" onClick={() => setStarOpen(false)}><div className="comm-sheet" onClick={e => e.stopPropagation()}><StarredList peer={peer.id} onOpen={() => setStarOpen(false)}/><button type="button" className="ghost" onClick={() => setStarOpen(false)}>Tutup</button></div></div>}
     {pinned && <button type="button" className="comm-pinbar" onClick={() => jump(pinned.id)}><b>📌 Disematkan</b><span>{pinned.body}</span></button>}
-    <div className="comm-msgs" onClick={() => setPicked(null)}>
+    <div ref={feed} className="comm-msgs" onScroll={jl.onScroll} onClick={() => setPicked(null)}>
       {msgs.length === 0 && <p className="text-center text-xs text-muted-foreground">Mulai percakapan dengan @{name}</p>}
       {[...msgs.map(m => ({ at: m.created_at, m, c: null as Row | null })), ...calls.map(c => ({ at: c.created_at, m: null as Msg | null, c }))].sort((a, b) => a.at.localeCompare(b.at)).map(({ at, m, c }, i, all) => {
         const day = dayLabel(at); const sep = i === 0 || dayLabel(all[i - 1]!.at) !== day ? <div key={`day-${at}`} className="comm-daysep"><span>{day}</span></div> : null;
@@ -951,6 +954,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
         return sep ? [sep, row] : row;
       })}
       {state.typing && <p className="comm-typing" aria-live="polite"><i/><i/><i/></p>}
+      <JumpLatest away={jl.away} fresh={jl.fresh} onJump={jl.jump}/>
       <div ref={end}/>
     </div>
     {err && <p className="comm-err">{err}</p>}

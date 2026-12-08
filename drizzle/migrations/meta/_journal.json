@@ -1947,6 +1947,13 @@
       "when": 1796652229667,
       "tag": "0277_bix_group_angpao_packets",
       "breakpoints": true
+    },
+    {
+      "idx": 278,
+      "version": "7",
+      "when": 1796688392235,
+      "tag": "0278_bix_group_candidates_5000",
+      "breakpoints": true
     }
   ]
 }
