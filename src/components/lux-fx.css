@@ -5,14 +5,19 @@
   --lux-fx-beam: oklch(0.98 0.05 92 / 0.3);
 }
 
-/* Rolling register */
-.odo { display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.odo-row { display: inline-flex; align-items: flex-end; line-height: 1.15; }
-.odo-col { display: inline-block; height: 1.15em; overflow: hidden; }
-.odo-reel { display: block; white-space: pre; text-align: center; transform: translateY(calc(var(--odo-d, 0) * -1.15em)); transition: transform .85s cubic-bezier(.22, .9, .25, 1); transition-delay: calc(var(--odo-i, 0) * 35ms); will-change: transform; }
-.odo-reel::before { content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; }
-.odo-sep::before { content: attr(data-c); }
-@media (prefers-reduced-motion: reduce) { .odo-reel { transition: none; } }
+/* Rolling register — own lxo-* names: styles.css already owns .odo for the older FuturisticCore counter */
+.lxo { display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; vertical-align: bottom; }
+.lxo-row { display: inline-flex; align-items: flex-end; line-height: 1.15 !important; }
+.lxo-col { display: inline-block; height: 1.15em; line-height: 1.15 !important; overflow: hidden; }
+.lxo-reel { display: block; line-height: 1.15 !important; white-space: pre; text-align: center; transform: translateY(calc(var(--lxo-d, 0) * -10%)); transition: transform .85s cubic-bezier(.22, .9, .25, 1); transition-delay: calc(var(--lxo-i, 0) * 35ms); }
+.lxo-reel::before { content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; display: block; line-height: 1.15 !important; }
+/* a glow would be cut by each digit window and read as a box behind the number */
+.lxo-col, .lxo-reel { text-shadow: none; }
+.lxo-sep { line-height: 1.15 !important; }
+.lxo-sep::before { content: attr(data-c); }
+/* clipped gradient text cannot paint moving reels: registers use the plain text colour */
+.numeric:has(.lxo) { background: none; animation: none; }
+@media (prefers-reduced-motion: reduce) { .lxo-reel { transition: none; } }
 
 /* Titanium foil tilt — !important because finished entrance animations otherwise hold the card flat */
 .lux-tilt { position: relative; }
@@ -38,3 +43,13 @@
 @keyframes pin-hud-spin { to { transform: rotate(360deg); } }
 @keyframes pin-hud-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .pin-hud > i, .pin-hud.is-error { animation: none; } }
+
+/* Wallet comfort polish — presentation only */
+.vault-swap .form-input { font-family: inherit; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: 0; }
+.vault-swap > button:has(.lucide-lock) { background: color-mix(in oklab, var(--foreground) 7%, transparent) !important; color: color-mix(in oklab, var(--foreground) 62%, transparent) !important; border: 1px solid color-mix(in oklab, var(--lux-fx-gold) 28%, transparent); opacity: 1; }
+.site-shell .wallet-tile--square .wallet-tile-title { letter-spacing: .02em; }
+:is(.wallet-action, .wallet-tile, .wallet-flip-btn, .wallet-fold > summary) { transition: transform .18s cubic-bezier(.3, 1.4, .5, 1), filter .2s ease; }
+:is(.wallet-action, .wallet-flip-btn):active { transform: scale(.96); filter: brightness(1.12); }
+.wallet-fold[open] > summary ~ * { animation: lux-fold-in .28s ease both; }
+@keyframes lux-fold-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .wallet-fold[open] > summary ~ * { animation: none; } :is(.wallet-action, .wallet-tile, .wallet-flip-btn) { transition: none; } }

@@ -7,13 +7,13 @@ import './lux-fx.css';
 export function AnimatedNumber({ value, digits = 2, format }: { value: number; digits?: number; duration?: number; format?: (value: number) => string }) {
   const text = format ? format(value) : number(value, { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const chars = Array.from(text);
-  return <span className="odo">
+  return <span className="lxo">
     <span className="sr-only">{text}</span>
-    <span className="odo-row" aria-hidden>{chars.map((c, i) => {
+    <span className="lxo-row" aria-hidden>{chars.map((c, i) => {
       const pos = chars.length - i;
       return /\d/.test(c)
-        ? <span key={`d${pos}`} className="odo-col"><span className="odo-reel" style={{ '--odo-d': Number(c), '--odo-i': Math.min(pos, 12) } as React.CSSProperties}/></span>
-        : <span key={`s${pos}`} className="odo-sep" data-c={c}/>;
+        ? <span key={`d${pos}`} className="lxo-col"><span className="lxo-reel" style={{ '--lxo-d': Number(c), '--lxo-i': Math.min(pos, 12) } as React.CSSProperties}/></span>
+        : <span key={`s${pos}`} className="lxo-sep" data-c={c}/>;
     })}</span>
   </span>;
 }
