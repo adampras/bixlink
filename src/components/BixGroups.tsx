@@ -17,6 +17,7 @@ import { bixText, type Angpao } from '@/lib/bix-angpao';
 import { PHOTO_BODY, VOICE_BODY, clock, dayLabel, isSystemNote, seenShort, senderTone, swipeOffset, swipeReplies } from '@/lib/bix-group-chat';
 import { JumpLatest, useBatch, useJumpLatest } from '@/components/BixChatAids';
 import { ComposerLink, LinkCard, LinkText } from '@/components/BixLinkPreview';
+import { useDismissMenu } from '@/hooks/use-dismiss-menu';
 
 type Group = { id: string; name: string; about: string; code: string; live_code: string | null; owner_id: string; avatar_path: string | null; admins_only?: boolean; invite_limit?: number | null; invite_uses?: number; invite_expires_at?: string | null; pinned_message_id?: string | null };
 type Msg = { id: string; sender_id: string; name: string; body: string; created_at: string; kind: string; media_path: string | null; reply_to: string | null; reply_name: string | null; reply_snip: string | null; reactions: Record<string, number> | null; my_reaction: string | null; deleted: boolean };
@@ -39,7 +40,7 @@ export function BixGroups({ me, createOnly }: { me: string; createOnly?: boolean
   const [name, setName] = useState(''); const [about, setAbout] = useState('');
   const [code, setCode] = useState(''); const [msg, setMsg] = useState('');
   const [open, setOpen] = useState<Group | null>(null); const [fresh, setFresh] = useState(false);
-  const [tools, setTools] = useState(false); const [act, setAct] = useState<Group | null>(null);
+  const [act, setAct] = useState<Group | null>(null);
   const load = async () => {
     const { data } = await supabase.from('bix_groups').select(COLS).order('created_at', { ascending: false });
     const list = (data as Group[] | null) ?? []; setGroups(list);
@@ -70,16 +71,15 @@ export function BixGroups({ me, createOnly }: { me: string; createOnly?: boolean
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (open) { const room = <div className="bixcall-page bx-grp-portal"><GroupRoom g={open} me={me} fresh={fresh} onBack={() => { setOpen(null); setFresh(false); void load(); }} onChange={load}/></div>; return typeof document === 'undefined' ? room : createPortal(room, document.body); }
   return <section className="bx-grp">
-    {!createOnly && <div className="bx-grp-top"><b>Grup</b><span className="comm-kebab"><button type="button" aria-label="Menu grup" aria-expanded={tools} onClick={() => setTools(v => !v)}><MoreVertical size={18}/></button></span></div>}
-    {(createOnly || tools) && <div className="bx-grp-card">
+    {createOnly && <div className="bx-grp-card">
       <div className="bx-grp-head"><GraduationCap size={16}/><b>Education Groups</b><small>Chat · Live Class · Host & Admin</small></div>
       <input className="form-input" placeholder="Group name, e.g. Crypto Basics Class" value={name} maxLength={60} onChange={e => setName(e.target.value)}/>
       <input className="form-input" placeholder="Short description (optional)" value={about} maxLength={300} onChange={e => setAbout(e.target.value)}/>
       <Button variant="ghost" type="button" className="bx-grp-btn" onClick={() => void create()}>+ Create group</Button>
-      {!createOnly && <div className="bx-grp-row">
+      <div className="bx-grp-row">
         <input className="form-input" placeholder="Invite code" value={code} onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7))}/>
         <Button variant="ghost" type="button" className="bx-grp-btn is-alt" disabled={code.length < 6} onClick={() => void join()}>Join</Button>
-      </div>}
+      </div>
     </div>}
     {false && <div className="bx-grp-hero"><b>Group Command</b><div className="bx-grp-hero-stats"><span><b>{groups.length}</b><small>Grup</small></span><span><b>{groups.filter(g => g.owner_id === me).length}</b><small>Anda kelola</small></span><span><b>{groups.filter(g => g.live_code).length}</b><small>Live</small></span></div></div>}
     {msg && <p className="bx-grp-msg">{msg}</p>}
@@ -133,6 +133,7 @@ function MembersSheet({ g, me, roster, onClose, onAdd, onReload, onPhoto }: { g:
   const expLeft = (() => { if (!g.invite_expires_at) return 'never'; const ms = new Date(g.invite_expires_at).getTime() - Date.now(); if (ms <= 0) return 'expired'; return `${Math.floor(ms / 864e5)}d ${Math.floor(ms / 36e5) % 24}h`; })();
   const online = roster.filter(m => presence(m.last_seen) === 'online').length;
   const [rowMenu, setRowMenu] = useState<string | null>(null); const [only, setOnly] = useState(!!g.admins_only); const [copied, setCopied] = useState(false);
+  const rowMenuRef = useDismissMenu(rowMenu !== null, () => setRowMenu(null));
   const setAdmin = async (m: Mem, on: boolean) => {
     const { error } = await supabase.rpc('bix_group_set_admin', { p_group: g.id, p_user: m.id, p_on: on });
     if (error) setErr(error.message); else { setErr(on ? `@${m.name} sekarang Admin grup.` : `@${m.name} bukan admin lagi.`); onReload(); }
@@ -208,8 +209,8 @@ function MembersSheet({ g, me, roster, onClose, onAdd, onReload, onPhoto }: { g:
           {r === 'founder' && <em className="bx-grp-lux-badge is-gold">FOUNDER</em>}
           {r === 'mod' && <em className="bx-grp-lux-badge is-purple">MODERATOR</em>}
           <small className={`bx-grp-lux-st is-${presence(m.last_seen)}`}>{seenShort(m.last_seen)}</small>
-          {(host || (meAdmin && !m.admin)) && !m.host && m.id !== me && <span className="bx-grp-lux-more">
-            <button type="button" aria-label={`Opsi ${m.name}`} onClick={() => setRowMenu(rowMenu === m.id ? null : m.id)}><MoreVertical size={16}/></button>
+          {(host || (meAdmin && !m.admin)) && !m.host && m.id !== me && <span ref={rowMenu === m.id ? rowMenuRef : undefined} className="bx-grp-lux-more">
+            <Button variant="ghost" size="icon" type="button" aria-label={`Opsi ${m.name}`} aria-expanded={rowMenu === m.id} onClick={() => setRowMenu(rowMenu === m.id ? null : m.id)}><MoreVertical size={16}/></Button>
             {rowMenu === m.id && <span className="bx-grp-lux-pop">
               {host && <button type="button" onClick={() => { setRowMenu(null); void setAdmin(m, !m.admin); }}>{m.admin ? 'Copot moderator' : 'Jadikan moderator'}</button>}
               <button type="button" className="is-red" onClick={() => { setRowMenu(null); void remove(m); }}>Keluarkan</button>

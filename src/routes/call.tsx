@@ -45,6 +45,7 @@ import { Pin, Heart } from 'lucide-react';
 import { seenLabel } from '@/lib/bix-group-chat';
 import { JumpLatest, useJumpLatest } from '@/components/BixChatAids';
 import { toast } from 'sonner';
+import { useDismissMenu } from '@/hooks/use-dismiss-menu';
 import { MessageCirclePlus, PhoneIncoming, PhoneOutgoing, PhoneMissed } from 'lucide-react';
 import { callLabel, callTone, photoCaption } from '@/lib/bix-chat-room';
 
@@ -271,8 +272,6 @@ function CallInner() {
   const tab: CommTab = Route.useSearch().tab ?? 'chat';
   const [tier, setTier] = useState<Tier | null>(null);
   const [chatWith, setChatWith] = useState<{ id: string; name: string } | null>(null);
-  const [searchOpen, setSearchOpen] = useState(false);
-  useEffect(() => { const h = () => setSearchOpen(true); window.addEventListener('bix-find', h); return () => window.removeEventListener('bix-find', h); }, []);
 
   useEffect(() => { void (async () => {
     const { data: u } = await supabase.auth.getUser(); setMe(u.user?.id ?? '');
@@ -291,8 +290,8 @@ function CallInner() {
 
   return <main className="mx-auto w-full px-3 pt-0 pb-4">
     <div className="bc-head bc-head--wa">
-      <div className="bc-toprow"><BixCallMark size={30}/><b className="bc-brand">BIX<span>CALL</span><em>{TITLE[view]}</em></b><button type="button" className="bc-qr-btn bc-search-btn" aria-label="Cari member" aria-expanded={searchOpen} onClick={() => setSearchOpen(v => !v)}><Search size={18}/></button><ContactQr/><CommMenu tierLabel={tier ? TIER_LABEL[tier.tier] : ''}/></div>
-      <div className={`bc-head__search${searchOpen ? '' : ' is-collapsed'}`}><FindMember bar me={me} tier={tier} onChat={open}/></div>
+      <div className="bc-toprow"><BixCallMark size={30}/><b className="bc-brand">BIX<span>CALL</span><em>{TITLE[view]}</em></b><ContactQr/><CommMenu tierLabel={tier ? TIER_LABEL[tier.tier] : ''}/></div>
+      <div className="bc-head__search"><FindMember bar me={me} tier={tier} onChat={open}/></div>
     </div>
 
     {view === 'chat' && <><RingPrompt/><NewChatFab me={me} tier={tier} onChat={open}/><ChatTab me={me} tier={tier} onOpen={open}/></>}
@@ -322,10 +321,11 @@ function AppearanceCard() {
 /** Settings shortcut only (themes, ringtone, notifications, privacy) — tab navigation stays in the dock. */
 function CommMenu({ tierLabel }: { tierLabel?: string | undefined }) {
   const [o, setO] = useState(false);
+  const menuRef = useDismissMenu(o, () => setO(false));
   const qr = (k: 'scan' | 'show') => window.dispatchEvent(new CustomEvent('bc-qr', { detail: k }));
   const go = [['boardroom', 'Boardroom'], ['vault', 'Secure Vault'], ['contacts', 'Profil kontak'], ['newgroup', 'Grup baru'], ['community', 'Komunitas'], ['starred', 'Berbintang'], ['call', 'Riwayat panggilan'], ['setting', 'Pengaturan']] as const;
-  return <span className="comm-kebab"><button type="button" aria-label="Pengaturan BIX CALL" aria-expanded={o} onClick={() => setO(v => !v)}><MoreVertical size={18}/></button>
-    {o && <span className="comm-kebab-bg" aria-hidden onClick={() => setO(false)}/>}{o && <span className="comm-kebab-menu" role="menu" onClick={() => setO(false)}>{tierLabel && <span className="comm-kebab-tier">Paket: {tierLabel}</span>}<button type="button" role="menuitem" onClick={() => qr('scan')}>Pindai QR</button><button type="button" role="menuitem" onClick={() => qr('show')}>QR kontak saya</button>{go.map(([t, l]) => <Link key={t} to="/call" search={{ tab: t }} role="menuitem">{l}</Link>)}</span>}</span>;
+  return <span ref={menuRef} className="comm-kebab"><Button variant="ghost" size="icon" type="button" aria-label="Pengaturan BIX CALL" aria-expanded={o} onClick={() => setO(v => !v)}><MoreVertical size={18}/></Button>
+    {o && <span className="comm-kebab-menu" role="menu" onClick={() => setO(false)}>{tierLabel && <span className="comm-kebab-tier">Paket: {tierLabel}</span>}<Button variant="ghost" type="button" role="menuitem" onClick={() => qr('scan')}>Pindai QR</Button><Button variant="ghost" type="button" role="menuitem" onClick={() => qr('show')}>QR kontak saya</Button>{go.map(([t, l]) => <Link key={t} to="/call" search={{ tab: t }} role="menuitem">{l}</Link>)}</span>}</span>;
 }
 
 /** Bare 6-digit numbers are BIX-IDs: 123456 → BIX-123456. */
@@ -763,6 +763,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
   // The composer's blur traps the fixed backdrop inside it, so outside taps are caught on the document instead.
   useEffect(() => { if (!menuOpen) return; const h = (e: PointerEvent) => { if (!(e.target instanceof Element) || !e.target.closest('.bc-attach, .bc-plus')) setMenuOpen(false); }; document.addEventListener('pointerdown', h, true); return () => document.removeEventListener('pointerdown', h, true); }, [menuOpen]);
   const [roomMenu, setRoomMenu] = useState(false); const [starOpen, setStarOpen] = useState(false);
+  const roomMenuRef = useDismissMenu(roomMenu, () => setRoomMenu(false));
   const [amt, setAmt] = useState('');
   const [note, setNote] = useState('');
   const pay = async () => {
@@ -906,8 +907,8 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
       <button type="button" className="comm-head-id" aria-label={`Profil @${name}`} onClick={() => setQuick(true)}><BixAvatar app="bixcall" userId={peer.id} name={name} online={state.online}/></button>
       <span className="min-w-0 flex-1 cursor-pointer" role="button" tabIndex={0} onClick={() => setQuick(true)} onKeyDown={e => { if (e.key === 'Enter') setQuick(true); }}><b className="block truncate text-sm">@{name}</b><small className={`comm-status${state.typing ? ' is-typing' : state.online ? ' is-online' : ' is-off'}`}><i/>{seenText(state)}</small>{peerCard?.status_text && <em className="comm-statusline">{peerCard.status_text}</em>}</span>
       <ActionButtons compact peerId={peer.id} name={name} tier={tier} canCall={canCall} onChat={() => {}}/>
-      <span className="comm-kebab"><button type="button" aria-label="Menu chat" aria-expanded={roomMenu} onClick={() => setRoomMenu(v => !v)}><MoreVertical size={19}/></button>
-        {roomMenu && <span className="comm-kebab-bg" aria-hidden onClick={() => setRoomMenu(false)}/>}{roomMenu && <span className="comm-kebab-menu" role="menu" onClick={() => setRoomMenu(false)}>
+      <span ref={roomMenuRef} className="comm-kebab"><Button variant="ghost" size="icon" type="button" aria-label="Menu chat" aria-expanded={roomMenu} onClick={() => setRoomMenu(v => !v)}><MoreVertical size={19}/></Button>
+        {roomMenu && <span className="comm-kebab-menu" role="menu" onClick={() => setRoomMenu(false)}>
           <button type="button" role="menuitem" onClick={() => setPayOpen(true)}>Kirim BIX</button>
           <button type="button" role="menuitem" onClick={() => setStarOpen(true)}>Pesan berbintang</button>
           <Link to="/pay" role="menuitem">BIX PAY</Link>

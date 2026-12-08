@@ -866,3 +866,8 @@ html[data-bc-lux] .bcl-dock>.bcl-hub:active{color:var(--bcl-gold)}
 .blk-compose{flex:none;padding:6px 10px 0}
 .bx-grp-draft>form textarea{grid-column:1 / -1;min-width:0;min-height:46px;max-height:132px;padding:11px 16px;border-radius:18px;outline:0;resize:none;field-sizing:content;font:inherit;font-size:16px;line-height:1.4;color:var(--gr-ink);background:var(--gr-raise);border:1px solid var(--gr-line)}
 .bx-grp-draft>form textarea:focus{border-color:rgb(255 215 0 / .5)}
+
+/* The header owns the top safe area once; the room must not add it again. */
+.bixcall-page .bx-grp-room.is-full{padding-top:0!important}
+.bixcall-page .comm-kebab-menu{max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain}
+.bixcall-page .comm-kebab-menu>button{justify-content:flex-start}

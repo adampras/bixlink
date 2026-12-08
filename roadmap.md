@@ -1,3 +1,7 @@
+## BIXCALL top header and single menu
+- [x] Remove doubled group heading/menu and search icon, keep create/join available from the main menu; signed-in form access verified without submission.
+- [x] Remove duplicated room safe-area spacing (header y=0); signed-in real 687-member group and private conversation outside-tap dismissal verified at 384px, group/main menus at 1280px; 14 existing chat tests pass, automatic build OK. No messages or financial operations submitted; physical safe-area/device verification and publishing remain separate.
+
 ## BIXCALL groups of 5,000 (Paket 1)
 - [x] "Jaringan Saya" picker lists up to 5,000 names; member lists render 50 at a time with search; jump-to-latest button with new-message count in private and group chat; Indonesian last-seen wording. Phone check with stubbed 300-member group passed (group room); private chat button and a real 5,000-member group not exercised.
 - [ ] Paket 2 (BIXMALL/BIXGO) and Paket 3 (shimmer, menu clicks) offered, not chosen.
