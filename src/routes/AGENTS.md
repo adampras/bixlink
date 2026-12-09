@@ -2,3 +2,4 @@
 - Keep member Settings on its dedicated route but expose it through Profile rather than primary navigation, so the main trading navigation stays focused.
 - Keep the public landing at / for signed-out visitors and account forms at /auth and /register; LAUNCH APP opens /auth so marketing never embeds account forms.
 - Market updates use a dedicated route with the public price feed and owner-authenticated announcement writes.
+- /pay and /transfer share the lxp-* presentation classes in styles.css (scan tile, icon fields, quick-amount chips, history rows, receipt confirm); quick amounts only fill the box and server limits/PIN still decide — one look for both money-moving pages, no ledger change.
