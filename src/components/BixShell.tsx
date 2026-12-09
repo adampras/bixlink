@@ -1,4 +1,6 @@
 import { GenesisReveal } from '@/components/GenesisReveal';
+import { POLISH_KEY, applyPolish, polishVisible } from '@/lib/polish-preview';
+import './lux-polish.css';
 import { BixZoomButton } from '@/components/BixZoom';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -61,6 +63,14 @@ export function BixShell({ children }: { children: React.ReactNode }) {
   useEffect(() => { document.documentElement.dataset['design'] = design.data?.next_gen && !stakeClassic ? 'v2' : 'classic'; }, [design.data?.next_gen, stakeClassic]);
   useEffect(() => { document.documentElement.dataset['chrono'] = design.data?.chrono && !stakeClassic ? 'on' : 'off'; }, [design.data?.chrono, stakeClassic]);
   useEffect(() => { document.documentElement.dataset['chronoCard'] = design.data?.card ?? 'obsidian'; }, [design.data?.card]);
+  // Unreleased polish: Owner 1 only (server-decided); signed-out screens follow the device Owner 1 last used.
+  useEffect(() => {
+    if (user && !design.data) return;
+    let remembered = false; try { remembered = localStorage.getItem(POLISH_KEY) === '1'; } catch { /* ignore */ }
+    const on = polishVisible(!!user, design.data?.owner1, remembered);
+    if (user) try { if (on) localStorage.setItem(POLISH_KEY, '1'); else localStorage.removeItem(POLISH_KEY); } catch { /* ignore */ }
+    applyPolish(on);
+  }, [user, design.data]);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const path = useRouterState({ select: s => s.location.pathname });

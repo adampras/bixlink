@@ -16,6 +16,7 @@ export function StakeCalculator({ packages, onPick }: { packages: Package[]; onP
   const list = useMemo(() => packages.filter(p => p.enabled !== false && !p.retired), [packages]);
   const [mode, setMode] = useState<'list' | 'focus'>('list');
   const [idx, setIdx] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
   const startX = useRef<number | null>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   if (!list.length) return null;
@@ -33,8 +34,8 @@ export function StakeCalculator({ packages, onPick }: { packages: Package[]; onP
         <button type="button" aria-pressed={mode === 'focus'} onClick={() => setMode('focus')}><RectangleHorizontal size={13}/>Focus</button>
       </div>
     </div>
-    {mode === 'list' ? <div className="stake-list">
-      {list.map((p, n) => <div key={p.id} className="auric-stake stake-list-item"><div className="auric-card is-active"><DurationPackageCard pkg={p} index={n} onStake={onPick}/></div></div>)}
+    {mode === 'list' ? <div className="stake-list" data-has-pick={picked ? 'true' : undefined}>
+      {list.map((p, n) => <div key={p.id} className="auric-stake stake-list-item" data-picked={picked === p.id ? 'true' : undefined} onPointerDown={() => setPicked(p.id)}><div className="auric-card is-active"><DurationPackageCard pkg={p} index={n} onStake={onPick}/></div></div>)}
     </div> : <>
       <div ref={stripRef} role="tablist" aria-label="Package amount" className="stake-pick-chips">
         {list.map((p, n) => <button key={p.id} type="button" role="tab" aria-selected={n === i} onClick={() => go(n)} className="stake-pick-chip">

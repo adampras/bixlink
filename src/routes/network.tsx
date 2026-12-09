@@ -1,4 +1,6 @@
 import { BonusLanes } from '@/components/BonusLanes';
+import { BixAvatar } from '@/components/BixAvatar';
+import { usePolish } from '@/lib/polish-preview';
 import { ActiveBonusCard } from '@/components/ActiveBonusCard';
 import { ChronoBadge } from '@/components/ChronoWatch';
 import { CallButtons } from '@/components/BixCall';
@@ -25,7 +27,7 @@ const bix = (v: number) => `${number(v, { maximumFractionDigits: 2 })} BIX`;
 function identity(n: Node) { return n.username || n.full_name || n.member_code || n.user_id.slice(0,8); }
 
 function NetworkPage() {
- const { user, ready, data, error } = useMember(); const { data: cfg } = usePublicConfig();
+ const polish = usePolish(); const { user, ready, data, error } = useMember(); const { data: cfg } = usePublicConfig();
  const [selected, setSelected] = useState<string | null>(null); const [expanded, setExpanded] = useState<string | null>(null); const [showAllRows, setShowAllRows] = useState(false); const [search, setSearch] = useState(''); const [generation, setGeneration] = useState<number | null>(null);
  const [tab, setTab] = useState<'team'|'bonus'|'history'>('team'); const [histFrom, setHistFrom] = useState<string|null>(null);
  const [gender, setGender] = useState<'m'|'f'>('m'); const [regOpen, setRegOpen] = useState(false); const [regTarget, setRegTarget] = useState('');
@@ -103,7 +105,7 @@ function NetworkPage() {
  const m=metrics.get(n.user_id);const count=children.get(n.user_id)?.length ?? 0;const active=Number(n.stake_value_usd ?? 0)>0 || Number(m?.stake_bix ?? 0)>0;const pkg=n.top_package && n.top_package!=='NONE' ? n.top_package : Number(m?.stake_bix ?? 0)>0 ? 'BIX BOOSTER' : 'NO STAKE';const isOpen=expanded===n.user_id;
  return <div key={n.user_id} className="bg-card/40">
   <button type="button" onClick={() => setExpanded(isOpen ? null : n.user_id)} aria-expanded={isOpen} className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 text-left">
-   <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border text-[10px] font-bold ${active ? 'border-chart-3 text-chart-3' : 'border-border text-muted-foreground'}`}>{pkg==='BIX BOOSTER' ? <Coins size={15}/> : pkg==='NO STAKE' ? <UserRound size={15}/> : pkg.slice(0,2)}</span>
+   {polish ? <BixAvatar userId={n.user_id} name={identity(n)} className={`lq-face${active ? ' is-on' : ''}`} ring={false}/> : <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border text-[10px] font-bold ${active ? 'border-chart-3 text-chart-3' : 'border-border text-muted-foreground'}`}>{pkg==='BIX BOOSTER' ? <Coins size={15}/> : pkg==='NO STAKE' ? <UserRound size={15}/> : pkg.slice(0,2)}</span>}
    <span className="min-w-0"><b className="block truncate text-sm">{identity(n)}</b><span className="block truncate text-[10px] text-muted-foreground">L{n.depth} · {n.member_code ?? n.user_id.slice(0,8)} · {count} direct</span></span>
    <span className="text-right numeric"><b className="block text-xs text-chart-2">{money(Number(n.stake_value_usd ?? 0))}</b>{count>0 && <span role="button" tabIndex={0} aria-label={`Buka downline ${identity(n)}`} className="nx-drill" onClick={e => {e.stopPropagation();drill(n.user_id);}} onKeyDown={e => {if(e.key==='Enter'){e.stopPropagation();drill(n.user_id);}}}>{count} ▸</span>}<ChevronRight size={14} className={`ml-auto transition ${isOpen ? 'rotate-90' : ''}`}/></span>
   </button>

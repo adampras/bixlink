@@ -1,0 +1,103 @@
+/* Owner 1 preview polish (Wallet windows, Profit, Network, Stake, Profile/Settings, Login/Register).
+   Everything here is scoped to html[data-polish="on"], which BixShell sets only for Owner 1. Presentation only. */
+html[data-polish="on"] {
+  --lq-gold: var(--chart-3);
+  --lq-line: color-mix(in oklab, var(--chart-3) 36%, transparent);
+  --lq-soft: color-mix(in oklab, var(--chart-3) 10%, transparent);
+  --lq-surface: linear-gradient(168deg, color-mix(in oklab, var(--card) 92%, var(--chart-3)), color-mix(in oklab, var(--background) 86%, var(--card)) 62%);
+  --lq-cta: linear-gradient(180deg, color-mix(in oklab, var(--chart-3) 82%, white), var(--chart-3) 55%, color-mix(in oklab, var(--chart-3) 72%, black));
+  --lq-cta-ink: oklch(0.18 0.03 80);
+}
+@keyframes lqSheen { 0%, 62% { transform: translateX(-130%) skewX(-18deg); } 100% { transform: translateX(260%) skewX(-18deg); } }
+
+/* ── 1 · Wallet: Deposit / Withdraw windows ── */
+html[data-polish="on"] .modal-backdrop { backdrop-filter: blur(10px); padding: 12px; }
+html[data-polish="on"] .modal-panel { position: relative; border: 1px solid var(--lq-line) !important; border-radius: 24px; background: var(--lq-surface) !important; padding: 20px 18px !important; box-shadow: 0 30px 80px -20px oklch(0 0 0 / 70%), inset 0 1px 0 color-mix(in oklab, var(--foreground) 10%, transparent); }
+html[data-polish="on"] .modal-panel::before { content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--lq-gold), transparent); }
+html[data-polish="on"] .modal-panel h3 { font-size: 1.05rem !important; letter-spacing: .2em; text-transform: uppercase; color: var(--lq-gold); }
+html[data-polish="on"] .modal-panel > .flex:first-child { align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--lq-line); }
+html[data-polish="on"] .modal-panel > .flex:first-child button { border-radius: 999px; border: 1px solid var(--lq-line); width: 34px; height: 34px; }
+html[data-polish="on"] .modal-panel .form-input { height: 50px; border-radius: 14px; border-color: var(--lq-line); background: color-mix(in oklab, var(--background) 70%, transparent); font-weight: 700; }
+html[data-polish="on"] .modal-panel .form-input:focus { border-color: var(--lq-gold); box-shadow: 0 0 0 3px var(--lq-soft); }
+html[data-polish="on"] .modal-panel .dep-coin-card[data-active="true"] { border-color: var(--lq-gold) !important; box-shadow: 0 0 0 1px var(--lq-gold), 0 10px 24px -14px var(--lq-gold); background: var(--lq-soft) !important; }
+html[data-polish="on"] .modal-panel .rounded-2xl.border { border-color: var(--lq-line); background: color-mix(in oklab, var(--background) 55%, transparent); }
+html[data-polish="on"] .modal-panel .space-y-1.rounded-2xl { border-style: dashed; padding: 12px 14px; }
+html[data-polish="on"] .modal-panel > button:last-child, html[data-polish="on"] .modal-panel > button.bg-chart-3 { position: relative; overflow: hidden; height: 52px; background: var(--lq-cta) !important; color: var(--lq-cta-ink) !important; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; box-shadow: 0 12px 28px -14px var(--lq-gold); }
+html[data-polish="on"] .modal-panel > button.bg-chart-3:not(:disabled)::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, oklch(1 0 0 / 35%), transparent); animation: lqSheen 3.6s ease-in-out infinite; }
+
+/* ── 2 · Profit: summary and both claim cards on one screen ── */
+html[data-polish="on"] .profit-page { padding-top: 14px !important; }
+html[data-polish="on"] .profit-page .profit-summary { margin-top: 12px !important; gap: 8px !important; }
+html[data-polish="on"] .profit-page .profit-metric { padding: 10px 12px !important; border-color: var(--lq-line) !important; }
+html[data-polish="on"] .profit-page .profit-metric--total { background: var(--lq-surface) !important; }
+html[data-polish="on"] .profit-page .profit-metric--total strong { font-size: 1.9rem !important; line-height: 1.1; }
+html[data-polish="on"] .profit-page .profit-source-grid { margin-top: 10px !important; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+html[data-polish="on"] .profit-page .profit-withdraw { padding: 12px 10px !important; gap: 10px !important; border-color: var(--lq-line) !important; background: var(--lq-surface) !important; align-content: space-between !important; }
+html[data-polish="on"] .profit-page .profit-withdraw .eyebrow { font-size: 9px; letter-spacing: .14em; white-space: nowrap; }
+html[data-polish="on"] .profit-page .profit-withdraw__hint { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-size: 10px; }
+html[data-polish="on"] .profit-page .profit-withdraw__total { margin-top: 4px !important; font-size: 1.35rem !important; }
+html[data-polish="on"] .profit-page .profit-withdraw__amounts { grid-template-columns: minmax(0, 1fr) !important; gap: 4px !important; margin-top: 8px !important; }
+html[data-polish="on"] .profit-page .profit-withdraw__amounts div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 5px 8px !important; min-width: 0; }
+html[data-polish="on"] .profit-page .profit-withdraw__amounts small { font-size: 8px !important; letter-spacing: .12em !important; }
+html[data-polish="on"] .profit-page .profit-withdraw__amounts b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: .82rem !important; }
+html[data-polish="on"] .profit-page .profit-withdraw__meta { margin-top: 6px !important; font-size: 10px !important; }
+html[data-polish="on"] .profit-page .profit-withdraw__btn { min-height: 40px !important; padding: 4px 8px !important; font-size: 10px !important; letter-spacing: .04em !important; white-space: normal; line-height: 1.2; gap: 6px !important; }
+html[data-polish="on"] .profit-page .profit-withdraw--real .profit-withdraw__btn { background: var(--lq-cta) !important; color: var(--lq-cta-ink) !important; border-color: transparent !important; }
+html[data-polish="on"] .profit-page .profit-withdraw__lock { padding: 8px 10px; font-size: 10px; }
+@media (min-width: 768px) { html[data-polish="on"] .profit-page .profit-source-grid { gap: 14px !important; } html[data-polish="on"] .profit-page .profit-withdraw { padding: 18px !important; } }
+
+/* ── 3 · Network: search pill and member cards with photos ── */
+html[data-polish="on"] .network-explorer .nx-search { border-radius: 999px !important; border-color: var(--lq-line) !important; padding: 4px 8px 4px 16px !important; background: var(--lq-surface) !important; min-height: 48px; }
+html[data-polish="on"] .network-explorer .nx-search input { background: transparent !important; border: 0 !important; box-shadow: none !important; height: 38px; font-weight: 600; }
+html[data-polish="on"] .network-explorer .nx-search:focus-within { border-color: var(--lq-gold) !important; box-shadow: 0 0 0 3px var(--lq-soft); }
+html[data-polish="on"] .network-explorer .rm-network-members { display: grid; gap: 8px; border: 0 !important; border-radius: 0 !important; overflow: visible !important; }
+html[data-polish="on"] .network-explorer .rm-network-members > * { border: 1px solid var(--lq-line) !important; border-radius: 16px; background: var(--lq-surface) !important; overflow: hidden; }
+html[data-polish="on"] .network-explorer .rm-network-members > * > button:first-child { padding: 10px 12px; }
+html[data-polish="on"] .lq-face { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; overflow: hidden; border-radius: 50%; border: 1.5px solid var(--border); background: color-mix(in oklab, var(--card) 80%, var(--chart-3)); color: var(--muted-foreground); font-weight: 800; }
+html[data-polish="on"] .lq-face.is-on { border-color: var(--lq-gold); color: var(--lq-gold); box-shadow: 0 0 0 3px var(--lq-soft); }
+html[data-polish="on"] .lq-face img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ── 4 · Stake: the package being chosen stands out ── */
+html[data-polish="on"] .stake-list .stake-list-item { transition: opacity .25s ease, transform .25s ease, filter .25s ease; }
+html[data-polish="on"] .stake-list[data-has-pick="true"] .stake-list-item:not([data-picked="true"]) { opacity: .62; filter: saturate(.7); }
+html[data-polish="on"] .stake-list .stake-list-item[data-picked="true"] { position: relative; transform: translateY(-2px); }
+html[data-polish="on"] .stake-list .stake-list-item[data-picked="true"] > .auric-card { border-radius: 22px; outline: 2px solid var(--lq-gold); outline-offset: 3px; box-shadow: 0 0 0 7px var(--lq-soft), 0 24px 50px -24px var(--lq-gold); }
+html[data-polish="on"] .stake-list .stake-list-item[data-picked="true"]::before { content: "✓ SELECTED"; position: absolute; top: -11px; right: 16px; z-index: 3; padding: 3px 10px; border-radius: 999px; background: var(--lq-cta); color: var(--lq-cta-ink); font-size: 9px; font-weight: 900; letter-spacing: .14em; }
+
+/* ── 5 · Profile and Settings: identity card ── */
+html[data-polish="on"] .profile-page .profile-identity { position: relative; overflow: hidden; padding: 16px !important; border: 1px solid var(--lq-line); border-radius: 22px; background: radial-gradient(circle at 100% 0%, var(--lq-soft), transparent 55%), var(--lq-surface); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 10%, transparent), 0 20px 40px -28px oklch(0 0 0 / 80%); }
+html[data-polish="on"] .profile-page .profile-identity::after { content: ""; position: absolute; inset: 0; width: 34%; pointer-events: none; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--chart-3) 14%, transparent), transparent); animation: lqSheen 6s ease-in-out infinite; }
+html[data-polish="on"] .profile-page .profile-identity > * { position: relative; z-index: 1; }
+html[data-polish="on"] .profile-page .profile-avatar { width: 76px; height: 76px; background: conic-gradient(from 210deg, var(--lq-gold), color-mix(in oklab, var(--chart-3) 40%, black), var(--lq-gold), color-mix(in oklab, var(--chart-3) 60%, white), var(--lq-gold)); box-shadow: 0 0 0 4px var(--lq-soft); }
+html[data-polish="on"] .profile-page .profile-identity .eyebrow { color: var(--lq-gold); letter-spacing: .26em; }
+html[data-polish="on"] .profile-page .profile-identity h1 { font-size: 1.05rem; }
+html[data-polish="on"] .profile-page :is(.profile-referral, .profile-actions > *) { border-color: var(--lq-line) !important; }
+html[data-polish="on"] .settings-page .settings-member { margin-bottom: 10px; padding: 12px !important; border: 1px solid var(--lq-line); border-radius: 16px; background: var(--lq-surface); }
+html[data-polish="on"] .settings-page .settings-member > span { width: 42px; height: 42px; border-radius: 50%; background: var(--lq-soft); color: var(--lq-gold); border: 1px solid var(--lq-line); }
+html[data-polish="on"] .settings-page .settings-member b { max-width: none; font-size: 14px; }
+html[data-polish="on"] .settings-page .settings-member small { color: var(--lq-gold); letter-spacing: .16em; }
+
+/* ── 6 · Login and Register: shorter, calmer form ── */
+html[data-polish="on"] .auth-vault-page .vault-stardust { display: none; }
+html[data-polish="on"] .auth-vault-page .auth-vault { border: 1px solid var(--lq-line) !important; border-radius: 26px !important; background: var(--lq-surface) !important; padding: 16px 16px 14px !important; box-shadow: 0 30px 70px -30px oklch(0 0 0 / 80%), inset 0 1px 0 color-mix(in oklab, var(--foreground) 10%, transparent); }
+html[data-polish="on"] .auth-vault-page .auth-vault::before { content: ""; position: absolute; top: 0; left: 26%; right: 26%; height: 2px; background: linear-gradient(90deg, transparent, var(--lq-gold), transparent); }
+html[data-polish="on"] .auth-vault-page .auth-back { top: 16px; left: 16px; padding: 3px 10px; color: var(--lq-gold); border-color: var(--lq-line); background: transparent; }
+html[data-polish="on"] .auth-vault-page .auth-back + div { justify-content: flex-end !important; margin-top: 0 !important; }
+html[data-polish="on"] .auth-vault-page .auth-tabs { margin-top: 10px !important; border-color: var(--lq-line); }
+html[data-polish="on"] .auth-vault-page .auth-tabs a { padding-block: 8px; font-size: 11px; letter-spacing: .16em; }
+html[data-polish="on"] .auth-vault-page .auth-tabs a.active { background: var(--lq-cta) !important; color: var(--lq-cta-ink) !important; }
+html[data-polish="on"] .auth-vault-page form { margin-top: 12px !important; }
+html[data-polish="on"] .auth-vault-page form > * + * { margin-top: 5px !important; }
+html[data-polish="on"] .auth-vault-page form label, html[data-polish="on"] .auth-vault-page form > div > span { font-size: 9.5px !important; letter-spacing: .14em; }
+html[data-polish="on"] .auth-vault-page .form-input { height: 38px !important; margin-top: 3px !important; border-radius: 12px; border-color: var(--lq-line); background: color-mix(in oklab, var(--background) 72%, transparent); }
+html[data-polish="on"] .auth-vault-page .form-input:focus { border-color: var(--lq-gold) !important; box-shadow: 0 0 0 3px var(--lq-soft) !important; }
+html[data-polish="on"] .auth-vault-page form > button:last-child { height: 44px; margin-top: 10px !important; background: var(--lq-cta) !important; color: var(--lq-cta-ink) !important; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; box-shadow: 0 12px 28px -14px var(--lq-gold); }
+html[data-polish="on"] .auth-vault-page .auth-mini-alt > div { margin-top: 8px !important; }
+html[data-polish="on"] .auth-vault-page .auth-mini-alt button { height: 40px; border-color: var(--lq-line); }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-polish="on"] .modal-panel > button.bg-chart-3::after, html[data-polish="on"] .profile-page .profile-identity::after { animation: none; display: none; }
+  html[data-polish="on"] .stake-list .stake-list-item { transition: none; }
+}
+html[data-polish="on"] .modal-panel .form-input::placeholder { font-size: 12px; font-weight: 500; letter-spacing: 0; }
+html[data-polish="on"] .auth-vault-page .auth-toska-link { padding: 0; border: 0; background: none !important; box-shadow: none; color: var(--lq-gold) !important; font-weight: 800; }
