@@ -1982,6 +1982,13 @@
       "when": 1796804405809,
       "tag": "0282_bixgo_driver_trial_gas_coupon",
       "breakpoints": true
+    },
+    {
+      "idx": 283,
+      "version": "7",
+      "when": 1796807777928,
+      "tag": "0283_bixgo_existing_approved_driver_coupon",
+      "breakpoints": true
     }
   ]
 }

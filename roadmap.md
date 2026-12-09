@@ -1,7 +1,7 @@
 ## BIXGO driver gas coupon and booking tidy-up
-- [x] One-time 10 BIX fee-only coupon on driver approval (new approvals only); in-database check passed on apply: pending holds none, re-approval grants nothing, coupon trip moves no real BIX, pays no referral, order above the coupon is refused.
+- [x] One-time 10 BIX fee-only coupon on driver approval; includes the 8 earlier approved drivers per owner confirmation. Database assertions passed for eight grants and unchanged coupons on repeated approval; fee-only tests passed.
 - [x] Three payment choices (Cash, QRIS/Bank, BIX/USDT) verified at 384px signed out; members' History lists recorded trips; Share trip button; 12 tests pass.
-- [ ] Driver coupon card, members' History and Share trip not opened on screen (no approved-driver or active-trip session here). Owner not yet answered whether the 8 earlier approved drivers get the coupon. Driver pickup-time estimate not added: no real data for it.
+- [ ] Driver coupon card, members' History and Share trip not opened on screen (no approved-driver or active-trip session here). Driver pickup-time estimate not added: no real data for it.
 
 ## BIXCALL top header and single menu
 - [x] Remove doubled group heading/menu and search icon, keep create/join available from the main menu; signed-in form access verified without submission.
