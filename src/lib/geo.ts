@@ -1,3 +1,5 @@
+import { addressLine, pickNearby, type NearbyPlace } from './bixgo-map';
+
 /** Browser helpers for real location: device GPS + OpenStreetMap Nominatim geocoding. Call only from event handlers/effects. */
 export type Place = { lat: number; lng: number; name: string; detail: string };
 const NOM = 'https://nominatim.openstreetmap.org';
@@ -42,4 +44,24 @@ export async function roadRoute(a: { lat: number; lng: number }, b: { lat: numbe
     if (rt) return { km: rt.distance / 1000, min: Math.round(rt.duration / 60), path: rt.geometry.coordinates.map(([x, y]: [number, number]) => [y, x]), road: true };
   } catch { /* fallback */ }
   return { km: straightKm * 1.3, min: null, path: null, road: false };
+}
+
+/** Named places (shops, eateries, malls, facilities) around a point, from the public Photon index. Empty when none or unreachable. */
+export async function nearbyPlaces(lat: number, lng: number): Promise<NearbyPlace[]> {
+  try {
+    const r = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&limit=15&radius=0.12`);
+    if (!r.ok) return [];
+    const j = await r.json() as { features?: Parameters<typeof pickNearby>[0] };
+    return pickNearby(j.features ?? [], { lat, lng });
+  } catch { return []; }
+}
+
+/** Street-level address line for a point; empty when the lookup is unavailable. */
+export async function addressAt(lat: number, lng: number): Promise<string> {
+  try {
+    const r = await fetch(`${NOM}/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=id&lat=${lat}&lon=${lng}`);
+    if (!r.ok) return '';
+    const j = await r.json() as { address?: Record<string, string> };
+    return addressLine(j.address);
+  } catch { return ''; }
 }

@@ -1,16 +1,16 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ClientOnly, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Camera, Check, Crosshair, Gift, Loader2, MapPin, RefreshCw, ShieldCheck, Wallet } from 'lucide-react';
+import { Camera, Check, Crosshair, Gift, Loader2, MapPin, PenLine, RefreshCw, ScanSearch, ShieldCheck, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useMember } from '@/lib/useMember';
 import { useBixgoText } from '@/lib/useBixgoText';
-import { getDevicePosition } from '@/lib/geo';
-import { categoryLabel, contributorRank, MAP_CATEGORIES, mapPointSchema } from '@/lib/bixgo-map';
+import { addressAt, getDevicePosition, nearbyPlaces } from '@/lib/geo';
+import { AUTO_PICK_METERS, categoryLabel, contributorRank, MAP_CATEGORIES, mapPointSchema, type NearbyPlace } from '@/lib/bixgo-map';
 import { claimBixgoMap, getBixgoMap, submitBixgoMap } from '@/lib/bixgo-map.functions';
 import { BixgoProfilePhoto } from '@/components/BixgoProfilePhoto';
 
@@ -47,15 +47,41 @@ function MapContribution({open,onOpenChange,uid,enabled,reward,limit,onSaved}:{o
   const text=useBixgoText(),submit=useServerFn(submitBixgoMap);
   const [point,setPoint]=useState<{lat:number;lng:number}|null>(null),[name,setName]=useState(''),[category,setCategory]=useState<typeof MAP_CATEGORIES[number]>('entrance'),[detail,setDetail]=useState(''),[note,setNote]=useState(''),[publish,setPublish]=useState(false),[file,setFile]=useState<File|null>(null),[photoUrl,setPhotoUrl]=useState(''),[busy,setBusy]=useState(''),[error,setError]=useState('');
   useEffect(()=>{if(!file){setPhotoUrl('');return;}const url=URL.createObjectURL(file);setPhotoUrl(url);return()=>URL.revokeObjectURL(url);},[file]);
-  const locate=async()=>{setBusy('gps');setError('');try{const p=await getDevicePosition();setPoint({lat:p.lat,lng:p.lng});}catch(e){setError(e instanceof Error?e.message:'GPS unavailable');}finally{setBusy('');}};
+  const [near,setNear]=useState<NearbyPlace[]>([]),[scan,setScan]=useState(false),[pick,setPick]=useState<string|null>(null);
+  // What detection filled in, so a new point replaces only its own text and never what the member typed.
+  const filled=useRef({name:'',detail:''}),now=useRef({name,detail}),seq=useRef(0),nameBox=useRef<HTMLInputElement>(null);
+  now.current={name,detail};
+  const choose=(n:NearbyPlace)=>{setName(n.name);setCategory(n.category);filled.current.name=n.name;setPick(n.id);};
+  const manual=()=>{if(now.current.name===filled.current.name)setName('');filled.current.name='';setPick('');nameBox.current?.focus();};
+  const detect=async(p:{lat:number;lng:number})=>{
+    const run=++seq.current;setScan(true);setNear([]);setPick(null);
+    const [list,addr]=await Promise.all([nearbyPlaces(p.lat,p.lng),addressAt(p.lat,p.lng)]);
+    if(run!==seq.current)return;
+    setScan(false);setNear(list);
+    if(addr&&(!now.current.detail.trim()||now.current.detail===filled.current.detail)){setDetail(addr);filled.current.detail=addr;}
+    const untouched=!now.current.name.trim()||now.current.name===filled.current.name,first=list[0];
+    if(untouched&&first&&first.meters<=AUTO_PICK_METERS)choose(first);
+    else if(untouched){setName('');filled.current.name='';if(!list.length)setPick('');}
+  };
+  const place=(p:{lat:number;lng:number})=>{setPoint(p);void detect(p);};
+  const locate=async()=>{setBusy('gps');setError('');try{const p=await getDevicePosition();place({lat:p.lat,lng:p.lng});}catch(e){setError(e instanceof Error?e.message:'GPS unavailable');}finally{setBusy('');}};
   return <Dialog open={open} onOpenChange={v=>{if(!busy)onOpenChange(v);}}><DialogContent className="!z-[1500] !max-h-[90dvh] !overflow-y-auto !bg-background" data-no-translate><DialogTitle>{text('Community Map')}</DialogTitle><DialogDescription>{enabled?`${reward} BIX · ${text('per approved point')} · ${limit} ${text('submissions per day (UTC)')}`:text('Community mapping is closed')}</DialogDescription>
-    <form className="min-w-0 space-y-3 [&_input]:min-w-0 [&_select]:min-w-0 [&_textarea]:min-w-0 [&_label]:min-w-0 [&_label]:break-words" onSubmit={async e=>{e.preventDefault();setError('');if(!point){setError(text('Choose a map position first'));return;}const parsed=mapPointSchema.safeParse({name,category,...point,detail,note,photo:null,public:publish});if(!parsed.success){setError(text('Complete the location details'));return;}setBusy('submit');let path:string|null=null;let submitted=false;try{if(file){const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';path=`${uid}/${crypto.randomUUID()}.${ext}`;const upload=await supabase.storage.from('bixgo-map').upload(path,file,{contentType:file.type});if(upload.error)throw new Error(text('Photo upload failed. Retry.'));}await submit({data:{...parsed.data,photo:path}});submitted=true;onSaved();toast.success(text('Point sent for review'));setName('');setDetail('');setNote('');setFile(null);setPublish(false);onOpenChange(false);}catch(er){setError(er instanceof Error?er.message:text('Submission failed'));if(path&&!submitted)await supabase.storage.from('bixgo-map').remove([path]);}finally{setBusy('');}}}>
+    <form className="min-w-0 space-y-3 [&_input]:min-w-0 [&_select]:min-w-0 [&_textarea]:min-w-0 [&_label]:min-w-0 [&_label]:break-words" onSubmit={async e=>{e.preventDefault();setError('');if(!point){setError(text('Choose a map position first'));return;}const parsed=mapPointSchema.safeParse({name,category,...point,detail,note,photo:null,public:publish});if(!parsed.success){setError(text('Complete the location details'));return;}setBusy('submit');let path:string|null=null;let submitted=false;try{if(file){const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';path=`${uid}/${crypto.randomUUID()}.${ext}`;const upload=await supabase.storage.from('bixgo-map').upload(path,file,{contentType:file.type});if(upload.error)throw new Error(text('Photo upload failed. Retry.'));}await submit({data:{...parsed.data,photo:path}});submitted=true;onSaved();toast.success(text('Point sent for review'));setName('');setDetail('');setNote('');setFile(null);setPublish(false);setNear([]);setPick(null);filled.current={name:'',detail:''};onOpenChange(false);}catch(er){setError(er instanceof Error?er.message:text('Submission failed'));if(path&&!submitted)await supabase.storage.from('bixgo-map').remove([path]);}finally{setBusy('');}}}>
       <Button type="button" variant="outline" disabled={!!busy||!enabled} className="w-full" onClick={()=>void locate()}>{busy==='gps'?<Loader2 className="h-4 w-4 animate-spin"/>:<Crosshair className="h-4 w-4"/>}{text('Use my GPS position')}</Button>
-      <div className="relative h-48 overflow-hidden rounded-lg border border-border"><ClientOnly fallback={<p className="p-4 text-xs">{text('Loading map…')}</p>}><Suspense fallback={<p className="p-4 text-xs">{text('Loading map…')}</p>}><Map from={point} to={null} active="from" onPick={p=>{if(!busy&&enabled)setPoint(p);}}/></Suspense></ClientOnly></div>
+      <div className="relative h-48 overflow-hidden rounded-lg border border-border"><ClientOnly fallback={<p className="p-4 text-xs">{text('Loading map…')}</p>}><Suspense fallback={<p className="p-4 text-xs">{text('Loading map…')}</p>}><Map from={point} to={null} active="from" onPick={p=>{if(!busy&&enabled)place({lat:p.lat,lng:p.lng});}}/></Suspense></ClientOnly></div>
       {point&&<p className="text-[11px] text-muted-foreground">{point.lat.toFixed(6)}, {point.lng.toFixed(6)}</p>}
-      <label className="block text-xs font-semibold">{text('Place name')}<input className="form-input mt-1" required minLength={3} maxLength={100} value={name} onChange={e=>setName(e.target.value)}/></label>
+      {point&&<div className="rounded-lg border border-border bg-card p-3" aria-live="polite">
+        <p className="flex items-center gap-2 text-xs font-semibold"><ScanSearch className="h-4 w-4 shrink-0 text-primary"/>{text('Places detected here')}</p>
+        {scan?<p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin"/>{text('Detecting place and address…')}</p>:<>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{text(near.length?'Tap the place you are at. Name and category fill in by themselves.':'No named place found here. Type the name yourself.')}</p>
+          <div className="mt-2 grid gap-1.5">
+            {near.map(n=><Button key={n.id} type="button" variant="outline" aria-pressed={pick===n.id} onClick={()=>choose(n)} className={`h-auto min-h-11 w-full justify-between gap-2 whitespace-normal px-3 py-2 text-left ${pick===n.id?'border-primary bg-primary/10':''}`}><span className="min-w-0"><b className="block break-words text-sm">{n.name}</b><small className="text-[11px] font-normal text-muted-foreground">{text(categoryLabel[n.category])} · {n.meters} m</small></span>{pick===n.id&&<Check className="h-4 w-4 shrink-0 text-primary"/>}</Button>)}
+            <Button type="button" variant="outline" aria-pressed={pick===''} onClick={manual} className={`h-auto min-h-11 w-full justify-start gap-2 whitespace-normal px-3 py-2 text-left text-xs ${pick===''?'border-primary bg-primary/10':''}`}><PenLine className="h-4 w-4 shrink-0"/>{text('Place has no name — type it myself')}</Button>
+          </div></>}
+      </div>}
+      <label className="block text-xs font-semibold">{text('Place name')}<input ref={nameBox} placeholder={pick===''?text('e.g. Blue gate house, Gang Melati 3'):undefined} className="form-input mt-1" required minLength={3} maxLength={100} value={name} onChange={e=>setName(e.target.value)}/></label>
       <label className="block text-xs font-semibold">{text('Category')}<select className="form-input mt-1" value={category} onChange={e=>{const parsed=mapPointSchema.shape.category.safeParse(e.target.value);if(parsed.success)setCategory(parsed.data);}}>{MAP_CATEGORIES.map(c=><option key={c} value={c}>{text(categoryLabel[c])}</option>)}</select></label>
-      <label className="block text-xs font-semibold">{text('Detailed address')}<input className="form-input mt-1" maxLength={200} value={detail} onChange={e=>setDetail(e.target.value)}/></label>
+      <label className="block text-xs font-semibold">{text('Detailed address')}<input className="form-input mt-1" maxLength={200} value={detail} onChange={e=>setDetail(e.target.value)}/>{!!detail&&detail===filled.current.detail&&<small className="mt-1 block text-[11px] font-normal text-muted-foreground">{text('Address filled from the map. Correct it if needed.')}</small>}</label>
       <label className="block text-xs font-semibold">{text('Driver directions')}<textarea className="form-input mt-1" rows={2} maxLength={120} value={note} onChange={e=>setNote(e.target.value)}/></label>
       <label className="flex cursor-pointer items-center gap-2 text-xs"><Camera className="h-4 w-4"/>{text('Landmark photo (optional)')}<input aria-label={text('Landmark photo')} type="file" accept="image/jpeg,image/png,image/webp" className="min-w-0 max-w-[55%] text-[10px]" onChange={e=>{const f=e.target.files?.[0];if(!f){setFile(null);return;}if(f.size>3*1024*1024||!['image/jpeg','image/png','image/webp'].includes(f.type)){setError(text('Use JPG, PNG or WebP up to 3 MB'));e.target.value='';return;}setFile(f);setError('');}}/></label>
       {photoUrl&&<img src={photoUrl} alt={text('Landmark photo')} className="h-28 w-full rounded-lg object-contain"/>}

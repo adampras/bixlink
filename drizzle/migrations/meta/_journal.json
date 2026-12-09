@@ -1989,6 +1989,13 @@
       "when": 1796807777928,
       "tag": "0283_bixgo_existing_approved_driver_coupon",
       "breakpoints": true
+    },
+    {
+      "idx": 284,
+      "version": "7",
+      "when": 1796808519581,
+      "tag": "0284_bixgo_map_food_mall_categories",
+      "breakpoints": true
     }
   ]
 }

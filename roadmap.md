@@ -1,3 +1,6 @@
+## BIXGO Community Map auto-fill
+- [x] GPS/map tap detects nearby named places and fills name, category (new: food, mall) and address; manual option for unnamed places. Verified at 384px with a simulated Singapore GPS position; 4 tests pass. Not submitted for real; not checked on a physical phone.
+
 ## BIXGO driver gas coupon and booking tidy-up
 - [x] One-time 10 BIX fee-only coupon on driver approval; includes the 8 earlier approved drivers per owner confirmation. Database assertions passed for eight grants and unchanged coupons on repeated approval; fee-only tests passed.
 - [x] Three payment choices (Cash, QRIS/Bank, BIX/USDT) verified at 384px signed out; members' History lists recorded trips; Share trip button; 12 tests pass.
