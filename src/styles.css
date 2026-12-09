@@ -7044,15 +7044,27 @@ body[data-bc-chat-font=grotesk] .bixcall-page{font-family:'Space Grotesk','Arial
 .bixcall.is-hidden .bc-telemetry,.bixcall.is-hidden .bc-vtools{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.bc-mic-hint{animation:none}}
 
-/* BIX CALL: in-call banner while chatting (WA-style) */
-.bc-incall-bar{position:fixed;top:0;left:0;right:0;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;background:linear-gradient(90deg,#0f766e,#115e59);color:#f0fdfa;font-size:13px;font-weight:700;border-bottom:1px solid rgb(255 215 0 / .45);box-shadow:0 6px 18px rgb(0 0 0 / .45)}
-.bc-incall-bar>i{width:9px;height:9px;border-radius:50%;background:#5eead4;box-shadow:0 0 0 0 rgb(94 234 212 / .7);animation:bcIncallPulse 1.4s infinite}
-.bc-incall-bar span{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bc-incall-bar b{font-variant-numeric:tabular-nums;color:#FFD700}
-.bc-incall-bar em{font-style:normal;font-size:10px;opacity:.8}
-@keyframes bcIncallPulse{70%{box-shadow:0 0 0 8px rgb(94 234 212 / 0)}100%{box-shadow:0 0 0 0 rgb(94 234 212 / 0)}}
-html.bc-incall-mini .comm-room.is-full{padding-top:calc(env(safe-area-inset-top) + 40px)}
-@media (max-width:360px){.bc-incall-bar em{display:none}}
+/* BIX CALL: floating in-call bubble while the call is minimised */
+.bc-float{position:fixed;top:calc(env(safe-area-inset-top) + 72px);right:10px;z-index:2147483000;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 20px);padding:6px;border-radius:999px;background:linear-gradient(135deg,rgb(22 18 32 / .95),rgb(5 4 9 / .95));border:1px solid rgb(255 215 0 / .5);box-shadow:0 14px 34px rgb(0 0 0 / .6),0 0 20px rgb(168 85 247 / .28),inset 0 1px 0 rgb(255 255 255 / .08);backdrop-filter:blur(12px);touch-action:none;user-select:none;cursor:grab;transition:left .22s ease,top .22s ease;animation:bcFloatIn .28s ease-out}
+.bc-float.is-drag{transition:none;cursor:grabbing}
+.bc-float-main{display:flex;align-items:center;gap:8px;min-width:0;padding:0 4px 0 0;background:none;border:0;color:#fff;text-align:left;cursor:inherit}
+.bc-float-av{width:42px;height:42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#A855F7,#FFD700);font-weight:900;color:#05040a;animation:bcIncallPulse 1.6s infinite}
+.bc-float-av img,.bc-float-av video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.bc-float-tx{display:grid;min-width:0;max-width:96px;line-height:1.2}
+.bc-float-tx b{font-size:12px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bc-float-tx small{font-size:11px;font-weight:700;color:#FFD700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bc-float-row{display:flex;gap:6px;flex:none}
+.bc-float-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;background:rgb(255 255 255 / .1);border:1px solid rgb(255 255 255 / .16)}
+.bc-float-btn.is-on{background:#FFD700;color:#05040a;border-color:transparent}
+.bc-float-btn.is-off{background:#fff;color:#111;border-color:transparent}
+.bc-float-btn.is-end{background:#ef4444;border-color:transparent}
+.bc-float.is-video{flex-direction:column;width:132px;border-radius:20px}
+.bc-float.is-video .bc-float-main{flex-direction:column;width:100%;padding:0;gap:4px}
+.bc-float.is-video .bc-float-av{width:100%;height:150px;border-radius:15px;animation:none;background:#000}
+.bc-float.is-video .bc-float-tx{max-width:100%;text-align:center}
+@keyframes bcFloatIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes bcIncallPulse{0%{box-shadow:0 0 0 0 rgb(94 234 212 / .7)}70%{box-shadow:0 0 0 8px rgb(94 234 212 / 0)}100%{box-shadow:0 0 0 0 rgb(94 234 212 / 0)}}
+@media (prefers-reduced-motion:reduce){.bc-float,.bc-float-av{animation:none;transition:none}}
 
 /* Stake declutter: one glass card, hairlines, quiet ledger */
 .stake-pick .auric-card, .stake-list-item .auric-card { border:0 !important; box-shadow:none !important; background:transparent !important; padding:0 !important; }

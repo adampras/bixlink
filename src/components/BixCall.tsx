@@ -16,6 +16,7 @@ import { ensureBixPush, pushNotify } from '@/lib/bix-push';
 import { startChosenRingtone, startRingback, playConnected, playEnded, installCallAudioUnlock, unlockCallAudio, isCallAudioReady, CALL_AUDIO_EVENT } from '@/lib/bix-tones';
 import { useBixCard, useSignedUrl } from '@/components/BixAvatar';
 import { appAvatarPath } from '@/lib/bix-avatar';
+import { BixCallFloat } from '@/components/BixCallFloat';
 import { INCOMING_VIBE, VIBE_EVERY_MS, pickRoute, tiltOf, type Route, type Tilt } from '@/lib/bix-call-route';
 
 /** Large caller/callee photo inside the call ring; falls back to the gold initial. */
@@ -139,7 +140,8 @@ export function BixCallHost() {
       setCall(c => c ? { ...c, id } : c);
       void supabase.rpc('bix_call_peer' as never, { p_user: d.peerId } as never).then(peer => setCall(c => c && c.id === id ? { ...c, whatsapp: (peer.data as { whatsapp?: string } | null)?.whatsapp ?? null } : c));
     };
-    const sim = () => { if (!callRef.current) setCall({ id: 'sim', peerId: 'sim', peerName: 'Uji BIX CALL', kind: 'voice', role: 'callee', status: 'ringing', rang: true }); };
+    // detail.live opens the local test call already answered, to check the in-call screen and floating bubble without a second phone.
+    const sim = (e: Event) => { if (!callRef.current) setCall({ id: 'sim', peerId: 'sim', peerName: 'Uji BIX CALL', kind: 'voice', role: 'callee', status: (e as CustomEvent<{ live?: boolean } | null>).detail?.live ? 'accepted' : 'ringing', rang: true }); };
     window.addEventListener('bix-call', on); window.addEventListener('bix-call-sim', sim);
     return () => { window.removeEventListener('bix-call', on); window.removeEventListener('bix-call-sim', sim); };
   }, []);
@@ -408,7 +410,7 @@ function CallScreen({ call, onAccept, onDecline, onEnd, onClose }: { call: Activ
 
   // Join room when accepted (caller joins as soon as callee accepts)
   useEffect(() => {
-    if (!live) return;
+    if (!live || call.id === 'sim') return;
     let room: Room | null = null; let cancelled = false;
     setLink('connecting');
     (async () => {
@@ -597,14 +599,14 @@ function CallScreen({ call, onAccept, onDecline, onEnd, onClose }: { call: Activ
   const showVideo = live && remoteVideo;
   const sw = swapped && showVideo && cam && !split;
   const isSplit = split && showVideo && cam;
-  return <>{mini && <button type="button" className="bc-incall-bar" onClick={() => setMini(false)} aria-label="Kembali ke panggilan"><i/><Phone size={14}/><span>Panggilan aktif · @{call.peerName}</span><b>{fmt(secs)}</b><em>Ketuk untuk kembali</em></button>}<div className={`bixcall${showVideo ? ' is-video' : ''}${showVideo && hideUi ? ' is-hidden' : ''}${isSplit ? ' is-split' : ''}${studio ? ' is-studio' : ''}`} style={{ ['--me' as string]: Math.min(1, myLevel * 4), ['--lvl' as string]: Math.min(1, level * 3), ...(mini ? { transform: 'translateY(120%)', pointerEvents: 'none', opacity: 0 } : {}) }} role="dialog" aria-label="BIX CALL" onPointerDownCapture={() => { if (live) unlockAudio(); }}>
+  return <>{mini && live && <BixCallFloat peerId={call.peerId} name={call.peerName} time={link === 'on' || call.id === 'sim' ? fmt(secs) : link === 'fail' ? 'Gagal tersambung' : 'Menyambungkan…'} mic={mic} loud={loud} video={showVideo} stream={() => (remoteV.current?.srcObject as MediaStream | null) ?? null} onOpen={() => setMini(false)} onMic={() => void toggleMic()} onSpeaker={speaker} onEnd={onEnd}/>}<div className={`bixcall${showVideo ? ' is-video' : ''}${showVideo && hideUi ? ' is-hidden' : ''}${isSplit ? ' is-split' : ''}${studio ? ' is-studio' : ''}`} style={{ ['--me' as string]: Math.min(1, myLevel * 4), ['--lvl' as string]: Math.min(1, level * 3), ...(mini ? { transform: 'translateY(120%)', pointerEvents: 'none', opacity: 0 } : {}) }} role="dialog" aria-label="BIX CALL" onPointerDownCapture={() => { if (live) unlockAudio(); }}>
     <video ref={backV} className={`bixcall-back${showVideo && !fill ? " on" : ""}`} autoPlay playsInline poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" muted aria-hidden="true"/>
     <video ref={remoteV} className={sw ? 'bixcall-pip is-peer' : `bixcall-remote${showVideo ? ' on' : ''}${fill ? '' : ' fit'}`} style={sw ? { transform: `translate(${pip.x}px, ${pip.y}px)` } : undefined} onPointerDown={sw ? dragPip : undefined} autoPlay playsInline poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onClick={() => { if (showVideo && !sw) setHideUi(v => !v); }} onDoubleClick={() => { if (!sw) setFill(v => !v); }}/>
     <div ref={audioBox} aria-hidden="true" style={{ position: 'fixed', width: 2, height: 2, left: 0, bottom: 0, opacity: 0.01, pointerEvents: 'none', overflow: 'hidden' }}/>
     {audioBlocked && live && <Button type="button" variant="wallet" size="wallet" className="bc-pill is-chat absolute top-18 left-1/2 -translate-x-1/2 z-10 max-w-[calc(100%-32px)] whitespace-normal" onClick={unlockAudio}><Volume2 size={16}/> Ketuk untuk aktifkan suara</Button>}
     {live && link === 'on' && remoteVideo && !cam && <button type="button" className="bc-pill is-chat bc-vid-invite" onClick={() => void toggleCam()}><Video size={16}/> @{call.peerName} menyalakan video · Nyalakan video saya</button>}
     {toneOn && tonesBlocked && <button type="button" className="bc-tone-chip" onClick={() => void unlockCallAudio()}><Volume2 size={13}/> Ketuk untuk bunyikan {call.role === 'callee' ? 'dering' : 'nada'}</button>}
-    {!showVideo && <button type="button" className="bc-exit" aria-label={live ? 'Kecilkan panggilan' : done || call.offline ? 'Tutup' : call.role === 'caller' ? 'Batalkan panggilan' : 'Tolak panggilan'} onClick={() => { if (live) setMini(true); else if (done || call.offline) onClose(); else if (call.role === 'caller') onEnd(); else onDecline(); }}>{live ? '⌄' : '✕'}</button>}
+    {(!showVideo || !hideUi) && <button type="button" className="bc-exit" aria-label={live ? 'Kecilkan panggilan' : done || call.offline ? 'Tutup' : call.role === 'caller' ? 'Batalkan panggilan' : 'Tolak panggilan'} onClick={() => { if (live) setMini(true); else if (done || call.offline) onClose(); else if (call.role === 'caller') onEnd(); else onDecline(); }}>{live ? '⌄' : '✕'}</button>}
     {live && <div className="bc-sov bc-sov-hud" hidden aria-hidden="true">
       <div className="bc-sov-badge"><Shield size={18}/><span><b>SOVEREIGN CALL</b><em>Encrypted Channel</em></span></div>
       <div className="bc-sov-timer"><i/><b>{fmt(secs)}</b></div>
