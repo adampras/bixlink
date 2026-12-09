@@ -9,6 +9,7 @@ import { MemberGate } from '@/components/MemberGate';
 import callGateImg from '@/assets/eco/call.png';
 import { startBixCall, VQ_KEY, type VideoQuality } from '@/components/BixCall';
 import { BixGroupMeeting } from '@/components/BixGroupMeeting';
+import { ROOM_KEY_RE } from '@/lib/bix-room-link';
 import { BixGroups } from '@/components/BixGroups';
 import { useMember } from '@/lib/useMember';
 import { CommunityTab, NotifyCard, RingPrompt } from '@/components/BixCommExtras';
@@ -57,6 +58,7 @@ export const Route = createFileRoute('/call')({
     if (typeof c === 'string') out.chat = c;
     if (typeof n === 'string') out.n = n;
     const j = s['join']; if (typeof j === 'string' && /^[A-Z0-9]{6,7}$/i.test(j)) { out.join = j.toUpperCase(); out.tab = 'group'; }
+    const r = s['room']; if (typeof r === 'string' && ROOM_KEY_RE.test(r.toLowerCase())) { out.room = r.toLowerCase(); out.tab = 'boardroom'; }
     return out;
   },
   component: CallPage,
@@ -73,7 +75,7 @@ function StarredList({ peer, onOpen }: { peer?: string; onOpen?: (id: string, na
     {rows.length === 0 ? <p className="text-xs text-muted-foreground">Belum ada. Tekan lama pesan lalu pilih ⭐ Bintangi.</p> : <ul className="comm-list">{rows.map(x => <li key={x.id} className="comm-row"><button type="button" className="min-w-0 flex-1 text-left" onClick={() => onOpen?.(x.peer, x.name)}><b className="block truncate text-sm">@{x.name}</b><small className="block truncate text-muted-foreground">{x.body}</small></button><button type="button" aria-label="Hapus bintang" onClick={() => { const n = l.filter(y => y.id !== x.id); setL(n); writeStars(n); }}>✕</button></li>)}</ul>}
   </section>;
 }
-type CallSearch = { tab?: CommTab; chat?: string; n?: string; join?: string };
+type CallSearch = { tab?: CommTab; chat?: string; n?: string; join?: string; room?: string };
 
 type Peer = { user_id: string; name: string; whatsapp?: string | null; can_call: boolean; avatar_path?: string | null; status_text?: string | null };
 type Row = { id: string; caller_id: string; callee_id: string; kind: string; status: string; created_at: string };
@@ -270,6 +272,7 @@ function BixCallGate() {
 function CallInner() {
   const [me, setMe] = useState('');
   const tab: CommTab = Route.useSearch().tab ?? 'chat';
+  const invite = Route.useSearch().room;
   const [tier, setTier] = useState<Tier | null>(null);
   const [chatWith, setChatWith] = useState<{ id: string; name: string } | null>(null);
 
@@ -296,7 +299,7 @@ function CallInner() {
 
     {view === 'chat' && <><RingPrompt/><NewChatFab me={me} tier={tier} onChat={open}/><ChatTab me={me} tier={tier} onOpen={open}/></>}
     {view === 'starred' && <StarredList onOpen={open}/>}
-    {view === 'boardroom' && <BoardroomStage><BixGroupMeeting me={me} tier={tier}/></BoardroomStage>}
+    {view === 'boardroom' && <BoardroomStage><BixGroupMeeting me={me} tier={tier} invite={invite}/></BoardroomStage>}
     {view === 'vault' && <SecureVault me={me}/>}
     {view === 'contacts' && <ContactProfiles onChat={open}/>}
     {view === 'group' && <BixGroups me={me}/>}

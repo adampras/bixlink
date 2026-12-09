@@ -1,64 +1,127 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Room, RoomEvent, Track, type RemoteTrack, type Participant } from 'livekit-client';
 import { useServerFn } from '@tanstack/react-start';
-import { Users, Mic, MicOff, Video, VideoOff, PhoneOff, Copy, Check, Hand, AudioLines, UserPlus, MoreHorizontal, ShieldCheck, Crown, MessageSquare, Search, Send, MonitorUp, Maximize } from 'lucide-react';
+import { Users, Mic, MicOff, Video, VideoOff, PhoneOff, Copy, Check, Hand, AudioLines, UserPlus, MoreHorizontal, ShieldCheck, Crown, MessageSquare, Search, Send, MonitorUp, Maximize, Lock, KeyRound, Link2, Globe, Share2, X, DoorOpen } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getBixRoomToken } from '@/lib/bix-call.functions';
 import { copyText } from '@/lib/copy-text';
+import { inviteText, roomKeyFrom, roomLink } from '@/lib/bix-room-link';
 import { openVoiceShield, type VoiceShield } from '@/lib/bix-voice';
-import { Button } from '@/components/ui/button';
 
-type RoomRow = { id: string; title: string; code: string; video: boolean; host_id: string; created_at: string };
 type Tier = { voice?: boolean; video?: boolean } | null;
-const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+type Mode = 'approval' | 'pin' | 'link';
+type LobbyRoom = { id: string; title: string; video: boolean; mine: boolean; code: string | null; key: string | null; mode: Mode | 'code'; listed: boolean; waiting: number; host: string };
+type Knock = { key: string; state: 'wait' | 'pin' | 'denied' | 'gone'; title?: string | undefined; host?: string | undefined; bad?: boolean | undefined; left?: number | undefined };
+const MODES = [['approval', 'Izin Host', 'Tamu menunggu sampai Anda izinkan', ShieldCheck], ['pin', 'PIN', 'Tamu masuk dengan PIN rapat', KeyRound], ['link', 'Tautan', 'Pemegang tautan langsung masuk', Link2]] as const;
+const BADGE = { approval: ['Izin Host', ShieldCheck], pin: ['PIN', KeyRound], link: ['Tautan', Link2], code: ['Ruangan lama', Lock] } as const;
 
-/** BIX Group Meeting: create or join a voice/video room by 6-character code (LiveKit). */
-export function BixGroupMeeting({ me, tier }: { me: string; tier: Tier }) {
-  const [rooms, setRooms] = useState<RoomRow[]>([]);
+/** Boardroom lobby: rooms are private to their host; guests enter only through the long invitation link (host approval, PIN or link rule decided on the server). */
+export function BixGroupMeeting({ me, tier, invite }: { me: string; tier: Tier; invite?: string | undefined }) {
+  const [rooms, setRooms] = useState<LobbyRoom[]>([]); const [canList, setCanList] = useState(false);
+  const [pane, setPane] = useState<'create' | 'join'>(invite ? 'join' : 'create');
   const [title, setTitle] = useState(''); const [video, setVideo] = useState(false);
-  const [code, setCode] = useState(''); const [msg, setMsg] = useState('');
-  const [active, setActive] = useState<string | null>(null);
-  const load = async () => {
-    const { data } = await supabase.from('bix_call_rooms').select('id,title,code,video,host_id,created_at').eq('status', 'open').order('created_at', { ascending: false }).limit(20);
-    setRooms((data as RoomRow[] | null) ?? []);
-  };
-  useEffect(() => { void load(); const t = setInterval(() => void load(), 15000); return () => clearInterval(t); }, []);
+  const [mode, setMode] = useState<Mode>('approval'); const [pin, setPin] = useState(''); const [listed, setListed] = useState(false);
+  const [link, setLink] = useState(''); const [msg, setMsg] = useState('');
+  const [knock, setKnock] = useState<Knock | null>(null); const [guestPin, setGuestPin] = useState('');
+  const [active, setActive] = useState<string | null>(null); const [copied, setCopied] = useState('');
+  const load = useCallback(async () => {
+    const { data } = await supabase.rpc('bix_room_lobby');
+    const d = data as { can_list?: boolean; rooms?: LobbyRoom[] } | null;
+    setRooms(d?.rooms ?? []); setCanList(!!d?.can_list);
+  }, []);
+  useEffect(() => { void load(); const t = setInterval(() => void load(), 15000); return () => clearInterval(t); }, [load]);
+  const doKnock = useCallback(async (key: string, p?: string) => {
+    const { data, error } = await supabase.rpc('bix_room_knock', p ? { p_key: key, p_pin: p } : { p_key: key });
+    const d = data as { state?: string; code?: string; title?: string; host?: string; bad?: boolean; left?: number } | null;
+    if (error || !d) { setKnock({ key, state: 'gone' }); return; }
+    if (d.state === 'in' && d.code) { setKnock(null); setGuestPin(''); setActive(d.code); return; }
+    const state = d.state === 'wait' || d.state === 'pin' || d.state === 'denied' ? d.state : 'gone';
+    setKnock({ key, state, title: d.title, host: d.host, bad: d.bad, left: d.left });
+  }, []);
+  useEffect(() => { if (invite) void doKnock(invite); }, [invite, doKnock]);
+  const waitKey = knock?.state === 'wait' ? knock.key : '';
+  useEffect(() => { if (!waitKey) return; const t = setInterval(() => void doKnock(waitKey), 3000); return () => clearInterval(t); }, [waitKey, doKnock]);
+
   const create = async () => {
     setMsg('');
     if (!tier?.voice) { setMsg('Panggilan grup memerlukan staking aktif sesuai ketentuan jaringan Anda.'); return; }
-    if (title.trim().length < 2) { setMsg('Isi nama room dulu.'); return; }
-    const c = newCode();
-    const { error } = await supabase.from('bix_call_rooms').insert({ host_id: me, title: title.trim().slice(0, 60), code: c, video: video && !!tier.video });
-    if (error) { setMsg('Failed to create room.'); return; }
-    setTitle(''); await load(); setActive(c);
+    if (title.trim().length < 2) { setMsg('Isi nama ruangan dulu.'); return; }
+    if (mode === 'pin' && !/^\d{4,6}$/.test(pin)) { setMsg('PIN harus 4–6 angka.'); return; }
+    const { data, error } = await supabase.rpc('bix_room_create', { p_title: title.trim(), p_video: video && !!tier.video, p_mode: mode, p_pin: mode === 'pin' ? pin : '', p_listed: listed });
+    if (error) { setMsg(error.message || 'Gagal membuat ruangan.'); return; }
+    const d = data as { code?: string } | null;
+    setTitle(''); setPin(''); await load(); if (d?.code) setActive(d.code);
+  };
+  const join = () => {
+    const k = roomKeyFrom(link);
+    if (!k) { setMsg('Tempel tautan undangan lengkap dari Host. Kode pendek tidak berlaku lagi.'); return; }
+    setMsg(''); void doKnock(k);
+  };
+  const closeRoom = async (id: string) => { await supabase.from('bix_call_rooms').update({ status: 'closed' }).eq('id', id); void load(); };
+  const flash = (id: string) => { setCopied(id); setTimeout(() => setCopied(''), 1800); };
+  const copyLink = async (r: LobbyRoom) => { if (r.key && await copyText(roomLink(r.key))) flash(r.id); };
+  const share = async (r: LobbyRoom) => {
+    if (!r.key) return; const text = inviteText(r.title, r.host, r.key);
+    if (typeof navigator.share === 'function') { try { await navigator.share({ title: r.title, text }); } catch { /* dismissed */ } return; }
+    if (await copyText(text)) flash(r.id);
   };
   if (active) return <MeetingStage code={active} me={me} onLeave={() => { setActive(null); void load(); }}/>;
-  return <section className="comm-group mt-4 bx-board-lobby">
-    <div className="comm-group-head"><Users size={16}/><b>Ruangan Anda</b><small>{rooms.length} room terbuka</small></div>
-    <div className="comm-group-form bx-board-create">
-      <label htmlFor="bx-board-title">Buat ruangan</label>
-      <input id="bx-board-title" className="form-input" placeholder="Nama ruangan" value={title} onChange={e => setTitle(e.target.value)} maxLength={60}/>
-      <label className="comm-group-check"><Video size={16}/><span>Mode Video<small>{tier?.video ? 'Video tersedia' : 'Memerlukan tier PRO'}</small></span><input type="checkbox" role="switch" aria-label="Mode Video" checked={video} disabled={!tier?.video} onChange={e => setVideo(e.target.checked)}/><i aria-hidden="true"/></label>
-      <Button variant="ghost" type="button" className="comm-group-btn" onClick={() => void create()}>+ Buat Room</Button>
+
+  const card = (r: LobbyRoom) => { const [label, Icon] = BADGE[r.mode] ?? BADGE.code; return <li key={r.id} className="bxr-card">
+    <span className="bxr-ic">{r.video ? <Video size={18}/> : <Mic size={18}/>}<span className="bxr-eq" aria-hidden="true"><i/><i/><i/><i/></span></span>
+    <div className="bxr-info"><b>{r.title}</b><small>{r.video ? 'Video' : 'Suara'} · Host @{r.host}</small>
+      <span className="bxr-tags"><em><Icon size={11}/>{label}</em>{r.listed && <em className="is-pub"><Globe size={11}/>Rapat resmi</em>}{r.waiting > 0 && <em className="is-wait">{r.waiting} menunggu izin</em>}</span></div>
+    <div className="bxr-acts">
+      <button type="button" className="bxr-go" onClick={() => { if (r.mine && r.code) setActive(r.code); else if (r.key) void doKnock(r.key); }}><DoorOpen size={14}/> Masuk ruangan</button>
+      {r.mine && r.key && <button type="button" aria-label={`Salin tautan undangan ${r.title}`} onClick={() => void copyLink(r)}>{copied === r.id ? <Check size={15}/> : <Copy size={15}/>}</button>}
+      {r.mine && r.key && <button type="button" aria-label={`Bagikan undangan ${r.title}`} onClick={() => void share(r)}><Share2 size={15}/></button>}
+      {r.mine && <button type="button" className="is-danger" aria-label={`Tutup ruangan ${r.title}`} onClick={() => void closeRoom(r.id)}><X size={15}/></button>}
     </div>
-    <div className="comm-group-form bx-board-join">
-      <label htmlFor="bx-board-code">Gabung dengan kode</label>
-      <input id="bx-board-code" className="form-input" placeholder="Kode room" autoComplete="off" spellCheck={false} maxLength={6} value={code} onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}/>
-      <Button variant="ghost" type="button" className="comm-group-btn is-alt" disabled={code.length !== 6} onClick={() => setActive(code)}>Gabung</Button>
+    {r.mine && r.key && <code className="bxr-link">{roomLink(r.key)}</code>}
+  </li>; };
+  const mine = rooms.filter(r => r.mine); const official = rooms.filter(r => !r.mine);
+
+  return <section className="bxr">
+    {knock && <div className={`bxr-knock is-${knock.state}`} role="status" aria-live="polite">
+      {knock.state === 'wait' && <><span className="bxr-ring" aria-hidden="true"/><b>Menunggu izin Host</b><p>{knock.host ? `@${knock.host}` : 'Host'} akan mengizinkan Anda masuk ke “{knock.title}”. Biarkan halaman ini terbuka.</p></>}
+      {knock.state === 'pin' && <form onSubmit={e => { e.preventDefault(); if (/^\d{4,6}$/.test(guestPin)) void doKnock(knock.key, guestPin); }}>
+        <KeyRound size={22}/><b>Masukkan PIN rapat</b><p>“{knock.title}” · Host {knock.host ? `@${knock.host}` : ''}</p>
+        <input className="bxr-input is-pin" aria-label="PIN rapat" inputMode="numeric" autoComplete="off" maxLength={6} placeholder="••••" value={guestPin} onChange={e => setGuestPin(e.target.value.replace(/\D/g, '').slice(0, 6))}/>
+        {knock.bad && <p className="bxr-msg" role="alert">PIN salah. Sisa {knock.left ?? 0} percobaan.</p>}
+        <button type="submit" className="bxr-cta" disabled={!/^\d{4,6}$/.test(guestPin)}>Masuk ruangan</button></form>}
+      {knock.state === 'denied' && <><Lock size={22}/><b>Tidak diizinkan masuk</b><p>Host tidak mengizinkan Anda masuk ke ruangan ini.</p></>}
+      {knock.state === 'gone' && <><Lock size={22}/><b>Tautan tidak berlaku</b><p>Ruangan sudah ditutup atau tautan undangan salah. Minta tautan baru ke Host.</p></>}
+      <button type="button" className="bxr-cancel" onClick={() => { setKnock(null); setGuestPin(''); }}>{knock.state === 'wait' || knock.state === 'pin' ? 'Batal' : 'Tutup'}</button>
+    </div>}
+    <div className="bxr-seg" role="tablist" aria-label="Boardroom">
+      <button type="button" role="tab" aria-selected={pane === 'create'} onClick={() => { setPane('create'); setMsg(''); }}><Crown size={15}/> Mulai rapat</button>
+      <button type="button" role="tab" aria-selected={pane === 'join'} onClick={() => { setPane('join'); setMsg(''); }}><Link2 size={15}/> Masuk via tautan</button>
     </div>
-    {msg && <p className="comm-group-msg">{msg}</p>}
-    {rooms.length > 0 && <ul className="comm-group-list">{rooms.map(r => <li key={r.id}>
-      <span className="bx-board-room-icon">{r.video ? <Video size={18}/> : <Mic size={18}/>}</span>
-      <span className="bx-board-room-info"><b>{r.title}</b><small>{r.video ? 'Video' : 'Suara'} · {r.code}{r.host_id === me ? ' · Host' : ''}</small><em className="bx-board-open"><i/>Terbuka</em></span>
-      <Button variant="ghost" size="sm" type="button" onClick={() => setActive(r.code)}>Masuk</Button>
-    </li>)}</ul>}
+    {pane === 'create' ? <div className="bxr-panel">
+      <label htmlFor="bxr-title">Nama ruangan</label>
+      <input id="bxr-title" className="bxr-input" placeholder="Contoh: Rapat Leader Mingguan" value={title} onChange={e => setTitle(e.target.value)} maxLength={60}/>
+      <label className="bxr-switch"><Video size={16}/><span>Mode Video<small>{tier?.video ? 'Video tersedia' : 'Memerlukan tier PRO'}</small></span><input type="checkbox" role="switch" aria-label="Mode Video" checked={video} disabled={!tier?.video} onChange={e => setVideo(e.target.checked)}/><i aria-hidden="true"/></label>
+      <fieldset className="bxr-modes"><legend>Privasi ruangan</legend>{MODES.map(([v, l, d, I]) => <label key={v} className={mode === v ? 'is-on' : ''}><input type="radio" name="bxr-mode" checked={mode === v} onChange={() => setMode(v)}/><I size={16}/><b>{l}</b><small>{d}</small></label>)}</fieldset>
+      {mode === 'pin' && <><label htmlFor="bxr-pin">PIN rapat (4–6 angka)</label><input id="bxr-pin" className="bxr-input is-pin" inputMode="numeric" autoComplete="off" maxLength={6} placeholder="••••" value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}/></>}
+      {canList && <label className="bxr-switch"><Globe size={16}/><span>Tampilkan di lobi komunitas<small>Rapat resmi terlihat oleh semua member</small></span><input type="checkbox" role="switch" aria-label="Tampilkan di lobi komunitas" checked={listed} onChange={e => setListed(e.target.checked)}/><i aria-hidden="true"/></label>}
+      <button type="button" className="bxr-cta" onClick={() => void create()}><Lock size={16}/> Buat ruangan privat</button>
+    </div> : <div className="bxr-panel">
+      <label htmlFor="bxr-link">Tautan undangan</label>
+      <input id="bxr-link" className="bxr-input" placeholder="Tempel tautan undangan dari Host" autoComplete="off" spellCheck={false} value={link} onChange={e => setLink(e.target.value)}/>
+      <button type="button" className="bxr-cta is-alt" disabled={!link.trim()} onClick={join}><DoorOpen size={16}/> Masuk ruangan</button>
+      <p className="bxr-hint">Masuk hanya lewat tautan resmi dari Host. Kode pendek tidak berlaku lagi.</p>
+    </div>}
+    {msg && <p className="bxr-msg" role="alert">{msg}</p>}
+    <h3 className="bxr-h"><Users size={15}/> Ruangan Saya <small>{mine.length}</small></h3>
+    {mine.length === 0 ? <p className="bxr-empty"><Lock size={14}/> Belum ada ruangan. Ruangan yang Anda buat hanya terlihat oleh Anda.</p> : <ul className="bxr-list">{mine.map(card)}</ul>}
+    {official.length > 0 && <><h3 className="bxr-h"><Globe size={15}/> Rapat Resmi <small>{official.length}</small></h3><ul className="bxr-list">{official.map(card)}</ul></>}
   </section>;
 }
 
 export function MeetingStage({ code, me, onLeave }: { code: string; me: string; onLeave: () => void }) {
   const getToken = useServerFn(getBixRoomToken);
   const roomRef = useRef<Room | null>(null); const shield = useRef<VoiceShield | null>(null);
-  const [info, setInfo] = useState<{ title: string; isHost: boolean; id: string; video: boolean; share: boolean } | null>(null);
+  const [info, setInfo] = useState<{ title: string; isHost: boolean; id: string; video: boolean; share: boolean; priv: boolean; mode: string | null; key: string | null } | null>(null);
   const [people, setPeople] = useState<Participant[]>([]);
   const [mic, setMic] = useState(true); const [cam, setCam] = useState(false);
   const [err, setErr] = useState(''); const [copied, setCopied] = useState(false);
@@ -76,7 +139,7 @@ export function MeetingStage({ code, me, onLeave }: { code: string; me: string; 
     void (async () => {
       try {
         const res = await getToken({ data: { code } }); if (dead) return;
-        setInfo({ title: res.title, isHost: res.isHost, id: res.id, video: res.video, share: res.share });
+        setInfo({ title: res.title, isHost: res.isHost, id: res.id, video: res.video, share: res.share, priv: res.priv, mode: res.mode, key: res.key });
         room = new Room({ adaptiveStream: false, dynacast: true }); roomRef.current = room;
         const sync = () => setPeople([room!.localParticipant, ...Array.from(room!.remoteParticipants.values())]);
         room.on(RoomEvent.ParticipantConnected, sync).on(RoomEvent.ParticipantDisconnected, sync)
@@ -104,6 +167,20 @@ export function MeetingStage({ code, me, onLeave }: { code: string; me: string; 
   const close = async () => { if (info) await supabase.from('bix_call_rooms').update({ status: 'closed' }).eq('id', info.id); onLeave(); };
   // Screen share: one presenter at a time; the stage follows whoever publishes a screen track.
   const [shareNote, setShareNote] = useState('');
+  // Knocks: only the host of an approval room polls, so guests add no load and nobody enters unseen.
+  const [asks, setAsks] = useState<{ user: string; name: string; code: string | null }[]>([]);
+  const askRoom = info?.isHost && info.mode === 'approval' ? info.id : '';
+  useEffect(() => {
+    if (!askRoom) return; let on = true;
+    const pull = async () => { const { data } = await supabase.rpc('bix_room_requests_list', { p_room: askRoom }); if (on) setAsks((data as { user: string; name: string; code: string | null }[] | null) ?? []); };
+    void pull(); const t = setInterval(() => void pull(), 4000); return () => { on = false; clearInterval(t); };
+  }, [askRoom]);
+  const decide = async (user: string, ok: boolean) => { if (!askRoom) return; setAsks(l => l.filter(a => a.user !== user)); await supabase.rpc('bix_room_decide', { p_room: askRoom, p_user: user, p_ok: ok }); };
+  const copyInvite = async () => {
+    if (info?.priv && !info.key) { setShareNote('Hanya Host yang dapat membagikan tautan undangan.'); return; }
+    if (await copyText(info?.key ? roomLink(info.key) : code)) { setCopied(true); setTimeout(() => setCopied(false), 1800); }
+  };
+  const privNote = info?.mode === 'pin' ? 'Masuk dengan tautan undangan dan PIN rapat' : info?.mode === 'link' ? 'Masuk hanya lewat tautan undangan' : 'Masuk hanya dengan izin Host';
   const sharer = people.find(p => p.getTrackPublication(Track.Source.ScreenShare)?.track);
   const sharing = sharer?.identity === me;
   const toggleShare = async () => {
@@ -117,7 +194,7 @@ export function MeetingStage({ code, me, onLeave }: { code: string; me: string; 
     } catch { setShareNote('Bagi layar dibatalkan.'); }
     setPeople(l => [...l]); setMore(false);
   };
-  const shareStage = <>{sharer && <ShareStage p={sharer} self={sharing} onStop={() => void toggleShare()}/>}{shareNote && <p className="bbr-note" role="status">{shareNote}</p>}</>;
+  const shareStage = <>{sharer && <ShareStage p={sharer} self={sharing} onStop={() => void toggleShare()}/>}{shareNote && <p className="bbr-note" role="status">{shareNote}</p>}{asks.length > 0 && <div className="bbr-knock" role="status" aria-live="polite">{asks.map(a => <div key={a.user}><span><b>@{a.name}</b><small>{a.code ?? 'Member'} ingin bergabung</small></span><button type="button" onClick={() => void decide(a.user, true)}>Izinkan</button><button type="button" className="is-no" onClick={() => void decide(a.user, false)}>Tolak</button></div>)}</div>}</>;
 
   if (lux && !err) {
     const sec = Math.floor((now - t0) / 1000); const dur = [Math.floor(sec / 3600), Math.floor(sec / 60) % 60, sec % 60].map(n => String(n).padStart(2, '0')).join(':');
@@ -128,7 +205,7 @@ export function MeetingStage({ code, me, onLeave }: { code: string; me: string; 
     const unmuted = people.filter(p => !(p.getTrackPublication(Track.Source.Microphone)?.isMuted ?? true)).length;
     const queue = people.filter(p => p.isSpeaking || hands[p.identity]);
     const nm = (p: Participant) => (p.name || 'Member') + (p.identity === me ? ' (Anda)' : '');
-    const copy = async () => { if (await copyText(code)) { setCopied(true); setTimeout(() => setCopied(false), 1800); } };
+    const copy = copyInvite;
     return <section className="bbr">
       <div ref={audioBox} hidden/>
       <header className="bbr-top"><button type="button" aria-label="Keluar" onClick={onLeave} className="bbr-ic">⌄</button><div><b>{info?.title ?? 'Menghubungkan…'}</b><small>{people.length} di ruangan</small></div><span className="bbr-live"><i/>Live</span></header>
@@ -165,14 +242,14 @@ export function MeetingStage({ code, me, onLeave }: { code: string; me: string; 
         <dl className="bbr-stats"><div><dt>Members</dt><dd>{people.length}</dd></div><div><dt>Mic aktif</dt><dd>{unmuted}</dd></div><div><dt>Audience</dt><dd>{audience.length}</dd></div><div><dt>Duration</dt><dd>{dur}</dd></div></dl></div>
       <div className="bbr-card"><div className="bbr-card-h"><b>Speaking Queue</b></div>
         {queue.length === 0 ? <p className="bbr-empty">Belum ada yang angkat tangan.</p> : <ol className="bbr-queue">{queue.map((p, i) => <li key={p.identity}><em>{i + 1}</em><span className="bbr-av">{(p.name || 'M').slice(0, 1).toUpperCase()}</span><b>{nm(p)}</b><small className={p.isSpeaking ? 'is-speak' : 'is-next'}>{p.isSpeaking ? 'Speaking' : 'Angkat tangan'}</small></li>)}</ol>}</div>
-      <div className="bbr-card bbr-secure"><ShieldCheck size={18}/><div><b>Kode ruangan {code}</b><small>Hanya member dengan kode yang bisa bergabung</small></div><button type="button" onClick={() => void copy()} aria-label="Salin kode">{copied ? <Check size={14}/> : <Copy size={14}/>}</button></div>
+      <div className="bbr-card bbr-secure"><ShieldCheck size={18}/><div><b>{info?.priv ? 'Ruangan privat' : `Kode ruangan ${code}`}</b><small>{info?.priv ? privNote : 'Hanya member dengan kode yang bisa bergabung'}</small></div>{!(info?.priv && !info.key) && <button type="button" onClick={() => void copy()} aria-label={info?.key ? 'Salin tautan undangan' : 'Salin kode'}>{copied ? <Check size={14}/> : <Copy size={14}/>}</button>}</div>
     </section>;
   }
   if (err) return <section className="comm-group mt-4"><p className="comm-group-msg">{err}</p><button type="button" className="comm-group-btn" onClick={onLeave}>Back</button></section>;
   return <section className="comm-meet mt-4">
     <div ref={audioBox} hidden/>
-    <header><div><b>{info?.title ?? 'Menghubungkan…'}</b><small>{people.length} peserta · kode {code}</small></div>
-      <button type="button" aria-label="Copy room code" onClick={async () => { if (await copyText(code)) { setCopied(true); setTimeout(() => setCopied(false), 1800); } }}>{copied ? <Check size={14}/> : <Copy size={14}/>}</button></header>
+    <header><div><b>{info?.title ?? 'Menghubungkan…'}</b><small>{people.length} peserta · {info?.priv ? 'ruangan privat' : `kode ${code}`}</small></div>
+      <button type="button" aria-label="Salin undangan" onClick={() => void copyInvite()}>{copied ? <Check size={14}/> : <Copy size={14}/>}</button></header>
     {shareStage}
     <div className="comm-meet-grid">{people.map(p => <Tile key={p.identity} p={p} hand={!!hands[p.identity]} self={p.identity === me}/>)}</div>
     <div className="comm-meet-bar">

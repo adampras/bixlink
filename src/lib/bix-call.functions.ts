@@ -38,6 +38,11 @@ export const getBixRoomToken = createServerFn({ method: 'POST' })
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { data: room } = await supabaseAdmin.from('bix_call_rooms').select('id, host_id, title, video, status').eq('code', data.code).maybeSingle();
     if (!room || room.status !== 'open') throw new Error('Room not found or already closed');
+    // Private Boardroom rooms: only the host and guests the host (or the PIN / link rule) admitted may get a token.
+    const { data: may } = await context.supabase.rpc('bix_room_may_join', { p_room: room.id });
+    if (!may) throw new Error('Ruangan privat. Masuk lewat tautan undangan dan tunggu izin Host.');
+    const { data: acc } = await supabaseAdmin.from('bix_room_access').select('link_key, mode').eq('room_id', room.id).maybeSingle();
+    const isHost = room.host_id === context.userId;
     const { data: tier } = await context.supabase.rpc('bix_comm_me' as never);
     const t = tier as { voice?: boolean; video?: boolean } | null;
     if (!t?.voice) throw new Error('Panggilan grup memerlukan staking aktif sesuai ketentuan jaringan Anda');
@@ -45,5 +50,5 @@ export const getBixRoomToken = createServerFn({ method: 'POST' })
     const { AccessToken } = await import('livekit-server-sdk');
     const at = new AccessToken(key, secret, { identity: context.userId, name: prof?.username ?? 'Member', ttl: '3h' });
     at.addGrant({ room: `bixroom-${room.id}`, roomJoin: true, canPublish: true, canSubscribe: true, canPublishData: true });
-    return { url, token: await at.toJwt(), title: room.title, video: room.video && !!t.video, share: !!t.video, isHost: room.host_id === context.userId, id: room.id };
+    return { url, token: await at.toJwt(), title: room.title, video: room.video && !!t.video, share: !!t.video, isHost, id: room.id, priv: !!acc, mode: acc?.mode ?? null, key: isHost ? acc?.link_key ?? null : null };
   });

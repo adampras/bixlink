@@ -2263,6 +2263,78 @@ export type Database = {
           },
         ]
       }
+      bix_room_access: {
+        Row: {
+          created_at: string
+          link_key: string
+          listed: boolean
+          mode: string
+          pin_hash: string | null
+          room_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          link_key: string
+          listed?: boolean
+          mode?: string
+          pin_hash?: string | null
+          room_id: string
+        }
+        Update: {
+          created_at?: string
+          link_key?: string
+          listed?: boolean
+          mode?: string
+          pin_hash?: string | null
+          room_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bix_room_access_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: true
+            referencedRelation: "bix_call_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bix_room_requests: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          room_id: string
+          status: string
+          tries: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          room_id: string
+          status?: string
+          tries?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          room_id?: string
+          status?: string
+          tries?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bix_room_requests_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "bix_call_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bix_season_prizes: {
         Row: {
           amount_bix: number
@@ -6439,6 +6511,28 @@ export type Database = {
         Args: { p_key: string; p_value: Json }
         Returns: undefined
       }
+      bix_room_create: {
+        Args: {
+          p_listed: boolean
+          p_mode: string
+          p_pin: string
+          p_title: string
+          p_video: boolean
+        }
+        Returns: Json
+      }
+      bix_room_decide: {
+        Args: { p_ok: boolean; p_room: string; p_user: string }
+        Returns: undefined
+      }
+      bix_room_knock: { Args: { p_key: string; p_pin?: string }; Returns: Json }
+      bix_room_lobby: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_room_may_join: { Args: { p_room: string }; Returns: boolean }
+      bix_room_pin_hash: {
+        Args: { p_pin: string; p_room: string }
+        Returns: string
+      }
+      bix_room_requests_list: { Args: { p_room: string }; Returns: Json }
       bix_room_visible: {
         Args: { p_code: string; p_host: string }
         Returns: boolean
