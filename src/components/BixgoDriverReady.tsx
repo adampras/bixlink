@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { BadgeCheck, Bell, Fuel, LifeBuoy, MapPin, MonitorSmartphone, Phone, ShieldCheck, Star, Wallet } from 'lucide-react';
+import { BadgeCheck, Bell, Fuel, Ticket, LifeBuoy, MapPin, MonitorSmartphone, Phone, ShieldCheck, Star, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { jobChime, orderAudioReady, unlockOrderAudio } from '@/lib/bixgo-order-audio';
@@ -13,6 +13,7 @@ type Lic = { full_name?: string; vehicle_type: string; vehicle_model: string; pl
 /** Driver pre-flight checklist + digital partner ID + SOS. Readiness hints only; the server still enforces balance on accept. */
 export function BixgoDriverReady({ lic, uid, rating }: { lic: Lic; uid: string; rating: { avg: number | null; n: number } }) {
   const [bix, setBix] = useState<number | null>(null);
+  const [trial, setTrial] = useState<{ granted: number; left: number } | null>(null);
   const [gps, setGps] = useState<'unknown' | 'ok' | 'denied'>('unknown');
   const [sound, setSound] = useState(false);
   const [code, setCode] = useState('');
@@ -22,6 +23,7 @@ export function BixgoDriverReady({ lic, uid, rating }: { lic: Lic; uid: string; 
   useEffect(() => {
     void supabase.rpc('bix_asset_balances', { p_user: uid }).single().then(({ data }) => setBix(Number((data as { bix_balance?: number } | null)?.bix_balance ?? 0)));
     void supabase.from('referral_codes').select('code').eq('user_id', uid).maybeSingle().then(({ data }) => setCode((data as { code?: string } | null)?.code ?? ''));
+    void supabase.rpc('bixgo_trial_gas').then(({ data }) => { const t = data as { granted?: number; left?: number } | null; setTrial({ granted: Number(t?.granted ?? 0), left: Number(t?.left ?? 0) }); });
     setSound(orderAudioReady());
     navigator.permissions?.query({ name: 'geolocation' as PermissionName }).then(p => setGps(p.state === 'granted' ? 'ok' : p.state === 'denied' ? 'denied' : 'unknown')).catch(() => {});
   }, [uid]);
@@ -36,10 +38,11 @@ export function BixgoDriverReady({ lic, uid, rating }: { lic: Lic; uid: string; 
     try { lock.current = await nav.wakeLock.request('screen'); setWake(true); toast.success('Screen will stay on while BIXGO is open'); } catch { toast.error('Could not keep the screen on'); }
   };
 
-  const gasOk = bix !== null && bix >= MIN_GAS_BIX;
+  const coupon = trial?.left ?? 0;
+  const gasOk = bix !== null && bix + coupon >= MIN_GAS_BIX;
   const checks: { ok: boolean; label: string; hint: string; action?: React.ReactNode; icon: typeof Fuel }[] = [
     { ok: true, icon: ShieldCheck, label: 'License approved', hint: `${lic.vehicle_model} · ${lic.plate}` },
-    { ok: gasOk || lic.accept_cash === false, icon: Fuel, label: `BIX gas balance: ${bix === null ? '…' : bix.toFixed(2)} BIX`, hint: gasOk ? 'Enough for cash-order fees' : `Keep at least ${MIN_GAS_BIX} BIX to take cash orders`, action: !gasOk && <Link to="/wallet" className="rounded-full bg-primary px-3 py-1 text-[10px] font-bold text-primary-foreground">Top up</Link> },
+    { ok: gasOk || lic.accept_cash === false, icon: Fuel, label: `BIX gas balance: ${bix === null ? '…' : bix.toFixed(2)} BIX`, hint: gasOk ? (coupon > 0 ? `Plus ${coupon.toFixed(2)} BIX gas coupon for order fees` : 'Enough for cash-order fees') : `Keep at least ${MIN_GAS_BIX} BIX to take cash orders`, action: !gasOk && <Link to="/wallet" className="rounded-full bg-primary px-3 py-1 text-[10px] font-bold text-primary-foreground">Top up</Link> },
     { ok: sound, icon: Bell, label: 'Order alert sound', hint: 'Test the radar chime at full volume', action: <Button variant="outline" size="sm" onClick={() => void testSound()} className="text-[10px]">Test</Button> },
     { ok: gps === 'ok', icon: MapPin, label: 'Location (GPS)', hint: gps === 'denied' ? 'Blocked — enable in browser settings' : 'Needed for pickup navigation', action: gps !== 'ok' && <button onClick={askGps} className="rounded-full border border-primary px-3 py-1 text-[10px] font-bold text-primary">Allow</button> },
   ];
@@ -60,6 +63,17 @@ export function BixgoDriverReady({ lic, uid, rating }: { lic: Lic; uid: string; 
       </div>
       <p className="mt-2 text-[9px] text-muted-foreground">Active BIXGO partner · registration is not independent document verification.</p>
     </div>
+
+    {/* Trial gas coupon: fee-only, never part of the wallet */}
+    {trial && trial.granted > 0 && <div className="bixgo-coupon rounded-2xl border border-primary/50 p-3" aria-label="Gas coupon">
+      <div className="flex items-center gap-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/20 text-primary"><Ticket className="h-5 w-5"/></span>
+        <div className="min-w-0 flex-1"><b className="block text-xs">Gas coupon</b><span className="block text-[10px] text-muted-foreground">Pays order fees first · cannot be withdrawn or sent</span></div>
+        <b className="shrink-0 text-right text-base tabular-nums text-primary" data-no-translate>{trial.left.toFixed(2)}<small className="block text-[9px] font-semibold text-muted-foreground">/ {trial.granted.toFixed(0)} BIX</small></b>
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={trial.granted} aria-valuenow={trial.left}><span className="block h-full rounded-full bg-primary transition-all" style={{ width: `${Math.min(100, trial.left / trial.granted * 100)}%` }}/></div>
+      {trial.left <= 0 && <p className="mt-2 text-[10px] text-muted-foreground">Coupon used up. Order fees now come from your BIX balance.</p>}
+    </div>}
 
     {/* Pre-flight checklist */}
     <div className="rounded-2xl border border-border p-3">

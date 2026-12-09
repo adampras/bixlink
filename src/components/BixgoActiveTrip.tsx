@@ -11,7 +11,7 @@ import { getBixgoDriver } from '@/lib/bixgo-trip.functions';
 import { signedUrl } from '@/lib/bix-avatar';
 import { canCancelTrip } from '@/lib/bixgo-trip';
 import { Link } from '@tanstack/react-router';
-import { CarFront, Loader2, Phone, Video, Radar, X, CheckCircle2, Navigation, Star } from 'lucide-react';
+import { CarFront, Loader2, Phone, Video, Radar, X, CheckCircle2, Navigation, Star, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { startBixCall } from '@/components/BixCall';
@@ -59,6 +59,10 @@ export function BixgoActiveTrip({ lux = false, onOpen }: { lux?: boolean; onOpen
   if (!trip) return null;
   const idx = STEPS.indexOf(trip.status as typeof STEPS[number]);
   const name = trip.driver_name || 'Driver';
+  const share = async () => {
+    const msg = `BIXGO trip #${trip.id.slice(0, 8).toUpperCase()}\n${trip.vehicle} · ${name}${trip.plate ? ` · ${trip.plate}` : ''}\n${trip.pickup} → ${trip.dropoff}\n${tripNavigation(trip.dropoff, trip.dropoff_lat, trip.dropoff_lng)}`;
+    try { if (navigator.share) await navigator.share({ title: 'BIXGO', text: msg }); else { await navigator.clipboard.writeText(msg); toast.success('Trip details copied'); } } catch { /* share sheet closed */ }
+  };
   const rate = async () => { setBusy(true); const { error } = await supabase.rpc('bixgo_rate_trip', { p_id: trip.id, p_rating: stars, p_note: review }); setBusy(false); if (error) toast.error(error.message); else { toast.success('Rating sent'); void load(); } };
 
   const { pay_method, ...record } = trip;
@@ -100,6 +104,7 @@ export function BixgoActiveTrip({ lux = false, onOpen }: { lux?: boolean; onOpen
         <BixgoTripChat tripId={trip.id} peerId={trip.driver_user_id} peerName={name} status={trip.status} role="rider"/>
         <Button size="icon" variant="outline" aria-label="Video call driver" title="Video call driver" onClick={() => startBixCall(trip.driver_user_id ?? '', name, 'video')}><Video/></Button>
         <Button asChild size="icon" variant="outline"><a href={tripNavigation(trip.dropoff, trip.dropoff_lat, trip.dropoff_lng)} target="_blank" rel="noopener noreferrer" aria-label="Open route"><Navigation className="h-4 w-4"/></a></Button>
+        <Button size="icon" variant="outline" aria-label="Share trip" title="Share trip" onClick={() => void share()}><Share2 className="h-4 w-4"/></Button>
       </>}
       {canCancelTrip(trip.status) && <Button variant="outline" disabled={busy} onClick={() => setCancelOpen(true)} className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-destructive/50 py-2.5 text-sm font-bold text-destructive">{busy ? <Loader2 className="h-4 w-4 animate-spin"/> : <X className="h-4 w-4"/>}Cancel trip</Button>}
     </div>

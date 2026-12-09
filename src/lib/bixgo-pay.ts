@@ -22,3 +22,9 @@ export function tripQuote(totalIdr: number, adjPct: number, usdtIdr: number, com
   const gasBix = kind === 'cash' ? Math.round(usd * commissionPct / 100 / BIXGO_BIX_USD * 100) / 100 : 0;
   return { fareIdr, usd, bix, gasBix, driverBix: Math.round(bix * DRIVER_SHARE * 100) / 100 };
 }
+
+/** Trial gas coupon pays the order fee first; only the remainder needs the driver's own BIX. Mirrors bixgo_driver_accept. */
+export function gasSplit(gasBix: number, couponLeft: number) {
+  const coupon = Math.round(Math.min(Math.max(0, gasBix), Math.max(0, couponLeft)) * 100) / 100;
+  return { coupon, bix: Math.round((Math.max(0, gasBix) - coupon) * 100) / 100 };
+}

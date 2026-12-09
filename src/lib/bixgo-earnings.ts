@@ -3,7 +3,7 @@ import { payKind, type PayKind } from './bixgo-pay';
 export type EarningsTrip = {
   id: string; status: string; pay_method?: string; created_at: string; completed_at?: string | null;
   fare_usdt?: number; driver_usdt?: number; fare_bix?: number; driver_bix?: number;
-  fare_idr?: number; total_idr: number; gas_bix?: number;
+  fare_idr?: number; total_idr: number; gas_bix?: number; gas_trial_bix?: number;
 };
 export type EarningsRange = 'today' | 'week' | 'all';
 const value = (n: number | undefined) => n == null || !Number.isFinite(Number(n)) ? null : Number(n);
@@ -11,7 +11,8 @@ export function receiptAmounts(j: EarningsTrip) {
   const kind = payKind(j.pay_method);
   const gross = value(kind === 'bix' ? j.fare_bix : kind === 'cash' ? j.fare_idr ?? j.total_idr : j.fare_usdt);
   const net = kind === 'cash' ? gross : value(kind === 'bix' ? j.driver_bix : j.driver_usdt);
-  const fee = kind === 'cash' ? value(j.gas_bix) : gross == null || net == null ? null : Math.max(0, gross - net);
+  const gas = value(j.gas_bix);
+  const fee = kind === 'cash' ? (gas == null ? null : Math.max(0, gas - (value(j.gas_trial_bix) ?? 0))) : gross == null || net == null ? null : Math.max(0, gross - net);
   return { kind, gross, net, fee, unit: kind === 'cash' ? 'IDR' : kind === 'bix' ? 'BIX' : 'USDT', feeUnit: kind === 'usdt' ? 'USDT' : 'BIX' };
 }
 export function earningsRows<T extends EarningsTrip>(trips: T[], range: EarningsRange, payment: PayKind | 'all', query: string, now = new Date()) {

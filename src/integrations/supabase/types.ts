@@ -3540,6 +3540,7 @@ export type Database = {
           fare_idr: number
           fare_usdt: number
           gas_bix: number
+          gas_trial_bix: number
           held_at: string | null
           id: string
           km: number
@@ -3595,6 +3596,7 @@ export type Database = {
           fare_idr?: number
           fare_usdt?: number
           gas_bix?: number
+          gas_trial_bix?: number
           held_at?: string | null
           id?: string
           km?: number
@@ -3649,6 +3651,7 @@ export type Database = {
           fare_idr?: number
           fare_usdt?: number
           gas_bix?: number
+          gas_trial_bix?: number
           held_at?: string | null
           id?: string
           km?: number
@@ -3730,6 +3733,8 @@ export type Database = {
           rate_adj_pct: number
           safety_declared_at: string | null
           status: string
+          trial_gas_at: string | null
+          trial_gas_bix: number
           updated_at: string
           user_id: string
           vehicle_model: string
@@ -3758,6 +3763,8 @@ export type Database = {
           rate_adj_pct?: number
           safety_declared_at?: string | null
           status?: string
+          trial_gas_at?: string | null
+          trial_gas_bix?: number
           updated_at?: string
           user_id?: string
           vehicle_model?: string
@@ -3785,6 +3792,8 @@ export type Database = {
           rate_adj_pct?: number
           safety_declared_at?: string | null
           status?: string
+          trial_gas_at?: string | null
+          trial_gas_bix?: number
           updated_at?: string
           user_id?: string
           vehicle_model?: string
@@ -6975,6 +6984,8 @@ export type Database = {
         Returns: undefined
       }
       bixgo_ref_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      bixgo_trial_gas: { Args: Record<PropertyKey, never>; Returns: Json }
+      bixgo_trial_gas_left: { Args: { p_user: string }; Returns: number }
       bixgo_trip_chat_access: { Args: { p_trip: string }; Returns: boolean }
       bixgo_trip_chat_send: {
         Args: { p_body: string; p_id: string; p_trip: string }

@@ -10215,3 +10215,6 @@ html body .bixcall-page.bc-newchat-bg{position:fixed;min-height:0;padding:0!impo
 .lxp-who b { display:block; font-size:13px; color:var(--foreground); overflow-wrap:anywhere; }
 .lxp-who small { display:block; font-size:10.5px; line-height:1.35; }
 @media (prefers-reduced-motion: reduce) { .lxp-scan::after { animation:none; display:none; } }
+
+/* BIXGO driver gas coupon card */
+.bixgo-coupon{background:linear-gradient(135deg,color-mix(in oklab,var(--primary) 14%,var(--card)),var(--card) 60%);box-shadow:0 0 26px -16px var(--primary)}

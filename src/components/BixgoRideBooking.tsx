@@ -5,7 +5,7 @@ import luxSuv from '@/assets/bixgo/lux-suv.webp.asset.json';
 import luxVan from '@/assets/bixgo/lux-van.webp.asset.json';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ClientOnly } from '@tanstack/react-router';
-import { ArrowLeft, CalendarClock, Check, CheckCircle2, Crosshair, Info, Loader2, MapPin, MoreHorizontal, Search, Store, Users, Wallet, QrCode, Banknote, CreditCard } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Check, CheckCircle2, Crosshair, Info, Loader2, MapPin, MoreHorizontal, Search, Store, Users, Wallet, QrCode, Banknote } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { BixgoVehicleIcon, vehicleKind } from '@/components/BixgoVehicleIcon';
 import { BixgoRadar } from '@/components/BixgoRadar';
@@ -29,6 +29,8 @@ const OPTS: Opt[] = [
 ];
 
 const PAYS = ['USDT', 'BIX Token', 'Cash', 'QRIS', 'Bank'];
+/** Three choices on screen; ids index PAYS so the stored payment values stay unchanged. */
+const PAY_GROUPS = [{ label: 'Cash', icon: Banknote, ids: [2] }, { label: 'QR / Bank', icon: QrCode, ids: [3, 4] }, { label: 'BIX / USDT', icon: Wallet, ids: [1, 0] }] as const;
 
 /** Pickup + vehicle selection on a real map with device GPS and real road distance. Booking itself is still a preview: no driver dispatch or payment. */
 export function BixgoRideBooking({ cfg, start, onBack, onBooked, cur: money = 'USD', city = '', lux = false, isAdmin = false, dest = null }: { lux?: boolean; isAdmin?: boolean; dest?: Place | null; cfg: BixgoSettings; cur?: GlobalCurrency; city?: string; start: 'ride' | 'car'; onBack: () => void; onBooked: (o: { svc: 'ride' | 'car'; from: string; to: string; total: number; pay: string; name: string }) => void }) {
@@ -85,6 +87,7 @@ export function BixgoRideBooking({ cfg, start, onBack, onBooked, cur: money = 'U
   const branch = from ? franchiseFor(cfg, from) : null;
   const price = (o: Opt) => { const base = cityFare(cfg, fareCity, bixgoFare(cfg, o.svc, km).idr * o.mult); const disc = pay === 1 ? base * cfg.bixDiscountPct / 100 : 0; return { base, final: base - disc }; };
   const eta = (o: Opt) => route?.min != null ? Math.round(route.min * (o.svc === 'ride' ? 0.85 : 1)) : bixgoFare(cfg, o.svc, km).etaMin;
+  const group = PAY_GROUPS.find(g => (g.ids as readonly number[]).includes(pay));
   const cur = OPTS[sel] ?? OPTS[0];
   if (!cur) return null;
   const commission = Math.round(price(cur).final * cfg.commissionPct / 100);
@@ -132,7 +135,6 @@ export function BixgoRideBooking({ cfg, start, onBack, onBooked, cur: money = 'U
         {on && <span className="bixgo-veh-check" aria-hidden="true"><Check className="h-3.5 w-3.5"/></span>}
         <span className={lux ? "hidden" : "text-right"}><b className={`block text-sm ${p.final < p.base ? 'text-primary' : ''}`}>{idr(p.final)}</b>{p.final < p.base && <s className="text-[11px] text-muted-foreground">{idr(p.base)}</s>}{o.tag && <span className="block text-[10px] text-primary">{o.tag}</span>}</span>
       </Button>; })}
-      <div className="mt-2 flex flex-wrap gap-1 text-[10px]">{['GPS & rute jalan', 'Tarif estimasi', 'Pembayaran sesuai pilihan'].map(b => <span key={b} className="rounded-full border border-primary/40 px-2 py-0.5 text-primary">✓ {b}</span>)}</div>
       {isAdmin && <div className="mt-2 rounded-2xl border border-border p-3 text-[11px] text-muted-foreground">
         <b className="text-foreground">Commission split {cfg.commissionPct}% ({idr(commission)})</b>
         <p>{branch ? `Franchise ${branch.city} ${idr(split.franchise)} · Center ${idr(split.platform)} · Pool ${idr(split.pool)}` : `BIXGO Center ${idr(split.platform)} (no branch)`}</p>
@@ -147,7 +149,8 @@ export function BixgoRideBooking({ cfg, start, onBack, onBooked, cur: money = 'U
     </section>}
 
     {stage === 'choose' && <footer className="bgl-booking-footer fixed inset-x-0 bottom-0 z-[600] mx-auto max-w-xl border-t border-border bg-background px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+18px)]">
-      <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1" role="group" aria-label="Payment method">{[2, 3, 4, 0, 1].map(i => { const method = PAYS[i]; const I = i < 2 ? Wallet : i === 3 ? QrCode : i === 4 ? CreditCard : Banknote; return <Button key={i} size="sm" variant={pay === i ? 'default' : 'outline'} aria-pressed={pay === i} onClick={() => setPay(i)} className="h-9 shrink-0 gap-1 rounded-full px-3 text-[11px]"><I className="h-3.5 w-3.5 shrink-0"/><span data-no-translate>{i === 3 && zone?.cc !== 'ID' ? 'QR Pay' : text(method ?? '')}</span>{i === 1 && cfg.bixDiscountPct > 0 && <small>−{cfg.bixDiscountPct}%</small>}</Button>; })}</div>
+      <div className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-card p-1" role="group" aria-label="Payment method">{PAY_GROUPS.map(g => { const on = (g.ids as readonly number[]).includes(pay); return <Button key={g.label} size="sm" variant={on ? 'default' : 'ghost'} aria-pressed={on} onClick={() => { if (!on) setPay(g.ids[0] ?? 2); }} className="h-9 gap-1 px-1 text-[11px]"><g.icon className="h-3.5 w-3.5 shrink-0"/><span data-no-translate>{g.label === 'QR / Bank' && zone?.cc === 'ID' ? 'QRIS / Bank' : text(g.label)}</span></Button>; })}</div>
+      {group && group.ids.length > 1 && <div className="mt-1.5 flex gap-1.5" role="group" aria-label="Payment option">{group.ids.map(i => <Button key={i} size="sm" variant={pay === i ? 'default' : 'ghost'} aria-pressed={pay === i} onClick={() => setPay(i)} className="h-8 flex-1 gap-1 rounded-full border border-border px-2 text-[11px]"><span data-no-translate>{i === 3 && zone?.cc !== 'ID' ? 'QR Pay' : text(PAYS[i] ?? '')}</span>{i === 1 && cfg.bixDiscountPct > 0 && <small>−{cfg.bixDiscountPct}%</small>}</Button>)}</div>}
       <p className="mt-1.5 text-[10px] leading-tight text-muted-foreground" data-no-translate>{text(pay === 2 ? 'Pay the driver in cash on arrival.' : pay === 3 ? 'The driver’s QR appears after they accept.' : pay === 4 ? 'The driver’s bank details appear after they accept.' : 'Held when a driver accepts, settled on completion.')}</p>
       {err && <p role="alert" className="mt-2 text-xs text-destructive">{err}</p>}
       {noteOpen || landmark ? <input aria-label="Pickup notes for driver" autoFocus={noteOpen && !landmark} value={landmark} maxLength={120} onChange={e => setLandmark(e.target.value)} placeholder="e.g. West lobby, beside the ATM" className="mt-2 w-full rounded-lg border border-border bg-card px-3 py-2 text-xs outline-hidden"/>

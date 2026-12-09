@@ -65,6 +65,8 @@ const STAGES: Record<BixgoService, string[]> = {
 const PARTNERS = ['Andi P.', 'Rina S.', 'Budi H.', 'Dewi K.', 'Fajar M.'];
 type Order = { id: string; at: string; svc: BixgoService; from: string; to: string; total: number; pay: string; rating?: number };
 const HKEY = 'bixgo_demo_orders';
+type Trip = { id: string; service: string; vehicle: string; pickup: string; dropoff: string; total_idr: number; pay_method: string | null; status: string; created_at: string; rating: number | null };
+const TRIP_STATUS: Record<string, string> = { pending: 'Searching driver', assigned: 'Driver on the way', in_transit: 'On trip', completed: 'Completed', cancelled: 'Cancelled' };
 
 function BixgoPage() {
   const { language } = useI18n();
@@ -96,6 +98,9 @@ function BixgoPage() {
   useEffect(() => { setCur(readCurrency()); }, []);
   const pickCur = (c: GlobalCurrency) => { setCur(c); saveCurrency(c); };
   const { user } = useMember();
+  const [trips, setTrips] = useState<Trip[]>([]);
+  // Members see their recorded bookings; the device-only sample list is for visitors who are not signed in.
+  useEffect(() => { if (!user?.id || tab !== 'history') return; void supabase.from('bixgo_bookings').select('id,service,vehicle,pickup,dropoff,total_idr,pay_method,status,created_at,rating').eq('user_id', user.id).order('created_at', { ascending: false }).limit(30).then(({ data }) => setTrips((data ?? []) as Trip[])); }, [user?.id, tab]);
   const da = useDesignAccess(user?.id).data;
   const lux = da?.owner1 === true || da?.next_gen === true;
 
@@ -156,7 +161,7 @@ function BixgoPage() {
     {sub === 'travel' && <BixgoTravel cur={cur} usdtIdr={cfg.usdtIdr} onBack={() => setSub(null)} onRide={a => { setDest(a); setSub('car'); }}/>}
     {sub === 'jastip' && <BixgoJastip city={city} isAdmin={isAdmin} onBack={() => setSub(null)}/>}
     {sub === 'bills' && <BixgoBills onBack={() => setSub(null)}/>}
-    {(sub === 'ride' || sub === 'car') && <BixgoRideBooking lux={lux} isAdmin={isAdmin} dest={dest} cfg={cfg} start={sub} cur={cur} city={city} onBack={() => { setSub(null); setDest(null); }} onBooked={o => persist([{ id: 'BG-' + Date.now().toString(36).toUpperCase(), at: new Date().toISOString(), svc: o.svc, from: o.from, to: o.to, total: o.total, pay: o.pay }, ...orders])}/>}
+    {(sub === 'ride' || sub === 'car') && <BixgoRideBooking lux={lux} isAdmin={isAdmin} dest={dest} cfg={cfg} start={sub} cur={cur} city={city} onBack={() => { setSub(null); setDest(null); }} onBooked={o => { if (!user) persist([{ id: 'BG-' + Date.now().toString(36).toUpperCase(), at: new Date().toISOString(), svc: o.svc, from: o.from, to: o.to, total: o.total, pay: o.pay }, ...orders]); }}/>}
     {!sub && <>
     {!fullLux && view === 'services' && <button onClick={() => go('home')} className="mx-3 mt-[calc(env(safe-area-inset-top)+0.75rem)] rounded-full border border-primary/40 bg-card px-3 py-1.5 text-[11px] font-bold">🗺️ Kembali ke Peta</button>}
     {!fullLux && (view === 'home' || view === 'services') && <div className="px-3 py-2"><div role="tablist" aria-label="BIXGO mode" className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-card p-1 text-[11px] font-bold">{([['rider', 'Rider'], ['driver', 'Driver'], ['merchant', 'Merchant']] as const).map(([k, l]) => <Button key={k} role="tab" variant={mode === k ? 'default' : 'ghost'} aria-selected={mode === k} onClick={() => setMode(k)} className="h-9 px-1 text-[11px]">{l}</Button>)}</div></div>}
@@ -175,11 +180,18 @@ function BixgoPage() {
     <section className="flex items-center gap-3">
       <button aria-label="Back" onClick={() => go('home')}><ArrowLeft className="h-6 w-6"/></button>
       <h1 className="flex-1 text-xl font-black">{view === 'activity' ? 'Aktivitas' : meta.name}</h1>
-      <div className="flex gap-2">{(['order', 'history'] as const).map(t => <button key={t} onClick={() => go(t === 'order' ? 'order' : 'activity')} className={`rounded-full border px-3 py-1 text-[11px] ${tab === t ? 'border-primary bg-primary/15' : 'border-border'}`}>{t === 'order' ? 'Order' : `History (${orders.length})`}</button>)}</div>
+      <div className="flex gap-2">{(['order', 'history'] as const).map(t => <button key={t} onClick={() => go(t === 'order' ? 'order' : 'activity')} className={`rounded-full border px-3 py-1 text-[11px] ${tab === t ? 'border-primary bg-primary/15' : 'border-border'}`}>{t === 'order' ? 'Order' : `History (${user ? trips.length : orders.length})`}</button>)}</div>
     </section>
 
 
-    {tab === 'history' ? <section className="mt-4 space-y-2">
+    {tab === 'history' && user ? <section className="mt-4 space-y-2" aria-label="My trips">
+      {!trips.length && <p className="rounded-2xl border border-border p-4 text-center text-xs text-muted-foreground">No trips yet.</p>}
+      {trips.map(t => { const I = ICON[t.service as keyof typeof ICON] ?? Car; return <div key={t.id} className="rounded-2xl border border-border bg-card/80 p-3 text-xs">
+        <div className="flex items-center justify-between gap-2"><span className="flex min-w-0 items-center gap-1 font-semibold"><I className="h-4 w-4 shrink-0 text-primary"/><span className="truncate">{t.vehicle}</span></span><b className="shrink-0">{idr(t.total_idr)}</b></div>
+        <p className="mt-1 text-muted-foreground" data-no-translate>{t.pickup} → {t.dropoff}</p>
+        <p className="flex items-center justify-between gap-2 text-muted-foreground"><span data-no-translate>{new Date(t.created_at).toLocaleString()} · {t.pay_method ?? ''} · #{t.id.slice(0, 8).toUpperCase()}{t.rating ? ` · ${'★'.repeat(t.rating)}` : ''}</span><b className={t.status === 'completed' ? 'text-primary' : t.status === 'cancelled' ? 'text-destructive' : 'text-foreground'}>{TRIP_STATUS[t.status] ?? t.status}</b></p></div>; })}
+    </section> : tab === 'history' ? <section className="mt-4 space-y-2">
+      <p className="text-[11px] text-muted-foreground">Sample orders on this device</p>
       {!orders.length && <p className="rounded-2xl border border-border p-4 text-center text-xs text-muted-foreground">No demo orders yet.</p>}
       {orders.map(o => { const I = ICON[o.svc]; return <div key={o.id} className="rounded-2xl border border-border bg-card/80 p-3 text-xs">
         <div className="flex items-center justify-between"><span className="flex items-center gap-1 font-semibold"><I className="h-4 w-4 text-primary"/>{BIXGO_SERVICES.find(s => s.key === o.svc)?.name}</span><b>{idr(o.total)}</b></div>

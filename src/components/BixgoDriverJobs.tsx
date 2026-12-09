@@ -31,7 +31,7 @@ export function SlideAccept({ onDone, busy }: { onDone: () => void; busy: boolea
   </div>;
 }
 
-type Job = { id: string; city: string; service: string; vehicle: string; pickup: string; dropoff: string; km: number; total_idr: number; fare_idr?: number; pay_method?: string; status: string; fare_usdt: number; driver_usdt: number; fare_bix?: number; driver_bix?: number; gas_bix?: number; created_at: string; completed_at?: string | null; pickup_note?: string; rating?: number | null; rating_note?: string; owner_usdt?: number; owner_bix?: number; pickup_distance_km?: number | null; pickup_lat?: number | null; pickup_lng?: number | null; dropoff_lat?: number | null; dropoff_lng?: number | null };
+type Job = { id: string; city: string; service: string; vehicle: string; pickup: string; dropoff: string; km: number; total_idr: number; fare_idr?: number; pay_method?: string; status: string; fare_usdt: number; driver_usdt: number; fare_bix?: number; driver_bix?: number; gas_bix?: number; gas_trial_bix?: number; created_at: string; completed_at?: string | null; pickup_note?: string; rating?: number | null; rating_note?: string; owner_usdt?: number; owner_bix?: number; pickup_distance_km?: number | null; pickup_lat?: number | null; pickup_lng?: number | null; dropoff_lat?: number | null; dropoff_lng?: number | null };
 const SVC: Record<string, string> = { ride: 'Ride', car: 'Car', food: 'Food', send: 'Send', mart: 'Mart' };
 
 const usdt = (n: number) => `${Number(n || 0).toFixed(2)} USDT`;
@@ -108,7 +108,7 @@ export function BixgoDriverJobs({ online, adj = 0, onRating, lux = false, showSu
     {active.map(j => <div key={j.id} data-order-category={orderCategory(j.service)} className="bixgo-order-category space-y-2 rounded-lg border border-primary/40 bg-primary/5 p-3">
       <p className="bixgo-order-label text-xs font-bold">{orderCategory(j.service) === 'people' ? 'People' : orderCategory(j.service) === 'food' ? 'Food pickup' : 'Goods'}</p>
       <p className="flex items-center justify-between gap-2 text-xs font-bold"><span>{j.status === 'assigned' ? 'Go to pickup' : 'On trip'}</span><Pay j={j}/><span className="tabular-nums text-primary">{amount(j)}</span></p>
-      {payKind(j.pay_method) === 'cash' && <p className="text-[10px] text-muted-foreground">Fee paid: {bixf(j.gas_bix ?? 0)}. Collect {rp(j.fare_idr ?? j.total_idr)} cash from the passenger.</p>}
+      {payKind(j.pay_method) === 'cash' && <p className="text-[10px] text-muted-foreground">Fee paid: {bixf(j.gas_bix ?? 0)}{(j.gas_trial_bix ?? 0) > 0 ? ` (${bixf(j.gas_trial_bix ?? 0)} from gas coupon)` : ''}. Collect {rp(j.fare_idr ?? j.total_idr)} cash from the passenger.</p>}
       <Route j={j}/>
       <Button asChild variant="outline" className="w-full"><a href={j.status === 'assigned' ? tripNavigation(j.pickup, j.pickup_lat, j.pickup_lng) : tripNavigation(j.dropoff, j.dropoff_lat, j.dropoff_lng)} target="_blank" rel="noreferrer"><Navigation className="h-3.5 w-3.5"/>Voice navigation</a></Button>
       {pax[j.id] && <div className="flex gap-2">
