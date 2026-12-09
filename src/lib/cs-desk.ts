@@ -115,3 +115,31 @@ export function describeRecords(rows: OwnRecord[], lang: DeskLang): string {
   if (!rows.length) return lang === 'id' ? '_Belum ada catatan di akun Anda._' : '_No records on your account yet._';
   return rows.map(r => `- **$${Number(r.amount_usd).toFixed(2)}** · ${STATUS[r.status]?.[lang] ?? r.status} · ${r.created_at.slice(0, 10)}`).join('\n');
 }
+
+/** One-tap operator answers per desk; they only fill the reply box, the operator still reviews and sends. */
+export const CS_QUICK_REPLIES: Record<DeskId, Text[]> = {
+  cs1: [
+    { id: 'Mohon kirim TxID deposit Anda (diawali 0x, 66 karakter) agar kami cek di jaringan.', en: 'Please send your deposit TxID (starts with 0x, 66 characters) so we can check it on-chain.' },
+    { id: 'Deposit dikreditkan otomatis setelah TxID terverifikasi di jaringan. Mohon tunggu sebentar lalu muat ulang Wallet.', en: 'Deposits are credited automatically once the TxID is verified on-chain. Please wait a moment, then reload your Wallet.' },
+    { id: 'Penarikan Anda sedang ditinjau admin. Statusnya bisa dilihat di riwayat Wallet.', en: 'Your withdrawal is being reviewed by an admin. You can follow its status in your Wallet history.' },
+    { id: 'Mohon kirim tangkapan layar halaman yang bermasalah supaya kami bisa memeriksanya.', en: 'Please send a screenshot of the page with the issue so we can check it.' },
+  ],
+  cs2: [
+    { id: 'Mohon periksa kotak masuk dan folder spam email pendaftaran Anda, lalu gunakan tombol kirim ulang di halaman masuk.', en: 'Please check the inbox and spam folder of your registration email, then use the resend button on the sign-in page.' },
+    { id: 'PIN transaksi diatur di Pengaturan → PIN. CS tidak pernah meminta kata sandi atau PIN Anda.', en: 'The transaction PIN is set in Settings → PIN. CS never asks for your password or PIN.' },
+    { id: 'Mohon tulis username sponsor yang benar. Perubahan sponsor ditinjau admin terlebih dahulu.', en: 'Please write the correct sponsor username. Sponsor changes are reviewed by an admin first.' },
+    { id: 'Mohon kirim tangkapan layar halaman yang bermasalah supaya kami bisa memeriksanya.', en: 'Please send a screenshot of the page with the issue so we can check it.' },
+  ],
+  cs3: [
+    { id: 'Buka BIXGO dari HUB, izinkan lokasi, pilih layanan, lalu tentukan titik jemput dan tujuan di peta.', en: 'Open BIXGO from the HUB, allow location, choose a service, then set pickup and destination on the map.' },
+    { id: 'Buka BIX CALL sekali, ketuk Aktifkan dering latar belakang dan izinkan notifikasi. Mohon sebutkan tipe HP Anda jika masih tidak berdering.', en: 'Open BIX CALL once, tap Enable background ringing and allow notifications. Please tell us your phone model if it still does not ring.' },
+    { id: 'Mohon kirim tangkapan layar halaman yang bermasalah supaya kami bisa memeriksanya.', en: 'Please send a screenshot of the page with the issue so we can check it.' },
+  ],
+};
+
+/** Inbox search: username (with or without @), member code or the last message; an empty search keeps every chat. */
+export function threadMatches(t: { name: string; code?: string | null; last: string }, query: string): boolean {
+  const q = query.trim().toLowerCase().replace(/^@/, '');
+  if (!q) return true;
+  return [t.name, t.code ?? '', t.last].some(v => v.toLowerCase().includes(q));
+}

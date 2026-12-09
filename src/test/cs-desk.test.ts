@@ -42,3 +42,16 @@ describe('CS desks', () => {
     expect(describeRecords([{ type: 'withdraw', status: 'pending', amount_usd: 26.7, created_at: '2026-12-01T10:00:00Z', tx_hash: null }], 'id')).toBe('- **$26.70** · menunggu ditinjau · 2026-12-01');
   });
 });
+
+describe('CS inbox search', () => {
+  const t = { name: 'ZaynSukses', code: 'BIX-104636', last: 'Why this appears on my account?' };
+  it('finds a member by username, @username, member code or last message', async () => {
+    const { threadMatches } = await import('@/lib/cs-desk');
+    expect(threadMatches(t, '@zayn')).toBe(true);
+    expect(threadMatches(t, ' 104636 ')).toBe(true);
+    expect(threadMatches(t, 'APPEARS')).toBe(true);
+    expect(threadMatches(t, '')).toBe(true);
+    expect(threadMatches(t, 'budi')).toBe(false);
+    expect(threadMatches({ name: 'x', code: null, last: '' }, 'bix')).toBe(false);
+  });
+});

@@ -6527,6 +6527,7 @@ export type Database = {
       bix_studio_save: { Args: { p: Json }; Returns: undefined }
       bix_studio_spend: { Args: { p_feature: string }; Returns: Json }
       bix_studio_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_support_file_owner1: { Args: { p_name: string }; Returns: boolean }
       bix_support_inbox: { Args: { p_op: string }; Returns: Json }
       bix_support_operator_set: {
         Args: {
