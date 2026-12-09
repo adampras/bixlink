@@ -1,3 +1,6 @@
+## Downloadable BIXLINK illustrated ecosystem presentation
+- [x] Create a 10-page Indonesian PDF inspired by the uploaded luxury layouts, with four original fox illustrations, purple/gold/obsidian styling and expanded ecosystem explanations. All ten rendered pages inspected; text spacing corrected before delivery. Standalone chat download only; no app or financial changes.
+
 ## BIXGO Community Map auto-fill
 - [x] GPS/map tap detects nearby named places and fills name, category (new: food, mall) and address; manual option for unnamed places. Verified at 384px with a simulated Singapore GPS position; 4 tests pass. Not submitted for real; not checked on a physical phone.
 
