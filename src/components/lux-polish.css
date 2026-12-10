@@ -102,3 +102,76 @@ html[data-polish="on"] .auth-vault-page .auth-mini-alt button { height: 40px; bo
 }
 html[data-polish="on"] .modal-panel .form-input::placeholder { font-size: 12px; font-weight: 500; letter-spacing: 0; }
 html[data-polish="on"] .auth-vault-page .auth-toska-link { padding: 0; border: 0; background: none !important; box-shadow: none; color: var(--lq-gold) !important; font-weight: 800; }
+
+/* ---- Second preview set (Owner 1 only): opening, skeletons, glass bars, greeting, touch light, pull-to-refresh, seal ---- */
+
+/* 1 + 3. Each page opens in sequence, with one gold line sweeping across the top. */
+@keyframes lqRise { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+@keyframes lqPageIn { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@keyframes lqSweep { 0% { transform: translateX(-100%); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }
+html[data-polish="on"][data-lq-enter="on"] .site-shell main { animation: lqPageIn .32s cubic-bezier(.2,.7,.2,1) backwards; }
+html[data-polish="on"][data-lq-enter="on"] .site-shell main > * { animation: lqRise .46s cubic-bezier(.2,.7,.2,1) backwards; }
+html[data-polish="on"][data-lq-enter="on"] .site-shell main > :nth-child(1) { animation-delay: .04s; }
+html[data-polish="on"][data-lq-enter="on"] .site-shell main > :nth-child(2) { animation-delay: .10s; }
+html[data-polish="on"][data-lq-enter="on"] .site-shell main > :nth-child(3) { animation-delay: .16s; }
+html[data-polish="on"][data-lq-enter="on"] .site-shell main > :nth-child(4) { animation-delay: .22s; }
+html[data-polish="on"][data-lq-enter="on"] .site-shell main > :nth-child(5) { animation-delay: .28s; }
+html[data-polish="on"][data-lq-enter="on"] .site-shell main > :nth-child(n+6) { animation-delay: .34s; }
+.lq-sweep { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 119; pointer-events: none; background: linear-gradient(90deg, transparent, var(--lq-gold) 40%, color-mix(in oklab, var(--lq-gold) 60%, white) 50%, var(--lq-gold) 60%, transparent); box-shadow: 0 0 14px var(--lq-gold); animation: lqSweep .9s ease-out forwards; }
+
+/* 2. Loading shapes shimmer in gold instead of grey. */
+html[data-polish="on"] :is(.sk-line, .sk-fill) { background: color-mix(in oklab, var(--lq-gold) 9%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lq-gold) 14%, transparent); }
+html[data-polish="on"] :is(.sk-line, .sk-fill)::after { background: linear-gradient(100deg, transparent 20%, color-mix(in oklab, var(--lq-gold) 34%, transparent) 46%, transparent 72%); }
+html[data-polish="on"] .auric-skel { border: 1px solid var(--lq-line); box-shadow: 0 18px 40px -28px var(--lq-gold); }
+html[data-polish="on"] .session-boot { border-color: var(--lq-line); background: var(--lq-surface); }
+
+/* 4. Glass top bar: clear at the top of a page, denser and slimmer once it scrolls. */
+html[data-polish="on"] .site-header { background: color-mix(in oklab, var(--background) 58%, transparent); backdrop-filter: blur(22px) saturate(1.6); border-bottom-color: transparent; transition: background .3s ease, box-shadow .3s ease; }
+html[data-polish="on"] .site-header > div { transition: padding .3s ease; }
+html[data-polish="on"][data-lq-scrolled="on"] .site-header { background: color-mix(in oklab, var(--background) 88%, transparent); box-shadow: 0 10px 30px -18px #000, inset 0 -1px 0 var(--lq-line); }
+html[data-polish="on"][data-lq-scrolled="on"] .site-header > div { padding-top: 6px; padding-bottom: 6px; }
+/* The bottom bar keeps its solid obsidian surface (an earlier owner choice); the active page gets a thin gold line. */
+html[data-polish="on"] nav.glass-dock .mobile-nav-on { background: linear-gradient(90deg, transparent, var(--lq-gold), transparent) top center / 62% 2px no-repeat; }
+
+/* 5. HOME greeting with a glow that follows the member's local time. */
+.lq-hello { position: relative; overflow: hidden; margin-top: 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 16px 16px 16px 18px; border-radius: 22px; border: 1px solid var(--lq-line); background: var(--lq-surface); }
+.lq-hello-orb { position: absolute; top: -70px; right: -50px; width: 210px; height: 210px; border-radius: 999px; filter: blur(28px); opacity: .55; pointer-events: none; background: var(--lq-gold); }
+.lq-hello[data-part="morning"] .lq-hello-orb { background: color-mix(in oklab, var(--lq-gold) 70%, white); }
+.lq-hello[data-part="evening"] .lq-hello-orb { background: color-mix(in oklab, var(--lq-gold) 55%, var(--destructive)); opacity: .45; }
+.lq-hello[data-part="night"] .lq-hello-orb { background: var(--primary); opacity: .5; }
+.lq-hello > :not(.lq-hello-orb) { position: relative; }
+.lq-hello-hi { font-size: 12px; letter-spacing: .04em; color: var(--muted-foreground); }
+.lq-hello-name { min-width: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--foreground); }
+.lq-hello-tier { justify-self: end; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .12em; color: var(--lq-gold); border: 1px solid var(--lq-line); background: var(--lq-soft); }
+.lq-hello-code { justify-self: end; font-size: 11px; color: var(--muted-foreground); }
+
+/* 6. Light that follows a finger or cursor across balance and package cards. */
+.lq-gleam { position: fixed; z-index: 38; pointer-events: none; opacity: 0; transition: opacity .35s ease; mix-blend-mode: screen; background: radial-gradient(180px circle at var(--lq-gx, 50%) var(--lq-gy, 50%), color-mix(in oklab, var(--lq-gold) 34%, transparent), transparent 70%); }
+.lq-gleam[data-on="true"] { opacity: 1; transition-duration: .12s; }
+
+/* 7. Pull down to refresh: the fox mark turns inside a gold ring. */
+html[data-polish="on"][data-lq-pull="on"], html[data-polish="on"][data-lq-pull="on"] body { overscroll-behavior-y: contain; }
+.lq-pull { --lq-pull: 0; position: fixed; top: calc(env(safe-area-inset-top) + 6px); left: 50%; z-index: 121; pointer-events: none; opacity: var(--lq-pull); transform: translate(-50%, calc(var(--lq-pull) * 64px - 52px)); }
+.lq-pull[data-busy="true"] { opacity: 1; transform: translate(-50%, 12px); transition: transform .2s ease; }
+.lq-pull-ring { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px; background: var(--card); border: 2px solid var(--lq-line); box-shadow: 0 10px 26px -10px #000; rotate: calc(var(--lq-pull) * 300deg); }
+.lq-pull-ring img { border-radius: 999px; }
+.lq-pull[data-ready="true"] .lq-pull-ring { border-color: var(--lq-gold); box-shadow: 0 0 18px -2px var(--lq-gold); }
+@keyframes lqSpin { to { rotate: 360deg; } }
+.lq-pull[data-busy="true"] .lq-pull-ring { border-color: var(--lq-gold); border-top-color: transparent; animation: lqSpin .8s linear infinite; }
+
+/* 8. A recorded transaction closes with a stamped gold seal. */
+@keyframes lqStamp { 0% { transform: scale(2.1) rotate(-18deg); opacity: 0; } 55% { transform: scale(.92) rotate(2deg); opacity: 1; } 75% { transform: scale(1.05) rotate(-1deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes lqInk { from { transform: scale(.8); opacity: .8; } to { transform: scale(1.9); opacity: 0; } }
+html[data-polish="on"] .tx-result.is-ok { border-color: var(--lq-line); background: var(--lq-surface); }
+html[data-polish="on"] .tx-result.is-ok .tx-result-ring { position: relative; color: var(--background); border: 0; background: conic-gradient(from 210deg, color-mix(in oklab, var(--lq-gold) 70%, white), var(--lq-gold), color-mix(in oklab, var(--lq-gold) 60%, black), var(--lq-gold), color-mix(in oklab, var(--lq-gold) 70%, white)); box-shadow: 0 0 0 4px var(--card), 0 0 0 5px var(--lq-gold), 0 14px 34px -12px var(--lq-gold); animation: lqStamp .55s cubic-bezier(.2,.9,.3,1.2) backwards; }
+html[data-polish="on"] .tx-result.is-ok .tx-result-ring::before { content: ""; position: absolute; inset: -11px; border-radius: 999px; border: 2px dotted var(--lq-gold); opacity: .8; }
+html[data-polish="on"] .tx-result.is-ok .tx-result-ring::after { content: ""; position: absolute; inset: 0; border-radius: 999px; border: 2px solid var(--lq-gold); animation: lqInk .7s ease-out .45s backwards; opacity: 0; }
+html[data-polish="on"] .tx-result.is-ok .eyebrow { color: var(--lq-gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-polish="on"][data-lq-enter="on"] .site-shell main, html[data-polish="on"][data-lq-enter="on"] .site-shell main > * { animation: none; }
+  .lq-sweep, .lq-gleam { display: none; }
+  html[data-polish="on"] .tx-result.is-ok .tx-result-ring, html[data-polish="on"] .tx-result.is-ok .tx-result-ring::after { animation: none; }
+  .lq-pull[data-busy="true"] .lq-pull-ring { animation: none; border-top-color: var(--lq-gold); }
+  html[data-polish="on"] .site-header, html[data-polish="on"] .site-header > div { transition: none; }
+}

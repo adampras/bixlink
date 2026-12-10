@@ -1,3 +1,6 @@
+## Eight premium motion polishes (Admin 1 preview)
+- [x] Opening sequence, gold loading shapes, glass top bar, HOME greeting, touch light, pull-to-refresh, transaction seal — Admin 1 only; release to members waits for the owner's request.
+
 ## Downloadable BIXLINK illustrated ecosystem presentation
 - [x] Create a 10-page Indonesian PDF inspired by the uploaded luxury layouts, with four original fox illustrations, purple/gold/obsidian styling and expanded ecosystem explanations. All ten rendered pages inspected; text spacing corrected before delivery. Standalone chat download only; no app or financial changes.
 
