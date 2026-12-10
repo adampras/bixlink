@@ -125,7 +125,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   const wallet = useRouterState({ select: state => state.location.pathname === '/sovereign-wallet' });
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-polish="on" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement,m=localStorage.getItem('bixlink-color-mode'),t=localStorage.getItem('bixlink-theme');d.dataset.colorMode=m==='light'?'light':'dark';if(t)d.dataset.presentationTheme=t}catch(e){}" }} />
         <HeadContent />

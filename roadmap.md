@@ -1,5 +1,9 @@
+## HUB polish and full polish release
+- [x] HUB icon in the bottom bar matches the other icons (size, brightness, active mark); BIX HUB page has a gold ring frame, foil title and gold-ringed icons that light on touch. Checked at 384px as a regular member.
+- [x] All page polishes and the motion set released to every member (owner request 2026-12-10). Checked on a non-Admin 1 account: greeting, opening and pull-to-refresh on.
+
 ## Eight premium motion polishes (Admin 1 preview)
-- [x] Opening sequence, gold loading shapes, glass top bar, HOME greeting, touch light, pull-to-refresh, transaction seal — Admin 1 only; release to members waits for the owner's request.
+- [x] Opening sequence, gold loading shapes, glass top bar, HOME greeting, touch light, pull-to-refresh, transaction seal — released to all members 2026-12-10.
 
 ## Downloadable BIXLINK illustrated ecosystem presentation
 - [x] Create a 10-page Indonesian PDF inspired by the uploaded luxury layouts, with four original fox illustrations, purple/gold/obsidian styling and expanded ecosystem explanations. All ten rendered pages inspected; text spacing corrected before delivery. Standalone chat download only; no app or financial changes.
