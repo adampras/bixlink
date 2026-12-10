@@ -1,6 +1,10 @@
 /** Prospect funnel (from invite links ?entry=call|tok|go|care|presale). Presentation only — never affects referral, bonus or roles. */
 export const ENTRY_KEY = 'bix-entry';
 export const ENTRY_SEEN = 'bix-entry-hub-seen';
+/** Set at sign-in so HOME opens the BIX HUB sheet once; per browser tab, presentation only. */
+export const HUB_AFTER_LOGIN = 'bix-hub-after-login';
+export function markHubAfterLogin() { try { sessionStorage.setItem(HUB_AFTER_LOGIN, '1'); } catch { /* blocked */ } }
+export function takeHubAfterLogin(): boolean { try { if (sessionStorage.getItem(HUB_AFTER_LOGIN) !== '1') return false; sessionStorage.removeItem(HUB_AFTER_LOGIN); return true; } catch { return false; } }
 export type Entry = 'call' | 'tok' | 'go' | 'care' | 'presale';
 export const ENTRIES: Entry[] = ['call', 'tok', 'go', 'care', 'presale'];
 export const asEntry = (v: unknown): Entry | undefined => (typeof v === 'string' && (ENTRIES as string[]).includes(v) ? v as Entry : undefined);

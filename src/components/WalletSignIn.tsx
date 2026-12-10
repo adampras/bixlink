@@ -1,3 +1,4 @@
+import { markHubAfterLogin } from '@/lib/hub-entry';
 import { useEffect, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { useNavigate } from '@tanstack/react-router';
@@ -32,6 +33,7 @@ export function WalletSignIn({ onSignedIn, sovereign = false }: { onSignedIn?: (
       if (sessionError) throw new Error('Could not open your account. Please try again.');
       if (onSignedIn) { onSignedIn(); return; }
       const target = localStorage.getItem('bixlink-target'); localStorage.removeItem('bixlink-target');
+      if (target !== 'presale') markHubAfterLogin();
       void navigate({ to: target === 'presale' ? '/presale' : '/' });
     } catch (e) { setError(e instanceof Error ? e.message : 'Wallet sign-in cancelled.'); }
     finally { setBusy(false); }

@@ -27,7 +27,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { SupportCommandCenter } from '@/components/SupportCommandCenter';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { readEntry, GATEWAY, ENTRY_SEEN, type Entry } from '@/lib/hub-entry';
+import { readEntry, GATEWAY, ENTRY_SEEN, takeHubAfterLogin, type Entry } from '@/lib/hub-entry';
 import { HUB_ITEMS, PILLARS, hubVisible, hubOrdered, pillarOf } from '@/lib/dock-hub';
 
 const ICONS: Record<string, LucideIcon> = { home: Home, trade: CandlestickChart, bixtrade: Bot, bixgo: CarFront, boost: Rocket, mining: Cpu, exchange: ArrowLeftRight, presale: Gem, arena: Swords, bixtok: Clapperboard, buyback: HandCoins, vault: Landmark, nft: Store, pay: Send, profile: UserRound, onchain: WalletCards, call: PhoneCall, settings: Settings2, gold: Coins, care: ShieldCheck, game: Gamepad2 };
@@ -122,6 +122,7 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
   const float = useQuery({ queryKey: ['bix-hub-float'], staleTime: 60_000, queryFn: async () => Boolean(((await supabase.rpc('bix_hub_float_access' as never)).data as { on?: boolean } | null)?.on) });
   const [csOpen, setCsOpen] = useState(false);
   const [entry, setEntry] = useState<Entry | undefined>();
+  useEffect(() => { if (path === '/' && takeHubAfterLogin()) setOpen(true); }, [path]);
   useEffect(() => { const e = readEntry(); setEntry(e); try { if (e && !localStorage.getItem(ENTRY_SEEN)) { localStorage.setItem(ENTRY_SEEN, '1'); setOpen(true); } } catch { /* blocked */ } }, []);
   const [q, setQ] = useState('');
   useEffect(() => { if (!open) setQ(''); }, [open]);

@@ -65,7 +65,7 @@ html[data-sov="on"] .eco-portal .eco-portal-nebula { background-image: radial-gr
 /* ── HOME · Wallet · Profit: double gold bezel on the main cards, hairline light on the small ones ── */
 html[data-sov="on"] :is(.terminal-market, .terminal-balance, .lq-hello, .profit-withdraw, .wallet-flip) { box-shadow: 0 0 0 1px var(--svx-line), 0 0 0 4px color-mix(in oklab, var(--background) 82%, transparent), 0 0 0 5px var(--svx-hair), 0 26px 60px -30px var(--svx-aura); }
 html[data-sov="on"] :is(.profit-metric, .terminal-kpi, .wallet-tile) { border-color: var(--svx-hair); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--svx-gold) 24%, transparent), 0 16px 34px -26px var(--svx-aura); transition: border-color .25s, box-shadow .25s; }
-html[data-sov="on"] :is(.profit-metric, .terminal-kpi, .wallet-tile):active { border-color: var(--svx-gold); }
+html[data-sov="on"] :is(.profit-metric, .terminal-kpi):active { border-color: var(--svx-gold); }
 html[data-sov="on"] :is(.wallet-action, .profit-withdraw__btn:not(:disabled)) { animation: svxPulse 3s ease-out infinite; }
 html[data-sov="on"] .wallet-action--out { animation-delay: 1.5s; }
 

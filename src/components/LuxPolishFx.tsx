@@ -10,6 +10,8 @@ import { useI18n } from '@/lib/i18n';
 
 /** Cards that catch the light under a finger or cursor. */
 const GLEAM = '.hubx-hero, .wallet-face, .auric-card, .terminal-balance, .lxp-scan, .lq-id, .lq-hello';
+/** The owner wants no gold touch light on the Wallet page. */
+const NO_GLEAM = '[data-page="wallet"]';
 /** Touches that start here never count as a pull: they scroll, drag or type on their own. */
 const NO_PULL = '[role="dialog"], .leaflet-container, input, textarea, select, [contenteditable="true"], [data-no-pull]';
 
@@ -53,7 +55,7 @@ export function LuxPolishFx({ path }: { path: string }) {
     const hide = () => { cancelAnimationFrame(raf); el.dataset['on'] = 'false'; };
     const show = (e: PointerEvent) => {
       const card = e.target instanceof Element ? e.target.closest(GLEAM) : null;
-      if (!card) { hide(); return; }
+      if (!card || card.closest(NO_GLEAM)) { hide(); return; }
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const r = card.getBoundingClientRect();
