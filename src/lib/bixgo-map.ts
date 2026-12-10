@@ -7,8 +7,13 @@ export const mapPointSchema = z.object({
   detail: z.string().trim().max(200), note: z.string().trim().max(120),
   photo: z.string().max(200).nullable(), public: z.boolean(),
 });
-export const mapSettingsSchema = z.object({ enabled: z.boolean(), reward: z.number().min(0).max(1000), limit: z.number().int().min(1).max(20), budget: z.number().min(0).max(1000000) });
-export const mapConfigSchema = z.object({ enabled: z.boolean(), reward_bix: z.coerce.number(), daily_limit: z.number(), budget_bix: z.coerce.number() });
+export const mapSettingsSchema = z.object({ enabled: z.boolean(), reward: z.number().min(0).max(1000), limit: z.number().int().min(1).max(20), budget: z.number().min(0).max(1000000), auto: z.boolean(), min: z.number().min(0).max(100000) });
+export const mapConfigSchema = z.object({ enabled: z.boolean(), reward_bix: z.coerce.number(), daily_limit: z.number(), budget_bix: z.coerce.number(), auto_approve: z.boolean().default(true), min_claim_bix: z.coerce.number().default(100) });
+/** Map rewards collect in their own vault and move to the main Wallet only from the minimum set by Owner 1. */
+export function vaultProgress(available: number, min: number) {
+  const have = Math.max(0, available), need = Math.max(0, min);
+  return { ready: have > 0 && have >= need, missing: Math.max(0, +(need - have).toFixed(6)), pct: need <= 0 ? (have > 0 ? 100 : 0) : Math.min(100, Math.floor((have / need) * 100)) };
+}
 export const mapSummarySchema = z.object({ available: z.coerce.number(), pending: z.coerce.number(), transferred: z.coerce.number(), approved: z.number(), submitted: z.number(), map_used: z.coerce.number(), pool_used: z.coerce.number() });
 export function contributorRank(count: number) { return count > 20 ? 'Master Mapper' : count > 5 ? 'Local Explorer' : count > 0 ? 'New Contributor' : 'Community Contributor'; }
 export const categoryLabel: Record<typeof MAP_CATEGORIES[number], string> = { entrance: 'Entrance', motor_lane: 'Motorbike lane', home: 'House', store: 'Store', food: 'Food & drink', mall: 'Mall / shopping centre', public: 'Public facility' };

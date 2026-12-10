@@ -1996,6 +1996,13 @@
       "when": 1796808519581,
       "tag": "0284_bixgo_map_food_mall_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 285,
+      "version": "7",
+      "when": 1796883680438,
+      "tag": "0285_bixgo_map_auto_verify_min_claim",
+      "breakpoints": true
     }
   ]
 }

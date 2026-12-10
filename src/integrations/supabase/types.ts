@@ -3883,25 +3883,31 @@ export type Database = {
       }
       bixgo_map_config: {
         Row: {
+          auto_approve: boolean
           budget_bix: number
           daily_limit: number
           enabled: boolean
           id: boolean
+          min_claim_bix: number
           reward_bix: number
         }
         ComputedFields: never
         Insert: {
+          auto_approve?: boolean
           budget_bix?: number
           daily_limit?: number
           enabled?: boolean
           id?: boolean
+          min_claim_bix?: number
           reward_bix?: number
         }
         Update: {
+          auto_approve?: boolean
           budget_bix?: number
           daily_limit?: number
           enabled?: boolean
           id?: boolean
+          min_claim_bix?: number
           reward_bix?: number
         }
         Relationships: []
@@ -6923,15 +6929,27 @@ export type Database = {
         Args: { p_action: string; p_id: string; p_note?: string }
         Returns: Json
       }
-      bixgo_map_save: {
-        Args: {
-          p_budget: number
-          p_enabled: boolean
-          p_limit: number
-          p_reward: number
-        }
-        Returns: Json
-      }
+      bixgo_map_save:
+        | {
+            Args: {
+              p_budget: number
+              p_enabled: boolean
+              p_limit: number
+              p_reward: number
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_auto: boolean
+              p_budget: number
+              p_enabled: boolean
+              p_limit: number
+              p_min: number
+              p_reward: number
+            }
+            Returns: Json
+          }
       bixgo_map_search: {
         Args: { p_lat?: number; p_lng?: number; p_query?: string }
         Returns: {

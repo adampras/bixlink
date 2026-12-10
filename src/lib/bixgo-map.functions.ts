@@ -17,12 +17,14 @@ export const submitBixgoMap = createServerFn({ method: 'POST' }).middleware([req
   .inputValidator((input: unknown) => mapPointSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { data: id, error } = await context.supabase.rpc('bixgo_map_submit', { p_name: data.name, p_category: data.category, p_lat: data.lat, p_lng: data.lng, p_detail: data.detail, p_note: data.note, p_photo: data.photo ?? '', p_public: data.public });
-    if (error) throw new Error(error.message); return { id };
+    if (error) throw new Error(error.message);
+    const row = await context.supabase.from('bixgo_map_points').select('status').eq('id', id).maybeSingle();
+    return { id, verified: row.data?.status === 'approved' };
   });
 export const saveBixgoMap = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => mapSettingsSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { data: result, error } = await context.supabase.rpc('bixgo_map_save', { p_enabled: data.enabled, p_reward: data.reward, p_limit: data.limit, p_budget: data.budget });
+    const { data: result, error } = await context.supabase.rpc('bixgo_map_save', { p_enabled: data.enabled, p_reward: data.reward, p_limit: data.limit, p_budget: data.budget, p_auto: data.auto, p_min: data.min });
     if (error) throw new Error(error.message); return mapConfigSchema.parse(result);
   });
 export const reviewBixgoMap = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])

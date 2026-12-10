@@ -376,3 +376,8 @@
 ## BIXCALL compact group header and menu alignment
 - [x] Remove the duplicate Live Class banner; retain the red header join action.
 - [x] Verify header menu alignment and compact group presentation on mobile and desktop (signed-in test account, mocked chat/group data; menu centres within 1px in classic/lux, one join action; nine existing chat tests passed).
+
+## BIXGO map: instant verification and reward vault
+- [x] Valid points verified on submit (budget-checked), Admin 1 switch for manual review, reject-before-payout for fake points.
+- [x] Map reward vault with 100 BIX minimum transfer to the main Wallet (Admin 1 can change it); rule check and tests pass.
+- [ ] One older point is still waiting for Admin 1 review (sent before instant verification).
