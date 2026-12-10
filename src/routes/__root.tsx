@@ -1,3 +1,4 @@
+import { SovereignScope } from '@/components/SovereignLux';
 import { SurpriseQuiz } from '@/components/SurpriseQuiz';
 import { BixCallHost } from '@/components/BixCall';
 import { BixtokMiniHost } from '@/components/BixtokMiniHost';
@@ -125,9 +126,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   const wallet = useRouterState({ select: state => state.location.pathname === '/sovereign-wallet' });
   return (
-    <html lang="en" data-polish="on" suppressHydrationWarning>
+    <html lang="en" data-polish="on" data-sov="on" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement,m=localStorage.getItem('bixlink-color-mode'),t=localStorage.getItem('bixlink-theme');d.dataset.colorMode=m==='light'?'light':'dark';if(t)d.dataset.presentationTheme=t}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement,m=localStorage.getItem('bixlink-color-mode'),t=localStorage.getItem('bixlink-theme');d.dataset.colorMode=m==='light'?'light':'dark';if(t)d.dataset.presentationTheme=t;if(localStorage.getItem('bix-sov')==='off')d.dataset.sov='off'}catch(e){}" }} />
         <HeadContent />
         <link rel="manifest" href={wallet ? '/sovereign.webmanifest' : '/manifest.webmanifest'} />
         <link rel="icon" type="image/png" href={wallet ? '/wallet-icons/wallet-192.png' : '/favicon.png'} />
@@ -152,6 +153,7 @@ function RootComponent() {
         <PullToRefresh />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <PageTransition />
+        <SovereignScope />
         <Outlet />
         <BixtokMiniHost />
         <FoxChat />

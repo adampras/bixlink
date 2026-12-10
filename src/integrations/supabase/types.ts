@@ -6562,6 +6562,7 @@ export type Database = {
         Returns: undefined
       }
       bix_settle_matching_daily: { Args: { p_day?: string }; Returns: number }
+      bix_sovereign_ref: { Args: { p_code: string }; Returns: boolean }
       bix_stake_apy: {
         Args: { p_amount: number; p_days: number }
         Returns: number

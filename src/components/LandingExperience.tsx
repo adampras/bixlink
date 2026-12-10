@@ -1,3 +1,4 @@
+import { SovereignHud, SovereignOrbit, SovereignPillars } from '@/components/SovereignLux';
 import { PartnershipPanel } from "@/components/PartnershipPanel";
 import { Link } from '@tanstack/react-router';
 import { Building2, CircleDollarSign, Globe2, ShieldCheck } from 'lucide-react';
@@ -39,7 +40,7 @@ export function LandingExperience({ packages = fallbackPackages, booster = true,
       {config?.readiness.heroAnimEnabled !== false && <HeroFlux/>}
       <LandingHeroMenu/>
       <div className={`landing-hero-content relative mx-auto flex max-w-3xl flex-col items-center justify-center px-5 text-center ${compact ? 'is-compact' : ''}`}>
-        <HoloReactor bixPrice={bixPrice} size="sm"/>
+        <div className="svx-reactor"><SovereignOrbit/><HoloReactor bixPrice={bixPrice} size="sm"/></div>
         <h1 className="hero-title mt-3 text-6xl leading-[0.9] md:text-8xl">BIXLINK</h1>
         <p className="hero-tagline mt-4">Sovereign Staking Infrastructure</p>
         <CyberHud bixPrice={bixPrice}/>
@@ -47,6 +48,7 @@ export function LandingExperience({ packages = fallbackPackages, booster = true,
       </div>
       <div className="lux-ticker" aria-label="BIXLINK protocol highlights"><div className="lux-ticker-track">{[0,1].map(k => <span key={k} aria-hidden={k===1}>{['21.000.000 BIX FIXED SUPPLY','DEFLATIONARY HALVING','NON-CUSTODIAL MODEL','RWA NARRATIVE','SMART CONTRACT READY','COMMUNITY TO DAO'].map(t => <b key={t}>◆ {t}</b>)}</span>)}</div></div>
     </section>
+    <div className="mx-auto max-w-3xl px-5"><SovereignHud bixPrice={bixPrice}/></div><SovereignPillars/>
     <PresalePhaseBanner/>
     <div id="lx-bento" className="lx-anchor"><CyberBento/></div>
     <section id="lx-coin" className="lx-anchor mx-auto max-w-3xl px-5 pt-5 pb-2 text-center md:py-10"><div className="eyebrow justify-center">OFFICIAL BIXCOIN</div><div className="coin-stage coin-stage--vault" aria-label="BIXCOIN official coin"><img src={vaultBg} alt="" aria-hidden className="coin-vault-art"/><div className="coin-embers" aria-hidden>{Array.from({length:14},(_,i)=><i key={i} style={{left:`${6+i*6.5}%`,animationDelay:`${(i*0.53)%7}s`,animationDuration:`${6+(i%4)}s`,['--dx' as string]:`${(i%2?1:-1)*(8+i%5*4)}px`}}/>)}</div><div className="coin-float"><img src={coinCutout} alt="BIXCOIN official gold coin" className="coin-3d" width={260} height={260}/></div><div className="coin-pedestal" aria-hidden><span/></div><div className="coin-caption"><span>21,000,000 BIX · FIXED SUPPLY</span><strong>BIX BOOSTER UP TO {maximum}% · PROJECTION</strong></div></div></section>

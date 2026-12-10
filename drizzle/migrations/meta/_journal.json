@@ -2003,6 +2003,13 @@
       "when": 1796883680438,
       "tag": "0285_bixgo_map_auto_verify_min_claim",
       "breakpoints": true
+    },
+    {
+      "idx": 286,
+      "version": "7",
+      "when": 1796919661208,
+      "tag": "0286_sovereign_lux_referral_scope",
+      "breakpoints": true
     }
   ]
 }

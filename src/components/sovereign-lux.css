@@ -1,0 +1,75 @@
+/* Sovereign Cyber-Lux: amethyst, liquid gold and platinum on obsidian. Shown only while the document carries
+   data-sov="on" (Owner 1 network; see sovereign-lux.ts). Additive: borders, light and motion on top of the
+   existing surfaces, so every theme keeps its own colours. Presentation only. */
+html[data-sov="on"] {
+  --svx-violet: oklch(0.66 0.23 303);
+  --svx-gold: oklch(0.88 0.17 95);
+  --svx-plat: oklch(0.93 0.012 260);
+  --svx-line: color-mix(in oklab, var(--svx-gold) 40%, transparent);
+  --svx-hair: color-mix(in oklab, var(--svx-gold) 17%, transparent);
+  --svx-aura: color-mix(in oklab, var(--svx-violet) 34%, transparent);
+  --svx-foil: linear-gradient(100deg, var(--svx-gold), var(--svx-plat) 30%, var(--svx-violet) 55%, var(--svx-gold) 80%, var(--svx-plat));
+}
+@property --svx-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes svxSpin { to { --svx-a: 360deg; } }
+@keyframes svxTurn { to { transform: rotate(360deg); } }
+@keyframes svxDrift { from { transform: translate3d(-3%, -2%, 0) scale(1); } to { transform: translate3d(3%, 2%, 0) scale(1.08); } }
+@keyframes svxFoil { to { background-position: -200% 0; } }
+@keyframes svxPulse { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--svx-gold) 50%, transparent); } 70%, 100% { box-shadow: 0 0 0 10px transparent; } }
+@keyframes svxRise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes svxAura { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.04); } }
+
+/* ── Every page: a slow nebula of amethyst and gold light at the edges of the screen ── */
+html[data-sov="on"][data-sov-fx="on"] body::before { content: ""; position: fixed; inset: -12%; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(42% 32% at 10% 6%, color-mix(in oklab, var(--svx-violet) 22%, transparent), transparent 70%),
+    radial-gradient(38% 30% at 94% 98%, color-mix(in oklab, var(--svx-gold) 12%, transparent), transparent 70%),
+    radial-gradient(30% 24% at 98% 20%, color-mix(in oklab, var(--svx-violet) 11%, transparent), transparent 70%);
+  animation: svxDrift 22s ease-in-out infinite alternate; will-change: transform; }
+html[data-sov="on"] .site-header { background-image: linear-gradient(90deg, transparent, var(--svx-violet) 28%, var(--svx-gold) 72%, transparent); background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat; }
+html[data-sov="on"] .section-title span { background: var(--svx-foil); background-size: 200% 100%; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: svxFoil 9s linear infinite; }
+
+/* ── Telemetry strip ── */
+.svx-hud { position: relative; margin-top: 12px; padding: 1px; border-radius: 20px; background: conic-gradient(from var(--svx-a), var(--svx-hair), var(--svx-gold) 10%, var(--svx-hair) 24%, var(--svx-violet) 55%, var(--svx-hair) 72%); box-shadow: 0 22px 50px -30px var(--svx-aura); animation: svxSpin 9s linear infinite, svxRise .7s cubic-bezier(.2,.7,.2,1) backwards; }
+.svx-hud-in { border-radius: 19px; padding: 11px 12px 12px; background: linear-gradient(165deg, color-mix(in oklab, var(--svx-violet) 12%, var(--background)), var(--background) 62%); }
+.svx-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.svx-badge { font-size: 10px; font-weight: 800; letter-spacing: .2em; background: var(--svx-foil); background-size: 200% 100%; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: svxFoil 7s linear infinite; }
+.svx-note { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-foreground); white-space: nowrap; }
+.svx-cells { display: grid; grid-template-columns: repeat(var(--svx-n, 3), minmax(0, 1fr)); gap: 1px; margin-top: 10px; overflow: hidden; border-radius: 14px; background: var(--svx-hair); }
+.svx-cell { min-width: 0; padding: 10px 4px 9px; text-align: center; background: color-mix(in oklab, var(--background) 90%, var(--svx-violet)); transition: background .25s; }
+.svx-cell:active { background: color-mix(in oklab, var(--background) 78%, var(--svx-gold)); }
+.svx-cell dd { display: flex; align-items: baseline; justify-content: center; margin: 0; font-size: .98rem; font-weight: 700; line-height: 1.2; white-space: nowrap; color: var(--foreground); }
+.svx-cell dt { margin-top: 4px; font-size: 8px; line-height: 1.25; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-foreground); }
+
+/* ── Landing: orbit rings, foil title, pillars ── */
+.svx-reactor { position: relative; display: grid; place-items: center; }
+.svx-orbit { position: absolute; left: 50%; top: 50%; width: calc(100% + 30px); aspect-ratio: 1; margin: 0; translate: -50% -50%; pointer-events: none; }
+.svx-orbit::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle, var(--svx-aura), transparent 68%); animation: svxAura 5s ease-in-out infinite; }
+.svx-orbit i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid transparent; }
+.svx-orbit i:nth-child(1) { border-top-color: var(--svx-gold); border-left-color: var(--svx-hair); animation: svxTurn 14s linear infinite; }
+.svx-orbit i:nth-child(1)::after { content: ""; position: absolute; top: -3px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--svx-gold); box-shadow: 0 0 10px 2px var(--svx-gold); }
+.svx-orbit i:nth-child(2) { inset: 8px; border-right-color: var(--svx-violet); border-bottom-color: color-mix(in oklab, var(--svx-violet) 30%, transparent); animation: svxTurn 20s linear infinite reverse; }
+.svx-orbit i:nth-child(3) { inset: -9px; border: 1px dashed var(--svx-hair); animation: svxTurn 70s linear infinite; }
+html[data-sov="on"] .reactor-landing .landing-hero-compact .hero-title { background-image: linear-gradient(100deg, oklch(0.8 0.12 82), oklch(0.93 0.07 90) 22%, var(--svx-plat) 34%, oklch(0.86 0.13 86) 48%, oklch(0.62 0.11 70) 70%, oklch(0.8 0.12 82)) !important; background-size: 220% 100% !important; animation: svxFoil 7s linear infinite !important; }
+html[data-sov="on"] .reactor-landing .cyber-hud { box-shadow: 0 0 0 1px var(--svx-hair), 0 18px 40px -28px var(--svx-aura); }
+.svx-pillars { padding-top: 22px; }
+
+/* ── Signed-out gateway ── */
+html[data-sov="on"] .eco-portal .eco-ring-1 { border: 1px solid transparent; border-top-color: var(--svx-gold); border-left-color: var(--svx-hair); }
+html[data-sov="on"] .eco-portal .eco-ring-2 { border: 1px solid transparent; border-right-color: var(--svx-violet); border-bottom-color: color-mix(in oklab, var(--svx-violet) 30%, transparent); }
+html[data-sov="on"] .eco-portal .eco-ring-3 { border-color: var(--svx-hair); }
+html[data-sov="on"] .eco-portal .eco-portal-eyebrow { background: var(--svx-foil); background-size: 200% 100%; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: svxFoil 8s linear infinite; }
+html[data-sov="on"] .eco-portal .eco-cta { animation: svxPulse 2.8s ease-out infinite; }
+html[data-sov="on"] .eco-portal .eco-portal-nebula { background-image: radial-gradient(60% 45% at 20% 12%, color-mix(in oklab, var(--svx-violet) 30%, transparent), transparent 70%), radial-gradient(55% 40% at 85% 90%, color-mix(in oklab, var(--svx-gold) 14%, transparent), transparent 70%); }
+
+/* ── HOME · Wallet · Profit: double gold bezel on the main cards, hairline light on the small ones ── */
+html[data-sov="on"] :is(.terminal-market, .terminal-balance, .lq-hello, .profit-withdraw, .wallet-flip) { box-shadow: 0 0 0 1px var(--svx-line), 0 0 0 4px color-mix(in oklab, var(--background) 82%, transparent), 0 0 0 5px var(--svx-hair), 0 26px 60px -30px var(--svx-aura); }
+html[data-sov="on"] :is(.profit-metric, .terminal-kpi, .wallet-tile) { border-color: var(--svx-hair); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--svx-gold) 24%, transparent), 0 16px 34px -26px var(--svx-aura); transition: border-color .25s, box-shadow .25s; }
+html[data-sov="on"] :is(.profit-metric, .terminal-kpi, .wallet-tile):active { border-color: var(--svx-gold); }
+html[data-sov="on"] :is(.wallet-action, .profit-withdraw__btn:not(:disabled)) { animation: svxPulse 3s ease-out infinite; }
+html[data-sov="on"] .wallet-action--out { animation-delay: 1.5s; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-sov="on"] body::before, .svx-hud, .svx-badge, .svx-orbit::before, .svx-orbit i,
+  html[data-sov="on"] :is(.section-title span, .hero-title, .eco-portal-eyebrow, .eco-cta, .wallet-action, .profit-withdraw__btn) { animation: none !important; }
+}
