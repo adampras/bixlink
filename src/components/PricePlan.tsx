@@ -29,8 +29,8 @@ export function PricePlanBadge({ className = '' }: { className?: string }) {
     <div className="ppl-top"><span className="ppl-tag"><TrendingUp size={13}/> STAGE {data.stage + 1} / {last + 1}</span><span className="ppl-note">Internal reference</span></div>
     <div className="ppl-row"><strong className="numeric">{usd(data.price)}<small> / BIX</small></strong>
       {data.next_price ? <span className="ppl-next numeric">Next {usd(data.next_price)}{days !== null && <b> · {days === 0 ? 'today' : `in ${days} days`}</b>}</span> : <span className="ppl-next">Final stage</span>}</div>
-    <div className="ppl-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Progress to the planned target"><i style={{ width: `${Math.max(pct, 3)}%` }}/></div>
-    <div className="ppl-ends numeric"><span>{usd(data.price)}</span><span>Planned target {usd(data.target)}</span></div>
-    <p className="ppl-fine">Scheduled internal ledger reference, not a market price. The target is a plan, not a guarantee.</p>
+    <div className="ppl-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Monthly schedule progress"><i style={{ width: `${Math.max(pct, 3)}%` }}/></div>
+    <div className="ppl-ends numeric"><span>{usd(data.price)}</span><span>Schedule endpoint {usd(data.target)}</span></div>
+    <p className="ppl-fine">Scheduled internal ledger reference, not a market price. A $5 DEX price is only an optional developer idea, not a promised price or listing.</p>
   </section>;
 }

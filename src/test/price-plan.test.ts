@@ -4,6 +4,12 @@ import { bixForUsd, daysUntil, ladder, lastStage, parseCustomPrices, scaleMoveme
 const step: PricePlanConfig = { mode: 'step', start_price: 0.5, step_usd: 0.1, target_usd: 5, custom_prices: [] };
 
 describe('scheduled BIX reference price', () => {
+  it('raises the current twelve-month schedule by $0.10 from $0.50 to $1.70', () => {
+    const current: PricePlanConfig = { ...step, target_usd: 1.7 };
+    expect(lastStage(current)).toBe(12);
+    expect(ladder(current)).toEqual([0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7]);
+    expect(stagePrice(current, 13)).toBe(1.7);
+  });
   it('rises $0.10 each month from $0.50 and stops at the $5 target', () => {
     expect(stagePrice(step, 0)).toBe(0.5);
     expect(stagePrice(step, 1)).toBe(0.6);

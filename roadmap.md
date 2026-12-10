@@ -1,3 +1,7 @@
+## Twelve-month price clarification
+- [x] Keep +$0.10 monthly for 12 months ($0.50 → $1.70); $5 DEX is an optional developer idea only. Existing start date and network switches preserved; database readback and five price tests pass.
+- [x] Remove the scheduled-price badge from Stake; retain it on HOME. Signed-in Admin 1 phone check confirms HOME Stage 1/13 endpoint $1.70, optional DEX wording and no Stake badge; no runtime errors or transactions.
+
 ## Scheduled BIX reference price
 - [x] Monthly +$0.10 schedule (or custom list) toward the planned $5, Admin 1 network + chosen accounts, Admin 2 switch; used for USD→BIX conversions. BIX→USDT stays base price (owner answer).
 

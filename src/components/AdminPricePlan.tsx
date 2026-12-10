@@ -12,7 +12,7 @@ type Admin = { config: Cfg; state: { stage: number; last_stage: number; price: n
 export function AdminPricePlan({ onMessage }: { onMessage: (m: string) => void }) {
   const qc = useQueryClient();
   const [d, setD] = useState<Admin | null>(null);
-  const [f, setF] = useState({ enabled: true, mode: 'step' as 'step' | 'custom', start: '0.5', step: '0.1', target: '5', custom: '', owner2: false });
+  const [f, setF] = useState({ enabled: true, mode: 'step' as 'step' | 'custom', start: '0.5', step: '0.1', target: '1.7', custom: '', owner2: false });
   const [q, setQ] = useState(''); const [busy, setBusy] = useState(false);
   const apply = (x: unknown) => { const a = x as Admin; setD(a); const c = a.config; setF({ enabled: c.enabled, mode: c.mode, start: String(c.start_price), step: String(c.step_usd), target: String(c.target_usd), custom: (c.custom_prices ?? []).join(', '), owner2: c.owner2_open }); };
   useEffect(() => { supabase.rpc('bix_price_plan_admin' as never).then(({ data, error }) => error ? onMessage(error.message) : apply(data)); }, []);
@@ -39,7 +39,7 @@ export function AdminPricePlan({ onMessage }: { onMessage: (m: string) => void }
   return <div className="space-y-5 text-sm">
     <div>
       <h3 className="font-display text-lg font-bold">Jadwal kenaikan harga BIX</h3>
-      <p className="mt-1 text-xs leading-5 text-muted-foreground">Harga acuan internal naik sekali sebulan. Berlaku untuk Admin 1 dan jaringannya. Dipakai saat nilai dolar diubah menjadi BIX: bagian BIX dari profit staking, pembayaran BIX paket hybrid, dan bagian BIX dari bonus jaringan. Swap, tarik profit booster ke USDT dan buyback tetap memakai harga dasar. Ini acuan buku besar, bukan harga pasar.</p>
+      <p className="mt-1 text-xs leading-5 text-muted-foreground">Harga acuan internal naik sekali sebulan. Jadwal saat ini: $0.50 + $0.10 per bulan selama 12 bulan hingga $1.70. Harga $5 saat DEX hanya wacana opsional pengembang, bukan janji harga atau listing. Berlaku untuk Admin 1 dan jaringannya. Dipakai saat nilai dolar diubah menjadi BIX: bagian BIX dari profit staking, pembayaran BIX paket hybrid, dan bagian BIX dari bonus jaringan. Swap, tarik profit booster ke USDT dan buyback tetap memakai harga dasar. Ini acuan buku besar, bukan harga pasar.</p>
     </div>
     {d && <div className="grid grid-cols-2 gap-2 rounded-lg border border-border p-3 text-xs sm:grid-cols-4">
       <div><span className="block text-muted-foreground">Tahap sekarang</span><b>{d.state.stage + 1} dari {d.state.last_stage + 1}</b></div>
