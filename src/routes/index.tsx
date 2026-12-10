@@ -9,6 +9,8 @@ import { getHomeMarketData } from '@/lib/market.functions';
 import { money, number } from '@/lib/bixlink';
 import { MemberGate } from '@/components/MemberGate';
 import { useMember, usePublicConfig } from '@/lib/useMember';
+import { PricePlanBadge, useBixPrice } from '@/components/PricePlan';
+import { scaleMovement } from '@/lib/price-plan';
 import { usePresaleStatus, presaleOpen } from '@/components/PresaleEntry';
 import { LandingExperience } from '@/components/LandingExperience';
 import { ContentCarousel } from '@/components/ContentCarousel';
@@ -69,7 +71,9 @@ function Home() {
   const income = stats.income ?? [];
   const recordedStake = Number(stats.total_staked_usd ?? 0);
   const idrReference = recordedStake * 16250;
-  const bixPrice = Number(data.bixPriceUsd ?? 0.84291);
+  const basePrice = Number(data.bixPriceUsd ?? 0.84291);
+  const myPrice = useBixPrice().data;
+  const bixPrice = myPrice?.in_scope && myPrice.price > 0 ? myPrice.price : basePrice;
   const presale = usePresaleStatus(user?.id);
   const presaleVisible = Boolean(user) && presaleOpen(presale.data);
 
@@ -81,9 +85,9 @@ function Home() {
   if (!user && !showLanding && landing !== 1) return <EcosystemPortal onLanding={() => { setShowLanding(true); window.scrollTo(0, 0); }}/>;
   if (landingView) return <BixShell>{cfg?.siteControl.landingClosed && <div className="bg-primary px-4 py-2 text-center text-xs font-semibold text-primary-foreground">Admin preview — landing is currently closed to the public</div>}{rd?.liveActivityEnabled !== false && <RecordedActivity/>}<div className="mx-auto max-w-7xl px-5 pt-4 md:px-8"><HighlightsHub/></div><div className="hub-divider" aria-hidden/>{rd?.landingTradeStyle && <LandingTradeStyle bixPrice={cfg?.bixMarket.priceUsd}/>}<div className="relative"><LandingExperience {...(cfg ? { packages: cfg.packages, booster: cfg.booster.enabled, bixPrice: cfg.bixMarket.priceUsd, content: cfg.landingContent } : {})}/></div></BixShell>;
   return <BixShell><MarketTicker/><MemberGate ready={ready} signedIn={!!user} title="HOME"><main>
-    <div className="mx-auto max-w-7xl px-5 md:px-8"><HomeGreeting name={memberName(user)} code={member?.referral?.code} activeStakes={(member?.stakes ?? []).filter(s => s.status === 'active').length}/><SovereignHud bixPrice={bixPrice} member/></div>
+    <div className="mx-auto max-w-7xl px-5 md:px-8"><HomeGreeting name={memberName(user)} code={member?.referral?.code} activeStakes={(member?.stakes ?? []).filter(s => s.status === 'active').length}/><SovereignHud bixPrice={bixPrice} member/><PricePlanBadge/></div>
     <div className="mx-auto max-w-7xl px-5 pt-4 md:px-8"><HighlightsHub/></div>
-    <section className="mx-auto grid max-w-7xl gap-6 px-5 pt-6 pb-6 md:px-8 lg:grid-cols-[1.05fr_1fr]"><InternalMarket reference={bixPrice} movement={data.movement} serverNow={data.serverNow}/>
+    <section className="mx-auto grid max-w-7xl gap-6 px-5 pt-6 pb-6 md:px-8 lg:grid-cols-[1.05fr_1fr]"><InternalMarket reference={bixPrice} movement={scaleMovement(data.movement, basePrice, bixPrice)} serverNow={data.serverNow}/>
       <div className="terminal-market min-w-0"><div className="terminal-market-head"><div><div className="eyebrow">GLOBAL MARKET WATCH</div><h2>Major assets</h2></div>{data.marketUpdatedAt && <span className="terminal-live"><i/> LIVE · 60S</span>}</div><div className="terminal-watchlist">{data.markets.length ? data.markets.map((asset,index) => <div key={asset.id} className="terminal-asset"><CryptoIcon symbol={asset.symbol} size={32}/><div className="min-w-0"><b>{asset.symbol}</b><span>{asset.name}</span></div><svg viewBox="0 0 100 28" role="img" aria-label={`${asset.symbol} 24 hour chart`}><polyline fill="none" stroke={asset.change24h >= 0 ? 'var(--chart-2)' : 'var(--destructive)'} strokeWidth="2" points={asset.sparkline.map((price,sparkIndex)=>{const low=Math.min(...asset.sparkline),high=Math.max(...asset.sparkline),range=high-low||1;return `${(sparkIndex/Math.max(asset.sparkline.length-1,1))*100},${26-((price-low)/range)*24}`;}).join(' ')}/></svg><div className="numeric text-right"><strong>{asset.price < 1 ? `$${asset.price.toFixed(4)}` : money(asset.price)}</strong><span className={asset.change24h >= 0 ? 'text-chart-2' : 'text-destructive'}>{asset.change24h >= 0 ? '+' : ''}{asset.change24h.toFixed(2)}%</span></div></div>) : <div className="py-14 text-center text-sm text-muted-foreground">Global feed is temporarily unavailable. Internal BIX data remains available.</div>}</div><div className="terminal-foot"><Globe2 size={13}/> Global USD feed · Local IDR context · Data may be delayed</div><Link to="/presale" className="lux-presale-btn"><span className="lux-presale-dot"/><span>PRESALE · FASE 1</span><b className="numeric">$0.25</b><ArrowUpRight size={14}/></Link></div>
     </section>
     {showOverview && <section className="border-b border-border"><div className="mx-auto max-w-7xl px-5 py-6 md:px-8 md:py-8">

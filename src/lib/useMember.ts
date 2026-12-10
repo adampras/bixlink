@@ -55,7 +55,7 @@ function watchSession(listener: () => void) {
   };
 }
 
-function useSession() {
+export function useSession() {
   return useSyncExternalStore(
     watchSession,
     () => snapshot,
@@ -116,6 +116,8 @@ export function usePublicConfig() {
         supabase.from('app_settings').select('*'),
         supabase.rpc('is_bix_admin').then(r => Boolean(r.data), () => false),
       ]);
+      // Members who follow the scheduled reference see their own server-decided price everywhere the config is read.
+      const mine = user ? await supabase.rpc('bix_price_me' as never).then(r => r.data as unknown as { in_scope?: boolean; price?: number } | null, () => null) : null;
       const live = Object.fromEntries((s.data ?? []).map(r => [r.key, r.value as Record<string, any>]));
       const siteControl = { ...defaultSiteControl, ...live['site_control'] } as SiteControl;
       const access = user ? await maintenanceAccess() : null;
@@ -137,7 +139,7 @@ export function usePublicConfig() {
         bixPay: (settings['bix_pay'] ?? { enabled: false }) as { enabled: boolean },
         usdtTransfer: (settings['usdt_transfer'] ?? { enabled: false }) as { enabled: boolean },
         unstake: (settings['unstake'] ?? { tiers: [{ days: 30, pct: 20 }, { days: 60, pct: 15 }, { days: 90, pct: 10 }, { days: 180, pct: 8 }, { days: 360, pct: 5 }] }) as { tiers: { days: number; pct: number }[] },
-        bixMarket: (settings['bix_market'] ?? { priceUsd: 0.84291 }) as { priceUsd: number; movement?: unknown },
+        bixMarket: { ...((settings['bix_market'] ?? { priceUsd: 0.84291 }) as { priceUsd: number; movement?: unknown }), ...(mine?.in_scope && Number(mine.price) > 0 ? { priceUsd: Number(mine.price) } : {}) },
         referrals: (settings['referrals'] ?? { direct: 10, levels: [12, 6, 3, 2, 1], rewardPlus: 5, minimumDirect: 3, splitUsdt: 70, splitBix: 30 }) as { direct: number; levels: number[]; rewardPlus: number; minimumDirect: number; splitUsdt: number; splitBix: number; bixDirectEnabled?: boolean; bixDirectPct?: number },
         landingContent: toEnglish(settings['landing_content'] ?? defaultLandingContent) as LandingContent,
         marketingPlan: marketingSchema.safeParse(settings['marketing_plan']).success ? marketingSchema.parse(settings['marketing_plan']) : defaultMarketing(),

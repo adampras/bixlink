@@ -8,8 +8,9 @@ import { AdminMarketTab } from '@/components/AdminMarketTab';
 import { AdminDurationPackages } from '@/components/AdminDurationPackages';
 import { AdminStakingSkin } from '@/components/AdminStakingSkin';
 import { AdminStakePromo } from '@/components/AdminStakePromo';
+import { AdminPricePlan } from '@/components/AdminPricePlan';
 
-type View = 'daily' | 'packages' | 'market' | 'skin' | 'promo';
+type View = 'daily' | 'packages' | 'market' | 'skin' | 'promo' | 'plan';
 /** One staking workspace: bulk daily updates, package terms, market, or network-scoped design. */
 export function AdminStakingControls({ onMessage }: { onMessage: (message: string) => void }) {
   const [view, setView] = useState<View>('daily');
@@ -26,7 +27,8 @@ export function AdminStakingControls({ onMessage }: { onMessage: (message: strin
       {tab('market', <LineChart size={16}/>, 'Price & chart')}
       {tab('skin', <Gem size={16}/>, 'Network design')}
       {owner.data === true && tab('promo', <Gift size={16}/>, 'Promo BIX')}
+      {owner.data === true && tab('plan', <LineChart size={16}/>, 'Jadwal harga BIX')}
     </div>
-    {view === 'promo' && owner.data === true ? <AdminStakePromo onMessage={onMessage}/> : view === 'market' ? <AdminMarketTab onMessage={onMessage}/> : view === 'daily' ? <YieldControlPanel market={false}/> : view === 'skin' ? <AdminStakingSkin onMessage={onMessage}/> : <AdminDurationPackages onMessage={onMessage}/>}
+    {view === 'plan' && owner.data === true ? <AdminPricePlan onMessage={onMessage}/> : view === 'promo' && owner.data === true ? <AdminStakePromo onMessage={onMessage}/> : view === 'market' ? <AdminMarketTab onMessage={onMessage}/> : view === 'daily' ? <YieldControlPanel market={false}/> : view === 'skin' ? <AdminStakingSkin onMessage={onMessage}/> : <AdminDurationPackages onMessage={onMessage}/>}
   </section>;
 }

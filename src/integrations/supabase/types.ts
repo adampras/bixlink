@@ -2114,6 +2114,62 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_price_plan: {
+        Row: {
+          custom_prices: NonNullable<Json>
+          enabled: boolean
+          id: boolean
+          mode: string
+          owner2_open: boolean
+          start_at: string
+          start_price: number
+          step_usd: number
+          target_usd: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          custom_prices?: NonNullable<Json>
+          enabled?: boolean
+          id?: boolean
+          mode?: string
+          owner2_open?: boolean
+          start_at?: string
+          start_price?: number
+          step_usd?: number
+          target_usd?: number
+          updated_at?: string
+        }
+        Update: {
+          custom_prices?: NonNullable<Json>
+          enabled?: boolean
+          id?: boolean
+          mode?: string
+          owner2_open?: boolean
+          start_at?: string
+          start_price?: number
+          step_usd?: number
+          target_usd?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      bix_price_plan_ids: {
+        Row: {
+          added_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bix_profit_claims: {
         Row: {
           bix_amount: number
@@ -6266,6 +6322,10 @@ export type Database = {
         Args: { p_total: number }
         Returns: Record<string, unknown>
       }
+      bix_network_bonus_split_for: {
+        Args: { p_total: number; p_user: string }
+        Returns: Record<string, unknown>
+      }
       bix_network_insert: {
         Args: { p_child: string; p_new: string }
         Returns: Json
@@ -6409,6 +6469,37 @@ export type Database = {
         Args: { p_active: boolean; p_user: string }
         Returns: Json
       }
+      bix_price_in_scope: { Args: { p_user: string }; Returns: boolean }
+      bix_price_me: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_price_plan_admin: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_price_plan_id_set: {
+        Args: { p_on: boolean; p_query: string }
+        Returns: Json
+      }
+      bix_price_plan_save: {
+        Args: {
+          p_custom: Json
+          p_enabled: boolean
+          p_mode: string
+          p_owner2_open: boolean
+          p_restart: boolean
+          p_start_price: number
+          p_step: number
+          p_target: number
+        }
+        Returns: Json
+      }
+      bix_price_plan_stage_price: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["bix_price_plan"]["Row"],
+            Database["public"]["Tables"]["bix_price_plan"]["ComputedFields"]
+          >
+          n: number
+        }
+        Returns: number
+      }
+      bix_price_plan_state: { Args: { p_at?: string }; Returns: Json }
       bix_profile_card: { Args: { p_user: string }; Returns: Json }
       bix_profile_me: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_profile_set_app_avatar: {
@@ -6468,6 +6559,7 @@ export type Database = {
         Args: { p_child: string; p_parent: string }
         Returns: boolean
       }
+      bix_ref_price: { Args: { p_user: string }; Returns: number }
       bix_referral_tree: {
         Args: Record<PropertyKey, never>
         Returns: {

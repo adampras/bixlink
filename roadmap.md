@@ -1,3 +1,6 @@
+## Scheduled BIX reference price
+- [x] Monthly +$0.10 schedule (or custom list) toward the planned $5, Admin 1 network + chosen accounts, Admin 2 switch; used for USD→BIX conversions. BIX→USDT stays base price (owner answer).
+
 ## HUB polish and full polish release
 - [x] HUB icon in the bottom bar matches the other icons (size, brightness, active mark); BIX HUB page has a gold ring frame, foil title and gold-ringed icons that light on touch. Checked at 384px as a regular member.
 - [x] All page polishes and the motion set released to every member (owner request 2026-12-10). Checked on a non-Admin 1 account: greeting, opening and pull-to-refresh on.
