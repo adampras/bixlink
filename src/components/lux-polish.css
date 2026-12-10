@@ -1,6 +1,7 @@
 /* Owner 1 preview polish (Wallet windows, Profit, Network, Stake, Profile/Settings, Login/Register).
-   Everything here is scoped to html[data-polish="on"], which BixShell sets only for Owner 1. Presentation only. */
-html[data-polish="on"] {
+   Everything here is scoped to html[data-polish="on"], which BixShell sets only for Owner 1, except the
+   released Stake selection look (section 4), which every member sees. Presentation only. */
+:root {
   --lq-gold: var(--chart-3);
   --lq-line: color-mix(in oklab, var(--chart-3) 36%, transparent);
   --lq-soft: color-mix(in oklab, var(--chart-3) 10%, transparent);
@@ -57,12 +58,12 @@ html[data-polish="on"] .lq-face { display: grid; width: 44px; height: 44px; flex
 html[data-polish="on"] .lq-face.is-on { border-color: var(--lq-gold); color: var(--lq-gold); box-shadow: 0 0 0 3px var(--lq-soft); }
 html[data-polish="on"] .lq-face img { width: 100%; height: 100%; object-fit: cover; }
 
-/* ── 4 · Stake: the package being chosen stands out ── */
-html[data-polish="on"] .stake-list .stake-list-item { transition: opacity .25s ease, transform .25s ease, filter .25s ease; }
-html[data-polish="on"] .stake-list[data-has-pick="true"] .stake-list-item:not([data-picked="true"]) { opacity: .62; filter: saturate(.7); }
-html[data-polish="on"] .stake-list .stake-list-item[data-picked="true"] { position: relative; transform: translateY(-2px); }
-html[data-polish="on"] .stake-list .stake-list-item[data-picked="true"] > .auric-card { border-radius: 22px; outline: 2px solid var(--lq-gold); outline-offset: 3px; box-shadow: 0 0 0 7px var(--lq-soft), 0 24px 50px -24px var(--lq-gold); }
-html[data-polish="on"] .stake-list .stake-list-item[data-picked="true"]::before { content: "✓ SELECTED"; position: absolute; top: -11px; right: 16px; z-index: 3; padding: 3px 10px; border-radius: 999px; background: var(--lq-cta); color: var(--lq-cta-ink); font-size: 9px; font-weight: 900; letter-spacing: .14em; }
+/* ── 4 · Stake: the package being chosen stands out — RELEASED to all members 2026-12-10 ── */
+.stake-list .stake-list-item { transition: opacity .25s ease, transform .25s ease, filter .25s ease; }
+.stake-list[data-has-pick="true"] .stake-list-item:not([data-picked="true"]) { opacity: .62; filter: saturate(.7); }
+.stake-list .stake-list-item[data-picked="true"] { position: relative; transform: translateY(-2px); }
+.stake-list .stake-list-item[data-picked="true"] > .auric-card { border-radius: 22px; outline: 2px solid var(--lq-gold); outline-offset: 3px; box-shadow: 0 0 0 7px var(--lq-soft), 0 24px 50px -24px var(--lq-gold); }
+.stake-list .stake-list-item[data-picked="true"]::before { content: "✓ SELECTED"; position: absolute; top: -11px; right: 16px; z-index: 3; padding: 3px 10px; border-radius: 999px; background: var(--lq-cta); color: var(--lq-cta-ink); font-size: 9px; font-weight: 900; letter-spacing: .14em; }
 
 /* ── 5 · Profile and Settings: identity card ── */
 html[data-polish="on"] .profile-page .profile-identity { position: relative; overflow: hidden; padding: 16px !important; border: 1px solid var(--lq-line); border-radius: 22px; background: radial-gradient(circle at 100% 0%, var(--lq-soft), transparent 55%), var(--lq-surface); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 10%, transparent), 0 20px 40px -28px oklch(0 0 0 / 80%); }
@@ -97,7 +98,7 @@ html[data-polish="on"] .auth-vault-page .auth-mini-alt button { height: 40px; bo
 
 @media (prefers-reduced-motion: reduce) {
   html[data-polish="on"] .modal-panel > button.bg-chart-3::after, html[data-polish="on"] .profile-page .profile-identity::after { animation: none; display: none; }
-  html[data-polish="on"] .stake-list .stake-list-item { transition: none; }
+  .stake-list .stake-list-item { transition: none; }
 }
 html[data-polish="on"] .modal-panel .form-input::placeholder { font-size: 12px; font-weight: 500; letter-spacing: 0; }
 html[data-polish="on"] .auth-vault-page .auth-toska-link { padding: 0; border: 0; background: none !important; box-shadow: none; color: var(--lq-gold) !important; font-weight: 800; }
