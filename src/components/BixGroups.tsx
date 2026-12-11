@@ -15,7 +15,7 @@ import { GroupVoice, useVoiceRecorder } from '@/components/BixGroupVoice';
 import { AngpaoCard, AngpaoDetail, AngpaoForm } from '@/components/BixGroupAngpao';
 import { bixText, type Angpao } from '@/lib/bix-angpao';
 import { PHOTO_BODY, VOICE_BODY, clock, dayLabel, isSystemNote, seenShort, senderTone, swipeOffset, swipeReplies } from '@/lib/bix-group-chat';
-import { ChatBox, JumpLatest, useBatch, useJumpLatest } from '@/components/BixChatAids';
+import { ChatBox, JumpLatest, readDraft, useBatch, useChatDraft, useJumpLatest } from '@/components/BixChatAids';
 import { ComposerLink, LinkCard, LinkText } from '@/components/BixLinkPreview';
 import { useDismissMenu } from '@/hooks/use-dismiss-menu';
 import { canEditAt, plainText } from '@/lib/bix-chat-format';
@@ -88,7 +88,7 @@ export function BixGroups({ me, createOnly }: { me: string; createOnly?: boolean
     {createOnly ? <p className="bx-grp-empty">Setelah grup dibuat, pasang foto grup dan tambahkan member dari kontak atau jaringan Anda.</p> : groups.length === 0 ? <p className="bx-grp-empty">No groups yet. Create one or join with an invite code.</p>
       : <ul className="bx-grp-list">{groups.map(g => <li key={g.id} className="bx-grp-li bx-grp-summary"><Button variant="ghost" type="button" className="bx-grp-summary-open" onClick={() => setOpen(g)}>
         <GroupAvatar g={g}/>
-        <span className="bx-grp-meta"><span className="bx-grp-name"><b>{g.name}</b>{g.owner_id === me && <em className="bx-grp-tag">HOST</em>}</span><small>{g.about || (g.owner_id === me ? 'Anda Host grup ini' : 'Grup edukasi')}</small></span>
+        <span className="bx-grp-meta"><span className="bx-grp-name"><b>{g.name}</b>{g.owner_id === me && <em className="bx-grp-tag">HOST</em>}</span>{(() => { const d = plainText(readDraft(`g-${g.id}`)); return d ? <small><i className="bc-draft">Draf:</i> {d}</small> : <small>{g.about || (g.owner_id === me ? 'Anda Host grup ini' : 'Grup edukasi')}</small>; })()}</span>
         {g.live_code && <em className="bx-grp-live"><Radio size={12}/> LIVE</em>}
       </Button><Button variant="ghost" size="icon" type="button" className="bx-grp-more" aria-label={`Opsi ${g.name}`} onClick={() => setAct(g)}><MoreVertical size={16}/></Button></li>)}</ul>}
     {act && createPortal(<div className="comm-sheet-bg" onClick={() => setAct(null)}><div className="comm-sheet" role="menu" onClick={e => e.stopPropagation()}>
@@ -325,6 +325,8 @@ function GroupPhoto({ path, onOpen }: { path: string; onOpen: (url: string) => v
   return <button type="button" className="bx-grp-photo" aria-label="Buka foto" onClick={e => { e.stopPropagation(); if (url) onOpen(url); }}>{url ? <img src={url} alt="Foto materi grup" loading="lazy"/> : <span>Memuat foto…</span>}</button>;
 }
 
+type MsgInfo = { sent_at: string; total: number; read: number; readers: { user_id: string; name: string; avatar_path: string | null; at: string }[] };
+
 function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; fresh?: boolean; onBack: () => void; onChange: () => Promise<void> }) {
   const [msgs, setMsgs] = useState<Msg[]>([]); const [text, setText] = useState('');
   const [live, setLive] = useState<string | null>(null); const [copied, setCopied] = useState(false); const [err, setErr] = useState('');
@@ -334,6 +336,13 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
   const [roster, setRoster] = useState<Mem[]>([]); const [showMem, setShowMem] = useState(false);
   const [menu, setMenu] = useState<Msg | null>(null); const [more, setMore] = useState(false);
   const [editing, setEditing] = useState<Msg | null>(null); const [reactors, setReactors] = useState<Reactor[] | null>(null);
+  useChatDraft(`g-${g.id}`, text, setText, !!editing);
+  const [info, setInfo] = useState<MsgInfo | 'load' | null>(null);
+  const showInfo = async (m: Msg) => {
+    setMenu(null); setInfo('load');
+    const { data, error } = await supabase.rpc('bix_group_message_info' as never, { p_id: m.id } as never);
+    if (error || !data) { setInfo(null); setErr('Gagal memuat info pesan.'); } else setInfo(data as MsgInfo);
+  };
   const [reply, setReply] = useState<Msg | null>(null); const [zoom, setZoom] = useState(''); const [sending, setSending] = useState(false);
   const [finding, setFinding] = useState(false); const [q, setQ] = useState(''); const qRef = useRef(''); const photo = useRef<HTMLInputElement>(null);
   const [pin, setPin] = useState<{ id: string; body: string } | null>(null);
@@ -468,7 +477,7 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
     } catch { setErr('Gagal mengirim foto. Coba lagi.'); }
     setSending(false);
   };
-  useEffect(() => { void load(); void supabase.rpc('bix_group_touch' as never, { p_group: g.id } as never); let n = 0; const t = setInterval(() => { if (!document.hidden) { void load(); if (++n % 12 === 0) void supabase.rpc('bix_group_touch' as never, { p_group: g.id } as never); } }, 5000); return () => clearInterval(t); }, [g.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { void load(); void supabase.rpc('bix_group_touch' as never, { p_group: g.id } as never).then(() => {}); let n = 0; const t = setInterval(() => { if (!document.hidden) { void load(); if (++n % 12 === 0) void supabase.rpc('bix_group_touch' as never, { p_group: g.id } as never).then(() => {}); } }, 5000); return () => clearInterval(t); }, [g.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const feed = useRef<HTMLDivElement>(null); const jl = useJumpLatest(feed, end, msgs.map(m => m.id), msgs[msgs.length - 1]?.sender_id === me);
   const send = async () => {
     const b = text.trim(); if (!b) return; setText('');
@@ -574,6 +583,7 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
         {!menu.deleted && <Button variant="outline" type="button" onClick={() => { setReply(menu); setMenu(null); }}><Reply size={14}/> Balas</Button>}
         {!menu.deleted && menu.kind !== 'voice' && <Button variant="outline" type="button" onClick={() => void copyMsg(menu)}><Copy size={14}/> Salin teks</Button>}
         {!menu.deleted && menu.sender_id === me && menu.kind === 'text' && !isSystemNote(menu.body) && canSend && canEditAt(menu.created_at) && <Button variant="outline" type="button" onClick={() => { setEditing(menu); setReply(null); setText(menu.body); setMenu(null); }}>✎ Edit pesan</Button>}
+        {!menu.deleted && menu.sender_id === me && !isSystemNote(menu.body) && <Button variant="outline" type="button" onClick={() => void showInfo(menu)}>ⓘ Info pesan · dibaca oleh</Button>}
         {!menu.deleted && Object.keys(menu.reactions ?? {}).length > 0 && <Button variant="outline" type="button" onClick={() => void showReactors(menu)}>😊 Lihat siapa yang bereaksi</Button>}
         {!menu.deleted && canMod && <Button variant="outline" type="button" onClick={() => void setPinned(g.pinned_message_id === menu.id ? null : menu.id)}><Pin size={14}/> {g.pinned_message_id === menu.id ? 'Lepas sematan' : 'Sematkan pesan'}</Button>}
         <Button variant="outline" type="button" onClick={() => delMine(menu)}>🗑 Hapus untuk saya</Button>
@@ -582,6 +592,15 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
     </GroupSheet>}
     {reactors && <GroupSheet title="Reaksi pesan" description={reactors.length ? `${reactors.length} anggota bereaksi` : 'Memuat…'} onClose={() => setReactors(null)}>
       <ul className="bx-grp-reactors">{reactors.map(r => <li key={r.user_id}><BixAvatar userId={r.user_id} path={r.avatar_path} name={r.name} ring={false}/><b>@{r.name}</b><span aria-label={`Reaksi ${r.emoji}`}>{r.emoji}</span></li>)}</ul>
+    </GroupSheet>}
+    {info && <GroupSheet title="Info pesan" description={info === 'load' ? 'Memuat…' : `Dibaca ${info.read} dari ${info.total} anggota`} onClose={() => setInfo(null)}>
+      {info !== 'load' && <>
+        <p className="bx-grp-info-sum"><span><b>{info.read}</b>Sudah membaca</span><span><b>{Math.max(0, info.total - info.read)}</b>Belum membuka</span></p>
+        {info.readers.length === 0 ? <p className="bx-grp-empty">Belum ada anggota yang membuka grup sejak pesan ini dikirim.</p>
+          : <ul className="bx-grp-reactors">{info.readers.map(r => <li key={r.user_id}><BixAvatar userId={r.user_id} path={r.avatar_path} name={r.name} ring={false}/><b>@{r.name}</b><small>{new Date(r.at).toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></li>)}</ul>}
+        {info.read > info.readers.length && <p className="bx-grp-empty">Menampilkan {info.readers.length} pembaca terbaru.</p>}
+        <p className="bx-grp-info-note">Dihitung dari anggota yang membuka grup setelah pesan terkirim.</p>
+      </>}
     </GroupSheet>}
     {more && <GroupSheet title="Menu grup" description={`${g.name} · ${roster.length} anggota`} onClose={() => setMore(false)}>
       <div className="bx-grp-roles">

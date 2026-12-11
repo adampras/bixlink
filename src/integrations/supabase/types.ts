@@ -6112,6 +6112,7 @@ export type Database = {
       }
       bix_group_is_member: { Args: { _g: string }; Returns: boolean }
       bix_group_join: { Args: { p_code: string }; Returns: string }
+      bix_group_message_info: { Args: { p_id: string }; Returns: Json }
       bix_group_packet_claim: { Args: { p_id: string }; Returns: Json }
       bix_group_packet_send: {
         Args: {
@@ -6737,6 +6738,7 @@ export type Database = {
         Args: { p_codes: string[]; p_enabled: boolean }
         Returns: Json
       }
+      bix_story_activity: { Args: { p_id: string }; Returns: Json }
       bix_story_can_view: {
         Args: { p_author: string; p_viewer: string }
         Returns: boolean
@@ -6758,6 +6760,7 @@ export type Database = {
         Args: { p_emoji: string; p_id: string }
         Returns: undefined
       }
+      bix_story_reply: { Args: { p_body: string; p_id: string }; Returns: Json }
       bix_story_viewers: { Args: { p_id: string }; Returns: Json }
       bix_studio_grant: {
         Args: {

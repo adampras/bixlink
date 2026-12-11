@@ -45,7 +45,7 @@ import { canEditAt, plainText } from '@/lib/bix-chat-format';
 import { MAX_PINS, arrangeThreads, canPin, flagOf, type ChatFilter, type ChatFlag, type ChatFlags } from '@/lib/bix-chat-flags';
 import { Pin, Heart } from 'lucide-react';
 import { seenLabel } from '@/lib/bix-group-chat';
-import { ChatBox, JumpLatest, useJumpLatest } from '@/components/BixChatAids';
+import { ChatBox, JumpLatest, readDraft, useChatDraft, useJumpLatest } from '@/components/BixChatAids';
 import { toast } from 'sonner';
 import { useDismissMenu } from '@/hooks/use-dismiss-menu';
 import { MessageCirclePlus, PhoneIncoming, PhoneOutgoing, PhoneMissed } from 'lucide-react';
@@ -65,7 +65,7 @@ export const Route = createFileRoute('/call')({
   component: CallPage,
 });
 type CommTab = 'chat' | 'group' | 'updates' | 'call' | 'community' | 'setting' | 'newgroup' | 'starred' | 'boardroom' | 'vault' | 'contacts';
-type Star = { id: string; peer: string; name: string; body: string; at: string };
+type Star = { id: string; peer: string; name: string; body: string; at: string; edited?: boolean };
 const readStars = (): Star[] => { try { return JSON.parse(localStorage.getItem('bc-starred') ?? '[]') as Star[]; } catch { return []; } };
 const writeStars = (l: Star[]) => { try { localStorage.setItem('bc-starred', JSON.stringify(l.slice(0, 300))); } catch { /* optional */ } };
 function StarredList({ peer, onOpen }: { peer?: string; onOpen?: (id: string, name: string) => void }) {
@@ -73,7 +73,7 @@ function StarredList({ peer, onOpen }: { peer?: string; onOpen?: (id: string, na
   useEffect(() => { setL(readStars()); }, []);
   const rows = l.filter(x => !peer || x.peer === peer);
   return <section className="comm-card"><h3 className="comm-h">⭐ Pesan berbintang</h3>
-    {rows.length === 0 ? <p className="text-xs text-muted-foreground">Belum ada. Tekan lama pesan lalu pilih ⭐ Bintangi.</p> : <ul className="comm-list">{rows.map(x => <li key={x.id} className="comm-row"><button type="button" className="min-w-0 flex-1 text-left" onClick={() => onOpen?.(x.peer, x.name)}><b className="block truncate text-sm">@{x.name}</b><small className="block truncate text-muted-foreground">{plainText(x.body)}</small></button><button type="button" aria-label="Hapus bintang" onClick={() => { const n = l.filter(y => y.id !== x.id); setL(n); writeStars(n); }}>✕</button></li>)}</ul>}
+    {rows.length === 0 ? <p className="text-xs text-muted-foreground">Belum ada. Tekan lama pesan lalu pilih ⭐ Bintangi.</p> : <ul className="comm-list">{rows.map(x => <li key={x.id} className="comm-row"><button type="button" className="min-w-0 flex-1 text-left" onClick={() => onOpen?.(x.peer, x.name)}><b className="block truncate text-sm">@{x.name}</b><small className="block truncate text-muted-foreground">{plainText(x.body)}</small><small className="block text-[10px] text-muted-foreground">{x.edited ? 'Diedit · ' : ''}{new Date(x.at).toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></button><button type="button" aria-label="Hapus bintang" onClick={() => { const n = l.filter(y => y.id !== x.id); setL(n); writeStars(n); }}>✕</button></li>)}</ul>}
   </section>;
 }
 type CallSearch = { tab?: CommTab; chat?: string; n?: string; join?: string; room?: string };
@@ -396,7 +396,7 @@ function ActionButtons({ peerId, name, tier, canCall, onChat, compact }: { compa
 function ChatTab({ me, tier, onOpen }: { me: string; tier: Tier | null; onOpen: (id: string, name: string) => void }) {
   const [threads, setThreads] = useState<Thread[] | null>(null);
   useEffect(() => {
-    const load = async () => { void supabase.rpc('bix_chat_sync' as never, {} as never); void supabase.rpc('bix_chat_delivered' as never); const { data } = await supabase.rpc('bix_chat_threads' as never); setThreads((data as Thread[] | null) ?? []); };
+    const load = async () => { void supabase.rpc('bix_chat_sync' as never, {} as never); void supabase.rpc('bix_chat_delivered' as never).then(() => {}); const { data } = await supabase.rpc('bix_chat_threads' as never); setThreads((data as Thread[] | null) ?? []); };
     void load(); const t = setInterval(() => void load(), 6000); return () => clearInterval(t);
   }, []);
   const [act, setAct] = useState<Thread | null>(null);
@@ -440,7 +440,7 @@ function ChatTab({ me, tier, onOpen }: { me: string; tier: Tier | null; onOpen: 
     <section className="comm-card bc-wa-list">
       {threads === null ? <p className="text-xs text-muted-foreground">Memuat…</p> : threads.length === 0 ? <p className="text-xs text-muted-foreground">Belum ada obrolan. Ketuk tombol emas di kanan bawah untuk mulai chat baru.</p> : shown.length === 0 ? <p className="text-xs text-muted-foreground">{flt === 'fav' ? 'Belum ada chat favorit. Tekan ⋮ pada chat lalu pilih Tambah ke Favorit.' : 'Semua pesan sudah dibaca.'}</p> :
         <ul className="comm-list">{shown.map(t => <li key={t.peer} className="comm-thread bx-chat-history"><Button variant="ghost" type="button" className="bx-chat-history-open" onClick={() => onOpen(t.peer, t.name)} onPointerDown={() => { holdT.current = window.setTimeout(() => { try { navigator.vibrate?.(12); } catch { /* optional */ } setAct(t); }, 480); }} onPointerUp={() => window.clearTimeout(holdT.current)} onPointerLeave={() => window.clearTimeout(holdT.current)} onContextMenu={e => { e.preventDefault(); setAct(t); }}><BixAvatar app="bixcall" userId={t.peer} name={t.name} online={t.online}/>
-          <span className="min-w-0 flex-1 text-left"><b className="block truncate text-sm">@{t.name}{flagOf(flags, t.peer).favorite && <Heart size={11} className="bc-fav" aria-label="Favorit"/>}</b><small className="block truncate text-muted-foreground">{t.mine ? 'Anda: ' : ''}{plainText(t.body)}</small></span>
+          <span className="min-w-0 flex-1 text-left"><b className="block truncate text-sm">@{t.name}{flagOf(flags, t.peer).favorite && <Heart size={11} className="bc-fav" aria-label="Favorit"/>}</b>{(() => { const d = plainText(readDraft(`p-${t.peer}`)); return d ? <small className="block truncate text-muted-foreground"><i className="bc-draft">Draf:</i> {d}</small> : <small className="block truncate text-muted-foreground">{t.mine ? 'Anda: ' : ''}{plainText(t.body)}</small>; })()}</span>
           <span className="bx-chat-history-stamp">{flagOf(flags, t.peer).pinned && <Pin size={12} className="bc-pin" aria-label="Disematkan"/>}<small className="block text-[10px] text-muted-foreground">{new Date(t.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>{t.unread > 0 && <i className="comm-badge">{t.unread}</i>}</span></Button><Button variant="ghost" size="icon" type="button" className="comm-thread-more" aria-label={`Opsi @${t.name}`} onClick={() => setAct(t)}><MoreVertical size={16}/></Button></li>)}</ul>}
     </section>
   </>;
@@ -649,6 +649,18 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
   const [editing, setEditing] = useState<Msg | null>(null);
   const [menu, setMenu] = useState<Msg | null>(null);
   const [fwd, setFwd] = useState<Msg | null>(null);
+  useChatDraft(`p-${peer.id}`, text, setText, !!editing);
+  // Search runs on the whole conversation, not only the loaded page, and lists what it finds.
+  const [finding, setFinding] = useState(false); const [q, setQ] = useState(''); const [hits, setHits] = useState<Msg[] | null>(null);
+  useEffect(() => {
+    const s = q.trim(); if (!finding || s.length < 2) { setHits(null); return; }
+    let on = true;
+    const t = setTimeout(() => {
+      void supabase.from('bix_messages' as never).select('*').or(`and(sender_id.eq.${me},recipient_id.eq.${peer.id}),and(sender_id.eq.${peer.id},recipient_id.eq.${me})`).is('deleted_at', null).ilike('body', `%${s.replace(/[\\%_]/g, c => `\\${c}`)}%`).order('created_at', { ascending: false }).limit(50)
+        .then(({ data }) => { if (on) setHits(((data as Msg[] | null) ?? []).filter(m => !(m.hidden_by ?? []).includes(me))); });
+    }, 300);
+    return () => { on = false; clearTimeout(t); };
+  }, [q, finding, me, peer.id]);
   const fileRef = useRef<HTMLInputElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const typingAt = useRef(0);
@@ -663,8 +675,13 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     void supabase.rpc('bix_call_peer' as never, { p_user: peer.id } as never).then(({ data }) => { const p = data as Peer | null; if (p) { setCanCall(p.can_call); setName(p.name); } });
     const load = async () => {
       const { data } = await supabase.from('bix_messages' as never).select('*').or(`and(sender_id.eq.${me},recipient_id.eq.${peer.id}),and(sender_id.eq.${peer.id},recipient_id.eq.${me})`).order('created_at', { ascending: false }).limit(80);
-      setMsgs(((data as Msg[] | null) ?? []).filter(m => !(m.hidden_by ?? []).includes(me)).reverse());
-      void supabase.rpc('bix_chat_read' as never, { p_peer: peer.id } as never);
+      const rows = ((data as Msg[] | null) ?? []).filter(m => !(m.hidden_by ?? []).includes(me)).reverse();
+      setMsgs(rows);
+      // Starred copies follow later edits and deletions of the message they point at.
+      const stars = readStars(); const byId = new Map(rows.map(m => [m.id, m]));
+      const synced = stars.flatMap(x => { const m = byId.get(x.id); if (!m) return [x]; if (m.deleted_at) return []; return m.body === x.body && !!m.edited_at === !!x.edited ? [x] : [{ ...x, body: m.body, ...(m.edited_at ? { edited: true } : {}) }]; });
+      if (synced.length !== stars.length || synced.some((x, i) => x !== stars[i])) writeStars(synced);
+      void supabase.rpc('bix_chat_read' as never, { p_peer: peer.id } as never).then(() => {});
       if (++tick.current % 5 === 1) { const { data: cl } = await supabase.from('bix_calls' as never).select('id,caller_id,callee_id,kind,status,created_at').or(`and(caller_id.eq.${me},callee_id.eq.${peer.id}),and(caller_id.eq.${peer.id},callee_id.eq.${me})`).order('created_at', { ascending: false }).limit(30); const cut = (() => { try { return localStorage.getItem(`bc-clear-${peer.id}`) ?? ''; } catch { return ''; } })(); setCalls(((cl as Row[] | null) ?? []).filter(c => c.created_at > cut)); }
     };
     if (!me) return;
@@ -716,7 +733,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     const r = replyTo; setReplyTo(null);
     const { data, error } = await supabase.rpc('bix_chat_send' as never, { p_to: peer.id, p_body: b, p_reply: r?.id ?? null } as never);
     if (error) { fail(error.message); setText(b); setReplyTo(r); return; }
-    void supabase.rpc('bix_chat_read' as never, { p_peer: peer.id } as never);
+    void supabase.rpc('bix_chat_read' as never, { p_peer: peer.id } as never).then(() => {});
     added(data);
   };
   const upload = async (blob: Blob, kind: 'image' | 'voice', ext: string, to = peer.id, forwarded = false, body = '') => {
@@ -922,6 +939,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
       <span ref={roomMenuRef} className="comm-kebab"><Button variant="ghost" size="icon" type="button" aria-label="Menu chat" aria-expanded={roomMenu} onClick={() => setRoomMenu(v => !v)}><MoreVertical size={19}/></Button>
         {roomMenu && <span className="comm-kebab-menu" role="menu" onClick={() => setRoomMenu(false)}>
           <button type="button" role="menuitem" onClick={() => setPayOpen(true)}>Kirim BIX</button>
+          <button type="button" role="menuitem" onClick={() => setFinding(true)}>Cari pesan</button>
           <button type="button" role="menuitem" onClick={() => setStarOpen(true)}>Pesan berbintang</button>
           <Link to="/pay" role="menuitem">BIX PAY</Link>
           <button type="button" role="menuitem" className="danger" onClick={() => void clearAll()}>Bersihkan chat</button>
@@ -940,7 +958,11 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
       </nav>
     </div></div>, document.body)}
     {starOpen && <div className="comm-sheet-bg" onClick={() => setStarOpen(false)}><div className="comm-sheet" onClick={e => e.stopPropagation()}><StarredList peer={peer.id} onOpen={() => setStarOpen(false)}/><button type="button" className="ghost" onClick={() => setStarOpen(false)}>Tutup</button></div></div>}
-    {pinned && <button type="button" className="comm-pinbar" onClick={() => jump(pinned.id)}><b>📌 Disematkan</b><span>{plainText(pinned.body)}</span></button>}
+    {finding && <div className="bc-find" role="search">
+      <div className="bc-find-bar"><Search size={15}/><input autoFocus value={q} maxLength={60} placeholder="Cari pesan di chat ini…" aria-label="Cari pesan di chat ini" onChange={e => setQ(e.target.value)}/><small>{hits ? `${hits.length} hasil` : 'Min. 2 huruf'}</small><button type="button" aria-label="Tutup pencarian" onClick={() => { setFinding(false); setQ(''); }}><X size={16}/></button></div>
+      {hits && <ul className="bc-find-list">{hits.length === 0 ? <li className="is-empty">Tidak ada pesan yang cocok.</li> : hits.map(h => <li key={h.id}><button type="button" onClick={() => { if (findMsg(h.id)) { setFinding(false); setQ(''); setTimeout(() => jump(h.id), 60); } else toastOk('Pesan lama — isi lengkapnya ada di daftar ini'); }}><b>{h.sender_id === me ? 'Anda' : `@${name}`}<small>{new Date(h.created_at).toLocaleString([], { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></b><span>{plainText(h.body)}</span></button></li>)}</ul>}
+    </div>}
+    {pinned && !finding && <button type="button" className="comm-pinbar" onClick={() => jump(pinned.id)}><b>📌 Disematkan</b><span>{plainText(pinned.body)}</span></button>}
     <div ref={feed} className="comm-msgs" onScroll={jl.onScroll} onClick={() => setPicked(null)}>
       {msgs.length === 0 && <p className="text-center text-xs text-muted-foreground">Mulai percakapan dengan @{name}</p>}
       {[...msgs.map(m => ({ at: m.created_at, m, c: null as Row | null })), ...calls.map(c => ({ at: c.created_at, m: null as Msg | null, c }))].sort((a, b) => a.at.localeCompare(b.at)).map(({ at, m, c }, i, all) => {
@@ -1041,7 +1063,7 @@ function ForwardSheet({ me, msg, onPick, onClose }: { me: string; msg: Msg; onPi
   useEffect(() => { void supabase.rpc('bix_chat_threads' as never).then(({ data }) => setThreads((data as Thread[] | null) ?? [])); }, []);
   return <div className="comm-sheet-bg" onClick={onClose}><div className="comm-sheet" role="dialog" aria-label="Teruskan pesan" onClick={e => e.stopPropagation()}>
     <b className="comm-sheet-title">↪ Teruskan ke…</b>
-    <p className="comm-sheet-preview">{msg.body}</p>
+    <p className="comm-sheet-preview">{plainText(msg.body)}</p>
     {threads === null ? <small>Memuat…</small> : threads.filter(t => t.peer !== me).length === 0 ? <small>Belum ada percakapan lain.</small> :
       <ul className="comm-fwd-list">{threads.filter(t => t.peer !== me).map(t => <li key={t.peer}><button type="button" onClick={() => onPick({ id: t.peer, name: t.name })}><span className={`comm-ava${t.online ? ' is-online' : ''}`}>{t.name.slice(0, 1).toUpperCase()}</span><b>@{t.name}</b></button></li>)}</ul>}
     <button type="button" className="ghost" onClick={onClose}>Batal</button>

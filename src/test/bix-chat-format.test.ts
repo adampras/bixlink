@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canEditAt, enterSends, formatParts, plainText } from '@/lib/bix-chat-format';
+import { canEditAt, enterSends, formatParts, plainText, wrapSelection } from '@/lib/bix-chat-format';
 
 describe('BIX CALL message marks', () => {
   it('turns *bold*, _italic_ and ~strike~ into styled runs', () => {
@@ -41,5 +41,23 @@ describe('chat previews and editing window', () => {
     const sent = '2026-12-11T08:00:00.000Z'; const t = new Date(sent).getTime();
     expect(canEditAt(sent, t + 14 * 60 * 1000)).toBe(true);
     expect(canEditAt(sent, t + 15 * 60 * 1000)).toBe(false);
+  });
+});
+
+describe('BIX CALL quick format buttons', () => {
+  it('wraps the selected words so the bubble reads them as bold', () => {
+    const r = wrapSelection('Harga naik besok', 6, 10, '*');
+    expect(r.text).toBe('Harga *naik* besok');
+    expect(formatParts(r.text)).toContainEqual({ text: 'naik', b: true });
+    expect(r.text.slice(r.start, r.end)).toBe('*naik*');
+  });
+  it('keeps spaces outside the marks and marks each selected line', () => {
+    expect(wrapSelection(' satu \ndua', 0, 10, '_').text).toBe(' _satu_ \n_dua_');
+  });
+  it('removes the mark when the selection is already wrapped', () => {
+    expect(wrapSelection('ini ~salah~ ya', 4, 11, '~').text).toBe('ini salah ya');
+  });
+  it('leaves the text alone when nothing is selected', () => {
+    expect(wrapSelection('halo', 2, 2, '*').text).toBe('halo');
   });
 });

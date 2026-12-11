@@ -64,3 +64,17 @@ export function canEditAt(createdAt: string, now: number = Date.now()): boolean 
   const t = new Date(createdAt).getTime();
   return Number.isFinite(t) && now - t < EDIT_WINDOW_MS;
 }
+
+/** Wraps the selected text in a mark (or removes it when already wrapped); marks hug the words on each line so bubbles read them. */
+export function wrapSelection(text: string, start: number, end: number, mark: string): { text: string; start: number; end: number } {
+  const a = Math.max(0, Math.min(start, end)); const b = Math.min(text.length, Math.max(start, end));
+  const sel = text.slice(a, b);
+  if (!sel.trim()) return { text, start: a, end: b };
+  const out = sel.split('\n').map(line => {
+    const m = /^(\s*)(.*?)(\s*)$/.exec(line); const core = m?.[2] ?? '';
+    if (!core) return line;
+    const on = core.length > mark.length * 2 && core.startsWith(mark) && core.endsWith(mark);
+    return `${m?.[1] ?? ''}${on ? core.slice(mark.length, -mark.length) : `${mark}${core}${mark}`}${m?.[3] ?? ''}`;
+  }).join('\n');
+  return { text: text.slice(0, a) + out + text.slice(b), start: a, end: a + out.length };
+}

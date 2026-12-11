@@ -154,7 +154,7 @@ export function BixCallHost() {
     const tick = async () => {
       const cur = callRef.current;
       // Mark incoming chat as reached this device (double tick) whenever the app is open.
-      if (n++ % 4 === 0) void supabase.rpc('bix_chat_delivered' as never);
+      if (n++ % 4 === 0) void supabase.rpc('bix_chat_delivered' as never).then(() => {});
       if (cur?.id === 'sim' || cur?.id === 'pending') { /* local or not yet created */ } else if (cur) {
         const { data } = await supabase.from('bix_calls' as never).select('status, rang_at').eq('id', cur.id).maybeSingle();
         const row = data as { status?: string; rang_at?: string | null } | null;

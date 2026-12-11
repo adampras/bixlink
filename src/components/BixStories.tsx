@@ -4,6 +4,7 @@ import { Camera, Download, Eye, MessageCircle, MoreHorizontal, Plus, Share2, Tra
 import { supabase } from '@/integrations/supabase/client';
 import { BixAvatar, useSignedUrl } from '@/components/BixAvatar';
 import { invalidateCard, saveStatus } from '@/lib/bix-avatar';
+import { Link } from '@tanstack/react-router';
 import { compressImage } from '@/lib/bix-image';
 
 export type Story = { id: string; kind: 'text' | 'photo' | 'video'; media_path: string | null; caption: string | null; bg: string; created_at: string; viewed: boolean; views?: number | null };
@@ -85,6 +86,8 @@ export function StoryViewer({ me, groups, start, onClose, onDeleted }: { me: str
   const [paused, setPaused] = useState(false);
   const [prog, setProg] = useState(0);
   const [viewers, setViewers] = useState<{ user_id: string; name: string; avatar_path: string | null; at: string; reaction?: string | null }[] | null>(null);
+  const [replies, setReplies] = useState<{ id: string; user_id: string; name: string; avatar_path: string | null; body: string; at: string }[]>([]);
+  const [act, setAct] = useState<'views' | 'reacts' | 'replies'>('views');
   const [reply, setReply] = useState('');
   const [note, setNote] = useState('');
   const [menu, setMenu] = useState(false);
@@ -98,7 +101,7 @@ export function StoryViewer({ me, groups, start, onClose, onDeleted }: { me: str
   }, [g, si, gi, groups, onClose]);
   const prev = () => { if (si > 0) setSi(si - 1); else if (gi > 0) { setGi(gi - 1); setSi(0); } };
 
-  useEffect(() => { setDur(0); setProg(0); setViewers(null); if (s && !g.mine && !s.viewed) void supabase.rpc('bix_story_mark_view' as never, { p_id: s.id } as never); }, [s?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setDur(0); setProg(0); setViewers(null); if (s && !g.mine && !s.viewed) void supabase.rpc('bix_story_mark_view' as never, { p_id: s.id } as never).then(() => {}); }, [s?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!dur || paused || viewers) return;
     const t0 = Date.now() - prog * dur;
@@ -128,14 +131,19 @@ export function StoryViewer({ me, groups, start, onClose, onDeleted }: { me: str
     const text = `Story @${g.name} di BIX CALL${s.caption ? `: ${s.caption}` : ''}`;
     try { if (navigator.share) { await navigator.share({ title: 'BIX CALL Story', text, url: `${location.origin}/call?tab=updates` }); return; } await navigator.clipboard.writeText(text); flash('Teks story disalin'); } catch { /* cancelled */ }
   };
-  const openViewers = async () => { setPaused(true); const { data } = await supabase.rpc('bix_story_viewers' as never, { p_id: s.id } as never); setViewers((data as typeof viewers) ?? []); };
+  const openViewers = async () => {
+    setPaused(true); setAct('views'); setViewers([]); setReplies([]);
+    const { data } = await supabase.rpc('bix_story_activity' as never, { p_id: s.id } as never);
+    const d = data as { viewers?: typeof viewers; replies?: typeof replies } | null;
+    setViewers(d?.viewers ?? []); setReplies(d?.replies ?? []);
+  };
   const sendReply = async () => {
     const b = reply.trim(); if (!b) return;
-    const { error } = await supabase.rpc('bix_chat_send' as never, { p_to: g.user_id, p_body: `💬 Membalas story: ${b}`, p_reply: null } as never);
+    const { error } = await supabase.rpc('bix_story_reply' as never, { p_id: s.id, p_body: b } as never);
     setReply(''); setPaused(false); setNote(error ? error.message : 'Balasan terkirim ke chat'); setTimeout(() => setNote(''), 2500);
   };
   const react = async (e: string) => {
-    void supabase.rpc('bix_story_react' as never, { p_id: s.id, p_emoji: e } as never);
+    void supabase.rpc('bix_story_react' as never, { p_id: s.id, p_emoji: e } as never).then(() => {});
     const { error } = await supabase.rpc('bix_chat_send' as never, { p_to: g.user_id, p_body: `${e} Reaksi untuk story`, p_reply: null } as never);
     flash(error ? error.message : `Reaksi ${e} terkirim ke chat`);
   };
@@ -164,12 +172,16 @@ export function StoryViewer({ me, groups, start, onClose, onDeleted }: { me: str
     </div>
     {note && <p className="bx-sv-note" role="status">{note}</p>}
     <footer className="bx-sv-foot">
-      {g.mine ? <button type="button" className="bx-sv-views" onClick={() => void openViewers()}><Eye size={15}/> {s.views ?? 0} dilihat</button>
+      {g.mine ? <button type="button" className="bx-sv-views" onClick={() => void openViewers()}><Eye size={15}/> {s.views ?? 0} dilihat · Aktivitas</button>
         : <form className="bx-sv-bar" onSubmit={e => { e.preventDefault(); void sendReply(); }}><MessageCircle size={16} className="bx-sv-bubble"/><input value={reply} onFocus={() => setPaused(true)} onBlur={() => !reply && setPaused(false)} onChange={e => setReply(e.target.value)} maxLength={300} placeholder="Reply..."/>{reply.trim() ? <button type="submit" className="bx-sv-send">Send</button> : <><span className="bx-sv-div"/>{['💛', '👍', '🔥', '🚀'].map(e => <button key={e} type="button" className="bx-sv-react" aria-label={`Kirim reaksi ${e}`} onClick={() => void react(e)}>{e}</button>)}</>}</form>}
     </footer>
     {viewers && <div className="comm-sheet-bg" onClick={() => { setViewers(null); setPaused(false); }}><div className="comm-sheet" onClick={e => e.stopPropagation()}>
-      <p className="comm-sheet-preview"><Eye size={13}/> Dilihat oleh {viewers.length}{viewers.some(v => v.reaction) ? ` · ${viewers.filter(v => v.reaction).length} reaksi` : ''}</p>
-      {viewers.length === 0 ? <p className="py-3 text-center text-xs text-muted-foreground">No views yet.</p> : <ul className="bx-sv-viewers">{viewers.map(v => <li key={v.user_id}><BixAvatar userId={v.user_id} path={v.avatar_path} name={v.name} ring={false}/><b>@{v.name}</b>{v.reaction && <i className="bx-sv-vreact" aria-label={`Reaksi ${v.reaction}`}>{v.reaction}</i>}<small>{new Date(v.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></li>)}</ul>}
+      <b className="comm-sheet-title">Aktivitas story</b>
+      <div className="bx-sv-tabs" role="tablist">{([['views', '👁', 'Dilihat', viewers.length], ['reacts', '💛', 'Reaksi', viewers.filter(v => v.reaction).length], ['replies', '💬', 'Balasan', replies.length]] as const).map(([k, ic, l, n]) => <button key={k} type="button" role="tab" aria-selected={act === k} className={act === k ? 'is-on' : ''} onClick={() => setAct(k)}><span aria-hidden="true">{ic}</span>{l}<b>{n}</b></button>)}</div>
+      {act === 'replies' ? (replies.length === 0 ? <p className="py-3 text-center text-xs text-muted-foreground">Belum ada balasan untuk story ini.</p>
+        : <ul className="bx-sv-viewers">{replies.map(r => <li key={r.id} className="is-reply"><BixAvatar userId={r.user_id} path={r.avatar_path} name={r.name} ring={false}/><span><b>@{r.name}</b><em>{r.body}</em></span><Link to="/call" search={{ chat: r.user_id }} onClick={onClose} aria-label={`Balas @${r.name} di chat`}>Balas</Link></li>)}</ul>)
+        : (() => { const rows = act === 'reacts' ? viewers.filter(v => v.reaction) : viewers; return rows.length === 0 ? <p className="py-3 text-center text-xs text-muted-foreground">{act === 'reacts' ? 'Belum ada reaksi.' : 'Belum ada yang melihat.'}</p>
+          : <ul className="bx-sv-viewers">{rows.map(v => <li key={v.user_id}><BixAvatar userId={v.user_id} path={v.avatar_path} name={v.name} ring={false}/><b>@{v.name}</b>{v.reaction && <i className="bx-sv-vreact" aria-label={`Reaksi ${v.reaction}`}>{v.reaction}</i>}<small>{new Date(v.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></li>)}</ul>; })()}
       <button type="button" className="ghost" onClick={() => { setViewers(null); setPaused(false); }}>Close</button>
     </div></div>}
   </div>;

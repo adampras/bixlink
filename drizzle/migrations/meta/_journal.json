@@ -2038,6 +2038,13 @@
       "when": 1796975573641,
       "tag": "0290_bixcall_edit_messages_story_reactions",
       "breakpoints": true
+    },
+    {
+      "idx": 291,
+      "version": "7",
+      "when": 1796976127518,
+      "tag": "0291_bixcall_story_activity_group_read_info",
+      "breakpoints": true
     }
   ]
 }
