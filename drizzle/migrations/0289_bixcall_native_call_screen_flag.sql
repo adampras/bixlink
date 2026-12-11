@@ -1,0 +1,2 @@
+ALTER TABLE public.bix_native_devices ADD COLUMN IF NOT EXISTS call_ui smallint NOT NULL DEFAULT 0;
+COMMENT ON COLUMN public.bix_native_devices.call_ui IS 'Version of the native incoming-call screen in the installed APK (0 = none); calls go to such phones as data-only messages so the APK rings and draws the lock-screen call itself.';

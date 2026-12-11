@@ -44,133 +44,23 @@ jobs:
       - name: Call permissions (lock-screen ringing)
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          for p in USE_FULL_SCREEN_INTENT WAKE_LOCK VIBRATE POST_NOTIFICATIONS FOREGROUND_SERVICE FOREGROUND_SERVICE_PHONE_CALL CAMERA ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION RECORD_AUDIO MODIFY_AUDIO_SETTINGS; do
+          for p in USE_FULL_SCREEN_INTENT WAKE_LOCK REQUEST_IGNORE_BATTERY_OPTIMIZATIONS VIBRATE POST_NOTIFICATIONS FOREGROUND_SERVICE FOREGROUND_SERVICE_PHONE_CALL CAMERA ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION RECORD_AUDIO MODIFY_AUDIO_SETTINGS; do
             grep -q "android.permission.$p\"" $M || sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$p\" />\n</manifest>#" $M
           done
           grep -q "android.hardware.camera" $M || sed -i "s#</manifest>#    <uses-feature android:name=\"android.hardware.camera\" android:required=\"false\" />\n</manifest>#" $M
           sed -i 's#<activity #<activity android:showWhenLocked="true" android:turnScreenOn="true" #' $M
       - run: bunx cap sync android
-      - name: Camera & microphone for QR scanner and BIX CALL
+      - name: Native BIX CALL (lock-screen call screen, ringing, Jawab / Tolak, camera & microphone)
         run: |
-          F=$(find android/app/src/main/java -name MainActivity.java | head -1)
-          PKG=$(head -1 "$F")
-          cat > "$F" <<JAVA
-          $PKG
-          import android.Manifest;
-          import android.os.Build;
-          import android.os.Bundle;
-          import android.view.WindowManager;
-          import android.webkit.PermissionRequest;
-          import android.webkit.WebView;
-          import android.widget.Toast;
-          import com.getcapacitor.BridgeActivity;
-          import com.getcapacitor.BridgeWebChromeClient;
-          public class MainActivity extends BridgeActivity {
-            private long lastBack = 0;
-            @Override public void onBackPressed() {
-              WebView w = getBridge().getWebView();
-              String u = w.getUrl() == null ? "" : w.getUrl();
-              String path = u.replaceFirst("^https?://[^/]+", "").split("[?#]")[0];
-              boolean home = path.isEmpty() || path.equals("/");
-              if (w.canGoBack()) { w.goBack(); return; }
-              if (!home) { w.loadUrl("https://bixlink.com/"); return; }
-              long now = System.currentTimeMillis();
-              if (now - lastBack < 2000) { finish(); return; }
-              lastBack = now;
-              Toast.makeText(this, "Tekan sekali lagi untuk keluar dari BIXLINK", Toast.LENGTH_SHORT).show();
-            }
-            @Override public void onCreate(Bundle b) {
-              super.onCreate(b);
-              // Incoming BIX CALL: light up the screen and draw the answer/decline card over the lock screen.
-              if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
-              getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-              requestPermissions(new String[]{ Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO }, 7);
-              getBridge().getWebView().setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
-                @Override public void onPermissionRequest(final PermissionRequest r) { runOnUiThread(() -> r.grant(r.getResources())); }
-              });
-            }
-          }
-          JAVA
-          sed -i 's/^          //' "$F"; cat "$F"
-      - name: Native BIX CALL banner (Jawab / Tolak, lock screen)
-        run: |
+          # Sources live in native-android/java so they can be read and checked outside this workflow.
           F=$(find android/app/src/main/java -name MainActivity.java | head -1); D=$(dirname "$F")
-          PKG=$(head -1 "$F")
-          cat > "$D/BixCallService.java" <<'JAVA'
-          __PKG__
-          import android.app.*;
-          import android.content.Intent;
-          import android.media.AudioAttributes;
-          import android.media.RingtoneManager;
-          import android.net.Uri;
-          import android.os.Build;
-          import androidx.core.app.NotificationCompat;
-          import com.google.firebase.messaging.RemoteMessage;
-          import java.util.Map;
-          public class BixCallService extends com.capacitorjs.plugins.pushnotifications.MessagingService {
-            static final String CH = "bixcall_ring_v2";
-            @Override public void onMessageReceived(RemoteMessage m) {
-              Map<String, String> d = m.getData();
-              if (!"call".equals(d.get("type")) || d.get("callId") == null) { super.onMessageReceived(m); return; }
-              try { if (Long.parseLong(d.get("expiresAt")) < System.currentTimeMillis()) return; } catch (Exception e) { }
-              String id = d.get("callId");
-              // App open on screen: the in-app call screen shows Tolak/Angkat — no native banner, no second ringtone.
-              ActivityManager.RunningAppProcessInfo st = new ActivityManager.RunningAppProcessInfo(); ActivityManager.getMyMemoryState(st);
-              android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-              if (st.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND && (km == null || !km.isKeyguardLocked())) return;
-              NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-              Uri tone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-              if (Build.VERSION.SDK_INT >= 26) {
-                NotificationChannel c = new NotificationChannel(CH, "BIX CALL panggilan masuk", NotificationManager.IMPORTANCE_HIGH);
-                c.setSound(tone, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-                c.enableVibration(true); c.setVibrationPattern(new long[]{0, 900, 700, 900, 700, 900});
-                c.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC); c.setBypassDnd(true);
-                nm.createNotificationChannel(c);
-              }
-              int nid = id.hashCode();
-              NotificationCompat.Builder b = new NotificationCompat.Builder(this, CH)
-                .setSmallIcon(getApplicationInfo().icon)
-                .setContentTitle(d.get("title") == null ? "BIX CALL" : d.get("title"))
-                .setContentText("video".equals(d.get("kind")) ? "Panggilan video masuk" : "Panggilan suara masuk")
-                .setPriority(NotificationCompat.PRIORITY_MAX).setCategory(NotificationCompat.CATEGORY_CALL)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setOngoing(true).setAutoCancel(true)
-                .setSound(tone).setVibrate(new long[]{0, 900, 700, 900}).setTimeoutAfter(75000)
-                .setColor(0xFFFFD700).setColorized(true)
-                .setContentIntent(open(id, "show", 1)).setFullScreenIntent(open(id, "show", 1), true)
-                .addAction(0, "Tolak", open(id, "decline", 2))
-                .addAction(0, "Jawab", open(id, "answer", 3));
-              Notification n = b.build(); n.flags |= Notification.FLAG_INSISTENT;
-              nm.notify("call-" + id, nid, n);
-            }
-            PendingIntent open(String id, String act, int req) {
-              Intent i = new Intent(this, MainActivity.class).setAction("bixcall." + act)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra("bixcallId", id).putExtra("bixcallAct", act);
-              return PendingIntent.getActivity(this, id.hashCode() * 4 + req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            }
-          }
-          JAVA
-          sed -i 's/^          //' "$D/BixCallService.java"; sed -i "s#__PKG__#$PKG#" "$D/BixCallService.java"
-          # MainActivity: route banner taps to the web call screen and clear the ringing banner.
-          python3 - "$F" <<'PY'
-          import sys; p=sys.argv[1]; s=open(p).read()
-          hook = """  @Override protected void onNewIntent(android.content.Intent i) { super.onNewIntent(i); bixCall(i); }
-            void bixCall(android.content.Intent i) {
-              String id = i == null ? null : i.getStringExtra("bixcallId"); if (id == null) return;
-              String act = i.getStringExtra("bixcallAct"); i.removeExtra("bixcallId");
-              ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel("call-" + id, id.hashCode());
-              String q = "show".equals(act) ? "" : "?bixcall=" + act + "&id=" + id;
-              getBridge().getWebView().post(() -> getBridge().getWebView().loadUrl("https://bixlink.com/call" + q));
-            }
-            @Override public void onCreate(Bundle b) {"""
-          s = s.replace("  @Override public void onCreate(Bundle b) {", hook, 1)
-          s = s.replace("requestPermissions(new String[]{", "bixCall(getIntent());\n    requestPermissions(new String[]{", 1)
-          open(p,'w').write(s)
-          PY
+          grep -q "^package com.bixlink.app;" "$F" || { echo "Unexpected app package in $F"; exit 1; }
+          cp native-android/java/*.java "$D/"
           M=android/app/src/main/AndroidManifest.xml
           grep -q 'xmlns:tools' $M || sed -i '0,/<manifest /s#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #' $M
-          sed -i 's#</application>#    <service android:name=".BixCallService" android:exported="false"><intent-filter android:priority="10"><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter></service>\n        <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />\n    </application>#' $M
+          # Only MainActivity exists at this point; the call screen is added after this line on purpose.
           sed -i 's#<activity #<activity android:launchMode="singleTask" #' $M
+          sed -i 's#</application>#    <service android:name=".BixCallService" android:exported="false"><intent-filter android:priority="10"><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter></service>\n        <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />\n        <activity android:name=".BixCallActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:launchMode="singleInstance" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Black.NoTitleBar" />\n    </application>#' $M
           G=android/app/build.gradle
           grep -q "com.google.gms.google-services" $G || echo "apply plugin: 'com.google.gms.google-services'" >> $G
           # BixCallService uses Firebase + Capacitor push classes directly: the app module must compile against them.

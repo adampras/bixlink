@@ -8,11 +8,11 @@ export const nativePushStatus = createServerFn({ method: 'POST' })
 
 export const registerNativeDevice = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => z.object({ installationId: z.uuid(), token: z.string().min(20).max(4096), platform: z.enum(['android', 'ios']) }).parse(data))
+  .inputValidator((data: unknown) => z.object({ installationId: z.uuid(), token: z.string().min(20).max(4096), platform: z.enum(['android', 'ios']), callUi: z.number().int().min(0).max(9).default(0) }).parse(data))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from('bix_native_devices').upsert({
       user_id: context.userId, installation_id: data.installationId, token: data.token,
-      platform: data.platform, updated_at: new Date().toISOString(),
+      platform: data.platform, call_ui: data.callUi, updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id,installation_id' });
     if (error) throw new Error('Device registration failed');
     return { registered: true };

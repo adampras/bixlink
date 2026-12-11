@@ -32,3 +32,11 @@ Two real devices: grant/deny notifications, incoming voice/video while locked, e
 1. Connect the project to GitHub, add repository secret `GOOGLE_SERVICES_JSON` (full file contents).
 2. Run the "Build BIXLINK Android APK" workflow (Actions tab). Download `bixlink.apk` from the release.
 3. Upload it to `public/download/bixlink.apk`; the opening pop-up then shows "Unduh Aplikasi Resmi Android" to Android visitors (hidden inside the app).
+
+## Lock-screen calls (2026-12-11)
+- Android sources: `native-android/java/` (`MainActivity`, `BixCallService`, `BixCallActivity`). The APK workflow copies them into the Capacitor project; they were compile-checked against Android 14, androidx.core 1.13.1 and firebase-messaging 24.1.0 with stubbed Capacitor classes, not run on a device.
+- `capacitor.config.json` appends `BixCallUI/2` to the WebView browser name. `registerNativeDevice` stores it as `bix_native_devices.call_ui`; `sendFcmToUser` sends calls to `call_ui >= 2` phones as data-only high-priority messages so `BixCallService` runs even when the app is closed. Phones on an older APK keep the notification-block message.
+- `BixCallService` posts an insistent call notification (CallStyle, ringtone channel) whose full-screen intent opens `BixCallActivity` over the lock screen. Jawab/Tolak open `MainActivity` at `/call?bixcall=answer|decline&id=…`, where the signed-in web app sets the call status. Repeated ring alerts for a call that is ringing, answered or declined on the phone are ignored.
+- `notifyBixPush` type `call_end` (caller only, call no longer ringing) tells the callee's APK to stop ringing.
+- First launch asks once for full-screen call access (Android 14+) and for unrestricted battery use.
+- Members must install the newly built APK; bump the `BixCallUI` number whenever the native call contract changes.

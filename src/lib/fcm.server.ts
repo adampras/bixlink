@@ -1,4 +1,6 @@
 // Server-only FCM HTTP v1 sender via the connector gateway (service account never in app code).
+import { callIsDataOnly } from './native-capabilities';
+
 const GATEWAY_URL = 'https://connector-gateway.lovable.dev/firebase_messaging';
 
 type Admin = { from: (t: 'bix_native_devices') => any };
@@ -8,17 +10,23 @@ export async function sendFcmToUser(admin: Admin, userId: string, data: Record<s
   const lovable = process.env['LOVABLE_API_KEY'];
   const conn = process.env['FIREBASE_MESSAGING_API_KEY'];
   if (!lovable || !conn) return 0;
-  const { data: devices } = await admin.from('bix_native_devices').select('token').eq('user_id', userId).limit(10);
+  const { data: devices } = await admin.from('bix_native_devices').select('token, call_ui').eq('user_id', userId).limit(10);
   if (!devices?.length) return 0;
   let sent = 0;
-  await Promise.all((devices as { token: string }[]).map(async ({ token }) => {
+  await Promise.all((devices as { token: string; call_ui: number | null }[]).map(async ({ token, call_ui }) => {
+    const dataOnly = callIsDataOnly(data['type'], call_ui ?? 0);
+    // Hang-up notices only mean something to an APK that draws its own call screen.
+    if (data['type'] === 'call_end' && !dataOnly) return;
     try {
       const res = await fetch(`${GATEWAY_URL}/v1/projects/_/messages:send`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${lovable}`, 'X-Connection-Api-Key': conn, 'Content-Type': 'application/json' },
         // Notification block lets Android show + ring even when the app is fully closed (data-only is silent there).
         // Calls are data-only so the APK's BixCallService draws the WhatsApp-style Jawab/Tolak banner itself.
-        body: JSON.stringify({ message: data['type'] === 'call'
+        body: JSON.stringify({ message: dataOnly
+          // APK with the native call screen: data-only wakes BixCallService, which rings and opens the lock-screen call.
+          ? { token, data, android: { priority: 'HIGH', ttl: `${ttlSeconds}s` } }
+          : data['type'] === 'call'
           // Calls also carry a ring-channel notification so Android rings on a locked/killed phone even if the native service is asleep.
           ? { token, data, notification: { title: data['title'] || 'BIX CALL', body: data['body'] || '' },
               android: { priority: 'HIGH', ttl: `${ttlSeconds}s`, notification: { channel_id: 'bixcall_ring2', sound: 'default', default_vibrate_timings: true, notification_priority: 'PRIORITY_MAX', visibility: 'PUBLIC', tag: data['callId'] ? `call-${data['callId']}` : undefined } } }

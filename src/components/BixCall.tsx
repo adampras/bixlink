@@ -232,6 +232,8 @@ export function BixCallHost() {
     if (cur.id === 'pending') { callRef.current = null; setCall(null); return; }
     if (cur.id === 'sim') { setCall(c => c ? { ...c, status: s === 'accepted' ? 'ended' : s } : c); return; }
     const { data } = await supabase.rpc('bix_call_set' as never, { p_id: cur.id, p_status: s } as never);
+    // Hung up while the other phone was still ringing: stop the native ringing there too.
+    if (s === 'ended' && cur.role === 'caller' && cur.status === 'ringing') pushNotify('call_end', cur.id);
     setCall(c => c ? { ...c, status: (data as unknown as string) || s } : c);
   };
 

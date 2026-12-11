@@ -1464,6 +1464,7 @@ export type Database = {
       }
       bix_native_devices: {
         Row: {
+          call_ui: number
           id: string
           installation_id: string
           platform: string
@@ -1473,6 +1474,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          call_ui?: number
           id?: string
           installation_id: string
           platform: string
@@ -1481,6 +1483,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          call_ui?: number
           id?: string
           installation_id?: string
           platform?: string

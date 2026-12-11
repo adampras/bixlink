@@ -388,3 +388,5 @@
 - [x] Valid points verified on submit (budget-checked), Admin 1 switch for manual review, reject-before-payout for fake points.
 - [x] Map reward vault with 100 BIX minimum transfer to the main Wallet (Admin 1 can change it); rule check and tests pass.
 - [ ] One older point is still waiting for Admin 1 review (sent before instant verification).
+- [x] Lock-screen BIX CALL: native full-screen call screen, continuous ringing, hang-up stop, data-only calls for APKs that announce the call screen; Android code compile-checked.
+- [ ] Build the new APK with the GitHub workflow, install it on two phones and confirm a locked phone rings and shows Jawab/Tolak — needs the owner's GitHub run and real devices.

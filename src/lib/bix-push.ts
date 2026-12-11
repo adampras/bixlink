@@ -19,7 +19,7 @@ export async function ensureBixPush() {
 }
 
 /** Fire-and-forget closed-app notification to the other member. */
-export function pushNotify(type: 'chat' | 'call' | 'order', id: string | undefined | null) {
+export function pushNotify(type: 'chat' | 'call' | 'order' | 'call_end', id: string | undefined | null) {
   if (!id) return;
   void notifyBixPush({ data: { type, id } }).catch(() => { /* best effort */ });
 }

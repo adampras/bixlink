@@ -2024,6 +2024,13 @@
       "when": 1796966383179,
       "tag": "0288_bixcall_long_text_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 289,
+      "version": "7",
+      "when": 1796967427531,
+      "tag": "0289_bixcall_native_call_screen_flag",
+      "breakpoints": true
     }
   ]
 }

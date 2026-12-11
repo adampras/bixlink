@@ -1,4 +1,4 @@
-import { nativeCapabilities, validGps } from './native-capabilities';
+import { callUiVersion, nativeCapabilities, validGps } from './native-capabilities';
 import { nativePushStatus, registerNativeDevice } from './native-device.functions';
 
 export async function getNativeCapabilities() {
@@ -35,7 +35,7 @@ export async function enableNativePush(): Promise<NativePushResult> {
       timer = setTimeout(() => reject(new Error('Device registration timed out')), 15000);
       void (async () => {
         success = await PushNotifications.addListener('registration', ({ value }) => {
-          void registerNativeDevice({ data: { installationId: id, token: value, platform } }).then(() => resolve('registered')).catch(reject);
+          void registerNativeDevice({ data: { installationId: id, token: value, platform, callUi: callUiVersion(navigator.userAgent) } }).then(() => resolve('registered')).catch(reject);
         });
         failure = await PushNotifications.addListener('registrationError', () => reject(new Error('Device registration failed')));
         await PushNotifications.register();

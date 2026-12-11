@@ -21,8 +21,8 @@ export const savePushSubscription = createServerFn({ method: 'POST' })
 /** Sends a closed-app push to the other participant of a chat message or call the caller just created. */
 export const notifyBixPush = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { type: 'chat' | 'call' | 'order'; id: string }) => {
-    if (!i || (i.type !== 'chat' && i.type !== 'call' && i.type !== 'order') || typeof i.id !== 'string' || !UUID.test(i.id)) throw new Error('Invalid');
+  .inputValidator((i: { type: 'chat' | 'call' | 'order' | 'call_end'; id: string }) => {
+    if (!i || (i.type !== 'chat' && i.type !== 'call' && i.type !== 'order' && i.type !== 'call_end') || typeof i.id !== 'string' || !UUID.test(i.id)) throw new Error('Invalid');
     return i;
   })
   .handler(async ({ data, context }) => {
@@ -30,6 +30,14 @@ export const notifyBixPush = createServerFn({ method: 'POST' })
     let callCreated = '';
     let callKind = '';
     let to = ''; let payload: Record<string, string>;
+    if (data.type === 'call_end') {
+      // The caller hung up before an answer: tell the callee's APK to stop ringing. Only the caller of a recent, no longer ringing call may send it.
+      const { data: c } = await context.supabase.from('bix_calls').select('caller_id, callee_id, status, created_at').eq('id', data.id).maybeSingle();
+      if (!c || c.caller_id !== context.userId || c.status === 'ringing' || Date.now() - new Date(c.created_at).getTime() > 180000) return { sent: 0 };
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      const { sendFcmToUser } = await import('./fcm.server');
+      return { sent: await sendFcmToUser(supabaseAdmin as never, c.callee_id, { type: 'call_end', callId: data.id }, 60) };
+    }
     if (data.type === 'order') {
       const { data: b } = await context.supabase.from('bixgo_bookings').select('user_id, status, pickup, vehicle, created_at').eq('id', data.id).maybeSingle();
       if (!b || b.user_id !== context.userId || b.status !== 'pending' || Date.now() - new Date(b.created_at).getTime() > 120000) return { sent: 0 };
