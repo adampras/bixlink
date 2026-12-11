@@ -66,7 +66,7 @@
 @media (prefers-reduced-motion: reduce) { .lxm-track { animation: none; } .lxm-view { overflow-x: auto; mask-image: none; } .lxm-copy, .lxm-btn { display: none; } }
 
 /* BIX CALL opener (BixCallGate): shown once when the HUB opens BIX CALL. */
-.bcg{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#1c0c33 0%,#0a0612 45%,#040507 75%);color:#fff;animation:bcg-in .2s ease-out both;transition:opacity .42s ease}
+.bcg{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#1c0c33 0%,#0a0612 45%,#040507 75%);color:#fff;animation:bcg-in .2s ease-out both;transition:opacity .42s ease}
 .bcg.is-out{opacity:0;pointer-events:none}
 .bcg-core{position:relative;width:150px;height:150px;display:grid;place-items:center;margin-bottom:6px}
 .bcg-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#FFD700,#A855F7 32%,transparent 58%,#FFD700);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:bcg-spin 1.5s linear infinite}
