@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { arrivedSince } from '@/lib/bix-group-chat';
+import { enterSends } from '@/lib/bix-chat-format';
 
 /** Keeps a chat feed on the newest message only while the reader is at the bottom; otherwise counts what arrived. */
 export function useJumpLatest(feed: RefObject<HTMLElement | null>, end: RefObject<HTMLElement | null>, ids: string[], lastMine: boolean) {
@@ -37,4 +38,13 @@ export function useBatch(resetKey: string, step = 50) {
     io.observe(el); return () => io.disconnect();
   }, [step]);
   return { n, more };
+}
+
+/** Message box shared by private and group chat: grows with the text, keeps pasted paragraphs, Enter is a new line on phones. */
+export function ChatBox({ value, onChange, placeholder, label, maxLength, disabled = false, boxRef }: { value: string; onChange: (v: string) => void; placeholder: string; label: string; maxLength: number; disabled?: boolean; boxRef?: RefObject<HTMLTextAreaElement | null> }) {
+  const own = useRef<HTMLTextAreaElement>(null); const ref = boxRef ?? own;
+  useEffect(() => { const el = ref.current; if (!el) return; el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 132)}px`; }, [value, ref]);
+  return <textarea ref={ref} className="bc-box" rows={1} value={value} maxLength={maxLength} placeholder={placeholder} aria-label={label} disabled={disabled} enterKeyHint="enter"
+    onChange={e => onChange(e.target.value)}
+    onKeyDown={e => { if (enterSends(e.key, e.shiftKey, e.nativeEvent.isComposing, window.matchMedia('(hover: hover) and (pointer: fine)').matches)) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}/>;
 }

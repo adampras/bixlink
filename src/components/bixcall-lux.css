@@ -849,7 +849,7 @@ html[data-bc-lux] .bcl-dock>.bcl-hub{height:56px;width:58px;display:flex;flex-di
 html[data-bc-lux] .bcl-dock>.bcl-hub:active{color:var(--bcl-gold)}
 /* Link cards in BIX CALL bubbles (private and group) and above the message box. */
 .blk-a{color:#7dd3fc;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
-.bc-txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.bc-txt{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 .blk{display:flex;flex-direction:column;width:min(100%,280px);margin:6px 0 2px;overflow:hidden;border-radius:12px;border:1px solid rgb(255 215 0 / .22);background:rgb(0 0 0 / .32);color:inherit;text-decoration:none;white-space:normal;text-align:left}
 .blk-img{position:relative;display:block;aspect-ratio:16/9;background:#0b0d12;overflow:hidden}
 .blk-img img{width:100%;height:100%;object-fit:cover;display:block}
@@ -946,3 +946,16 @@ html[data-bc-lux] .bcl-dock>.bcl-hub:active{color:var(--bcl-gold)}
 .bixcall-page .bc-head.bc-head--wa{background:#040507;backdrop-filter:none}
 .bxr label,.bxr legend{text-transform:none;letter-spacing:0}
 .bxr-modes small{color:var(--sv)}
+
+/* Multi-line message box shared by private and group chat, and WhatsApp-style text marks in bubbles. */
+.comm-compose,.bixcall-page .bx-grp-room .bx-grp-compose{align-items:flex-end!important}
+.comm-compose .bc-wa-pill,.bixcall-page .bx-grp-room .bx-grp-pill{height:auto!important;min-height:44px;align-items:flex-end;border-radius:22px!important}
+.bixcall-page .bx-grp-room .bx-grp-pill{min-height:46px}
+textarea.bc-box{flex:1;min-width:0;display:block;resize:none;height:22px;min-height:22px!important;max-height:132px;margin:11px 0;padding:0 6px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:0;color:#f5f5f5;font:inherit;font-size:16px;line-height:22px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:none}
+.bixcall-page .bx-grp-room .bx-grp-pill textarea.bc-box{margin:12px 0}
+textarea.bc-box::placeholder{color:rgb(255 255 255/.45)}
+.bixcall-page .bx-grp-room .bx-grp-msg-row p{line-height:1.5;overflow-wrap:anywhere}
+.bcf.is-b{font-weight:800}
+.bcf.is-i{font-style:italic}
+.bcf.is-s{text-decoration:line-through}
+.bcf.is-c{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;padding:1px 5px;border-radius:5px;background:rgb(255 255 255/.1)}

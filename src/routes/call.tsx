@@ -44,7 +44,7 @@ import { BixCallMark, IconSkinPicker } from '@/components/BixCallMark';
 import { MAX_PINS, arrangeThreads, canPin, flagOf, type ChatFilter, type ChatFlag, type ChatFlags } from '@/lib/bix-chat-flags';
 import { Pin, Heart } from 'lucide-react';
 import { seenLabel } from '@/lib/bix-group-chat';
-import { JumpLatest, useJumpLatest } from '@/components/BixChatAids';
+import { ChatBox, JumpLatest, useJumpLatest } from '@/components/BixChatAids';
 import { toast } from 'sonner';
 import { useDismissMenu } from '@/hooks/use-dismiss-menu';
 import { MessageCirclePlus, PhoneIncoming, PhoneOutgoing, PhoneMissed } from 'lucide-react';
@@ -1016,7 +1016,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
       {stkOpen && <StickerSheet onClose={() => setStkOpen(false)} onSend={b => upload(b, 'image', b.type === 'image/png' ? 'png' : 'webp', peer.id, false, STICKER_BODY)}/>}
       {recording ? <span className="comm-rec"><button type="button" aria-label="Batalkan rekaman" onClick={cancelRec}><Trash2 size={15}/></button><i/>{String(Math.floor(recSecs / 60)).padStart(2, '0')}:{String(recSecs % 60).padStart(2, '0')} · ketuk ■ untuk kirim</span> : <span className={`bc-wa-pill${text.trim() ? ' is-typing' : ''}`}>
         <StickerButton open={stkOpen} disabled={locked || busy} onOpen={() => setStkOpen(v => !v)}/>
-        <input value={text} onChange={e => onType(e.target.value)} maxLength={1000} placeholder={tier && !tier.chat ? 'Chat terkunci' : 'Tulis pesan…'} disabled={locked} aria-label="Tulis pesan"/>
+        <ChatBox value={text} onChange={onType} maxLength={4000} placeholder={tier && !tier.chat ? 'Chat terkunci' : 'Tulis pesan…'} disabled={locked} label="Tulis pesan"/>
         <button type="button" aria-label="Lampiran" aria-expanded={menuOpen} className="bc-plus bc-wa-ico" onClick={() => setMenuOpen(v => !v)} disabled={locked}><Paperclip size={18}/></button>
         <button type="button" aria-label="Kamera" tabIndex={text.trim() ? -1 : 0} aria-hidden={text.trim() ? true : undefined} className="bc-wa-ico bc-wa-cam" onClick={() => camRef.current?.click()} disabled={locked || busy}><Camera size={18}/></button>
       </span>}

@@ -2,15 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { Globe, Play } from 'lucide-react';
 import { getLinkPreview } from '@/lib/bix-link.functions';
+import { formatParts } from '@/lib/bix-chat-format';
 import { firstUrl, hostOf, previewable, splitLinks, youtubeId, type LinkPreview } from '@/lib/bix-link';
 
 const cache = new Map<string, Promise<LinkPreview | null>>();
 
-/** Message text with its links made tappable; line breaks are kept by the bubble's own styling. */
+function Marked({ text }: { text: string }) {
+  const parts = formatParts(text);
+  if (parts.length === 1 && !parts[0]?.b && !parts[0]?.i && !parts[0]?.s && !parts[0]?.code) return <>{text}</>;
+  return <>{parts.map((p, i) => p.b || p.i || p.s || p.code ? <span key={i} className={`bcf${p.b ? ' is-b' : ''}${p.i ? ' is-i' : ''}${p.s ? ' is-s' : ''}${p.code ? ' is-c' : ''}`}>{p.text}</span> : <span key={i}>{p.text}</span>)}</>;
+}
+
+/** Message text with tappable links and WhatsApp-style marks; line breaks are kept by the bubble's own styling. */
 export function LinkText({ text }: { text: string }) {
   const parts = splitLinks(text);
-  if (!parts.some(p => p.href)) return <>{text}</>;
-  return <>{parts.map((p, i) => p.href ? <a key={i} className="blk-a" href={p.href} target="_blank" rel="noopener noreferrer nofollow" onClick={e => e.stopPropagation()}>{p.text}</a> : <span key={i}>{p.text}</span>)}</>;
+  return <>{parts.map((p, i) => p.href ? <a key={i} className="blk-a" href={p.href} target="_blank" rel="noopener noreferrer nofollow" onClick={e => e.stopPropagation()}>{p.text}</a> : <Marked key={i} text={p.text}/>)}</>;
 }
 
 /** Visual card for the first link of a message. Details load once per link, and only when the card scrolls into view. */

@@ -15,7 +15,7 @@ import { GroupVoice, useVoiceRecorder } from '@/components/BixGroupVoice';
 import { AngpaoCard, AngpaoDetail, AngpaoForm } from '@/components/BixGroupAngpao';
 import { bixText, type Angpao } from '@/lib/bix-angpao';
 import { PHOTO_BODY, VOICE_BODY, clock, dayLabel, isSystemNote, seenShort, senderTone, swipeOffset, swipeReplies } from '@/lib/bix-group-chat';
-import { JumpLatest, useBatch, useJumpLatest } from '@/components/BixChatAids';
+import { ChatBox, JumpLatest, useBatch, useJumpLatest } from '@/components/BixChatAids';
 import { ComposerLink, LinkCard, LinkText } from '@/components/BixLinkPreview';
 import { useDismissMenu } from '@/hooks/use-dismiss-menu';
 
@@ -335,7 +335,7 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
   const [finding, setFinding] = useState(false); const [q, setQ] = useState(''); const qRef = useRef(''); const photo = useRef<HTMLInputElement>(null);
   const [pin, setPin] = useState<{ id: string; body: string } | null>(null);
   const [draft, setDraft] = useState<{ file: File; url: string } | null>(null); const [cap, setCap] = useState(''); const editRef = useRef<PhotoEditorHandle>(null);
-  const [quick, setQuick] = useState<string | null>(null); const box = useRef<HTMLInputElement>(null);
+  const [quick, setQuick] = useState<string | null>(null); const box = useRef<HTMLTextAreaElement>(null);
   // Angpao BIX: packet state is keyed by its chat message and re-read only while a visible packet is still open.
   const [packets, setPackets] = useState<Record<string, Angpao>>({}); const packetsRef = useRef(packets); packetsRef.current = packets;
   const [angpao, setAngpao] = useState(false); const [detail, setDetail] = useState<string | null>(null); const [claiming, setClaiming] = useState('');
@@ -464,7 +464,7 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
   const feed = useRef<HTMLDivElement>(null); const jl = useJumpLatest(feed, end, msgs.map(m => m.id), msgs[msgs.length - 1]?.sender_id === me);
   const send = async () => {
     const b = text.trim(); if (!b) return; setText('');
-    const { error } = await supabase.from('bix_group_messages').insert({ group_id: g.id, sender_id: me, body: b.slice(0, 2000), ...(reply ? { reply_to: reply.id } : {}) });
+    const { error } = await supabase.from('bix_group_messages').insert({ group_id: g.id, sender_id: me, body: b.slice(0, 4000), ...(reply ? { reply_to: reply.id } : {}) });
     if (error) setErr('Message failed to send.'); else { setReply(null); void load(); }
   };
   const startLive = async () => {
@@ -538,7 +538,7 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
         : <span className="bx-grp-pill">
           <button type="button" className="is-attach" aria-label="Pilih foto untuk ditinjau" disabled={sending} onClick={() => photo.current?.click()}><ImagePlus size={18}/></button>
           <button type="button" className="is-attach is-angpao" aria-label="Kirim Angpao BIX" disabled={sending} onClick={() => setAngpao(true)}><span aria-hidden="true">🧧</span></button>
-          <input ref={box} placeholder={sending ? 'Mengirim…' : 'Tulis pesan atau materi…'} aria-label="Tulis pesan grup" value={text} maxLength={2000} onChange={e => setText(e.target.value)}/>
+          <ChatBox boxRef={box} placeholder={sending ? 'Mengirim…' : 'Tulis pesan atau materi…'} label="Tulis pesan grup" value={text} maxLength={4000} onChange={setText}/>
         </span>}
       {text.trim() && !rec.recording ? <button type="submit" className="bx-grp-fab" aria-label="Kirim pesan"><Send size={18}/></button>
         : <button type="button" className={`bx-grp-fab${rec.recording ? ' is-rec' : ''}`} aria-label={rec.recording ? 'Stop & kirim pesan suara' : 'Rekam pesan suara'} disabled={sending} onClick={() => { if (rec.recording) rec.stop(); else void rec.start(); }}>{rec.recording ? <Square size={15} fill="currentColor"/> : <Mic size={18}/>}</button>}
