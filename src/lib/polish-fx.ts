@@ -28,3 +28,10 @@ export const pullAllowed = (path: string) => PULL_PAGES.includes(path);
 
 /** Pages that play the opening animation. Chat, admin, video feed and the mall keep their own entrances. */
 export const entranceAllowed = (path: string) => !(path === '/call' || path.startsWith('/admin') || path === '/bixtok' || path === '/nft-marketplace');
+
+/** Display name for greetings: the chosen username, else the part of the email before @. */
+export function memberName(user: { email?: string | undefined; user_metadata?: Record<string, unknown> } | null | undefined): string {
+  const raw = user?.user_metadata?.['username'];
+  const name = typeof raw === 'string' && raw.trim() ? raw.trim() : (user?.email ?? '').split('@')[0] ?? '';
+  return name ? `@${name.replace(/^@/, '')}` : 'Member';
+}

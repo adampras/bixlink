@@ -48,3 +48,9 @@ const subscribe = (notify: () => void) => { window.addEventListener(SOV_EVENT, n
 export function useSovereign(): boolean {
   return useSyncExternalStore(subscribe, read, () => true);
 }
+
+/** Phone tilt (degrees) → sheen offset in -1…1. A phone held at about 45° is the resting position. */
+export function sheenShift(gamma: number, beta: number): { x: number; y: number } {
+  const clamp = (v: number) => Math.max(-1, Math.min(1, Number.isFinite(v) ? v : 0));
+  return { x: clamp(gamma / 30), y: clamp((beta - 45) / 30) };
+}

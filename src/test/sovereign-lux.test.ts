@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { refCode, refDecision, sovereignVisible } from '@/lib/sovereign-lux';
+import { refCode, refDecision, sheenShift, sovereignVisible } from '@/lib/sovereign-lux';
 
 describe('Sovereign look audience', () => {
   it('shows it to Owner 1 network accounts and hides it from the Owner 2 tree', () => {
@@ -24,5 +24,14 @@ describe('Sovereign look audience', () => {
     expect(refDecision(true)).toBe('on');
     expect(refDecision(false)).toBe('off');
     expect(refDecision(null)).toBeNull();
+  });
+});
+
+describe('balance card sheen', () => {
+  it('rests at 45° and never leaves the card', () => {
+    expect(sheenShift(0, 45)).toEqual({ x: 0, y: 0 });
+    expect(sheenShift(90, 180)).toEqual({ x: 1, y: 1 });
+    expect(sheenShift(-90, -90)).toEqual({ x: -1, y: -1 });
+    expect(sheenShift(Number.NaN, 45).x).toBe(0);
   });
 });

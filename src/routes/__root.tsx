@@ -1,4 +1,4 @@
-import { SovereignScope } from '@/components/SovereignLux';
+import { SovereignIntro, SovereignScope } from '@/components/SovereignLux';
 import { SurpriseQuiz } from '@/components/SurpriseQuiz';
 import { BixCallHost } from '@/components/BixCall';
 import { BixtokMiniHost } from '@/components/BixtokMiniHost';
@@ -128,7 +128,7 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-polish="on" data-sov="on" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement,m=localStorage.getItem('bixlink-color-mode'),t=localStorage.getItem('bixlink-theme');d.dataset.colorMode=m==='light'?'light':'dark';if(t)d.dataset.presentationTheme=t;if(localStorage.getItem('bix-sov')==='off')d.dataset.sov='off'}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement,m=localStorage.getItem('bixlink-color-mode'),t=localStorage.getItem('bixlink-theme');d.dataset.colorMode=m==='light'?'light':'dark';if(t)d.dataset.presentationTheme=t;if(localStorage.getItem('bix-sov')==='off')d.dataset.sov='off'}catch(e){}try{var p=location.pathname,n=0;try{n=sessionStorage.getItem('bixlink-splash-seen')==='1'}catch(e){}if(d.dataset.sov!=='off'&&!((p==='/'||p==='/auth'||p==='/register')&&!n)&&!(p==='/call'||p.indexOf('/admin')===0||p==='/bixtok'||p==='/nft-marketplace')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.dataset.sovIntro='on'}catch(e){}" }} />
         <HeadContent />
         <link rel="manifest" href={wallet ? '/sovereign.webmanifest' : '/manifest.webmanifest'} />
         <link rel="icon" type="image/png" href={wallet ? '/wallet-icons/wallet-192.png' : '/favicon.png'} />
@@ -149,6 +149,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <AppSplash />
+        <SovereignIntro />
         <AppUpdateNotice build={appCss} />
         <PullToRefresh />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}

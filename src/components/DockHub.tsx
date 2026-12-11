@@ -23,6 +23,7 @@ import artHome from '@/assets/hub/home.jpg';
 import artProfile from '@/assets/hub/profile.jpg';
 import artSettings from '@/assets/hub/settings.jpg';
 import { EcoLogo, ECO_LOGOS } from '@/components/EcoLogo';
+import { SovereignHubHello } from '@/components/SovereignLux';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { SupportCommandCenter } from '@/components/SupportCommandCenter';
@@ -182,6 +183,7 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
         <div className="hub-handle touch-none -mt-6 cursor-grab px-6 pt-6 pb-1" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} aria-label="Swipe down to close HUB">
         <div className="hub-grabber" aria-hidden/>
         <SheetHeader><SheetTitle className="hub-title font-display tracking-widest" data-text="BIX HUB">BIX HUB</SheetTitle><p className="hub-gate" aria-hidden><i/>GATEWAY ONLINE</p></SheetHeader>
+        <SovereignHubHello open={open}/>
         </div>
         {owner1.data && <section className="hub-group hub-tone-gold mt-3"><button type="button" className="hub-group-head w-full" onClick={() => setCsOpen(v => !v)} aria-expanded={csOpen}><span>CS 1 · CS 2 · CS 3 control</span><em>{csOpen ? 'Close' : 'Open'}</em></button>{csOpen && <div className="mt-2"><SupportCommandCenter/></div>}</section>}
         {entry && entry !== 'call' && !q.trim() && (() => { const g = GATEWAY[entry]; const it = items.find(i => i.id === g.id); return <Link to={g.to} onClick={() => pick(g.id)} className="sbg-hero mt-3">

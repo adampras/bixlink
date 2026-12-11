@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
 import { useDesignAccess } from '@/lib/design-release';
-import { entranceAllowed } from '@/lib/polish-fx';
-import { applySovereign, refCode, refDecision, rememberedSovereign, sovereignVisible, useSovereign } from '@/lib/sovereign-lux';
+import foxMark from '@/assets/bixlink-logo-gold.webp';
+import { dayPart, entranceAllowed, greeting, memberName } from '@/lib/polish-fx';
+import { useI18n } from '@/lib/i18n';
+import { applySovereign, sheenShift, refCode, refDecision, rememberedSovereign, sovereignVisible, useSovereign } from '@/lib/sovereign-lux';
 import { BIXGO_COUNTRIES } from '@/lib/bixgo-regions';
 import { LANGUAGES } from '@/lib/i18n';
 import { AnimatedNumber } from '@/components/AnimatedNumber';
@@ -24,6 +26,29 @@ export function SovereignScope() {
   const path = useRouterState({ select: s => s.location.pathname });
 
   useEffect(() => { document.documentElement.dataset['sovFx'] = entranceAllowed(path) ? 'on' : 'off'; }, [path]);
+  // The backdrop light follows the member's local time of day.
+  useEffect(() => { document.documentElement.dataset['sovPart'] = dayPart(new Date().getHours()); }, [path]);
+
+  // Metal sheen on the balance cards shifts as the phone is tilted; without a sensor the stylesheet drifts it slowly.
+  const on = useSovereign();
+  useEffect(() => {
+    if (!on || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0; let gamma = 0; let beta = 0;
+    const paint = () => {
+      raf = 0;
+      const { x, y } = sheenShift(gamma, beta);
+      document.querySelectorAll<HTMLElement>('.svx-sheen').forEach(el => {
+        el.style.setProperty('--svx-tx', x.toFixed(3)); el.style.setProperty('--svx-ty', y.toFixed(3)); el.dataset['tilt'] = 'on';
+      });
+    };
+    const tilt = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return;
+      gamma = e.gamma; beta = e.beta;
+      if (!raf) raf = requestAnimationFrame(paint);
+    };
+    window.addEventListener('deviceorientation', tilt, { passive: true });
+    return () => { window.removeEventListener('deviceorientation', tilt); cancelAnimationFrame(raf); };
+  }, [on]);
 
   useEffect(() => {
     if (uid === undefined) return;
@@ -84,4 +109,36 @@ export function SovereignOrbit() {
 export function SovereignPillars() {
   const on = useSovereign();
   return on ? <div className="svx-pillars"><EcoPillars/></div> : null;
+}
+
+/** One-second branded opener (gold line, fox, gates part). Pure CSS from first paint; the root inline script decides whether it plays. */
+export function SovereignIntro() {
+  useEffect(() => {
+    const t = window.setTimeout(() => { document.documentElement.dataset['sovIntro'] = 'off'; }, 1400);
+    return () => window.clearTimeout(t);
+  }, []);
+  return <div className="svx-intro" aria-hidden><i/><img src={foxMark} width={76} height={76} alt="" decoding="sync"/></div>;
+}
+
+/** Brushed-metal sheen laid over a balance card. Hidden outside the Sovereign audience; never catches touches. */
+export function SovereignSheen() {
+  return <span className="svx-sheen" aria-hidden/>;
+}
+
+/** Lobby greeting at the top of the BIX HUB sheet. */
+export function SovereignHubHello({ open }: { open: boolean }) {
+  const on = useSovereign();
+  const { language } = useI18n();
+  const [hello, setHello] = useState<{ name: string; hour: number } | null>(null);
+  useEffect(() => {
+    if (!on || !open) return;
+    let live = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      const user = data.session?.user;
+      if (live && user) setHello({ name: memberName(user), hour: new Date().getHours() });
+    });
+    return () => { live = false; };
+  }, [on, open]);
+  if (!on || !hello) return null;
+  return <p className="svx-hub-hello" data-no-translate><span>{greeting(hello.hour, language)},</span> <b>{hello.name}</b></p>;
 }
