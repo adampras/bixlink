@@ -27,6 +27,7 @@ import { SovereignHubHello } from '@/components/SovereignLux';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { SupportCommandCenter } from '@/components/SupportCommandCenter';
+import { openCallGate } from '@/components/BixCallGate';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { readEntry, GATEWAY, ENTRY_SEEN, takeHubAfterLogin, type Entry } from '@/lib/hub-entry';
 import { HUB_ITEMS, PILLARS, hubVisible, hubOrdered, pillarOf } from '@/lib/dock-hub';
@@ -134,6 +135,7 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
   const pick = (id: string) => {
     try { navigator.vibrate?.(8); } catch { /* unsupported */ }
     try { const next = [id, ...recent.filter(r => r !== id)].slice(0, 3); localStorage.setItem(RECENT_KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
+    if (id === 'call' && path !== '/call') openCallGate();
     setOpen(false);
   };
   const tile = (i: typeof items[number], n: number, compact = false) => {

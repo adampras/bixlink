@@ -52,3 +52,15 @@ export function formatParts(text: string): FormatPart[] {
 export function enterSends(key: string, shift: boolean, composing: boolean, finePointer: boolean): boolean {
   return key === 'Enter' && !shift && !composing && finePointer;
 }
+
+/** One-line text for chat lists, reply quotes and alerts: marks are removed the same way bubbles read them, line breaks become spaces. */
+export function plainText(text: string | null | undefined): string {
+  return formatParts(text ?? '').map(p => p.text).join('').replace(/\s+/g, ' ').trim();
+}
+
+/** A sent text can be corrected for 15 minutes, like WhatsApp; the server enforces the same window. */
+export const EDIT_WINDOW_MS = 15 * 60 * 1000;
+export function canEditAt(createdAt: string, now: number = Date.now()): boolean {
+  const t = new Date(createdAt).getTime();
+  return Number.isFinite(t) && now - t < EDIT_WINDOW_MS;
+}

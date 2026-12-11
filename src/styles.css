@@ -10218,3 +10218,8 @@ html body .bixcall-page.bc-newchat-bg{position:fixed;min-height:0;padding:0!impo
 
 /* BIXGO driver gas coupon card */
 .bixgo-coupon{background:linear-gradient(135deg,color-mix(in oklab,var(--primary) 14%,var(--card)),var(--card) 60%);box-shadow:0 0 26px -16px var(--primary)}
+.bx-sv-vreact{font-style:normal;font-size:16px;line-height:1}
+.bx-grp-reactors{display:grid;gap:.5rem;max-height:50vh;overflow:auto;margin:.3rem 0;padding:0;list-style:none}
+.bx-grp-reactors li{display:flex;align-items:center;gap:.6rem;font-size:13px}
+.bx-grp-reactors b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bx-grp-reactors span{font-size:18px;line-height:1}

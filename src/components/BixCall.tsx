@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import { plainText } from '@/lib/bix-chat-format';
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
 import { useRouter } from '@tanstack/react-router';
 import type { Room, RemoteTrack } from 'livekit-client';
@@ -193,7 +194,7 @@ export function BixCallHost() {
           lastChat.current = m.created_at;
           const peer = await supabase.rpc('bix_call_peer' as never, { p_user: m.sender_id } as never);
           const nm = (peer.data as { name?: string } | null)?.name ?? 'Member';
-          if (document.hidden) sysNotify(`💬 BIX COMM · @${nm}`, (m.body ?? '').slice(0, 120), `chat-${m.sender_id}`, false, `/call?chat=${m.sender_id}`);
+          if (document.hidden) sysNotify(`💬 BIX COMM · @${nm}`, plainText(m.body).slice(0, 120), `chat-${m.sender_id}`, false, `/call?chat=${m.sender_id}`);
           // In-app banner removed: alerts only when the phone is locked/app hidden, never doubled over an open chat.
         }
       }

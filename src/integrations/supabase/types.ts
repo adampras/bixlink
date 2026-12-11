@@ -551,6 +551,7 @@ export type Database = {
           body: string
           created_at: string
           deleted_at: string | null
+          edited_at: string | null
           group_id: string
           id: string
           kind: string
@@ -566,6 +567,7 @@ export type Database = {
           body: string
           created_at?: string
           deleted_at?: string | null
+          edited_at?: string | null
           group_id: string
           id?: string
           kind?: string
@@ -580,6 +582,7 @@ export type Database = {
           body?: string
           created_at?: string
           deleted_at?: string | null
+          edited_at?: string | null
           group_id?: string
           id?: string
           kind?: string
@@ -1261,6 +1264,7 @@ export type Database = {
           created_at: string
           deleted_at: string | null
           delivered_at: string | null
+          edited_at: string | null
           forwarded: boolean
           hidden_by: string[]
           id: string
@@ -1282,6 +1286,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           delivered_at?: string | null
+          edited_at?: string | null
           forwarded?: boolean
           hidden_by?: string[]
           id?: string
@@ -1302,6 +1307,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           delivered_at?: string | null
+          edited_at?: string | null
           forwarded?: boolean
           hidden_by?: string[]
           id?: string
@@ -2693,17 +2699,23 @@ export type Database = {
       }
       bix_story_views: {
         Row: {
+          reacted_at: string | null
+          reaction: string | null
           story_id: string
           viewed_at: string
           viewer_id: string
         }
         ComputedFields: never
         Insert: {
+          reacted_at?: string | null
+          reaction?: string | null
           story_id: string
           viewed_at?: string
           viewer_id: string
         }
         Update: {
+          reacted_at?: string | null
+          reaction?: string | null
           story_id?: string
           viewed_at?: string
           viewer_id?: string
@@ -5822,6 +5834,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      bix_chat_edit: { Args: { p_body: string; p_id: string }; Returns: Json }
       bix_chat_guard: {
         Args: { p_me: string; p_to: string }
         Returns: undefined
@@ -6041,6 +6054,10 @@ export type Database = {
       bix_group_can_manage: { Args: { p_group: string }; Returns: boolean }
       bix_group_candidates: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_group_delete_message: { Args: { p_id: string }; Returns: undefined }
+      bix_group_edit_message: {
+        Args: { p_body: string; p_id: string }
+        Returns: undefined
+      }
       bix_group_feed: {
         Args: { p_group: string }
         Returns: {
@@ -6057,6 +6074,25 @@ export type Database = {
           body: string
           created_at: string
           deleted: boolean
+          id: string
+          kind: string
+          media_path: string
+          my_reaction: string
+          name: string
+          reactions: Json
+          reply_name: string
+          reply_snip: string
+          reply_to: string
+          sender_id: string
+        }[]
+      }
+      bix_group_feed3: {
+        Args: { p_group: string; p_q?: string }
+        Returns: {
+          body: string
+          created_at: string
+          deleted: boolean
+          edited: boolean
           id: string
           kind: string
           media_path: string
@@ -6110,6 +6146,7 @@ export type Database = {
         Args: { p_emoji: string; p_id: string }
         Returns: undefined
       }
+      bix_group_reactors: { Args: { p_id: string }; Returns: Json }
       bix_group_remove_member: {
         Args: { p_group: string; p_user: string }
         Returns: undefined
@@ -6716,6 +6753,10 @@ export type Database = {
           p_path: string
         }
         Returns: string
+      }
+      bix_story_react: {
+        Args: { p_emoji: string; p_id: string }
+        Returns: undefined
       }
       bix_story_viewers: { Args: { p_id: string }; Returns: Json }
       bix_studio_grant: {

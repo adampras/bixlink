@@ -41,6 +41,7 @@ import { BoardroomStage, SecureVault, ContactProfiles } from '@/components/BixCa
 import { Button } from '@/components/ui/button';
 import { CsDeskGate } from '@/components/CsTriage';
 import { BixCallMark, IconSkinPicker } from '@/components/BixCallMark';
+import { canEditAt, plainText } from '@/lib/bix-chat-format';
 import { MAX_PINS, arrangeThreads, canPin, flagOf, type ChatFilter, type ChatFlag, type ChatFlags } from '@/lib/bix-chat-flags';
 import { Pin, Heart } from 'lucide-react';
 import { seenLabel } from '@/lib/bix-group-chat';
@@ -72,7 +73,7 @@ function StarredList({ peer, onOpen }: { peer?: string; onOpen?: (id: string, na
   useEffect(() => { setL(readStars()); }, []);
   const rows = l.filter(x => !peer || x.peer === peer);
   return <section className="comm-card"><h3 className="comm-h">⭐ Pesan berbintang</h3>
-    {rows.length === 0 ? <p className="text-xs text-muted-foreground">Belum ada. Tekan lama pesan lalu pilih ⭐ Bintangi.</p> : <ul className="comm-list">{rows.map(x => <li key={x.id} className="comm-row"><button type="button" className="min-w-0 flex-1 text-left" onClick={() => onOpen?.(x.peer, x.name)}><b className="block truncate text-sm">@{x.name}</b><small className="block truncate text-muted-foreground">{x.body}</small></button><button type="button" aria-label="Hapus bintang" onClick={() => { const n = l.filter(y => y.id !== x.id); setL(n); writeStars(n); }}>✕</button></li>)}</ul>}
+    {rows.length === 0 ? <p className="text-xs text-muted-foreground">Belum ada. Tekan lama pesan lalu pilih ⭐ Bintangi.</p> : <ul className="comm-list">{rows.map(x => <li key={x.id} className="comm-row"><button type="button" className="min-w-0 flex-1 text-left" onClick={() => onOpen?.(x.peer, x.name)}><b className="block truncate text-sm">@{x.name}</b><small className="block truncate text-muted-foreground">{plainText(x.body)}</small></button><button type="button" aria-label="Hapus bintang" onClick={() => { const n = l.filter(y => y.id !== x.id); setL(n); writeStars(n); }}>✕</button></li>)}</ul>}
   </section>;
 }
 type CallSearch = { tab?: CommTab; chat?: string; n?: string; join?: string; room?: string };
@@ -81,7 +82,7 @@ type Peer = { user_id: string; name: string; whatsapp?: string | null; can_call:
 type Row = { id: string; caller_id: string; callee_id: string; kind: string; status: string; created_at: string };
 type Tier = { stake: number; chat: boolean; voice: boolean; video: boolean; vip: boolean; tier: string; chat_enabled: boolean; min: { chat: number; voice: number; video: number; vip: number } };
 type Thread = { peer: string; name: string; body: string; at: string; mine: boolean; unread: number; online?: boolean };
-type Msg = { id: string; sender_id: string; recipient_id: string; body: string; created_at: string; read_at: string | null; delivered_at?: string | null; reactions?: Record<string, string>; pinned_at?: string | null; kind?: string; media_path?: string | null; meta?: { amount?: number; note?: string | null; name?: string; size?: number; mime?: string; status?: string } | null; reply_to?: string | null; reply_body?: string | null; forwarded?: boolean; deleted_at?: string | null; hidden_by?: string[] };
+type Msg = { id: string; sender_id: string; recipient_id: string; body: string; created_at: string; read_at: string | null; delivered_at?: string | null; reactions?: Record<string, string>; pinned_at?: string | null; kind?: string; media_path?: string | null; meta?: { amount?: number; note?: string | null; name?: string; size?: number; mime?: string; status?: string } | null; reply_to?: string | null; reply_body?: string | null; forwarded?: boolean; deleted_at?: string | null; edited_at?: string | null; hidden_by?: string[] };
 type PeerState = { online?: boolean; typing?: boolean; last_seen?: string | null };
 const seenText = (s: PeerState) => s.typing ? 'mengetik…' : s.online ? 'online' : s.last_seen ? seenLabel(s.last_seen) : 'ENCRYPTED CHAT';
 const urlCache = new Map<string, { url: string; expiresAt: number }>();
@@ -439,7 +440,7 @@ function ChatTab({ me, tier, onOpen }: { me: string; tier: Tier | null; onOpen: 
     <section className="comm-card bc-wa-list">
       {threads === null ? <p className="text-xs text-muted-foreground">Memuat…</p> : threads.length === 0 ? <p className="text-xs text-muted-foreground">Belum ada obrolan. Ketuk tombol emas di kanan bawah untuk mulai chat baru.</p> : shown.length === 0 ? <p className="text-xs text-muted-foreground">{flt === 'fav' ? 'Belum ada chat favorit. Tekan ⋮ pada chat lalu pilih Tambah ke Favorit.' : 'Semua pesan sudah dibaca.'}</p> :
         <ul className="comm-list">{shown.map(t => <li key={t.peer} className="comm-thread bx-chat-history"><Button variant="ghost" type="button" className="bx-chat-history-open" onClick={() => onOpen(t.peer, t.name)} onPointerDown={() => { holdT.current = window.setTimeout(() => { try { navigator.vibrate?.(12); } catch { /* optional */ } setAct(t); }, 480); }} onPointerUp={() => window.clearTimeout(holdT.current)} onPointerLeave={() => window.clearTimeout(holdT.current)} onContextMenu={e => { e.preventDefault(); setAct(t); }}><BixAvatar app="bixcall" userId={t.peer} name={t.name} online={t.online}/>
-          <span className="min-w-0 flex-1 text-left"><b className="block truncate text-sm">@{t.name}{flagOf(flags, t.peer).favorite && <Heart size={11} className="bc-fav" aria-label="Favorit"/>}</b><small className="block truncate text-muted-foreground">{t.mine ? 'Anda: ' : ''}{t.body}</small></span>
+          <span className="min-w-0 flex-1 text-left"><b className="block truncate text-sm">@{t.name}{flagOf(flags, t.peer).favorite && <Heart size={11} className="bc-fav" aria-label="Favorit"/>}</b><small className="block truncate text-muted-foreground">{t.mine ? 'Anda: ' : ''}{plainText(t.body)}</small></span>
           <span className="bx-chat-history-stamp">{flagOf(flags, t.peer).pinned && <Pin size={12} className="bc-pin" aria-label="Disematkan"/>}<small className="block text-[10px] text-muted-foreground">{new Date(t.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>{t.unread > 0 && <i className="comm-badge">{t.unread}</i>}</span></Button><Button variant="ghost" size="icon" type="button" className="comm-thread-more" aria-label={`Opsi @${t.name}`} onClick={() => setAct(t)}><MoreVertical size={16}/></Button></li>)}</ul>}
     </section>
   </>;
@@ -645,6 +646,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState<PeerState>({});
   const [replyTo, setReplyTo] = useState<Msg | null>(null);
+  const [editing, setEditing] = useState<Msg | null>(null);
   const [menu, setMenu] = useState<Msg | null>(null);
   const [fwd, setFwd] = useState<Msg | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -704,6 +706,13 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
   const send = async () => {
     const b = text.trim(); if (!b) return;
     setText(''); typingAt.current = 0;
+    if (editing) {
+      const e = editing; setEditing(null);
+      const { data, error } = await supabase.rpc('bix_chat_edit' as never, { p_id: e.id, p_body: b } as never);
+      if (error) { fail(error.message); setText(b); setEditing(e); return; }
+      const row = data as Msg | null; if (row) setMsgs(list => list.map(x => x.id === row.id ? row : x));
+      return;
+    }
     const r = replyTo; setReplyTo(null);
     const { data, error } = await supabase.rpc('bix_chat_send' as never, { p_to: peer.id, p_body: b, p_reply: r?.id ?? null } as never);
     if (error) { fail(error.message); setText(b); setReplyTo(r); return; }
@@ -931,7 +940,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
       </nav>
     </div></div>, document.body)}
     {starOpen && <div className="comm-sheet-bg" onClick={() => setStarOpen(false)}><div className="comm-sheet" onClick={e => e.stopPropagation()}><StarredList peer={peer.id} onOpen={() => setStarOpen(false)}/><button type="button" className="ghost" onClick={() => setStarOpen(false)}>Tutup</button></div></div>}
-    {pinned && <button type="button" className="comm-pinbar" onClick={() => jump(pinned.id)}><b>📌 Disematkan</b><span>{pinned.body}</span></button>}
+    {pinned && <button type="button" className="comm-pinbar" onClick={() => jump(pinned.id)}><b>📌 Disematkan</b><span>{plainText(pinned.body)}</span></button>}
     <div ref={feed} className="comm-msgs" onScroll={jl.onScroll} onClick={() => setPicked(null)}>
       {msgs.length === 0 && <p className="text-center text-xs text-muted-foreground">Mulai percakapan dengan @{name}</p>}
       {[...msgs.map(m => ({ at: m.created_at, m, c: null as Row | null })), ...calls.map(c => ({ at: c.created_at, m: null as Msg | null, c }))].sort((a, b) => a.at.localeCompare(b.at)).map(({ at, m, c }, i, all) => {
@@ -949,9 +958,9 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
           onClick={e => { if ((e.target as HTMLElement).closest('.comm-voice, .comm-vopt, .bc-quick, button, a, audio, video')) return; e.stopPropagation(); if (skipTap.current) { skipTap.current = false; return; } if (m.deleted_at) return; setPicked(v => v === m.id ? null : m.id); }}
           onPointerDown={e => { skipTap.current = false; if ((e.target as HTMLElement).closest('.comm-voice, .comm-vopt, button, a, audio, video')) return; holdStart(m); swipeStart(e, m); }} onPointerMove={swipeMove} onPointerUp={e => { holdEnd(); swipeEnd(e); }} onPointerLeave={holdEnd} onPointerCancel={e => { holdEnd(); swipeEnd(e, true); }} onContextMenu={e => { e.preventDefault(); if ((e.target as HTMLElement).closest('.comm-voice, .comm-vopt, button')) return; if (!m.deleted_at) setMenu(m); }}>
           {m.forwarded && !m.deleted_at && <em className="comm-fwd">↪ Diteruskan</em>}
-          {m.reply_to && !m.deleted_at && <span className="comm-quote"><b>{q ? (q.sender_id === me ? 'Anda' : `@${name}`) : 'Balasan'}</b>{q?.deleted_at ? 'Pesan dihapus' : q?.body ?? m.reply_body ?? 'Pesan sebelumnya'}</span>}
+          {m.reply_to && !m.deleted_at && <span className="comm-quote"><b>{q ? (q.sender_id === me ? 'Anda' : `@${name}`) : 'Balasan'}</b>{q?.deleted_at ? 'Pesan dihapus' : plainText(q?.body ?? m.reply_body ?? 'Pesan sebelumnya')}</span>}
           {m.deleted_at ? <span>🚫 {mine ? 'Anda menghapus pesan ini' : 'Pesan ini telah dihapus'}</span> : m.kind && m.kind !== 'text' ? <ChatMedia m={m} me={me} onAct={(x, a) => void reqAct(x, a)}/> : <><span className="bc-txt"><LinkText text={m.body}/></span><LinkCard text={m.body}/></>}
-          <small className="comm-message-time">{m.pinned_at && '📌 '}{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{mine && !m.deleted_at && <span className={`comm-tick ${m.read_at ? 'is-read' : m.delivered_at ? 'is-delivered' : 'is-sent'}`} aria-label={m.read_at ? 'Dibaca (centang 2 hijau)' : m.delivered_at ? 'Diterima perangkat' : 'Terkirim, penerima offline'}><Ticks two={!!(m.read_at || m.delivered_at)}/></span>}</small>
+          <small className="comm-message-time">{m.pinned_at && '📌 '}{m.edited_at && !m.deleted_at && 'Diedit · '}{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{mine && !m.deleted_at && <span className={`comm-tick ${m.read_at ? 'is-read' : m.delivered_at ? 'is-delivered' : 'is-sent'}`} aria-label={m.read_at ? 'Dibaca (centang 2 hijau)' : m.delivered_at ? 'Diterima perangkat' : 'Terkirim, penerima offline'}><Ticks two={!!(m.read_at || m.delivered_at)}/></span>}</small>
           {!m.deleted_at && Object.keys(m.reactions ?? {}).length > 0 && <span className="comm-reacts">{Object.entries(Object.values(m.reactions ?? {}).reduce<Record<string, number>>((a, e) => { a[e] = (a[e] ?? 0) + 1; return a; }, {})).map(([e, n]) => <button type="button" key={e} className={m.reactions?.[me] === e ? 'is-mine' : ''} onClick={ev => { ev.stopPropagation(); void react(m, e); }}>{e}{n > 1 && <i>{n}</i>}</button>)}</span>}
           {picked === m.id && !m.deleted_at && <span className="bc-quick" role="group" aria-label="Reaksi cepat" ref={el => { el?.scrollIntoView({ block: 'nearest' }); }} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
             {REACTS.map(e => <button key={e} type="button" aria-pressed={m.reactions?.[me] === e} aria-label={`Reaksi cepat ${e}`} disabled={locked} onClick={() => { setPicked(null); void react(m, e); }}>{e}</button>)}
@@ -972,12 +981,13 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     {ok && <p className="comm-busy">{ok}</p>}
     {busy && <p className="comm-busy">Mengirim…</p>}
     {menu && <div className="comm-sheet-bg" onClick={() => setMenu(null)}><div className="comm-sheet" role="menu" onClick={e => e.stopPropagation()}>
-      <p className="comm-sheet-preview">{menu.body}</p>
+      <p className="comm-sheet-preview">{plainText(menu.body)}</p>
       <div className="comm-quickacts"><button type="button" disabled={locked} onClick={() => { setReplyTo(menu); setMenu(null); }}>↩<small>Balas</small></button>{(!menu.kind || menu.kind === 'text') && <button type="button" onClick={() => { void navigator.clipboard?.writeText(menu.body); setMenu(null); toastOk('Disalin'); }}>⧉<small>Salin</small></button>}<button type="button" className="danger" onClick={() => void remove(menu, false)}>🗑<small>Hapus</small></button></div>
       <div className="comm-reactbar">{REACTS.map(e => <button type="button" key={e} className={menu.reactions?.[me] === e ? 'is-mine' : ''} onClick={() => void react(menu, e)} aria-label={`Reaksi ${e}`}>{e}</button>)}</div>
       <button type="button" onClick={() => { setReplyTo(menu); setMenu(null); }} disabled={locked}>↩ Balas</button>
       {menu.kind !== 'pay' && menu.kind !== 'request' && menu.kind !== 'file' && <button type="button" onClick={() => { setFwd(menu); setMenu(null); }} disabled={locked}>↪ Teruskan</button>}
       {(!menu.kind || menu.kind === 'text') && <button type="button" onClick={() => { void navigator.clipboard?.writeText(menu.body); setMenu(null); toastOk('Disalin'); }}>⧉ Salin</button>}
+      {menu.sender_id === me && (!menu.kind || menu.kind === 'text') && canEditAt(menu.created_at) && <button type="button" disabled={locked} onClick={() => { setEditing(menu); setReplyTo(null); setText(menu.body); setMenu(null); }}>✎ Edit pesan</button>}
       <button type="button" onClick={() => { const l = readStars(); const on = l.some(x => x.id === menu.id); writeStars(on ? l.filter(x => x.id !== menu.id) : [{ id: menu.id, peer: peer.id, name, body: menu.body, at: menu.created_at }, ...l]); setMenu(null); toastOk(on ? 'Bintang dihapus' : '⭐ Dibintangi'); }}>⭐ {readStars().some(x => x.id === menu.id) ? 'Hapus bintang' : 'Bintangi'}</button>
       <button type="button" onClick={() => void pin(menu, !menu.pinned_at)}>📌 {menu.pinned_at ? 'Lepas sematan' : 'Sematkan'}</button>
       <button type="button" onClick={() => void remove(menu, false)}>🗑 Hapus untuk saya</button>
@@ -996,8 +1006,9 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     </div>, document.body)}
     {fwd && <ForwardSheet me={me} msg={fwd} onPick={to => void forward(fwd, to)} onClose={() => setFwd(null)}/>}
     {payOpen && <div className="comm-payform"><div className="comm-paytabs"><button type="button" className={payMode === 'send' ? 'is-on' : ''} onClick={() => setPayMode('send')}>🪙 Kirim BIX</button><button type="button" className={payMode === 'request' ? 'is-on' : ''} onClick={() => setPayMode('request')}>🧾 Minta BIX</button></div><input inputMode="decimal" value={amt} onChange={e => setAmt(e.target.value.replace(/[^0-9.]/g, ''))} placeholder="Jumlah BIX" className="comm-input"/><input value={note} onChange={e => setNote(e.target.value)} maxLength={120} placeholder="Catatan (opsional)" className="comm-input"/><div><button type="button" onClick={() => setPayOpen(false)}>Batal</button><button type="button" className="comm-save" onClick={() => void (payMode === 'send' ? pay() : request())} disabled={busy}>{payMode === 'send' ? 'Kirim BIX' : 'Kirim Tagihan'}</button></div><small>{payMode === 'send' ? 'Transfer instan lewat BIX PAY dari saldo BIX Wallet Anda.' : `@${name} menerima kartu tagihan dan bisa membayar dengan satu ketukan.`}</small></div>}
-    {replyTo && <div className="comm-replybar"><span><b>↩ Membalas {replyTo.sender_id === me ? 'diri sendiri' : `@${name}`}</b>{replyTo.body}</span><button type="button" aria-label="Batal balas" onClick={() => setReplyTo(null)}>✕</button></div>}
-    {!locked && !recording && !replyTo && <div className="comm-quick">{QUICK.map(q => <button key={q} type="button" onClick={() => onType(text ? `${text} ${q}` : q)}>{q}</button>)}</div>}
+    {editing && <div className="comm-replybar"><span><b>✎ Mengedit pesan</b>{plainText(editing.body)}</span><button type="button" aria-label="Batal edit" onClick={() => { setEditing(null); setText(''); }}>✕</button></div>}
+    {replyTo && !editing && <div className="comm-replybar"><span><b>↩ Membalas {replyTo.sender_id === me ? 'diri sendiri' : `@${name}`}</b>{plainText(replyTo.body)}</span><button type="button" aria-label="Batal balas" onClick={() => setReplyTo(null)}>✕</button></div>}
+    {!locked && !recording && !replyTo && !editing && <div className="comm-quick">{QUICK.map(q => <button key={q} type="button" onClick={() => onType(text ? `${text} ${q}` : q)}>{q}</button>)}</div>}
     {!locked && !recording && <ComposerLink text={text}/>}
     <form className="comm-compose" onSubmit={e => { e.preventDefault(); void send(); }}>
       {menuOpen && <div className="bc-attach-bg" onClick={() => setMenuOpen(false)}><div className="bc-attach bc-attach-wa" role="menu" onClick={e => e.stopPropagation()}>
