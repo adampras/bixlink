@@ -13,10 +13,18 @@ import { MEDIA_HELP, listCameras, openLiveMedia, type MediaIssue } from '@/lib/b
 import { allBackdrops, backdropCss } from '@/lib/bixtok-backdrops';
 import { copyText } from '@/lib/copy-text';
 import { Button } from '@/components/ui/button';
+import { useBixCard, useSignedUrl } from '@/components/BixAvatar';
+import { appAvatarPath } from '@/lib/bix-avatar';
 import { getBixtokStudioIngress } from '@/lib/bixtok-livekit.functions';
 import { FACE_FILTERS, FX_SLIDERS, VOICE_FX, filterVideo, filterVoice, isNeutral, type FxLevels, type VoiceFx } from '@/lib/bixtok-filters';
 
 type Live = { id: string; host_id: string; host_name: string; title: string; started_at: string; kind?: string };
+
+/** Host photo in the LIVE top bar; falls back to the initial when the member has no photo. */
+function HostPhoto({ userId, name }: { userId: string; name: string }) {
+  const url = useSignedUrl('bix-avatars', appAvatarPath(useBixCard(userId), 'bixtok'));
+  return <span className="bxl-avatar">{url ? <img src={url} alt={`Photo of @${name}`} width={30} height={30}/> : name.slice(0, 1).toUpperCase()}</span>;
+}
 type Msg = { id: string; name: string; body: string; kind: string };
 type Cfg = { live_max_minutes: number; features: Record<string, boolean>; stage_max?: number; live_cta?: boolean; host_gifts?: boolean; replay_enabled?: boolean; soundboard?: boolean; pk_enabled?: boolean; showcase_enabled?: boolean; backdrops_enabled?: boolean; live_backdrops?: unknown; clips_enabled?: boolean };
 type Pk = { a: string; b: string; started_at: string; ends_at: string };
@@ -136,7 +144,7 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
   const [stage, setStage] = useState<Stage[]>([]); const [stagePanel, setStagePanel] = useState(false);
   const [top, setTop] = useState<Top[]>([]); const [modMsg, setModMsg] = useState<Msg | null>(null); const [note, setNote] = useState('');
   const [showcase, setShowcase] = useState<ShowcaseKey | null>(null); const [pk, setPk] = useState<Pk | null>(null); const [pkScore, setPkScore] = useState<[number, number]>([0, 0]);
-  const [sheet, setSheet] = useState<'board' | 'showcase' | 'pk' | 'bg' | 'fx' | 'cam' | null>(null); const [recording, setRecording] = useState(false);
+  const [sheet, setSheet] = useState<'board' | 'showcase' | 'pk' | 'bg' | 'fx' | 'cam' | 'gifts' | null>(null); const [recording, setRecording] = useState(false);
   const [saver, setSaver] = useState<'hd' | 'sd' | 'audio'>('hd');
   const [clean, setClean] = useState(false); const [clipping, setClipping] = useState(false);
   const [eco, setEco] = useState(false);
@@ -535,6 +543,8 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
   const stageMax = Math.min(5, Math.max(1, Number(cfg.stage_max ?? 5)));
 
   const bgCss = backdropCss(backdrop, cfg.live_backdrops);
+  const guestTargets = onStage.filter(s => s.user_id !== me && s.user_id !== live.host_id).map(s => ({ id: s.user_id, name: s.name }));
+  const giftMsgs = msgs.filter(m => m.kind === 'gift');
   const bgAvatar = allBackdrops(cfg.live_backdrops).find(b => b.id === backdrop)?.avatar;
   const setBg = async (off: boolean, id: string | null) => {
     const { error } = await supabase.rpc('bixtok_live_backdrop', { p_live: live.id, p_cam_off: off, p_backdrop: id ?? '' });
@@ -581,7 +591,7 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
       </div>;
     })()}
     <header className="bixtok-room-top">
-      <div className="bxl-host"><span className="bxl-avatar">{live.host_name.slice(0, 1).toUpperCase()}</span>
+      <div className="bxl-host"><HostPhoto userId={live.host_id} name={live.host_name}/>
         <div className="min-w-0"><b className="block truncate text-xs">@{live.host_name}</b><span className="bxl-host-row"><em className="bixtok-badge">{live.kind === 'official' ? 'OFFICIAL LIVE' : 'LIVE'}</em>{vipHost && <VipBadge small/>}<small className="truncate">{live.title}</small></span></div>
         {!host && <button className={`bxl-follow ${following ? 'on' : ''}`} aria-label={following ? 'Following' : 'Follow'} onClick={onFollow}>{following ? <Check size={14}/> : <UserPlus size={14}/>}</button>}
       </div>
@@ -652,7 +662,7 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
         ? <button aria-label="Leave stage" onClick={() => mine && decide(mine.id, 'left')}><LogOut size={20}/></button>
         : <button aria-label={mine?.status === 'pending' ? 'Request pending' : 'Request to join stage'} onClick={requestStage}><Users size={20}/>{mine?.status === 'pending' && <i className="bxl-dot">…</i>}</button>)}
     </div>
-    {!ended && (!host || (cfg.host_gifts !== false && onStage.some(s => s.user_id !== me))) && <Button type="button" variant="ghost" className="bxl-gift-rail" aria-label="Send gift" title="Kirim gift / saweran" onClick={() => onGift([...(host ? [] : [{ id: live.host_id, name: live.host_name }]), ...onStage.filter(s => s.user_id !== me).map(s => ({ id: s.user_id, name: s.name }))])}><Gift size={24}/><small>Gift</small></Button>}
+    {!ended && <Button type="button" variant="ghost" className="bxl-gift-rail" aria-label={host ? 'Gifts received' : 'Send gift'} title="Gift / saweran" onClick={e => { e.stopPropagation(); if (host) setSheet('gifts'); else onGift([{ id: live.host_id, name: live.host_name }, ...guestTargets]); }}><Gift size={22}/><small>Gift</small></Button>}
     <footer className="bixtok-room-bar">
       {cfg.features['comments'] !== false && <form className="min-w-0 flex-1" onSubmit={async e => { e.preventDefault(); const body = text.trim().slice(0, 200); if (!body) return; setText('');
         await sendChat(body); }}>
@@ -687,8 +697,14 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
       <div className="mt-2 flex gap-2"><button type="submit" className="bxl-btn">Pin</button>{pinned && <button type="button" className="bxl-btn ghost" onClick={() => savePin('')}>Unpin</button>}</div>
     </form></div>}
     {sheet && <div className="bixtok-sheet-wrap" onClick={() => setSheet(null)}><div className={`bixtok-sheet bxl-lux-sheet${sheet === 'fx' ? ' bxl-fx-sheet' : ''}`} onClick={e => e.stopPropagation()}>
-      <div className="flex items-center justify-between"><h3 className="font-bold">{sheet === 'board' ? 'Soundboard' : sheet === 'showcase' ? 'Showcase card' : sheet === 'bg' ? 'Camera off · background' : sheet === 'fx' ? 'Filters & voice' : 'PK battle'}</h3><button aria-label="Close" className="bxl-lux-x" onClick={() => setSheet(null)}><X size={20}/></button></div>
+      <div className="flex items-center justify-between"><h3 className="font-bold">{sheet === 'board' ? 'Soundboard' : sheet === 'showcase' ? 'Showcase card' : sheet === 'bg' ? 'Camera off · background' : sheet === 'fx' ? 'Filters & voice' : sheet === 'gifts' ? 'Gifts · Saweran' : sheet === 'cam' ? 'Camera' : 'PK battle'}</h3><button aria-label="Close" className="bxl-lux-x" onClick={() => setSheet(null)}><X size={20}/></button></div>
       <button type="button" className="bxl-back" onClick={() => setSheet(null)}>‹ Back to LIVE</button>
+      {sheet === 'gifts' && <div className="bxl-giftlog">
+        <p>Viewers tap the Gift icon on their screen to send you a gift. Everything received in this LIVE is listed here.</p>
+        {top.length > 0 && <ol>{top.map((t, i) => <li key={i}><span>{['🥇', '🥈', '🥉'][i] ?? '🎁'}</span><b>@{t.name}</b><em>{Number(t.total)} {t.currency}</em></li>)}</ol>}
+        {giftMsgs.length > 0 ? <ul>{giftMsgs.map(m => <li key={m.id}><Gift size={14}/><b>@{m.name}</b><span>{m.body}</span></li>)}</ul> : <small>No gifts yet in this LIVE.</small>}
+        {cfg.host_gifts !== false && guestTargets.length > 0 && <button type="button" className="bxl-btn mt-3 w-full" onClick={() => { setSheet(null); onGift(guestTargets); }}><Gift size={14}/> Send a gift to a stage guest</button>}
+      </div>}
       {sheet === 'board' && <div className="bxl-board">{SOUNDBOARD.map(([k, e, l]) => <button key={k} onClick={() => sendSfx(k)}><span>{e}</span>{l}</button>)}<p>Everyone in the room hears it.</p></div>}
       {sheet === 'fx' && <div>
         <p className="mt-1 text-xs opacity-70">Effects run on your phone — viewers see and hear them with no extra data.</p>
