@@ -6,7 +6,7 @@ const COMM_TABS: string[] = ['chat', 'group', 'updates', 'call', 'community', 's
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Search, ShieldCheck, MessageCircle, Phone, Video, Lock, Send, ArrowLeft, Crown, ImagePlus, Mic, Square, Coins, Paperclip, X, Play, Pause } from 'lucide-react';
 import { MemberGate } from '@/components/MemberGate';
-import callGateImg from '@/assets/eco/call.png';
+import callGateImg from '@/assets/eco/call.webp';
 import { startBixCall, VQ_KEY, type VideoQuality } from '@/components/BixCall';
 import { BixGroupMeeting } from '@/components/BixGroupMeeting';
 import { ROOM_KEY_RE } from '@/lib/bix-room-link';
@@ -259,7 +259,7 @@ function BixCallGate() {
     <div className="bcg-wave" aria-hidden>{Array.from({ length: 28 }, (_, n) => <i key={n} style={{ animationDelay: `${(n % 7) * 0.18}s`, height: `${18 + ((n * 37) % 60)}%` }}/>)}</div>
     <Link to="/" className="bcg-back"><ArrowLeft className="size-4"/>Ecosystem</Link>
     <section className="bcg-card">
-      <div className="bcg-orb"><i className="bcg-ring"/><i className="bcg-ring bcg-ring-2"/><img src={callGateImg} alt="" width={816} height={816}/></div>
+      <div className="bcg-orb"><i className="bcg-ring"/><i className="bcg-ring bcg-ring-2"/><img src={callGateImg} alt="" width={384} height={384}/></div>
       <h1 className="bcg-title">BIX CALL</h1>
       <p className="bcg-sub">Encrypted voice &amp; HD video — private, crystal-clear, community-powered.</p>
       <div className="bcg-chips"><span><ShieldCheck className="size-3.5"/>Encrypted</span><span><Mic className="size-3.5"/>Studio Voice</span><span><Video className="size-3.5"/>HD Video</span></div>

@@ -2,11 +2,11 @@ import { useEffect, useRef } from 'react';
 import { Link } from '@tanstack/react-router';
 import { LogIn, ChevronDown } from 'lucide-react';
 import logo from '@/assets/bixlink-logo-gold.webp';
-import callImg from '@/assets/eco/call.png';
-import goImg from '@/assets/eco/go.png';
-import goldImg from '@/assets/eco/gold.png';
-import tokImg from '@/assets/eco/tok.png';
-import payImg from '@/assets/eco/pay.png';
+import callImg from '@/assets/eco/call.webp';
+import goImg from '@/assets/eco/go.webp';
+import goldImg from '@/assets/eco/gold.webp';
+import tokImg from '@/assets/eco/tok.webp';
+import payImg from '@/assets/eco/pay.webp';
 
 const SATELLITES = [
   { to: '/bixgo', label: 'BIXGO', note: 'Mobility', img: goImg, pos: 'tl' },
@@ -56,17 +56,17 @@ export function EcosystemPortal({ onLanding }: { onLanding: () => void }) {
     </header>
     <div className="eco-portal-head">
       <span className="eco-portal-eyebrow">E C O S Y S T E M &nbsp; G A T E W A Y</span>
-      <h1 className="eco-title">{'BIXLINK'.split('').map((c, i) => <b key={i} style={{ animationDelay: `${2 + i * 0.09}s` }}>{c}</b>)}</h1>
+      <h1 className="eco-title">{'BIXLINK'.split('').map((c, i) => <b key={i} style={{ animationDelay: `${0.15 + i * 0.07}s` }}>{c}</b>)}</h1>
       <p>Communication · Mobility · Community</p>
     </div>
     <div className="eco-orbit">
       <div className="eco-ring eco-ring-1" aria-hidden/><div className="eco-ring eco-ring-2" aria-hidden/><div className="eco-ring eco-ring-3" aria-hidden/>
       <Link to="/call" className="eco-core" style={{ animationDelay: '1.6s, 3.4s' }}>
-        <img src={callImg} alt="" width={816} height={816} className="eco-3d eco-3d-core"/>
+        <img src={callImg} alt="" width={384} height={384} fetchPriority="high" className="eco-3d eco-3d-core"/>
         <b>BIX CALL</b><small>CORE ACTIVE · TAP TO ENTER</small>
       </Link>
       {SATELLITES.map((s, i) => <Link key={s.to} to={s.to} className={`eco-node eco-${s.pos}`} style={{ animationDelay: `${2.6 + i * 0.35}s, ${4.2 + i * 0.6}s` }}>
-        <img src={s.img} alt="" width={816} height={816} loading="lazy" className="eco-3d"/>
+        <img src={s.img} alt="" width={384} height={384} loading="lazy" className="eco-3d"/>
         <b>{s.label}</b><small>{s.note}</small>
       </Link>)}
     </div>

@@ -1,7 +1,7 @@
 import { Crown, Swords, ShoppingBag } from 'lucide-react';
 import { SentimentGauge } from '@/components/TradingFlair';
 import { createFileRoute, Link, type ErrorComponentProps } from '@tanstack/react-router';
-import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
+import { queryOptions, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { ArrowDownToLine, ArrowUpFromLine, ArrowUpRight, Coins, Database, Globe2, RefreshCw, ShieldCheck, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BixShell } from '@/components/BixShell';
@@ -32,7 +32,7 @@ import { Odometer } from '@/components/FuturisticCore';
 import { EcosystemRail } from '@/components/EcosystemRail';
 import { LandingTradeStyle } from '@/components/LandingTradeStyle';
 import { EcosystemPortal } from '@/components/EcosystemPortal';
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { ecosystemDescription, ecosystemHead, ecosystemSchema } from '@/lib/ecosystem-seo';
 import { usePageErrorRecovery } from '@/hooks/use-page-error-recovery';
 import { HomeGreeting } from '@/components/LuxPolishFx';
@@ -45,7 +45,9 @@ const homeQuery = queryOptions({ queryKey: ['bix-home-market'], queryFn: () => g
 
 export const Route = createFileRoute('/')({
   validateSearch: (s: Record<string, unknown>): { landing?: number } => (s['landing'] ? { landing: 1 } : {}),
-  loader: ({ context }) => context.queryClient.ensureQueryData(homeQuery),
+  // The server always renders the signed-out gateway (the session lives in the browser), which shows no market data:
+  // fetching it there only delayed the first response. The browser loads it for members.
+  loader: ({ context }) => (typeof window === 'undefined' ? undefined : context.queryClient.ensureQueryData(homeQuery)),
   errorComponent: HomeError,
   notFoundComponent: () => <div className="p-10">Market overview unavailable.</div>,
   head: () => ({ ...ecosystemHead('/', 'BIXLINK — Ekosistem BIX CALL, BIXGO, BIXTOK & BIX GOLD', ecosystemDescription), scripts: [{ type: 'application/ld+json', children: JSON.stringify(ecosystemSchema) }] }),
@@ -57,7 +59,27 @@ function HomeError({ error, reset }: ErrorComponentProps) {
   return <BixShell><main className="mx-auto max-w-4xl px-5 py-24 text-center"><h1 className="section-title">HOME DATA <span>UNAVAILABLE</span></h1><p className="mt-4 text-muted-foreground">The market feed could not load. Please refresh shortly.</p><Button className="mt-5" onClick={() => void retry()}><RefreshCw/> Retry</Button></main></BixShell>;
 }
 
+/** True when this browser holds a saved sign-in, so the member HOME is about to replace the gateway. */
+function hasSavedSession() {
+  try { return Object.keys(window.localStorage).some(key => /^sb-.+-auth-token$/.test(key)); } catch { return false; }
+}
+
 function Home() {
+  const { user } = useMember();
+  const { data: cfg } = usePublicConfig();
+  const qc = useQueryClient();
+  const rd = cfg?.readiness;
+  const { landing } = Route.useSearch();
+  const landingView = !user || (landing === 1 && !!cfg?.isAdmin);
+  const [showLanding, setShowLanding] = useState(false);
+  useEffect(() => { if (hasSavedSession()) void qc.prefetchQuery(homeQuery); }, [qc]);
+  if (!user && cfg && isLandingClosedFor(cfg.siteControl, cfg.isAdmin, false)) return <BixShell><LandingClosed message={cfg.siteControl.landingMessage}/></BixShell>;
+  if (!user && !showLanding && landing !== 1) return <EcosystemPortal onLanding={() => { setShowLanding(true); window.scrollTo(0, 0); }}/>;
+  if (landingView) return <BixShell>{cfg?.siteControl.landingClosed && <div className="bg-primary px-4 py-2 text-center text-xs font-semibold text-primary-foreground">Admin preview — landing is currently closed to the public</div>}{rd?.liveActivityEnabled !== false && <RecordedActivity/>}<div className="mx-auto max-w-7xl px-5 pt-4 md:px-8"><HighlightsHub/></div><div className="hub-divider" aria-hidden/>{rd?.landingTradeStyle && <LandingTradeStyle bixPrice={cfg?.bixMarket.priceUsd}/>}<div className="relative"><LandingExperience {...(cfg ? { packages: cfg.packages, booster: cfg.booster.enabled, bixPrice: cfg.bixMarket.priceUsd, content: cfg.landingContent } : {})}/></div></BixShell>;
+  return <Suspense fallback={<BixShell><div className="min-h-[70vh]" role="status" aria-busy="true" aria-label="Loading HOME"/></BixShell>}><MemberHome/></Suspense>;
+}
+
+function MemberHome() {
   const { user, ready, data: member } = useMember();
   const perSecond = (member?.stakes ?? []).filter(s => s.status === 'active').reduce((n, s) => n + Number(s.amount_usd) * Number(s.apy) / 100 / 365 / 86400, 0);
   const { data } = useSuspenseQuery(homeQuery);
@@ -74,12 +96,6 @@ function Home() {
   const presaleVisible = Boolean(user) && presaleOpen(presale.data);
 
   const rd = cfg?.readiness;
-  const { landing } = Route.useSearch();
-  const landingView = !user || (landing === 1 && !!cfg?.isAdmin);
-  const [showLanding, setShowLanding] = useState(false);
-  if (!user && cfg && isLandingClosedFor(cfg.siteControl, cfg.isAdmin, false)) return <BixShell><LandingClosed message={cfg.siteControl.landingMessage}/></BixShell>;
-  if (!user && !showLanding && landing !== 1) return <EcosystemPortal onLanding={() => { setShowLanding(true); window.scrollTo(0, 0); }}/>;
-  if (landingView) return <BixShell>{cfg?.siteControl.landingClosed && <div className="bg-primary px-4 py-2 text-center text-xs font-semibold text-primary-foreground">Admin preview — landing is currently closed to the public</div>}{rd?.liveActivityEnabled !== false && <RecordedActivity/>}<div className="mx-auto max-w-7xl px-5 pt-4 md:px-8"><HighlightsHub/></div><div className="hub-divider" aria-hidden/>{rd?.landingTradeStyle && <LandingTradeStyle bixPrice={cfg?.bixMarket.priceUsd}/>}<div className="relative"><LandingExperience {...(cfg ? { packages: cfg.packages, booster: cfg.booster.enabled, bixPrice: cfg.bixMarket.priceUsd, content: cfg.landingContent } : {})}/></div></BixShell>;
   return <BixShell><MarketTicker/><MemberGate ready={ready} signedIn={!!user} title="HOME"><main>
     <div className="mx-auto max-w-7xl px-5 md:px-8"><HomeGreeting name={memberName(user)} code={member?.referral?.code} activeStakes={(member?.stakes ?? []).filter(s => s.status === 'active').length}/><SovereignHud bixPrice={bixPrice} member/><PricePlanBadge/></div>
     <div className="mx-auto max-w-7xl px-5 pt-4 md:px-8"><HighlightsHub/></div>

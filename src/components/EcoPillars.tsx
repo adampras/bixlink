@@ -1,11 +1,11 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowUpRight, Store, Wrench } from 'lucide-react';
 import { LuxTilt } from '@/components/LuxTilt';
-import callImage from '@/assets/eco/call.png';
-import goImage from '@/assets/eco/go.png';
-import tokImage from '@/assets/eco/tok.png';
-import goldImage from '@/assets/eco/gold.png';
-import payImage from '@/assets/eco/pay.png';
+import callImage from '@/assets/eco/call.webp';
+import goImage from '@/assets/eco/go.webp';
+import tokImage from '@/assets/eco/tok.webp';
+import goldImage from '@/assets/eco/gold.webp';
+import payImage from '@/assets/eco/pay.webp';
 import './eco-pillars.css';
 
 /** The seven public pillars. `tag` names the category only — never a live/earnings claim. */
