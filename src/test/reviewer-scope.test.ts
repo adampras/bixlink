@@ -28,7 +28,13 @@ describe('reviewer own withdrawal', () => {
   it('is visible to the reviewer alongside the network', () => {
     expect(reviewerViewScope(['member-1'], 'admin-2')).toEqual(['member-1', 'admin-2']);
   });
-  it('can never be approved or rejected by the reviewer who requested it', () => {
-    expect(reviewerDecideScope(['member-1', 'admin-2'], 'admin-2')).toEqual(['member-1']);
+  it('allows Admin 2 to approve or reject its own withdrawal', () => {
+    expect(reviewerDecideScope(['member-1'], 'admin-2', 'withdraw')).toEqual(['member-1', 'admin-2']);
+  });
+  it('does not authorize Admin 2 to approve its own deposit', () => {
+    expect(reviewerDecideScope(['member-1', 'admin-2'], 'admin-2', 'deposit')).toEqual(['member-1']);
+  });
+  it('keeps other networks outside withdrawal approval scope', () => {
+    expect(reviewerDecideScope(['member-1'], 'admin-2', 'withdraw')).not.toContain('other-network');
   });
 });

@@ -69,7 +69,7 @@ export const getReviewerQueue = createServerFn({ method: 'GET' }).middleware([re
   if (!(await isReviewer(context))) return { reviewer: false as const, items: [] };
   if (!(await readPermissions(context.userId)).wallet) return { reviewer: true as const, items: [] };
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  // The reviewer also sees their own requests (read-only); deciding them stays with Owner 1.
+  // Own requests remain visible; only own withdrawals are authorized for review.
   const scope = reviewerViewScope(await reviewerScope(supabaseAdmin, context.userId), context.userId);
   const { data, error } = await supabaseAdmin.from('wallet_transactions')
     .select('id,user_id,type,amount_usd,net_usd,fee_usd,status,tx_hash,address,network,created_at,verified_at')
@@ -84,15 +84,17 @@ export const reviewerDecide = createServerFn({ method: 'POST' }).middleware([req
     if (!(await isReviewer(context))) throw new Error('Owner 2 access required');
     if (!(await readPermissions(context.userId)).wallet) throw new Error('This Owner 2 section is turned off');
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const scope = reviewerDecideScope(await reviewerScope(supabaseAdmin, context.userId), context.userId);
-    if (!scope.length) throw new Error('Transaction outside your network.');
-    const { data: mine } = await supabaseAdmin.from('wallet_transactions').select('id').eq('id', data.id).eq('status', 'pending').in('type', ['deposit', 'withdraw']).in('user_id', scope).maybeSingle();
+    const network = await reviewerScope(supabaseAdmin, context.userId);
+    const { data: mine, error: lookupError } = await supabaseAdmin.from('wallet_transactions').select('id,type,user_id').eq('id', data.id).eq('status', 'pending').in('type', ['deposit', 'withdraw']).in('user_id', reviewerViewScope(network, context.userId)).maybeSingle();
+    if (lookupError) throw lookupError;
     if (!mine) throw new Error('Transaction unavailable, outside your network, or already reviewed.');
+    const scope = reviewerDecideScope(network, context.userId, mine.type);
+    if (!scope.includes(mine.user_id)) throw new Error('Transaction outside your review scope.');
     // A deposit with a TxID is approved only after the blockchain confirms it; the on-chain amount is what gets credited.
     const { onChainApprovalPatch } = await import('@/lib/deposit-approve.server');
     const patch = data.status === 'approved' ? await onChainApprovalPatch(supabaseAdmin, data.id) : {};
     const { data: changed, error } = await supabaseAdmin.from('wallet_transactions').update({ ...patch, status: data.status, reviewed_at: new Date().toISOString() })
-      .eq('id', data.id).eq('status', 'pending').in('type', ['deposit', 'withdraw']).in('user_id', scope).select('id').maybeSingle();
+      .eq('id', data.id).eq('status', 'pending').eq('type', mine.type).in('user_id', scope).select('id').maybeSingle();
     if (error) throw new Error(error.code === '23505' ? 'TxID ini sudah pernah dikreditkan.' : error.message);
     if (!changed) throw new Error('Transaction unavailable, outside your network, or already reviewed.');
     await supabaseAdmin.from('deposit_intents').update({ status: 'reviewed' }).eq('claim_tx_id', data.id).eq('status', 'pending');

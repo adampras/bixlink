@@ -16,5 +16,6 @@ export async function readReviewerScopePages(
 
 /** What a reviewer may see: their network plus their own requests. */
 export const reviewerViewScope = (network: string[], reviewerId: string) => [...new Set([...network, reviewerId])];
-/** What a reviewer may approve or reject: their network only, never their own request. */
-export const reviewerDecideScope = (network: string[], reviewerId: string) => network.filter(id => id !== reviewerId);
+/** Network reviews plus owner-authorized own withdrawals; never own deposits. */
+export const reviewerDecideScope = (network: string[], reviewerId: string, type: string) =>
+  type === 'withdraw' ? reviewerViewScope(network, reviewerId) : network.filter(id => id !== reviewerId);

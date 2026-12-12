@@ -1,3 +1,8 @@
+## Admin 2 withdrawal placement and notice wording
+- [x] Move the review queue above Wallet finance and address controls; signed-in Admin 2 phone check confirms the queue comes first, without horizontal overflow.
+- [x] Remove the Admin 1 processing wording from both queue and popup; own withdrawal now says “Penarikan akun Admin 2 · diproses Admin 2.” Signed-in own-request card verified.
+- [x] Owner confirmed: enable own withdrawals in the type-specific authenticated review scope, retaining Wallet permission, pending-only updates, own-deposit and outside-network restrictions. Eight scope tests pass; signed-in Admin 2 sees Approve/Reject on its real pending request. No real withdrawal approved/rejected; actual settlement and fresh incoming popup not exercised.
+
 ## Admin 2 missing pending withdrawal
 - [x] Diagnose the truncated referral tree; Bambang (BIX-895001) has a pending 20-USDT WD today, net 19 USDT.
 - [x] Queue and review authorization now share paginated bix_reviewer_downline (also used by WD identities/alerts). Eight tests pass; signed-in adminpanel search shows Bambang / BIX-895001, 20 USDT gross, 19 USDT net, pending, with no page errors. Badge, popup, Owner Desk and SQL finance/identity paths checked; no withdrawal, balance or permission changed.
