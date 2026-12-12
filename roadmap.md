@@ -1,3 +1,7 @@
+## Admin 2 missing pending withdrawal
+- [x] Diagnose the truncated referral tree; Bambang (BIX-895001) has a pending 20-USDT WD today, net 19 USDT.
+- [x] Queue and review authorization now share paginated bix_reviewer_downline (also used by WD identities/alerts). Eight tests pass; signed-in adminpanel search shows Bambang / BIX-895001, 20 USDT gross, 19 USDT net, pending, with no page errors. Badge, popup, Owner Desk and SQL finance/identity paths checked; no withdrawal, balance or permission changed.
+
 ## HUB Cobalt Admin 1 preview
 - [x] Apply cobalt/cyan glass, chrome title, subtle reflection and touch rings only to Admin 1; preserve member gold look and all operations.
 - [x] Two audience tests pass; real Admin 1 phone/desktop HUB shows cobalt without overflow, BIXCARE navigation succeeds, no runtime errors. Simulated non-owner server answer retains the gold HUB; actual second-account check not performed. Automatic build OK.

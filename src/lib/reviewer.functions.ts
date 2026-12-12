@@ -4,6 +4,9 @@ import { z } from 'zod';
 import { reviewerDepositWallet, reviewerWalletSchema } from '@/lib/reviewer-policy';
 import type { DepositWallet } from '@/lib/deposit.functions';
 import type { Json } from '@/integrations/supabase/types';
+import { readReviewerScopePages } from '@/lib/reviewer-scope';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '@/integrations/supabase/types';
 
 // Reviewer permissions stay scoped; this role never grants general owner access.
 const isReviewer = async (context: { supabase: any; userId: string }) => {
@@ -54,18 +57,12 @@ export const saveReviewerExtraWallets = createServerFn({ method: 'POST' }).middl
   });
 
 // Each reviewer (Owner 2–5) only sees members of their own referral downline; clones always excluded.
-async function reviewerScope(admin: any, reviewerId: string): Promise<string[]> {
-  const [{ data: refs, error }, { data: clones, error: cloneError }] = await Promise.all([
-    admin.from('referral_codes').select('user_id,referred_by'),
-    admin.from('bix_clone_accounts').select('user_id'),
-  ]);
-  if (error) throw error; if (cloneError) throw cloneError;
-  const kids = new Map<string, string[]>();
-  for (const r of (refs ?? []) as { user_id: string; referred_by: string | null }[]) if (r.referred_by) kids.set(r.referred_by, [...(kids.get(r.referred_by) ?? []), r.user_id]);
-  const cloneSet = new Set(((clones ?? []) as { user_id: string }[]).map(c => c.user_id));
-  const seen = new Set<string>(); const stack = [...(kids.get(reviewerId) ?? [])];
-  while (stack.length) { const id = stack.pop()!; if (seen.has(id)) continue; seen.add(id); stack.push(...(kids.get(id) ?? [])); }
-  return [...seen].filter(id => !cloneSet.has(id));
+async function reviewerScope(admin: SupabaseClient<Database>, reviewerId: string): Promise<string[]> {
+  // Called only after verifying the authenticated reviewer's role and permission.
+  // Reuse the SQL scope used by WD alerts/identities instead of truncating the referral tree.
+  return readReviewerScopePages((from, to) => admin
+    .rpc('bix_reviewer_downline', { p_reviewer: reviewerId })
+    .range(from, to));
 }
 
 export const getReviewerQueue = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
