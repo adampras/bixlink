@@ -7,7 +7,7 @@ export const reviewerLeaderSchema = z.object({
 });
 export const leaderTargets = (seedUsd: number) => ({ turnover: seedUsd * 5, evaluation: seedUsd * 0.1, days: 30 });
 
-export type WithdrawNotice = { id: string; created_at: string; amount_usd: number; member: string };
+export type WithdrawNotice = { id: string; created_at: string; amount_usd: number; member: string; own?: boolean };
 export type WithdrawSnapshot = { allowed: boolean; owner: boolean; count: number; items: WithdrawNotice[] };
 export type WithdrawSeen = { since: string; ids: string[] };
 export function nextWithdrawNotices(items: WithdrawNotice[], seen: WithdrawSeen | null, now: string) {

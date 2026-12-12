@@ -2045,6 +2045,13 @@
       "when": 1796976127518,
       "tag": "0291_bixcall_story_activity_group_read_info",
       "breakpoints": true
+    },
+    {
+      "idx": 292,
+      "version": "7",
+      "when": 1797075337307,
+      "tag": "0292_admin2_own_withdraw_alerts",
+      "breakpoints": true
     }
   ]
 }

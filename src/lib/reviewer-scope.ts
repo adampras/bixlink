@@ -13,3 +13,8 @@ export async function readReviewerScopePages(
     if (!data || data.length < pageSize) return [...ids];
   }
 }
+
+/** What a reviewer may see: their network plus their own requests. */
+export const reviewerViewScope = (network: string[], reviewerId: string) => [...new Set([...network, reviewerId])];
+/** What a reviewer may approve or reject: their network only, never their own request. */
+export const reviewerDecideScope = (network: string[], reviewerId: string) => network.filter(id => id !== reviewerId);

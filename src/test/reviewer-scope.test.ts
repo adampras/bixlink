@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { readReviewerScopePages } from '@/lib/reviewer-scope';
+import { readReviewerScopePages, reviewerDecideScope, reviewerViewScope } from '@/lib/reviewer-scope';
 
 describe('reviewer withdrawal scope pagination', () => {
   it('retains a pending withdrawal member beyond the first 1000 scoped rows', async () => {
@@ -22,5 +22,13 @@ describe('reviewer withdrawal scope pagination', () => {
   });
   it('returns no scope when the server returns no downline', async () => {
     expect(await readReviewerScopePages(async () => ({ data: [], error: null }))).toEqual([]);
+  });
+});
+describe('reviewer own withdrawal', () => {
+  it('is visible to the reviewer alongside the network', () => {
+    expect(reviewerViewScope(['member-1'], 'admin-2')).toEqual(['member-1', 'admin-2']);
+  });
+  it('can never be approved or rejected by the reviewer who requested it', () => {
+    expect(reviewerDecideScope(['member-1', 'admin-2'], 'admin-2')).toEqual(['member-1']);
   });
 });

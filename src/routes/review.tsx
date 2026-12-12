@@ -5,8 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { getReviewerQueue, getReviewerSettings, reviewerDecide, getReviewerPermissions, type ReviewerPermissions } from '@/lib/reviewer.functions';
 import { BixShell } from '@/components/BixShell';
 import { Button } from '@/components/ui/button';
-import { Check, X, Percent, Wallet, TrendingUp, Users, Crown, Contact } from 'lucide-react';
-import { dateTime, money } from '@/lib/bixlink';
+import { Percent, Wallet, TrendingUp, Users, Crown, Contact } from 'lucide-react';
 import { AdminStakingControls } from '@/components/AdminStakingControls';
 import { AdminBixMarket } from '@/components/AdminBixMarket';
 import { AdminReferrals } from '@/components/AdminReferrals';
@@ -21,7 +20,8 @@ import { DepositRecovery } from '@/components/DepositRecovery';
 import { ReviewerSponsoredLeader } from '@/components/ReviewerSponsoredLeader';
 import { useMember } from '@/lib/useMember';
 import { useWithdrawAlerts } from '@/lib/use-withdraw-alerts';
-import { WdIdentityCard, useWdIdentities } from '@/components/WdIdentity';
+import { useWdIdentities } from '@/components/WdIdentity';
+import { ReviewerQueueCard } from '@/components/ReviewerQueueCard';
 import { ReviewerFinance } from '@/components/ReviewerFinance';
 import { ReviewerMembers } from '@/components/ReviewerMembers';
 import { useQueryClient } from '@tanstack/react-query';
@@ -56,6 +56,7 @@ function Review() {
     openWallet(); window.addEventListener('bix-review-open-wallet', openWallet);
     return () => window.removeEventListener('bix-review-open-wallet', openWallet);
   }, [perms?.wallet]);
+  const [deciding, setDeciding] = useState<string | null>(null);
   const byStatus = items.filter(t => filter === 'all' || t.status === filter);
   const who = useWdIdentities(byStatus.map(t => t.id));
   const needle = search.trim().toLowerCase();
@@ -71,11 +72,7 @@ function Review() {
         {msg && <p role="status" className="mt-4 text-sm text-chart-2">{msg}</p>}
         {tab === 'Wallet' && perms?.wallet && <><ReviewerFinance/><ReviewerDepositWallet wallet={settings?.wallet ?? null} title="WALLET A · ANY AMOUNT (TxID)" onSaved={refreshSettings} onMessage={setMsg}/><ReviewerDepositWallet wallet={settings?.uniqueWallet ?? null} title="WALLET B · UNIQUE CODE (3 digits)" onSaved={refreshSettings} onMessage={setMsg}/><ReviewerMultiWallets onMessage={setMsg}/><DepositRecovery onMessage={(m) => { setMsg(m); void refresh(); }}/><OwnerRevenueTable/><DepositAudit onMessage={setMsg}/><h2 className="mt-10 font-display text-lg font-bold">Tinjau Deposit & Penarikan</h2><div className="mt-4 flex flex-wrap gap-2">{([['pending', 'Menunggu'], ['approved', 'Disetujui'], ['rejected', 'Ditolak'], ['all', 'Semua']] as const).map(([s, label]) => <Button key={s} size="sm" variant={filter === s ? 'default' : 'outline'} className="rounded-full" onClick={() => setFilter(s)}>{label}</Button>)}</div>
         <input aria-label="Cari transaksi" value={search} onChange={e => setSearch(e.target.value)} placeholder="Cari username, kode BIX, WhatsApp, TxID atau alamat wallet" className="mt-3 h-10 w-full rounded-full border border-border bg-background px-4 text-sm"/>
-        <div className="mt-5 space-y-2">{list.map(t => <div key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-border bg-card p-4 text-xs">
-          <div className="min-w-0"><b className="text-sm">{t.type === 'withdraw' ? 'Penarikan' : 'Deposit'}</b> · {dateTime(t.created_at)}<div className="break-all font-mono text-muted-foreground">{t.tx_hash ?? t.address}</div>{t.type === 'deposit' && t.status === 'pending' && t.tx_hash && !t.verified_at && <div className="font-bold text-destructive">Blockchain: belum terbukti · tombol setuju akan mengecek blockchain dan ditolak bila dana tidak masuk.</div>}<WdIdentityCard who={who.data?.[t.id]} showNetwork={false}/></div>
-          <div className="flex items-center gap-3"><div className="text-right"><div className="text-chart-3">{money(Number(t.amount_usd))}</div>{Number(t.fee_usd) > 0 && <div className="text-muted-foreground">send {money(Number(t.net_usd))}</div>}<div className={t.status === 'approved' ? 'text-chart-2' : t.status === 'rejected' ? 'text-destructive' : 'text-chart-3'}>{t.status === 'approved' ? 'Disetujui' : t.status === 'rejected' ? 'Ditolak' : 'Menunggu'}</div></div>
-            {t.status === 'pending' && (['approved', 'rejected'] as const).map(s => <Button key={s} size="icon" variant={s === 'approved' ? 'default' : 'destructive'} className="rounded-full" title={s} onClick={async () => { try { await decide({ data: { id: t.id, status: s } }); await refresh(); await qc.invalidateQueries({ queryKey: ['admin-pending-withdraws'] }); setMsg(`Marked ${s}.`); } catch (e) { setMsg(e instanceof Error && e.message ? e.message : 'Could not update.'); } }}>{s === 'approved' ? <Check /> : <X />}</Button>)}</div>
-        </div>)}{!list.length && <p className="text-sm text-muted-foreground">Tidak ada transaksi.</p>}</div></>}
+        <div className="mt-5 space-y-2">{list.map(t => <ReviewerQueueCard key={t.id} item={t} who={who.data?.[t.id]} busy={deciding === t.id} onDecide={async s => { if (deciding) return; setDeciding(t.id); try { await decide({ data: { id: t.id, status: s } }); await refresh(); await qc.invalidateQueries({ queryKey: ['admin-pending-withdraws'] }); setMsg(s === 'approved' ? 'Disetujui.' : 'Ditolak.'); } catch (e) { setMsg(e instanceof Error && e.message ? e.message : 'Could not update.'); } finally { setDeciding(null); } }}/>)}{!list.length && <p className="text-sm text-muted-foreground">Tidak ada transaksi.</p>}</div></>}
         {tab === 'Member' && perms?.wallet && <ReviewerMembers/>}
         {tab === 'APY' && perms?.apy && <AdminStakingControls onMessage={setMsg}/>}
         {tab === 'Market' && perms?.market && <AdminBixMarket initialPrice={Number(settings?.market?.priceUsd ?? 0.84291)} initialMovement={settings?.market?.movement} onMessage={setMsg} onSaved={refreshSettings}/>}

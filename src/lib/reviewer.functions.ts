@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { reviewerDepositWallet, reviewerWalletSchema } from '@/lib/reviewer-policy';
 import type { DepositWallet } from '@/lib/deposit.functions';
 import type { Json } from '@/integrations/supabase/types';
-import { readReviewerScopePages } from '@/lib/reviewer-scope';
+import { readReviewerScopePages, reviewerDecideScope, reviewerViewScope } from '@/lib/reviewer-scope';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -69,13 +69,13 @@ export const getReviewerQueue = createServerFn({ method: 'GET' }).middleware([re
   if (!(await isReviewer(context))) return { reviewer: false as const, items: [] };
   if (!(await readPermissions(context.userId)).wallet) return { reviewer: true as const, items: [] };
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  const scope = await reviewerScope(supabaseAdmin, context.userId);
-  if (!scope.length) return { reviewer: true as const, items: [] };
+  // The reviewer also sees their own requests (read-only); deciding them stays with Owner 1.
+  const scope = reviewerViewScope(await reviewerScope(supabaseAdmin, context.userId), context.userId);
   const { data, error } = await supabaseAdmin.from('wallet_transactions')
-    .select('id,type,amount_usd,net_usd,fee_usd,status,tx_hash,address,network,created_at,verified_at')
+    .select('id,user_id,type,amount_usd,net_usd,fee_usd,status,tx_hash,address,network,created_at,verified_at')
     .in('type', ['deposit', 'withdraw']).in('user_id', scope).order('created_at', { ascending: false }).limit(200);
   if (error) throw error;
-  return { reviewer: true as const, items: data ?? [] };
+  return { reviewer: true as const, items: (data ?? []).map(({ user_id, ...row }) => ({ ...row, own: user_id === context.userId })) };
 });
 
 export const reviewerDecide = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
@@ -84,7 +84,7 @@ export const reviewerDecide = createServerFn({ method: 'POST' }).middleware([req
     if (!(await isReviewer(context))) throw new Error('Owner 2 access required');
     if (!(await readPermissions(context.userId)).wallet) throw new Error('This Owner 2 section is turned off');
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const scope = await reviewerScope(supabaseAdmin, context.userId);
+    const scope = reviewerDecideScope(await reviewerScope(supabaseAdmin, context.userId), context.userId);
     if (!scope.length) throw new Error('Transaction outside your network.');
     const { data: mine } = await supabaseAdmin.from('wallet_transactions').select('id').eq('id', data.id).eq('status', 'pending').in('type', ['deposit', 'withdraw']).in('user_id', scope).maybeSingle();
     if (!mine) throw new Error('Transaction unavailable, outside your network, or already reviewed.');

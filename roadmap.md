@@ -398,3 +398,7 @@
 - [ ] One older point is still waiting for Admin 1 review (sent before instant verification).
 - [x] Lock-screen BIX CALL: native full-screen call screen, continuous ringing, hang-up stop, data-only calls for APKs that announce the call screen; Android code compile-checked.
 - [ ] Build the new APK with the GitHub workflow, install it on two phones and confirm a locked phone rings and shows Jawab/Tolak — needs the owner's GitHub run and real devices.
+
+## Admin 2 WD details and own-withdrawal notice
+- [x] Admin 2 queue cards restored to full requester details with Approve/Reject; Admin 2's own withdrawal is notified and listed (read-only, Admin 1 decides). Checked signed in as Admin 2 on a phone-size screen; six scope tests pass.
+- [ ] The pop-up for a brand-new incoming WD was not triggered in the check — it appears only when a new request arrives while Admin 2 is online.
