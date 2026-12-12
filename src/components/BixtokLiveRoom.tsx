@@ -12,6 +12,7 @@ import { useReplayRecorder } from '@/lib/bixtok-replay';
 import { MEDIA_HELP, listCameras, openLiveMedia, type MediaIssue } from '@/lib/bixtok-media';
 import { allBackdrops, backdropCss } from '@/lib/bixtok-backdrops';
 import { copyText } from '@/lib/copy-text';
+import { Button } from '@/components/ui/button';
 import { getBixtokStudioIngress } from '@/lib/bixtok-livekit.functions';
 import { FACE_FILTERS, FX_SLIDERS, VOICE_FX, filterVideo, filterVoice, isNeutral, type FxLevels, type VoiceFx } from '@/lib/bixtok-filters';
 
@@ -651,6 +652,7 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
         ? <button aria-label="Leave stage" onClick={() => mine && decide(mine.id, 'left')}><LogOut size={20}/></button>
         : <button aria-label={mine?.status === 'pending' ? 'Request pending' : 'Request to join stage'} onClick={requestStage}><Users size={20}/>{mine?.status === 'pending' && <i className="bxl-dot">…</i>}</button>)}
     </div>
+    {!ended && (!host || (cfg.host_gifts !== false && onStage.some(s => s.user_id !== me))) && <Button type="button" variant="ghost" className="bxl-gift-rail" aria-label="Send gift" title="Kirim gift / saweran" onClick={() => onGift([...(host ? [] : [{ id: live.host_id, name: live.host_name }]), ...onStage.filter(s => s.user_id !== me).map(s => ({ id: s.user_id, name: s.name }))])}><Gift size={24}/><small>Gift</small></Button>}
     <footer className="bixtok-room-bar">
       {cfg.features['comments'] !== false && <form className="min-w-0 flex-1" onSubmit={async e => { e.preventDefault(); const body = text.trim().slice(0, 200); if (!body) return; setText('');
         await sendChat(body); }}>
@@ -659,7 +661,6 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
       {!host && <button className="bxl-act" aria-label={`Video quality: ${saver}. Tap to change`} onClick={() => setSaver(v => { const n = v === 'hd' ? 'sd' : v === 'sd' ? 'audio' : 'hd'; flash(n === 'audio' ? 'Audio-only data saver: video paused, voice continues' : n === 'sd' ? 'SD data saver on' : 'HD video'); return n; })} style={{ fontSize: '.55rem', fontWeight: 800 }}>{saver === 'audio' ? 'AUD' : saver.toUpperCase()}</button>}
       {!host && <button className="bxl-act" aria-label={sound ? 'Mute room sounds' : 'Unmute room sounds'} onClick={() => { setSound(s => !s); if (!sound) void unlockAudio(); }}>{sound ? <Volume2 size={18}/> : <VolumeX size={18}/>}</button>}
       <button className="bxl-act" aria-label="Share" onClick={() => setShare(true)}><Share2 size={18}/></button>
-      {(!host || (cfg.host_gifts !== false && onStage.length > 0)) && <button className="bixtok-giftbtn" aria-label="Send gift" onClick={() => onGift([...(host ? [] : [{ id: live.host_id, name: live.host_name }]), ...onStage.filter(s => s.user_id !== me).map(s => ({ id: s.user_id, name: s.name }))])}><Gift/></button>}
       <button className="bxl-act like" aria-label="Like" onClick={e => { e.stopPropagation(); like(e); }}><Heart size={18} fill="currentColor"/></button>
     </footer>
     {share && <div className="bixtok-sheet-wrap" onClick={() => setShare(false)}><div className="bixtok-sheet" onClick={e => e.stopPropagation()}>

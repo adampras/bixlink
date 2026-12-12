@@ -477,7 +477,7 @@ function GiftSheet({ gifts, target, closed, onClose, onNote }: { gifts: Gift[]; 
     if (ok) onNote(`${sel.emoji} ${sel.name}${ok > 1 ? ` ×${ok}` : ''} sent · ${Number(sel.price) * ok} ${sel.currency}`);
     qc.invalidateQueries();
   };
-  return <div className="bixtok-sheet-wrap" onClick={onClose}><div className="bixtok-sheet bxt-gift" role="dialog" aria-label="Send a gift" onClick={e => e.stopPropagation()}>
+  return createPortal(<div className="bixtok-sheet-wrap bxt-live-gift-wrap" onClick={onClose}><div className="bixtok-sheet bxt-gift" role="dialog" aria-label="Send a gift" onClick={e => e.stopPropagation()}>
     <div className="bxt-gift-top">
       <div className="bxt-gift-bal"><span className="bxt-coin">BIX</span><div><b><em>BIX</em> {bal.data === undefined ? '…' : bal.data.toLocaleString(undefined, { maximumFractionDigits: 2 })}</b><Link to="/wallet" className="bxt-recharge">RECHARGE</Link></div><Link to="/wallet" aria-label="Recharge" className="bxt-plus-gold">+</Link></div>
       <button aria-label="Close" className="bxt-gift-x" onClick={onClose}><X size={18}/></button>
@@ -493,7 +493,7 @@ function GiftSheet({ gifts, target, closed, onClose, onNote }: { gifts: Gift[]; 
       </div></>}
     <p className="mt-3 text-center text-[10px] text-muted-foreground">Creator receives the platform net share (default 90%). BIXP are promo points; BIX gifts are internal ledger transfers. Gifts are final and are not investment returns.</p>
     {burst && <div className="bixtok-burst" aria-hidden><img src={burst} alt="" width={160} height={160}/>{comboN > 1 && <b className="bxt-combo">×{comboN}</b>}</div>}
-  </div></div>;
+  </div></div>, document.body);
 }
 
 function Inbox({ followers, lives, mine, onLive, onCreate, onGo }: { followers: number; lives: Live[]; mine: Video[]; onLive: (l: Live) => void; onCreate: () => void; onGo: (k: 'live' | 'profile') => void }) {

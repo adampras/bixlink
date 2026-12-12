@@ -10263,6 +10263,12 @@ html body .bixtok-room[role="dialog"] { max-height: none; height: 100%; overflow
 .bixtok-room .bxl-pin ~ .bixtok-hint { display: none; }
 @keyframes bxlHintOut { to { opacity: 0; visibility: hidden; } }
 .bixtok-room .bxl-react-bar { bottom: calc(var(--bxl-b) + .3rem); }
+.bixtok-room .bxl-gift-rail { position: absolute; right: .75rem; bottom: calc(var(--bxl-b) + 3.2rem); z-index: 8; display: flex; flex-direction: column; gap: .2rem; width: 3rem; height: 3.5rem; padding: .35rem; border-radius: 999px; border: 1px solid var(--chart-3); color: var(--chart-3); background: var(--background); box-shadow: 0 0 18px -5px color-mix(in oklab, var(--chart-3) 45%, transparent); }
+.bixtok-room .bxl-gift-rail small { font-size: .65rem; font-weight: 700; }
+.bixtok-room .bxl-tools { max-height: calc(100% - var(--bxl-h) - 8rem - var(--bxl-b) - 7.2rem); }
+.bxl-clean .bxl-gift-rail { opacity: 0; pointer-events: none; }
+.bxt-live-gift-wrap { z-index: 120; }
+.bxt-live-gift-wrap .bxt-gift { max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; }
 .bixtok-room .bixtok-chat { bottom: calc(var(--bxl-b) + 3.1rem); max-height: 28%; }
 .bixtok-room .bxl-showcase { bottom: calc(var(--bxl-b) + 3.1rem); }
 .bixtok-room .bixtok-chat.with-card { bottom: calc(var(--bxl-b) + 7.1rem); }
