@@ -48,7 +48,6 @@ jobs:
             grep -q "android.permission.$p\"" $M || sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$p\" />\n</manifest>#" $M
           done
           grep -q "android.hardware.camera" $M || sed -i "s#</manifest>#    <uses-feature android:name=\"android.hardware.camera\" android:required=\"false\" />\n</manifest>#" $M
-          sed -i 's#<activity #<activity android:showWhenLocked="true" android:turnScreenOn="true" #' $M
       - run: bunx cap sync android
       - name: Native BIX CALL (lock-screen call screen, ringing, Jawab / Tolak, camera & microphone)
         run: |
@@ -58,9 +57,10 @@ jobs:
           cp native-android/java/*.java "$D/"
           M=android/app/src/main/AndroidManifest.xml
           grep -q 'xmlns:tools' $M || sed -i '0,/<manifest /s#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #' $M
-          # Only MainActivity exists at this point; the call screen is added after this line on purpose.
           # supportsPictureInPicture: a BIXTOK LIVE keeps playing in a floating window over other apps.
-          sed -i 's#<activity #<activity android:launchMode="singleTask" android:supportsPictureInPicture="true" android:resizeableActivity="true" #' $M
+          # The template writes `<activity` and its settings on separate lines, so a one-line sed never matched:
+          # main-activity.py sets them whatever the layout and stops the build when one is missing.
+          python3 native-android/main-activity.py $M
           sed -i 's#</application>#    <service android:name=".BixCallService" android:exported="false"><intent-filter android:priority="10"><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter></service>\n        <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />\n        <activity android:name=".BixCallActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:launchMode="singleInstance" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Black.NoTitleBar" />\n    </application>#' $M
           G=android/app/build.gradle
           grep -q "com.google.gms.google-services" $G || echo "apply plugin: 'com.google.gms.google-services'" >> $G
@@ -96,6 +96,7 @@ jobs:
             --ks-pass env:KS_PASS --key-pass env:KS_PASS --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
             --out ../bixlink.apk aligned.apk
           $ANDROID_HOME/build-tools/$B/apksigner verify --print-certs ../bixlink.apk
+          python3 ../native-android/check-apk.py ../bixlink.apk
       - if: env.NEW_KEY == '1'
         uses: actions/upload-artifact@v4
         with: { name: bixlink-signing-key, path: keystore-save, retention-days: 7 }
