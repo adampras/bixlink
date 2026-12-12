@@ -18,7 +18,7 @@ export function ReviewerQueueCard({ item: t, who, busy, onDecide }: {
     <p className="mt-1 text-sm text-muted-foreground">{withdraw ? 'Penarikan' : 'Deposit'}{Number(t.fee_usd) > 0 ? ` · Kirim bersih ${money(Number(t.net_usd))}` : ''} · <span className={tone}>{t.status === 'approved' ? 'Disetujui' : t.status === 'rejected' ? 'Ditolak' : 'Menunggu'}</span></p>
     <p className="mt-1 break-all font-mono text-muted-foreground">{t.tx_hash ?? t.address ?? '—'}{withdraw && t.network ? ` · ${t.network}` : ''}</p>
     {t.type === 'deposit' && t.status === 'pending' && t.tx_hash && !t.verified_at && <p className="mt-1 font-bold text-destructive">Blockchain: belum terbukti · tombol setuju akan mengecek blockchain dan ditolak bila dana tidak masuk.</p>}
-    <WdIdentityCard who={who} fullDetails/>
+    <WdIdentityCard who={who} showNetwork={false} fullDetails/>
     {t.status === 'pending' && t.own && withdraw && <p className="mt-3 rounded-lg border border-chart-3 p-2 text-sm text-chart-3">Penarikan akun Admin 2 · diproses Admin 2.</p>}
     {t.status === 'pending' && (t.own && !withdraw
       ? <p className="mt-3 text-sm text-muted-foreground">Deposit akun sendiri tidak dapat disetujui sendiri.</p>
