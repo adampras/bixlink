@@ -7,7 +7,7 @@ import { Eye, Gift, Heart, MessageCircle, Mic, MicOff, Radio, Send, Share2, Swit
 import { Link } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
 import { useLiveRtc } from '@/lib/bixtok-rtc';
-import { BIX_PIP_EVENT, liveFrames, liveResumeStep, nativePip } from '@/lib/bixtok-resume';
+import { BIX_PIP_EVENT, hostCameraStep, liveFrames, liveResumeStep, nativePip } from '@/lib/bixtok-resume';
 import { useReplayRecorder } from '@/lib/bixtok-replay';
 import { MEDIA_HELP, listCameras, openLiveMedia, type MediaIssue } from '@/lib/bixtok-media';
 import { allBackdrops, backdropCss } from '@/lib/bixtok-backdrops';
@@ -365,16 +365,18 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
   const mainRef = useRef(main); mainRef.current = main;
   const back = useRef({ refresh, unlockAudio, setVolume, sound, entered }); back.current = { refresh, unlockAudio, setVolume, sound, entered };
   const wantVideo = !host && !ended && saver !== 'audio' && !camOff;
+  const offRef = useRef(camOff); offRef.current = camOff;
   useEffect(() => {
     const play = (v: HTMLVideoElement | null) => { if (v?.srcObject) void v.play().catch(() => { v.muted = true; void v.play().catch(() => {}); }); };
     let frames = -1; let since = Date.now(); let tried = 0;
+    // Host camera after a return: 0 = nothing to check, otherwise the time the check started.
+    let armed = 0; let camFrames = -1; let camTried = 0;
     const onBack = () => {
       if (document.visibilityState !== 'visible') return;
       frames = -1; since = Date.now(); tried = 0;
       if (publishing) {
         // The phone took the camera away while the app was closed: open it again.
-        const t = raw.current?.getVideoTracks()[0];
-        if (t && t.readyState === 'ended' && !sharingRef.current) setCamTry(n => n + 1); else play(cam.current);
+        play(cam.current); armed = Date.now(); camTried = 0; camFrames = cam.current ? liveFrames(cam.current) : -1;
       }
       if (!host) {
         play(view.current);
@@ -382,6 +384,16 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
       }
     };
     const tick = setInterval(() => {
+      if (armed && publishing && document.visibilityState === 'visible') {
+        // Phones often hand back a camera that still looks open but sends a black picture: open it again.
+        const t = raw.current?.getVideoTracks()[0]; const c = cam.current;
+        if (!t || sharingRef.current || offRef.current) armed = 0;
+        else {
+          const step = hostCameraStep({ ended: t.readyState === 'ended', muted: t.muted, moved: c ? liveFrames(c) !== camFrames : true, sinceBackMs: Date.now() - armed, tried: camTried });
+          if (step === 'reopen') { camTried += 1; armed = Date.now(); camFrames = c ? liveFrames(c) : -1; setCamTry(n => n + 1); }
+          else if (step === 'none') armed = 0;
+        }
+      }
       const v = view.current; const m = mainRef.current;
       if (!wantVideo || !v || !m || document.visibilityState !== 'visible') { frames = -1; since = Date.now(); return; }
       const now = liveFrames(v); const moved = now !== frames;
@@ -569,7 +581,7 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
     })()}
     <header className="bixtok-room-top">
       <div className="bxl-host"><span className="bxl-avatar">{live.host_name.slice(0, 1).toUpperCase()}</span>
-        <div className="min-w-0"><b className="block truncate text-xs">@{live.host_name}</b>{vipHost && <VipBadge small/>}<small className="block truncate">{live.title}</small></div>
+        <div className="min-w-0"><b className="block truncate text-xs">@{live.host_name}</b><span className="bxl-host-row"><em className="bixtok-badge">{live.kind === 'official' ? 'OFFICIAL LIVE' : 'LIVE'}</em>{vipHost && <VipBadge small/>}<small className="truncate">{live.title}</small></span></div>
         {!host && <button className={`bxl-follow ${following ? 'on' : ''}`} aria-label={following ? 'Following' : 'Follow'} onClick={onFollow}>{following ? <Check size={14}/> : <UserPlus size={14}/>}</button>}
       </div>
       {top.length > 0 && <div className="bxl-gifters" aria-label="Top gifters">{top.slice(0, 3).map((t, i) => <span key={i} className={`r${i + 1}`} title={`${t.name} · ${Number(t.total)} ${t.currency}`}>{t.name.slice(0, 1).toUpperCase()}<i>{i + 1}</i></span>)}</div>}
@@ -580,7 +592,6 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
       <button aria-label="Close" className="bixtok-icon" onClick={async () => { if (host && !ended) { if (!(await luxConfirm('Your viewers will see the LIVE has ended.', { title: 'End this LIVE?', ok: 'End LIVE', cancel: 'Stay', danger: true }))) return; void stop(); } onClose(); }}><X size={18}/></button>
     </header>
     <div className="bxl-sub">
-      <span className="bixtok-badge">{live.kind === 'official' ? 'OFFICIAL LIVE' : 'LIVE'}</span>
       {top.length > 0 && <span className="bxl-top" aria-label="Top gifters"><Crown size={12}/>{top.map((t, i) => <em key={i}>{['🥇', '🥈', '🥉'][i]} {t.name} · {Number(t.total)} {t.currency}</em>)}</span>}
     </div>
     {pinned && (/^REF:BIX-\d{6}$/.test(pinned) ? <div className="bxl-pin bxl-refcard"><UserRoundPlus size={14}/><span><b>Join @{live.host_name}'s team</b><small> · {pinned.slice(4)}</small></span>
@@ -712,7 +723,7 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
       <Volume2 size={34}/><b>Tap to join with sound</b><small>@{live.host_name} · {live.title}</small>
     </button>}
     {note && <div className="bixtok-toast" role="status">{note}</div>}
-    {host && !ended && <p className="bixtok-hint">{!local ? 'Camera and microphone are off — viewers cannot see or hear you yet.' : `You are broadcasting ${local.getVideoTracks().length ? 'camera' : ''}${local.getVideoTracks().length && local.getAudioTracks().length ? ' and ' : ''}${local.getAudioTracks().length ? 'voice' : ''} to ${Math.max(0, viewers - 1)} viewer${viewers - 1 === 1 ? '' : 's'}${mode === 'lk' ? '' : ' (backup connection)'}. Tap a chat message to moderate it.`}</p>}
+    {host && !ended && <p key={local ? 'on' : 'off'} className={`bixtok-hint${local ? ' fade' : ''}`}>{!local ? 'Camera and microphone are off — viewers cannot see or hear you yet.' : `You are broadcasting ${local.getVideoTracks().length ? 'camera' : ''}${local.getVideoTracks().length && local.getAudioTracks().length ? ' and ' : ''}${local.getAudioTracks().length ? 'voice' : ''} to ${Math.max(0, viewers - 1)} viewer${viewers - 1 === 1 ? '' : 's'}${mode === 'lk' ? '' : ' (backup connection)'}. Tap a chat message to moderate it.`}</p>}
   </div>;
 }
 

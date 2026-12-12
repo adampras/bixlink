@@ -14,6 +14,18 @@ export function liveResumeStep(s: { paused: boolean; moved: boolean; stalledMs: 
   return s.stalledMs >= 8000 + (s.tried - 1) * 30000 ? 'refresh' : 'none';
 }
 
+/**
+ * The host's own camera after returning from another app. A camera the phone closed is opened
+ * again at once; one that still looks open gets 2.5 s to show a moving picture, then it is
+ * opened again — at most twice per return, so a covered lens never restarts the camera in a loop.
+ */
+export function hostCameraStep(s: { ended: boolean; muted: boolean; moved: boolean; sinceBackMs: number; tried: number }): 'none' | 'wait' | 'reopen' {
+  if (s.tried >= 2) return 'none';
+  if (s.ended) return 'reopen';
+  if (s.moved && !s.muted) return 'none';
+  return s.sinceBackMs >= 2500 ? 'reopen' : 'wait';
+}
+
 /** Frames shown so far; changes only while the picture really moves. */
 export function liveFrames(v: HTMLVideoElement): number {
   const q = typeof v.getVideoPlaybackQuality === 'function' ? v.getVideoPlaybackQuality().totalVideoFrames : undefined;
