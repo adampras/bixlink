@@ -7,6 +7,7 @@ import { Eye, Gift, Heart, MessageCircle, Mic, MicOff, Radio, Send, Share2, Swit
 import { Link } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
 import { useLiveRtc } from '@/lib/bixtok-rtc';
+import { BIX_PIP_EVENT, liveFrames, liveResumeStep, nativePip } from '@/lib/bixtok-resume';
 import { useReplayRecorder } from '@/lib/bixtok-replay';
 import { MEDIA_HELP, listCameras, openLiveMedia, type MediaIssue } from '@/lib/bixtok-media';
 import { allBackdrops, backdropCss } from '@/lib/bixtok-backdrops';
@@ -148,8 +149,10 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
     // Mobile data: start in SD automatically. Hidden tab: pause video, keep voice.
     const c = (navigator as Navigator & { connection?: { type?: string; saveData?: boolean; effectiveType?: string } }).connection;
     if (c && (c.type === 'cellular' || c.saveData || /2g|3g/.test(c.effectiveType ?? ''))) setSaver('sd');
-    const on = () => setHidden(document.visibilityState === 'hidden');
-    document.addEventListener('visibilitychange', on); return () => document.removeEventListener('visibilitychange', on);
+    // A floating window still shows the picture, so it keeps downloading video.
+    const on = () => setHidden(document.visibilityState === 'hidden' && !document.pictureInPictureElement);
+    const ev = ['visibilitychange', 'enterpictureinpicture', 'leavepictureinpicture'] as const;
+    ev.forEach(e => document.addEventListener(e, on)); return () => ev.forEach(e => document.removeEventListener(e, on));
   }, []);
   const [camOff, setCamOff] = useState(false); const [backdrop, setBackdrop] = useState<string | null>(null);
   // Camera-off mode: stop sending camera frames (saves the host's data) while the mic keeps working.
@@ -162,7 +165,7 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
   const sfx = useSfx(sound); const sfxRef = useRef(sfx); sfxRef.current = sfx;
   const mine = stage.find(s => s.user_id === me);
   const guest = !host && mine?.status === 'approved';
-  const { mode, feeds, state, audioBlocked, voiceOnly, unlockAudio, setVolume } = useLiveRtc({ liveId: live.id, me, host, hostId: live.host_id, publisher: host || guest, stream: local, saver: saver !== 'hd', audioOnly: saver === 'audio' || hidden });
+  const { mode, feeds, state, audioBlocked, voiceOnly, unlockAudio, setVolume, refresh } = useLiveRtc({ liveId: live.id, me, host, hostId: live.host_id, publisher: host || guest, stream: local, saver: saver !== 'hd', audioOnly: saver === 'audio' || hidden });
   const names = new Map(stage.map(s => [s.user_id, s.name])); names.set(live.host_id, live.host_name);
   const main = host ? null : feeds.find(f => f.id === live.host_id) ?? feeds[0] ?? null;
   const tiles = feeds.filter(f => f !== main);
@@ -358,6 +361,64 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
     if (main) void v.play().catch(() => { v.muted = true; void v.play().catch(() => {}); });
   }, [main?.stream, host, sound, entered, mode]);
   useEffect(() => { setVolume(sound); }, [sound, feeds.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Back from another app: phones pause the LIVE video and may drop its connection. Play it again, and ask for the picture again if it stays frozen.
+  const mainRef = useRef(main); mainRef.current = main;
+  const back = useRef({ refresh, unlockAudio, setVolume, sound, entered }); back.current = { refresh, unlockAudio, setVolume, sound, entered };
+  const wantVideo = !host && !ended && saver !== 'audio' && !camOff;
+  useEffect(() => {
+    const play = (v: HTMLVideoElement | null) => { if (v?.srcObject) void v.play().catch(() => { v.muted = true; void v.play().catch(() => {}); }); };
+    let frames = -1; let since = Date.now(); let tried = 0;
+    const onBack = () => {
+      if (document.visibilityState !== 'visible') return;
+      frames = -1; since = Date.now(); tried = 0;
+      if (publishing) {
+        // The phone took the camera away while the app was closed: open it again.
+        const t = raw.current?.getVideoTracks()[0];
+        if (t && t.readyState === 'ended' && !sharingRef.current) setCamTry(n => n + 1); else play(cam.current);
+      }
+      if (!host) {
+        play(view.current);
+        const b = back.current; if (b.entered) void b.unlockAudio().then(() => b.setVolume(b.sound));
+      }
+    };
+    const tick = setInterval(() => {
+      const v = view.current; const m = mainRef.current;
+      if (!wantVideo || !v || !m || document.visibilityState !== 'visible') { frames = -1; since = Date.now(); return; }
+      const now = liveFrames(v); const moved = now !== frames;
+      if (moved) { frames = now; since = Date.now(); tried = 0; }
+      const step = liveResumeStep({ paused: v.paused, moved, stalledMs: Date.now() - since, tried });
+      if (step === 'play') play(v);
+      else if (step === 'rebind') { tried = 1; v.srcObject = new MediaStream(m.stream.getTracks()); play(v); }
+      else if (step === 'refresh') { tried += 1; back.current.refresh(); }
+    }, 1500);
+    document.addEventListener('visibilitychange', onBack); window.addEventListener('pageshow', onBack); window.addEventListener('focus', onBack); window.addEventListener(BIX_PIP_EVENT, onBack);
+    return () => { clearInterval(tick); document.removeEventListener('visibilitychange', onBack); window.removeEventListener('pageshow', onBack); window.removeEventListener('focus', onBack); window.removeEventListener(BIX_PIP_EVENT, onBack); };
+  }, [host, publishing, wantVideo]);
+  // Floating window: the LIVE keeps playing in a small window over other apps (Android app: its own system window; browsers: the video's floating window).
+  const [floatOk, setFloatOk] = useState(false);
+  useEffect(() => { setFloatOk(!!nativePip() || document.pictureInPictureEnabled === true); }, []);
+  const float = async (auto = false) => {
+    const n = nativePip(); if (n) { if (!auto) n.enter(); return; }
+    if (document.pictureInPictureElement) { if (!auto) await document.exitPictureInPicture().catch(() => {}); return; }
+    const v = host ? cam.current : view.current;
+    if (!document.pictureInPictureEnabled || !v?.srcObject || v.readyState < 1) { if (!auto) flash('The floating window needs the LIVE video to be playing.'); return; }
+    await v.requestPictureInPicture().catch(() => { if (!auto) flash('The floating window is not available in this browser.'); });
+  };
+  const pipRef = useRef(float); pipRef.current = float;
+  useEffect(() => {
+    if (ended) return undefined;
+    const n = nativePip(); n?.setActive(true);
+    [cam.current, view.current].forEach(v => v?.setAttribute('autopictureinpicture', ''));
+    const ms = navigator.mediaSession;
+    try { ms?.setActionHandler('enterpictureinpicture' as MediaSessionAction, () => { void pipRef.current(true); }); } catch { /* not supported */ }
+    const onHide = () => { if (document.visibilityState === 'hidden') void pipRef.current(true); };
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      n?.setActive(false); document.removeEventListener('visibilitychange', onHide);
+      try { ms?.setActionHandler('enterpictureinpicture' as MediaSessionAction, null); } catch { /* not supported */ }
+      if (document.pictureInPictureElement) void document.exitPictureInPicture().catch(() => {});
+    };
+  }, [ended]);
   useEffect(() => {
     if (!host) return undefined;
     const limit = setTimeout(() => { void stop(); }, Number(cfg.live_max_minutes) * 60_000);
@@ -471,6 +532,7 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
   return <div className={`bixtok-room${clean ? ' bxl-clean' : ''}${eco ? ' bxl-eco' : ''}`} role="dialog" aria-label="LIVE room">
     <div className="bxl-view-toggles">
       <button type="button" aria-label={clean ? 'Show chat and buttons' : 'Clean screen: hide chat and buttons'} aria-pressed={clean} onClick={e => { e.stopPropagation(); setClean(c => !c); }}>{clean ? '👁' : '◐'}</button>
+      {floatOk && !ended && <button type="button" aria-label="Floating window: keep watching over other apps" onClick={e => { e.stopPropagation(); void float(); }}>⧉</button>}
       <button type="button" aria-label={eco ? 'Battery saver on' : 'Battery saver off'} aria-pressed={eco} className={eco ? 'on' : ''} onClick={e => { e.stopPropagation(); setEco(v => { const n = !v; try { localStorage.setItem('bxl-eco', n ? '1' : '0'); } catch {} flash(n ? 'Battery saver on: lighter animations' : 'Battery saver off'); return n; }); }}>🔋</button>
     </div>
     <div className="bxl-stage" onClick={tap}>

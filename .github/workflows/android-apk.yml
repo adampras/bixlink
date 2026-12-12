@@ -59,7 +59,8 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           grep -q 'xmlns:tools' $M || sed -i '0,/<manifest /s#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #' $M
           # Only MainActivity exists at this point; the call screen is added after this line on purpose.
-          sed -i 's#<activity #<activity android:launchMode="singleTask" #' $M
+          # supportsPictureInPicture: a BIXTOK LIVE keeps playing in a floating window over other apps.
+          sed -i 's#<activity #<activity android:launchMode="singleTask" android:supportsPictureInPicture="true" android:resizeableActivity="true" #' $M
           sed -i 's#</application>#    <service android:name=".BixCallService" android:exported="false"><intent-filter android:priority="10"><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter></service>\n        <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />\n        <activity android:name=".BixCallActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:launchMode="singleInstance" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Black.NoTitleBar" />\n    </application>#' $M
           G=android/app/build.gradle
           grep -q "com.google.gms.google-services" $G || echo "apply plugin: 'com.google.gms.google-services'" >> $G

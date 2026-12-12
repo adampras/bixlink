@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent as RPE }
 import { Maximize2, Volume2, X } from 'lucide-react';
 import { useRouter } from '@tanstack/react-router';
 import { bixtokMini, useBixtokMini } from '@/lib/bixtok-mini';
+import { BIX_PIP_EVENT } from '@/lib/bixtok-resume';
 import { BixtokTikTokPlayer, BIXTOK_SOUND_EVENT } from '@/components/BixtokTikTokPlayer';
 import { Button } from '@/components/ui/button';
 
@@ -126,6 +127,18 @@ export function BixtokMiniHost() {
   const drag = useDrag();
   const vid = useRef<HTMLVideoElement | null>(null);
   const [nonce, setNonce] = useState(0);
+  // Android app floating window: show only the LIVE picture while it is open, then restore the mini window.
+  const wasMini = useRef(false); const live = useRef({ room: !!room, mini }); live.current = { room: !!room, mini };
+  useEffect(() => {
+    const on = (e: Event) => {
+      const open = (e as CustomEvent).detail === true;
+      if (open && !live.current.room) return;
+      if (open) { wasMini.current = live.current.mini; document.documentElement.setAttribute('data-pip', 'on'); if (live.current.mini) bixtokMini.setMini(false); }
+      else { document.documentElement.removeAttribute('data-pip'); if (wasMini.current && live.current.room) bixtokMini.setMini(true); wasMini.current = false; }
+    };
+    window.addEventListener(BIX_PIP_EVENT, on);
+    return () => { window.removeEventListener(BIX_PIP_EVENT, on); document.documentElement.removeAttribute('data-pip'); };
+  }, []);
   const tiktok = feed?.kind === 'iframe' && feed.src.includes('tiktok.com');
   // Unmute synchronously inside the tap so phone browsers allow sound.
   const soundOn = () => {

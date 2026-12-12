@@ -132,7 +132,9 @@ function useP2pRtc({ liveId, me, host, stream, enabled }: { liveId: string; me: 
     if (ready.current) void chanRef.current?.send({ type: 'broadcast', event: 'host-ready', payload: { from: me } });
   }, [host, stream, me, enabled]);
 
-  return { remote, state };
+  /** Viewer: ask the host for a fresh connection (picture frozen after the phone slept). */
+  const kick = () => { if (!host && ready.current) void chanRef.current?.send({ type: 'broadcast', event: 'hello', payload: { from: me } }); };
+  return { remote, state, kick };
 }
 
 export type RemoteFeed = { id: string; stream: MediaStream };
@@ -154,6 +156,9 @@ export function useLiveRtc({ liveId, me, host, hostId, publisher, stream, saver 
   const streamRef = useRef(stream); streamRef.current = stream;
   const published = useRef(new Map<string, import('livekit-client').LocalTrackPublication>());
   const audioBox = useRef<HTMLDivElement | null>(null); const studioRef = useRef(false);
+  // Rejoin counter: a phone that slept in another app can lose the room for good; joining again brings the picture back.
+  const [gen, setGen] = useState(0); const rejoins = useRef(0);
+  const audioOnlyRef = useRef(audioOnly); audioOnlyRef.current = audioOnly;
 
   const publish = async () => {
     const room = roomRef.current; const s = streamRef.current; if (!room || !publisher || !s) return;
@@ -208,11 +213,18 @@ export function useLiveRtc({ liveId, me, host, hostId, publisher, stream, saver 
           .on(lk.RoomEvent.TrackMuted, rebuild).on(lk.RoomEvent.TrackUnmuted, rebuild)
           .on(lk.RoomEvent.AudioPlaybackStatusChanged, () => setAudioBlocked(!room!.canPlaybackAudio))
           .on(lk.RoomEvent.Reconnecting, () => { if (!host) setState('connecting'); })
-          .on(lk.RoomEvent.Reconnected, rebuild);
+          .on(lk.RoomEvent.Reconnected, rebuild)
+          .on(lk.RoomEvent.Disconnected, (reason) => {
+            // Removed by the host, room closed, or the same account opened elsewhere: stay out.
+            const final = reason === lk.DisconnectReason.DUPLICATE_IDENTITY || reason === lk.DisconnectReason.PARTICIPANT_REMOVED || reason === lk.DisconnectReason.ROOM_DELETED || reason === lk.DisconnectReason.CLIENT_INITIATED;
+            if (dead || final || rejoins.current >= 6) return;
+            rejoins.current += 1; if (!host) setState('connecting');
+            setTimeout(() => { if (!dead) setGen(g => g + 1); }, 1500);
+          });
         if (!host) setState('connecting');
         await room.connect(res.url, res.token);
         if (dead) { void room.disconnect(); return; }
-        setMode('lk');
+        setMode('lk'); setTimeout(() => { if (!dead) rejoins.current = 0; }, 20000);
         setAudioBlocked(!room.canPlaybackAudio);
         if (publisher) await publish();
         rebuild();
@@ -222,7 +234,7 @@ export function useLiveRtc({ liveId, me, host, hostId, publisher, stream, saver 
     })();
     return () => { dead = true; published.current.clear(); void room?.disconnect(); roomRef.current = null; box.remove(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [liveId, host, publisher]);
+  }, [liveId, host, publisher, gen]);
 
   useEffect(() => { if (mode === 'lk' && publisher && stream) void publish(); }, [mode, publisher, stream]);
 
@@ -244,6 +256,19 @@ export function useLiveRtc({ liveId, me, host, hostId, publisher, stream, saver 
       if (!audioOnly) rp.setVideoQuality(saver ? lk.VideoQuality.LOW : lk.VideoQuality.HIGH);
     })));
   }, [saver, audioOnly, host, feeds.length]);
-  if (mode === 'p2p') return { mode, feeds: p2p.remote ? [{ id: hostId, stream: p2p.remote }] : [], state: p2p.state, audioBlocked: false, voiceOnly: false, unlockAudio, setVolume };
-  return { mode, feeds, state, audioBlocked, voiceOnly, unlockAudio, setVolume };
+  /** Picture stayed frozen after coming back to the app: ask for it again (or join again if the room was lost). */
+  const refresh = () => {
+    if (mode === 'p2p') { p2p.kick(); return; }
+    const room = roomRef.current;
+    if (!room || String(room.state) === 'disconnected') { if (mode === 'lk') { rejoins.current = 0; setGen(g => g + 1); } return; }
+    if (String(room.state) !== 'connected') return;
+    room.remoteParticipants.forEach(p => p.trackPublications.forEach(pub => {
+      if (String(pub.kind) !== 'video' || !('setSubscribed' in pub)) return;
+      const rp = pub as import('livekit-client').RemoteTrackPublication;
+      rp.setSubscribed(false);
+      setTimeout(() => { if (!audioOnlyRef.current) rp.setSubscribed(true); }, 400);
+    }));
+  };
+  if (mode === 'p2p') return { mode, feeds: p2p.remote ? [{ id: hostId, stream: p2p.remote }] : [], state: p2p.state, audioBlocked: false, voiceOnly: false, unlockAudio, setVolume, refresh };
+  return { mode, feeds, state, audioBlocked, voiceOnly, unlockAudio, setVolume, refresh };
 }

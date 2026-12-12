@@ -4833,6 +4833,9 @@ button:focus-visible,a:focus-visible,[role="tab"]:focus-visible{outline:2px soli
 .bxl-grip::before { border-color: var(--bxl-gold-hi); filter: drop-shadow(0 0 4px rgba(233,196,106,.9)); }
 .bxl-mini.bxl-tucked { background: linear-gradient(180deg, #fff1c1, #c9a24a 50%, #8a6a22) padding-box, linear-gradient(180deg, #fff1c1, #8a6a22) border-box; }
 .bxl-mini.bxl-tucked::after { color: #120d03; background: transparent; }
+/* Android app floating window: the small system window shows only the LIVE picture. */
+html[data-pip="on"] .bxl-full { z-index: 2147483000; }
+html[data-pip="on"] .bixtok-room > :not(.bxl-stage):not(.bxl-pk) { display: none !important; }
 
 /* BIXTOK top tabs — icon pills, gold glass active state */
 .bixtok-tabs { gap: .35rem; padding: 2px; }
