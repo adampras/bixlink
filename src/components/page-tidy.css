@@ -1,0 +1,88 @@
+/* Layout tidy-up for the public ecosystem page, Presale, Profit, Settings, Profile and BIXMALL.
+   Presentation only: own tdy-* / ecd-* / pin-cells names, no behaviour or ledger rules live here. */
+
+/* ── Ecosystem overview ─────────────────────────────────────────── */
+.eco-page { position: relative; isolation: isolate; overflow-x: clip; }
+.eco-page::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto 0; height: 420px; pointer-events: none;
+  background: radial-gradient(70% 60% at 50% 0%, oklch(0.62 0.2 303 / .22), transparent 70%), radial-gradient(40% 40% at 88% 6%, oklch(0.86 0.17 92 / .12), transparent 70%); }
+.eco-page .eco-intro { font-size: .875rem; line-height: 1.75; }
+@media (min-width: 640px) { .eco-page .eco-intro { font-size: 1rem; line-height: 1.9; } }
+.ecd-grid { display: grid; gap: 10px; }
+@media (min-width: 640px) { .ecd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+.ecd-card { min-width: 0; padding: 14px 16px; border-radius: 18px; border: 1px solid oklch(0.8 0.16 var(--ecp-h, 92) / .26);
+  background: radial-gradient(120% 90% at 100% 0%, oklch(0.8 0.16 var(--ecp-h, 92) / .1), transparent 60%), linear-gradient(160deg, oklch(0.19 0.012 280 / .9), oklch(0.1 0.008 270 / .92));
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / .06); }
+.ecd-card dt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.ecd-name { min-width: 0; font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: oklch(0.97 0.005 90); }
+.ecd-tag { padding: 3px 9px; border-radius: 999px; border: 1px solid oklch(0.8 0.16 var(--ecp-h, 92) / .5); background: oklch(0.8 0.16 var(--ecp-h, 92) / .12);
+  color: oklch(0.85 0.14 var(--ecp-h, 92)); font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; line-height: 1.5; text-align: right; }
+.ecd-card dd { margin: 8px 0 0; font-size: .8125rem; line-height: 1.7; color: oklch(0.78 0.01 270); }
+.ecd-card--tech .ecd-name { color: oklch(0.86 0.17 92); }
+
+/* ── Presale: roomier payment steps on phones ───────────────────── */
+.presale-lux .tdy-pay { border-radius: 20px; }
+.presale-lux .tdy-pay-steps b { font-size: 11px; line-height: 1.3; }
+.presale-lux .tdy-pay-steps span:last-child { font-size: 10px; }
+.presale-lux .tdy-step { padding: 14px; border-radius: 16px; background: color-mix(in oklab, var(--background) 55%, transparent); }
+.presale-lux .tdy-step > p:first-child { font-size: 12px; letter-spacing: .06em; }
+.presale-lux .tdy-addr { font-size: 12px; line-height: 1.6; padding: 12px 14px; background: color-mix(in oklab, var(--background) 80%, transparent); }
+.presale-lux .tdy-copy { min-height: 44px; }
+.presale-lux .tdy-copy span { font-size: 12px; }
+.presale-lux .tdy-txid { min-height: 46px; font-size: 13px; }
+.presale-lux .tdy-txid:focus-visible { outline: 2px solid var(--chart-3); outline-offset: 1px; border-color: transparent; }
+.presale-lux .tdy-wallets button { min-height: 40px; font-size: 11px; }
+.presale-lux .tdy-hint { font-size: 11px; line-height: 1.5; }
+
+/* ── Profit: long 8-decimal figures stay on one line ────────────── */
+.profit-page .profit-summary .profit-metric > strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.profit-page .profit-summary .profit-metric:is(.profit-metric--usdt, .profit-metric--bix) > strong { font-size: clamp(12px, 3.6vw, 15px); }
+.profit-page .tdy-pos-total { font-size: clamp(.95rem, 4.4vw, 1.25rem); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.profit-page .tdy-pos-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.profit-page .tdy-pos-grid > div { min-width: 0; }
+.profit-page .tdy-pos-grid b { font-size: clamp(10px, 2.9vw, 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+@media (max-width: 340px) { .profit-page .tdy-pos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ── Settings: soft opening sections and six-cell PIN ───────────── */
+.settings-page .settings-fold[open] > :not(summary) { animation: tdy-fold .26s cubic-bezier(.22, .9, .25, 1) both; }
+@keyframes tdy-fold { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.settings-page .settings-fold > summary { min-height: 44px; border-radius: 12px; }
+.settings-page .settings-fold > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.settings-page .settings-language-grid { grid-auto-rows: 1fr; }
+.settings-page .settings-language-grid > * { min-width: 0; height: auto; min-height: 46px; }
+.settings-page .settings-language-grid small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pin-cells { display: block; min-width: 0; }
+.pin-cells__label { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--muted-foreground); }
+.pin-cells__row { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; max-width: 300px; }
+.pin-cells__row > i { display: grid; place-items: center; aspect-ratio: 1 / 1.1; border-radius: 12px; border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--background) 70%, transparent); transition: border-color .15s ease, box-shadow .15s ease; }
+.pin-cells__row > i[data-filled="true"]::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--chart-3); }
+.pin-cells__row > i[data-filled="true"] { border-color: color-mix(in oklab, var(--chart-3) 55%, transparent); }
+.pin-cells__row:focus-within > i[data-active="true"] { border-color: var(--chart-3); box-shadow: 0 0 0 3px color-mix(in oklab, var(--chart-3) 22%, transparent); }
+.pin-cells__input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; font-size: 16px; cursor: text; }
+
+/* ── Profile: one tidy share block ──────────────────────────────── */
+.profile-page .profile-personal-link { padding: 12px 14px; border-radius: 14px; }
+.profile-page .profile-personal-link > span { font-size: 10px; margin-bottom: 4px; }
+.profile-page .profile-personal-link input { font-size: 11px; min-height: 36px; text-overflow: ellipsis; }
+.profile-page .profile-personal-link > div > button { flex-shrink: 0; min-width: 40px; min-height: 40px; }
+.profile-page .tdy-share { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.profile-page .tdy-share > * { min-width: 0; min-height: 40px; }
+.profile-page .profile-actions > * { min-height: 56px; }
+
+/* ── BIXMALL: product cards of equal height ─────────────────────── */
+.lux-shop .shop-grid { align-items: stretch; }
+.lux-shop .shop-item { display: flex; flex-direction: column; }
+.lux-shop .shop-item-meta { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.lux-shop .shop-item-meta h3 { min-height: 2.6em; }
+.lux-shop .shop-item-meta .shop-detail { margin-top: auto; }
+.lux-shop .tdy-local { line-height: 1.4; overflow-wrap: anywhere; }
+.lux-shop .mall-cats { scroll-snap-type: x proximity; scroll-padding-inline: 4px; }
+.lux-shop .mall-cats button { scroll-snap-align: start; min-height: 36px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-page .settings-fold[open] > :not(summary) { animation: none; }
+  .pin-cells__row > i { transition: none; }
+}
+
+/* A lone claim card fills the row instead of sitting in half of a two-column grid. */
+html[data-polish="on"] .profit-page .profit-source-grid[data-single] { grid-template-columns: minmax(0, 1fr) !important; }

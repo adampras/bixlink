@@ -30,3 +30,4 @@
 - Fire-and-forget database calls must end in `.then(...)` (or be awaited): the query builder sends nothing until it is awaited, so `void supabase.rpc(...)` silently never runs — this is why story views and group read marks were empty.
 
 - HUB Cobalt preview uses only the account-keyed server Owner 1 answer and sheet-local data-hub-preview; scoped CSS covers all launcher models without changing global polish or service access.
+- Page tidy-up for /ecosystem, Presale, Profit, Settings, Profile and BIXMALL lives in page-tidy.css (tdy-*/ecd-* classes, imported by each of those routes) and the six-cell PIN is the shared PinCells (one real input over the cells, digits only) — layout only, so PIN, purchase and claim rules stay where they were; Settings shows KycCard once, under Data diri.
