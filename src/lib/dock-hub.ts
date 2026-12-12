@@ -41,3 +41,6 @@ export type DockModel = 'classic' | 'owner' | 'all';
 /** 'owner' = Matrix only for Owner 1 (trial); 'all' = everyone; 'classic' = current model. */
 export const useMatrix = (model: DockModel | undefined, isAdmin: boolean) => (model ?? 'owner') === 'all' || ((model ?? 'owner') === 'owner' && isAdmin);
 export const pillarOf = (id: string) => PILLARS.find(p => (p.ids as readonly string[]).includes(id))?.id ?? 'account';
+
+/** Preview only; never grants service access. Requires the server Owner 1 answer. */
+export const hubCobaltPreview = (userId: string | undefined, owner1: boolean | undefined) => !!userId && owner1 === true;

@@ -2,6 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 @import "leaflet/dist/leaflet.css";
+@import "./components/hub-cobalt.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -10223,3 +10224,17 @@ html body .bixcall-page.bc-newchat-bg{position:fixed;min-height:0;padding:0!impo
 .bx-grp-reactors li{display:flex;align-items:center;gap:.6rem;font-size:13px}
 .bx-grp-reactors b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bx-grp-reactors span{font-size:18px;line-height:1}
+
+/* Admin 1 HUB preview tokens; other accounts retain Titanium Obsidian Gold. */
+[data-hub-preview="cobalt"] {
+  --hub-cobalt-floor: oklch(.13 .025 260);
+  --hub-cobalt-surface: oklch(.19 .04 260);
+  --hub-cobalt-raised: oklch(.24 .05 260);
+  --hub-cobalt-light: oklch(.78 .17 235);
+  --hub-cobalt-cyan: oklch(.87 .15 205);
+  --hub-cobalt-ink: oklch(.97 .012 230);
+  --hub-cobalt-muted: oklch(.74 .035 245);
+  --hub-cobalt-edge: color-mix(in oklch, var(--hub-cobalt-cyan) 30%, transparent);
+  --hub-cobalt-reflection: color-mix(in oklch, var(--hub-cobalt-ink) 12%, transparent);
+  --hub-cobalt-shadow: 0 -18px 56px -24px color-mix(in oklch, var(--hub-cobalt-light) 65%, transparent);
+}

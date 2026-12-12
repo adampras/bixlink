@@ -1,3 +1,7 @@
+## HUB Cobalt Admin 1 preview
+- [x] Apply cobalt/cyan glass, chrome title, subtle reflection and touch rings only to Admin 1; preserve member gold look and all operations.
+- [x] Two audience tests pass; real Admin 1 phone/desktop HUB shows cobalt without overflow, BIXCARE navigation succeeds, no runtime errors. Simulated non-owner server answer retains the gold HUB; actual second-account check not performed. Automatic build OK.
+
 ## Twelve-month price clarification
 - [x] Keep +$0.10 monthly for 12 months ($0.50 → $1.70); $5 DEX is an optional developer idea only. Existing start date and network switches preserved; database readback and five price tests pass.
 - [x] Remove the scheduled-price badge from Stake; retain it on HOME. Signed-in Admin 1 phone check confirms HOME Stage 1/13 endpoint $1.70, optional DEX wording and no Stake badge; no runtime errors or transactions.

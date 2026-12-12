@@ -30,7 +30,8 @@ import { SupportCommandCenter } from '@/components/SupportCommandCenter';
 import { openCallGate } from '@/components/BixCallGate';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { readEntry, GATEWAY, ENTRY_SEEN, takeHubAfterLogin, type Entry } from '@/lib/hub-entry';
-import { HUB_ITEMS, PILLARS, hubVisible, hubOrdered, pillarOf } from '@/lib/dock-hub';
+import { HUB_ITEMS, PILLARS, hubVisible, hubOrdered, pillarOf, hubCobaltPreview } from '@/lib/dock-hub';
+import { useSession } from '@/lib/useMember';
 
 const ICONS: Record<string, LucideIcon> = { home: Home, trade: CandlestickChart, bixtrade: Bot, bixgo: CarFront, boost: Rocket, mining: Cpu, exchange: ArrowLeftRight, presale: Gem, arena: Swords, bixtok: Clapperboard, buyback: HandCoins, vault: Landmark, nft: Store, pay: Send, profile: UserRound, onchain: WalletCards, call: PhoneCall, settings: Settings2, gold: Coins, care: ShieldCheck, game: Gamepad2 };
 const ART: Record<string, string> = { bixgo: artGo, nft: artMall, call: artCall, bixtok: artTok, gold: artGold, mining: artMining, arena: artArena, game: artGame, care: artCare, trade: artTrade, bixtrade: artBot, presale: artPresale, boost: artBoost, buyback: artBuyback, exchange: artExchange, onchain: artOnchain, pay: artPay, vault: artVault, home: artHome, profile: artProfile, settings: artSettings };
@@ -72,6 +73,7 @@ function FloatGrid({ items, path, onPick }: { items: (typeof HUB_ITEMS)[number][
 
 /** Mobile dock HUB (replaces HOME): opens owner-selected shortcuts. */
 export function DockHub({ path, cfg, order, matrix = false }: { path: string; cfg?: Record<string, boolean> | undefined; order?: string[] | undefined; matrix?: boolean }) {
+  const { user } = useSession();
   const [open, setOpen] = useState(false);
   const tiltTarget = useRef<HTMLElement | null>(null);
   const tiltFrame = useRef(0);
@@ -119,7 +121,8 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
     };
   }, []);
   useEffect(() => { const h = () => setOpen(true); window.addEventListener('bix-hub-open', h); return () => window.removeEventListener('bix-hub-open', h); }, []);
-  const owner1 = useQuery({ queryKey: ['is-owner1'], staleTime: 300_000, enabled: open, queryFn: async () => Boolean((await supabase.rpc('bix_is_owner1')).data) });
+  const owner1 = useQuery({ queryKey: ['is-owner1', user?.id], staleTime: 300_000, enabled: open && !!user, queryFn: async () => { const { data, error } = await supabase.rpc('bix_is_owner1'); return !error && data === true; } });
+  const cobalt = hubCobaltPreview(user?.id, owner1.data);
   const orbit = useQuery({ queryKey: ['bix-hub-orbit'], staleTime: 60_000, queryFn: async () => Boolean(((await supabase.rpc('bix_hub_orbit_access' as never)).data as { on?: boolean } | null)?.on) });
   const float = useQuery({ queryKey: ['bix-hub-float'], staleTime: 60_000, queryFn: async () => Boolean(((await supabase.rpc('bix_hub_float_access' as never)).data as { on?: boolean } | null)?.on) });
   const [csOpen, setCsOpen] = useState(false);
@@ -181,7 +184,7 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
       <LayoutGrid size={24} strokeWidth={on ? 2.4 : 2} className="shrink-0"/><span>HUB</span>
     </button>
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetContent side="bottom" ref={sheetRef} onPointerDownCapture={beginTilt} onPointerMoveCapture={moveTilt} onPointerUpCapture={endTilt} onPointerCancelCapture={endTilt} onScrollCapture={endTilt} onTouchStart={onTStart} onTouchMove={onTMove} onTouchEnd={onTEnd} onTouchCancel={onTEnd} className={`hub-midnight hub-spring hub-lux hub-refined hub-aurum ${float.data ? 'hub-float' : orbit.data ? 'hub-orbit' : ''} max-h-[80vh] overflow-y-auto overscroll-contain rounded-t-3xl pb-8`} style={{ transform: drag ? `translateY(${drag}px)` : undefined, transition: moving ? 'none' : 'transform .55s cubic-bezier(.16,1.18,.3,1), opacity .3s ease', opacity: drag > 0 ? Math.max(0.55, 1 - drag / 1400) : 1 }}>
+      <SheetContent side="bottom" ref={sheetRef} data-hub-preview={cobalt ? 'cobalt' : undefined} onPointerDownCapture={beginTilt} onPointerMoveCapture={moveTilt} onPointerUpCapture={endTilt} onPointerCancelCapture={endTilt} onScrollCapture={endTilt} onTouchStart={onTStart} onTouchMove={onTMove} onTouchEnd={onTEnd} onTouchCancel={onTEnd} className={`hub-midnight hub-spring hub-lux hub-refined hub-aurum ${float.data ? 'hub-float' : orbit.data ? 'hub-orbit' : ''} max-h-[80vh] overflow-y-auto overscroll-contain rounded-t-3xl pb-8`} style={{ transform: drag ? `translateY(${drag}px)` : undefined, transition: moving ? 'none' : 'transform .55s cubic-bezier(.16,1.18,.3,1), opacity .3s ease', opacity: drag > 0 ? Math.max(0.55, 1 - drag / 1400) : 1 }}>
         <div className="hub-handle touch-none -mt-6 cursor-grab px-6 pt-6 pb-1" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} aria-label="Swipe down to close HUB">
         <div className="hub-grabber" aria-hidden/>
         <SheetHeader><SheetTitle className="hub-title font-display tracking-widest" data-text="BIX HUB">BIX HUB</SheetTitle><p className="hub-gate" aria-hidden><i/>GATEWAY ONLINE</p></SheetHeader>

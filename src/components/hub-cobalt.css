@@ -1,0 +1,113 @@
+/* Sheet-local preview. Deliberately outranks the released gold and sovereign layers. */
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] {
+  --hau: var(--hub-cobalt-cyan);
+  --hau-hi: var(--hub-cobalt-ink);
+  --hau-deep: var(--hub-cobalt-light);
+  --hau-line: var(--hub-cobalt-edge);
+  --hau-ink: var(--hub-cobalt-floor);
+  --hub-ink: var(--hub-cobalt-ink);
+  --hub-accent: var(--hub-cobalt-cyan);
+  --hub-violet: var(--hub-cobalt-light);
+  --hub-gold: var(--hub-cobalt-cyan);
+  color: var(--hub-cobalt-ink);
+  background: radial-gradient(ellipse 90% 38% at 50% 0%, color-mix(in oklch, var(--hub-cobalt-light) 24%, transparent), transparent 85%), linear-gradient(180deg, var(--hub-cobalt-surface), var(--hub-cobalt-floor) 62%) !important;
+  border: 1px solid var(--hub-cobalt-edge) !important;
+  border-bottom: 0 !important;
+  box-shadow: inset 0 1px 0 var(--hub-cobalt-reflection), inset 0 0 0 4px var(--hub-cobalt-floor), inset 0 0 0 5px var(--hub-cobalt-edge), var(--hub-cobalt-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"]::before {
+  background: linear-gradient(90deg, transparent, var(--hub-cobalt-light), var(--hub-cobalt-cyan), transparent) !important;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] .hub-title {
+  background: linear-gradient(110deg, var(--hub-cobalt-muted), var(--hub-cobalt-ink) 32%, var(--hub-cobalt-cyan) 64%, var(--hub-cobalt-ink)) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  text-shadow: 0 4px 22px var(--hub-cobalt-edge) !important;
+  letter-spacing: 0 !important;
+  animation: none !important;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] :is(.hub-gate, .hub-group-head, .orb-group h3, .orb-page h3) {
+  color: var(--hub-cobalt-cyan) !important;
+  text-shadow: none !important;
+  letter-spacing: 0 !important;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] .hub-gate i {
+  background: var(--hub-cobalt-cyan) !important;
+  box-shadow: 0 0 8px var(--hub-cobalt-edge) !important;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] .hub-group {
+  --tone: var(--hub-cobalt-cyan);
+  --hub-accent: var(--hub-cobalt-cyan);
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] .hub-group::after {
+  display: none !important;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] :is(.hub-tile, .flt-icon, .orb-ring, .orb-search) {
+  background: linear-gradient(145deg, var(--hub-cobalt-raised), var(--hub-cobalt-floor)) !important;
+  border-color: var(--hub-cobalt-edge) !important;
+  box-shadow: inset 0 1px 0 var(--hub-cobalt-reflection), 0 8px 16px -12px var(--hub-cobalt-light) !important;
+  color: var(--hub-cobalt-ink) !important;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] :is(.hub-emblem, .orb-core) {
+  color: var(--hub-cobalt-cyan) !important;
+  background: color-mix(in oklch, var(--hub-cobalt-cyan) 8%, var(--hub-cobalt-floor)) !important;
+  border-color: var(--hub-cobalt-edge) !important;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] :is(.flt-label, .orb-label, .hub-photo-name, .hub-photo-text, .hub-tile .text-xs) {
+  color: var(--hub-cobalt-ink) !important;
+  text-shadow: none !important;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] .hub-photo-text {
+  background: color-mix(in oklch, var(--hub-cobalt-floor) 94%, transparent) !important;
+  border-color: var(--hub-cobalt-edge) !important;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] :is(.hub-badge, .orb-badge, .flt-icon > b) {
+  color: var(--hub-cobalt-floor) !important;
+  background: var(--hub-cobalt-cyan) !important;
+  box-shadow: none !important;
+}
+/* A short reflected light below the icon, with no extra layout height or copied text. */
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] .flt-icon {
+  position: relative;
+  overflow: visible;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] .flt-icon::after {
+  content: "";
+  position: absolute;
+  inset: auto 16% -7px;
+  height: 5px;
+  background: linear-gradient(90deg, transparent, var(--hub-cobalt-edge), transparent);
+  filter: blur(2px);
+  pointer-events: none;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] :is(.hub-tile, .flt-tile, .orb-tile) {
+  -webkit-tap-highlight-color: transparent;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] :is(.hub-tile:active, .hub-tile.is-active, .flt-tile:active .flt-icon, .flt-tile.is-active .flt-icon, .orb-tile:active .orb-ring, .orb-tile.is-active .orb-ring, .flt-icon.hub-is-tilted) {
+  border-color: var(--hub-cobalt-cyan) !important;
+  box-shadow: inset 0 1px 0 var(--hub-cobalt-reflection), 0 0 0 2px var(--hub-cobalt-edge), 0 0 22px -5px var(--hub-cobalt-cyan) !important;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] :is(.hub-tile, .flt-tile, .orb-tile):focus-visible {
+  outline: 2px solid var(--hub-cobalt-cyan);
+  outline-offset: 4px;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] .sbg-hero {
+  border-color: var(--hub-cobalt-edge) !important;
+  box-shadow: inset 0 1px 0 var(--hub-cobalt-reflection), 0 12px 24px -18px var(--hub-cobalt-cyan) !important;
+}
+html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] .sbg-cta {
+  color: var(--hub-cobalt-floor) !important;
+  background: var(--hub-cobalt-cyan) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="cobalt"] :is(.hub-grabber, .hub-gate i, .hub-tile, .flt-tile, .orb-tile, .flt-icon, .orb-ring) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
