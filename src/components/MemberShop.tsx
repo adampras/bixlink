@@ -10,18 +10,20 @@ import { updateSetting } from '@/lib/bixlink.functions';
 import { money } from '@/lib/bixlink';
 import { Link } from '@tanstack/react-router';
 import { MallCheckout, useMallSellers } from '@/components/MallPay';
+import { mallTotalIdr, rp } from '@/lib/mall';
 
 type Product = { id: string; user_id: string; title: string; description: string; price_usd: number; image_url: string | null; studio: string; order_url: string | null; status: string; category?: string; seller_tier?: string; review_note?: string | null };
 export const SHOP_CATEGORIES = ['Fashion', 'Accessories', 'Collectibles', 'Lifestyle', 'Digital', 'General'];
-const TIER_CLS: Record<string, string> = { Sovereign: 'border-primary text-primary', Gold: 'border-chart-3 text-chart-3', Silver: 'border-foreground/40 text-foreground', Bronze: 'border-border text-muted-foreground' };
+/** Shopper-facing category name; stored values stay unchanged. */
+export const catLabel = (c: string) => (c === 'ALL' ? 'All' : c === 'General' ? 'Other' : c);
 export type MemberShopConfig = { enabled: boolean; tiers: { min: number; slots: number }[]; overrides?: Record<string, number>; autoApprove?: boolean; autoMaxPrice?: number };
 export const defaultMemberShop: MemberShopConfig = { enabled: true, tiers: [{ min: 100, slots: 2 }, { min: 500, slots: 5 }, { min: 1000, slots: 10 }, { min: 5000, slots: 25 }, { min: 10000, slots: 100 }] };
 const STUDIOS: Record<string, string> = { obsidian: 'studio-obsidian', white: 'studio-white', gold: 'studio-gold' };
 
-/** Auto-Studio: centre-crop to 3:4, lift exposure/contrast/saturation, sharpen, return a compact JPEG. */
+/** Auto-Studio: centre-crop to a square, lift exposure/contrast/saturation, sharpen, return a compact JPEG. */
 async function autoStudio(file: File): Promise<string> {
   const img = await createImageBitmap(file);
-  const W = 720, H = 960, r = Math.max(W / img.width, H / img.height);
+  const W = 800, H = 800, r = Math.max(W / img.width, H / img.height);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d')!;
   x.filter = 'brightness(1.08) contrast(1.12) saturate(1.18)';
   x.drawImage(img, (W - img.width * r) / 2, (H - img.height * r) / 2, img.width * r, img.height * r);
@@ -39,7 +41,7 @@ function CheckoutButton({ p }: { p: Product }) {
   const inv = `INV-BIX-${p.id.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
   return <>
     <button type="button" className="boutique-cta" onClick={() => { setOk(false); setOpen(true); }}>Buy now</button>
-    <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-w-sm">
+    <Dialog open={open} onOpenChange={setOpen}><DialogContent className="mall-dialog max-w-sm">
       <DialogHeader><DialogTitle>Checkout</DialogTitle><DialogDescription className="numeric">{inv}</DialogDescription></DialogHeader>
       <div className="flex gap-3">{p.image_url && <img src={p.image_url} alt={p.title} className="h-20 w-16 rounded-lg object-cover"/>}<div className="min-w-0"><b className="block truncate">{p.title}</b><span className="boutique-badge mt-1"><Check size={10}/> Curated seller</span></div></div>
       <div className="space-y-1 rounded-xl border border-border p-3 text-sm"><div className="flex justify-between"><span className="text-muted-foreground">Item price</span><b className="numeric">{money(Number(p.price_usd))}</b></div><div className="flex justify-between"><span className="text-muted-foreground">BIXLINK fee</span><b className="numeric">{money(0)}</b></div><div className="flex justify-between border-t border-border pt-1"><span>Total</span><b className="numeric text-primary">{money(Number(p.price_usd))}</b></div></div>
@@ -50,26 +52,26 @@ function CheckoutButton({ p }: { p: Product }) {
   </>;
 }
 
-function ProductCard({ p, children, editorial, liked, onLike, onSeller, buy }: { p: Product; children?: React.ReactNode; editorial?: boolean; liked?: boolean; onLike?: () => void; onSeller?: () => void; buy?: React.ReactNode }) {
-  const lot = `LOT ${p.id.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
-  return <div id={`mall-p-${p.id}`} className={`boutique-card ${editorial ? 'boutique-card--editorial' : ''}`}>
-    <div className={`studio-stage ${STUDIOS[p.studio] ?? STUDIOS['obsidian']} boutique-art relative`}>{p.image_url && <img src={p.image_url} alt={p.title} loading="lazy" className="h-full w-full object-cover"/>}<span className="boutique-lot">{lot}</span>{onLike && <button type="button" aria-label={liked ? 'Remove from wishlist' : 'Save to wishlist'} aria-pressed={liked} onClick={onLike} className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full border border-border bg-background/80"><Heart size={14} className={liked ? 'fill-primary text-primary' : ''}/></button>}</div>
-    <div className="boutique-body"><div className="flex min-w-0 items-center justify-between gap-2"><b className="block min-w-0 truncate text-sm">{p.title}</b>{p.status === 'approved' && <span className="boutique-badge"><Check size={10}/> Curated</span>}</div>
-      <div className="mt-1 flex flex-wrap gap-1 text-[9px] font-bold uppercase tracking-wider">{onSeller ? <button type="button" onClick={onSeller} aria-label="Open seller store" className={`rounded-full border px-2 underline-offset-2 hover:underline ${TIER_CLS[p.seller_tier ?? 'Bronze']}`}>{p.seller_tier ?? 'Bronze'} store ›</button> : <span className={`rounded-full border px-2 ${TIER_CLS[p.seller_tier ?? 'Bronze']}`}>{p.seller_tier ?? 'Bronze'} merchant</span>}<span className="rounded-full border border-border px-2 text-muted-foreground">{p.category ?? 'General'}</span></div>
-      {editorial && p.description && <p className="mt-1 line-clamp-3 text-xs text-muted-foreground">{p.description}</p>}
-      <span className="numeric mt-1 block text-primary">{money(Number(p.price_usd))}</span>
-      {p.status !== 'approved' && <span className="mt-1 inline-block rounded-full border border-border px-2 text-[10px] uppercase">{p.status}</span>}{p.status !== 'approved' && p.review_note && <span className="mt-1 block text-[10px] text-muted-foreground">{p.review_note}</span>}
-      {buy ?? (p.order_url && p.status === 'approved' && <CheckoutButton p={p}/>)}{children}</div>
+function ProductCard({ p, children, liked, onLike, onSeller, buy, rate }: { p: Product; children?: React.ReactNode; liked?: boolean; onLike?: () => void; onSeller?: () => void; buy?: React.ReactNode; rate?: number | undefined }) {
+  return <div id={`mall-p-${p.id}`} className="mall-card">
+    <div className={`mall-card-art ${STUDIOS[p.studio] ?? STUDIOS['obsidian']}`}>{p.image_url && <img src={p.image_url} alt={p.title} loading="lazy"/>}{onLike && <button type="button" aria-label={liked ? 'Remove from wishlist' : 'Save to wishlist'} aria-pressed={liked} onClick={onLike} className="mall-card-like"><Heart size={14} className={liked ? 'fill-primary text-primary' : ''}/></button>}</div>
+    <div className="mall-card-body"><h3 data-no-translate>{p.title}</h3>
+      <b className="numeric mall-card-price" data-no-translate>{rate ? rp(mallTotalIdr(Number(p.price_usd), 1, rate)) : money(Number(p.price_usd))}</b>{rate ? <small className="numeric" data-no-translate>{money(Number(p.price_usd))}</small> : null}
+      <span className="mall-card-meta">{onSeller && <button type="button" onClick={onSeller} aria-label="Open seller store"><Store size={11}/>View store</button>}<em>{catLabel(p.category ?? 'General')}</em></span>
+      {p.status !== 'approved' && <span className="mall-pill w-fit uppercase">{p.status}</span>}{p.status !== 'approved' && p.review_note && <span className="block text-[10px] text-muted-foreground">{p.review_note}</span>}
+      <div className="mall-card-foot">{buy ?? (p.order_url && p.status === 'approved' && <CheckoutButton p={p}/>)}{children}</div></div>
   </div>;
 }
 
-export function MemberShop({ userId, onMessage, syncCategory, syncSearch, section, onOrders }: { userId?: string | undefined; onMessage?: (m: string) => void; syncCategory?: string; syncSearch?: string; section?: 'browse' | 'sell'; onOrders?: () => void }) {
+export function MemberShop({ userId, onMessage, syncCategory, syncSearch, section, onOrders, onPay }: { userId?: string | undefined; onMessage?: (m: string) => void; syncCategory?: string; syncSearch?: string; section?: 'browse' | 'sell'; onOrders?: () => void; onPay?: () => void }) {
   const pay = useMallSellers(userId);
   /** Direct QR/bank checkout when the seller set a payment account; otherwise the seller's own link, or a sign-in prompt. */
   const buyFor = (p: Product): React.ReactNode => {
     const m = pay.data?.sellers[p.user_id];
     if (userId && m && (m.qris || m.bank) && p.user_id !== userId) return <MallCheckout product={p} methods={m} rate={pay.data?.rate ?? 16000} userId={userId} {...(onOrders ? { onOrders } : {})}/>;
+    if (userId && p.user_id === userId) return <span className="mall-card-note">Your item</span>;
     if (!userId && !p.order_url) return <Link to="/auth" className="boutique-cta">Sign in to buy</Link>;
+    if (userId && pay.data && !p.order_url) return <span className="mall-card-note">Seller has not set up payment yet</span>;
     return undefined;
   };
   const approved = useQuery({ queryKey: ['member-products', 'approved'], queryFn: async () => { const { data, error } = await supabase.from('bix_member_products').select('*').eq('status', 'approved').order('created_at', { ascending: false }).limit(60); if (error) throw error; return data as Product[]; } });
@@ -91,7 +93,7 @@ export function MemberShop({ userId, onMessage, syncCategory, syncSearch, sectio
     const storeId = (u: string) => `BIX-STORE #${u.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
   const sellerItems = seller ? (approved.data ?? []).filter(p => p.user_id === seller) : [];
   const openSeller = (u: string) => { setSeller(u); requestAnimationFrame(() => document.getElementById('member-store')?.scrollIntoView({ behavior: 'smooth' })); };
-  const [busy, setBusy] = useState(false); const [msg, setMsg] = useState(''); const [editorial, setEditorial] = useState(false);
+  const [busy, setBusy] = useState(false); const [msg, setMsg] = useState('');
   const say = (m: string) => { setMsg(m); onMessage?.(m); };
   const used = (mine.data?.items ?? []).filter(p => p.status !== 'rejected').length, slots = mine.data?.slots ?? 0;
   /** null = list only, 'new' = add form, otherwise the id of the product being edited. */
@@ -111,39 +113,40 @@ export function MemberShop({ userId, onMessage, syncCategory, syncSearch, sectio
   }
   async function remove(id: string) { const { error } = await supabase.from('bix_member_products').delete().eq('id', id); setConfirmDel(null); if (error) toast.error(error.message); else toast.success('Barang dihapus'); await Promise.all([mine.refetch(), approved.refetch()]); }
   const STATUS: Record<string, [string, string]> = { approved: ['Tayang', 'is-on'], pending: ['Menunggu tinjauan', 'is-wait'], rejected: ['Ditolak', 'is-off'] };
-  return <section id="member-store" className={section === 'sell' ? '' : 'mx-auto max-w-7xl px-5 py-10 md:px-8'}>
-    {section !== 'sell' && <><div className="eyebrow"><Store size={13}/> MEMBER MERCHANT HUB</div><h2 className="section-title">MEMBER <span>STORE</span></h2>
-    <p className="mt-2 text-xs text-muted-foreground">Products listed by members. Pay the seller directly by QR or bank transfer. BIXLINK does not hold or process payments.</p>
-    {seller && <div className="mt-4 rounded-3xl border border-primary/50 bg-card p-4">
-      <button type="button" onClick={() => setSeller(null)} className="mb-3 text-xs font-bold text-primary">‹ Back to all stores</button>
-      <div className="flex items-center gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-primary text-primary"><Store size={20}/></span><div className="min-w-0"><b className="numeric block truncate font-display">{storeId(seller)}</b><span className={`mt-1 inline-block rounded-full border px-2 text-[9px] font-bold uppercase tracking-wider ${TIER_CLS[sellerItems[0]?.seller_tier ?? 'Bronze']}`}>{sellerItems[0]?.seller_tier ?? 'Bronze'} merchant · <Check size={9} className="inline"/> Curated</span></div></div>
-      <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[10px] text-muted-foreground"><div className="rounded-xl border border-border p-2"><b className="numeric block text-base text-foreground">{sellerItems.length}</b>Products</div><div className="rounded-xl border border-border p-2"><b className="block truncate text-sm text-foreground">{[...new Set(sellerItems.map(p => p.category ?? 'General'))].slice(0, 2).join(', ') || '—'}</b>Specialty</div><div className="rounded-xl border border-border p-2"><b className="numeric block text-sm text-foreground">{sellerItems.length ? money(Math.min(...sellerItems.map(p => Number(p.price_usd)))) : '—'}</b>From</div></div>
+  const synced = syncCategory !== undefined, rate = pay.data?.rate;
+  const payReady = !userId || !pay.data || !!pay.data.sellers[userId];
+  return <section id="member-store" className={section === 'sell' ? '' : 'mall-sec'}>
+    {section !== 'sell' && <><div className="mall-sec-head"><h2>{seller ? 'Seller store' : 'Member products'}</h2><span className="numeric">{list.length} items</span></div>
+    {seller && <div className="mall-seller">
+      <span className="mall-panel-icon"><Store size={18}/></span><div className="min-w-0"><b className="numeric block truncate" data-no-translate>{storeId(seller)}</b><small className="numeric">{sellerItems.length} items</small></div>
+      <button type="button" onClick={() => setSeller(null)} className="mall-ghost"><X size={13}/><span>All stores</span></button>
     </div>}
-    <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Store categories">{['ALL', ...SHOP_CATEGORIES].map(c => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={`shrink-0 rounded-full border px-3 py-1 text-xs ${cat === c ? 'border-primary bg-primary text-primary-foreground' : 'border-border'}`}>{c === 'ALL' ? 'All' : c}</button>)}</div>
-    <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2"><label className="flex min-w-0 items-center gap-2 rounded-full border border-border px-3"><Search size={14}/><input aria-label="Search member store" placeholder="Search" className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none" value={find} onChange={e => setFind(e.target.value)}/></label><select aria-label="Sort member products" className="form-input" value={sort} onChange={e => setSort(e.target.value)}><option value="new">Newest</option><option value="low">Price ↑</option><option value="high">Price ↓</option></select><button type="button" aria-pressed={onlyLiked} aria-label="Show wishlist" onClick={() => setOnlyLiked(v => !v)} className={`grid w-10 place-items-center rounded-full border ${onlyLiked ? 'border-primary text-primary' : 'border-border'}`}><Heart size={15} className={onlyLiked ? 'fill-primary' : ''}/></button></div>
-    <div className="boutique-toggle" role="group" aria-label="Store view"><button type="button" aria-pressed={!editorial} onClick={() => setEditorial(false)}>Grid</button><button type="button" aria-pressed={editorial} onClick={() => setEditorial(true)}>Editorial</button></div>
-    <div className={`mt-4 grid gap-3 ${editorial ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'}`}>{list.map(p => <ProductCard key={p.id} p={p} editorial={editorial} liked={liked.includes(p.id)} onLike={() => like(p.id)} onSeller={() => openSeller(p.user_id)} buy={buyFor(p)}/>)}{approved.isLoading && Array.from({ length: 5 }, (_, i) => <div key={i} className="skeleton-shimmer aspect-[3/4] rounded-2xl"/>)}</div>
-    {!approved.isLoading && !list.length && <p className="mt-3 text-sm text-muted-foreground">{onlyLiked ? 'Your wishlist is empty.' : 'No matching member products.'}</p>}</>}
+    {!synced && <div className="mall-cats" role="group" aria-label="Store categories">{['ALL', ...SHOP_CATEGORIES].map(c => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)}>{catLabel(c)}</button>)}</div>}
+    <div className="mall-tools">{!synced && <label><Search size={14}/><input aria-label="Search member store" placeholder="Search" value={find} onChange={e => setFind(e.target.value)}/></label>}
+      <select aria-label="Sort member products" className="form-input" value={sort} onChange={e => setSort(e.target.value)}><option value="new">Newest</option><option value="low">Lowest price</option><option value="high">Highest price</option></select>
+      <button type="button" aria-pressed={onlyLiked} onClick={() => setOnlyLiked(v => !v)} className="mall-ghost"><Heart size={13} className={onlyLiked ? 'fill-primary' : ''}/><span>Wishlist</span></button></div>
+    <div className="mall-grid">{list.map(p => <ProductCard key={p.id} p={p} liked={liked.includes(p.id)} onLike={() => like(p.id)} {...(seller ? {} : { onSeller: () => openSeller(p.user_id) })} buy={buyFor(p)} rate={rate}/>)}{approved.isLoading && Array.from({ length: 4 }, (_, i) => <div key={i} className="skeleton-shimmer aspect-square rounded-2xl"/>)}</div>
+    {!approved.isLoading && !list.length && <div className="mall-empty"><Store size={22}/>{onlyLiked ? 'Your wishlist is empty.' : 'No matching products.'}</div>}</>}
     {section !== 'browse' && userId && <div id="sell-product" className={`mall-studio${section === 'sell' ? '' : ' mt-10'}`}>
-      <div className="mall-studio-head"><div className="min-w-0"><h3>{editing === 'new' ? 'Tambah barang' : editing ? 'Edit barang' : 'Barang saya'}</h3><p className="numeric">{used} dari {slots} slot terpakai</p></div>
-        {editing ? <button type="button" className="mall-ghost" onClick={closeForm}><X size={14}/><span>Tutup</span></button> : slots > 0 && <button type="button" className="mall-primary" disabled={used >= slots} onClick={() => { setForm(blank); setMsg(''); setEditing('new'); }}><Plus size={16} className="mr-1 inline"/>{used >= slots ? 'Slot penuh' : 'Tambah barang'}</button>}</div>
-      {slots === 0 && <p className="mall-note">Aktifkan paket staking minimal $100 untuk membuka slot barang. Semakin besar paket, semakin banyak slot.</p>}
+      <div className="mall-studio-head"><div className="min-w-0"><h3>{editing === 'new' ? 'Tambah barang' : editing ? 'Edit barang' : 'Barang saya'}</h3><p className="numeric">{used} dari {slots} barang terpakai</p></div>
+        {editing ? <button type="button" className="mall-ghost" onClick={closeForm}><X size={14}/><span>Tutup</span></button> : slots > 0 && <button type="button" className="mall-primary" disabled={used >= slots} onClick={() => { setForm(blank); setMsg(''); setEditing('new'); }}><Plus size={16} className="mr-1 inline"/>{used >= slots ? 'Kuota penuh' : 'Tambah barang'}</button>}</div>
+      {!payReady && slots > 0 && <div className="mall-alert" role="status"><span>Pembeli belum bisa membeli barang Anda. Pasang QR atau rekening bank toko dulu.</span>{onPay && <button type="button" className="mall-primary" onClick={onPay}>Atur pembayaran</button>}</div>}
+      {slots === 0 && <p className="mall-note">Aktifkan paket staking minimal $100 untuk mulai berjualan. Semakin besar paket, semakin banyak barang yang bisa dipasang.</p>}
       {editing && slots > 0 && <form onSubmit={submit} className="mall-form">
         <fieldset><legend><i>1</i>Foto barang</legend>
           <label className={`${STUDIOS[form.studio] ?? STUDIOS['obsidian']} mall-photo`}>
             {form.image ? <img src={form.image} alt="Pratinjau foto barang" className="h-full w-full object-cover"/> : <span><ImagePlus size={26}/>Ketuk untuk pilih foto<small>Foto dirapikan otomatis</small></span>}
             <input type="file" accept="image/*" className="sr-only" onChange={async e => { const f = e.target.files?.[0]; if (!f) return; if (f.size > 12e6) return say('Foto terlalu besar (maks. 12 MB).'); try { const img = await autoStudio(f); setForm(v => ({ ...v, image: img })); } catch { say('Foto tidak bisa dibaca. Coba foto lain.'); } }}/>
           </label>
-          <div className="mall-chips" role="group" aria-label="Latar foto">{Object.keys(STUDIOS).map(k => <button type="button" key={k} aria-pressed={form.studio === k} onClick={() => setForm({ ...form, studio: k })}>{k === 'obsidian' ? 'Latar gelap' : k === 'white' ? 'Latar putih' : 'Latar emas'}</button>)}</div>
         </fieldset>
         <fieldset><legend><i>2</i>Nama &amp; kategori</legend>
           <label>Nama barang<input required minLength={3} maxLength={80} placeholder="Contoh: Kaos BIXLINK hitam" className="form-input" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })}/></label>
-          <label>Kategori<select className="form-input" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{SHOP_CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
+          <label>Kategori<select className="form-input" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{SHOP_CATEGORIES.map(c => <option key={c} value={c}>{catLabel(c)}</option>)}</select></label>
         </fieldset>
         <fieldset><legend><i>3</i>Deskripsi &amp; harga</legend>
           <label>Deskripsi <small className="numeric">{form.description.trim().length}/600 · min. 20</small><textarea required minLength={20} maxLength={600} placeholder="Jelaskan ukuran, bahan, kondisi, dan isi paket" className="form-input min-h-28" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}/></label>
-          <label>Harga (USD)<input required type="number" inputMode="decimal" min="1" step="0.01" placeholder="0.00" className="form-input numeric" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })}/></label>
-          <label>Link pesanan sendiri <small>opsional</small><input type="url" pattern="https://.*" placeholder="https://…" className="form-input" value={form.orderUrl} onChange={e => setForm({ ...form, orderUrl: e.target.value })}/></label>
+          <label>Harga (USD) <small className="numeric">{rate && Number(form.price) > 0 ? `pembeli membayar ${rp(mallTotalIdr(Number(form.price), 1, rate))}` : 'ditampilkan ke pembeli dalam Rupiah'}</small><input required type="number" inputMode="decimal" min="1" step="0.01" placeholder="0.00" className="form-input numeric" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })}/></label>
+          <details className="mall-more"><summary>Opsi lanjutan</summary><label>Link toko sendiri di luar BIXMALL <small>opsional</small><input type="url" pattern="https://.*" placeholder="https://…" className="form-input" value={form.orderUrl} onChange={e => setForm({ ...form, orderUrl: e.target.value })}/></label></details>
         </fieldset>
         <p className="mall-note">Foto jelas, nama, deskripsi 20+ karakter, dan harga wajar akan langsung tayang. Barang palsu, judi, senjata, obat terlarang, dan janji keuntungan tidak diperbolehkan.</p>
         {editing === 'new' && <label className="mall-terms"><input type="checkbox" checked={form.terms} onChange={e => setForm({ ...form, terms: e.target.checked })}/> Saya setuju dengan ketentuan penjual dan barang ini asli milik saya.</label>}
@@ -152,7 +155,7 @@ export function MemberShop({ userId, onMessage, syncCategory, syncSearch, sectio
       </form>}
       {!editing && <div className="mall-items">{(mine.data?.items ?? []).map(p => { const [label, cls] = STATUS[p.status] ?? [p.status, '']; return <article key={p.id} className="mall-item">
         <div className={`${STUDIOS[p.studio] ?? STUDIOS['obsidian']} mall-item-art`}>{p.image_url && <img src={p.image_url} alt={p.title} loading="lazy"/>}</div>
-        <div className="min-w-0"><b className="block truncate">{p.title}</b><span className="numeric block text-primary">{money(Number(p.price_usd))}</span><span className="mt-1 flex flex-wrap gap-1"><em className={`mall-pill ${cls}`}>{label}</em><em className="mall-pill">{p.category ?? 'General'}</em></span>{p.status !== 'approved' && p.review_note && <small className="mt-1 block text-muted-foreground">{p.review_note}</small>}</div>
+        <div className="min-w-0"><b className="block truncate">{p.title}</b><span className="numeric block text-primary">{money(Number(p.price_usd))}</span><span className="mt-1 flex flex-wrap gap-1"><em className={`mall-pill ${cls}`}>{label}</em><em className="mall-pill">{catLabel(p.category ?? 'General')}</em></span>{p.status !== 'approved' && p.review_note && <small className="mt-1 block text-muted-foreground">{p.review_note}</small>}</div>
         <div className="mall-item-actions">{confirmDel === p.id ? <><button type="button" className="mall-danger" onClick={() => remove(p.id)}>Ya, hapus</button><button type="button" className="mall-ghost" onClick={() => setConfirmDel(null)}>Batal</button></> : <><button type="button" className="mall-ghost" aria-label={`Edit ${p.title}`} onClick={() => startEdit(p)}><Pencil size={13}/><span>Edit</span></button><button type="button" className="mall-ghost is-danger" aria-label={`Hapus ${p.title}`} onClick={() => setConfirmDel(p.id)}><Trash2 size={13}/><span>Hapus</span></button></>}</div>
       </article>; })}
         {mine.isLoading && <div className="skeleton-shimmer h-24 rounded-2xl"/>}
