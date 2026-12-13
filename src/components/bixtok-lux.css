@@ -67,3 +67,7 @@
 .bixtok-video{object-fit:cover;object-position:center}
 .bixtok-feed .bixtok-slide *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .bixtok-feed .bixtok-slide .bixtok-rail button svg{background:rgba(10,10,14,.55)}
+
+/* Gold navigation: BIXTOK bottom bar matches the main bar — soft gold idle, full gold active. */
+.bxt-nav.bxt-nav > button { color: color-mix(in oklab, #FFD700 62%, transparent); }
+.bxt-nav.bxt-nav > button.on, .bxt-nav.bxt-nav > button.on small, .bxt-nav.bxt-nav > button.on svg { color: #FFD700; }

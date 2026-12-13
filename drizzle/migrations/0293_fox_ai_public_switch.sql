@@ -1,0 +1,1 @@
+CREATE POLICY "Public fox ai switch" ON public.app_settings FOR SELECT TO anon, authenticated USING (key = 'fox_ai');

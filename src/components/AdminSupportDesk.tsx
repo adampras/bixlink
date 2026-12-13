@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { updateSetting } from '@/lib/bixlink.functions';
-import { supportDeskSchema, type SupportDesk } from '@/lib/support-desk';
+import { foxAiEnabled, supportDeskSchema, type SupportDesk } from '@/lib/support-desk';
 import { SupportCommandCenter } from '@/components/SupportCommandCenter';
 
 export function useSupportDesk() {
@@ -17,6 +17,32 @@ export function useSupportDesk() {
     },
     staleTime: 60_000,
   });
+}
+
+/** FOX AI open/close switch, readable by every visitor; only the owner can change it. */
+export function useFoxAi() {
+  return useQuery({
+    queryKey: ['fox-ai'],
+    queryFn: async () => {
+      const { data } = await supabase.from('app_settings').select('value').eq('key', 'fox_ai').maybeSingle();
+      return foxAiEnabled(data?.value);
+    },
+    staleTime: 60_000,
+  });
+}
+
+function FoxAiSwitch({ onMessage }: { onMessage: (m: string) => void }) {
+  const { data: on = true, isLoading } = useFoxAi();
+  const save = useServerFn(updateSetting); const qc = useQueryClient(); const [busy, setBusy] = useState(false);
+  const set = async (enabled: boolean) => {
+    setBusy(true);
+    try { await save({ data: { key: 'fox_ai', value: { enabled } } }); qc.setQueryData(['fox-ai'], enabled); onMessage(enabled ? 'Chat FOX GPT dibuka.' : 'Chat FOX GPT ditutup.'); }
+    catch { onMessage('Gagal mengubah saklar Chat FOX GPT.'); } finally { setBusy(false); }
+  };
+  return <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-border p-3">
+    <span className="min-w-0"><b className="text-sm">Chat FOX GPT</b><small className="block text-xs text-muted-foreground">{on ? 'Dibuka — tombol chat FOX tampil di landing dan Home.' : 'Ditutup — tombol chat FOX disembunyikan dan tidak menjawab.'}</small></span>
+    <Button type="button" variant={on ? 'outline' : 'default'} disabled={busy || isLoading} aria-pressed={on} onClick={() => set(!on)}>{busy ? 'Menyimpan…' : on ? 'Tutup chat' : 'Buka chat'}</Button>
+  </div>;
 }
 
 type Op = { id: string; code: string | null; name: string; active: boolean };
@@ -77,6 +103,7 @@ export function AdminSupportDesk({ onMessage }: { onMessage: (m: string) => void
   return <section className="mt-6 max-w-xl">
     <h2 className="font-display text-xl font-bold">Customer Service 24/7</h2>
     <p className="mt-1 text-sm text-muted-foreground">FOX AI menjawab dulu; kendala deposit, penarikan, saldo atau akun diarahkan ke kontak resmi ini — bukan ke upline.</p>
+    <FoxAiSwitch onMessage={onMessage}/>
     <form className="mt-4 grid gap-3" onSubmit={submit}>
       <label className="grid gap-1 text-sm">Nomor WhatsApp CS<input className="form-input" value={f.whatsapp} onChange={set('whatsapp')} placeholder="628123456789" inputMode="tel"/></label>
       <label className="grid gap-1 text-sm">Username Telegram CS<input className="form-input" value={f.telegram} onChange={set('telegram')} placeholder="@bixlink_support"/></label>

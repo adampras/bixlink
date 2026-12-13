@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { clampChatPosition } from '@/lib/interaction-comfort';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { usePublicConfig } from '@/lib/useMember';
-import { useSupportDesk } from '@/components/AdminSupportDesk';
+import { useFoxAi, useSupportDesk } from '@/components/AdminSupportDesk';
 import { foxChatVisible, needsOperator, tgLink, waLink } from '@/lib/support-desk';
 
 const LOAN_CODE = /\b(akun\s*pinjam(an)?|pinjaman\s*leader|loan\s*account|akun\s*loan)\b/i;
@@ -30,6 +30,7 @@ export function FoxChat() {
   const navigate = useNavigate();
   const hidden = useRouterState({ select: s => !foxChatVisible(s.location.pathname) });
   const { data: desk } = useSupportDesk();
+  const { data: foxOn = true } = useFoxAi();
   const [escalate, setEscalate] = useState('');
   const { data: cfg } = usePublicConfig();
   const end = useRef<HTMLDivElement>(null);
@@ -90,7 +91,7 @@ export function FoxChat() {
     } finally { setBusy(false); }
   }
 
-  if (hidden) return null;
+  if (hidden || !foxOn) return null;
   const ticket = `Halo CS BIXLINK, saya butuh bantuan: ${escalate}\nBIX-ID: \nTxID: \nNominal: \nTanggal: `;
   const wa = desk ? waLink(desk.whatsapp, ticket) : '';
   const tg = desk ? tgLink(desk.telegram) : '';

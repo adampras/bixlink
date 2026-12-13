@@ -31,3 +31,6 @@
 
 - HUB Cobalt preview uses only the account-keyed server Owner 1 answer and sheet-local data-hub-preview; scoped CSS covers all launcher models without changing global polish or service access.
 - Page tidy-up for /ecosystem, Presale, Profit, Settings, Profile and BIXMALL lives in page-tidy.css (tdy-*/ecd-* classes, imported by each of those routes) and the six-cell PIN is the shared PinCells (one real input over the cells, digits only) — layout only, so PIN, purchase and claim rules stay where they were; Settings shows KycCard once, under Data diri.
+- FOX AI availability is its own app_settings key (`fox_ai`, publicly readable, owner-written through updateSetting) read by `useFoxAi`; the chat route re-checks it with `foxAiEnabled`, because `support_desk` is not readable by members and hiding the button alone would leave the endpoint open.
+- Dock colour is one token (`--dock-gold` in lux-polish.css) applied to every `nav.glass-dock` entry with a four-class selector so it outranks theme and chrono per-item colours — one colour rule for all docks.
+- BIXTOK feed videos start at half visibility and preload one screen ahead (rootMargin 150%, none in low-power/save-data) so the next clip already has frames when the swipe settles.

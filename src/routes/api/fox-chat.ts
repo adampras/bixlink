@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { foxAiEnabled } from '@/lib/support-desk';
 
 const SYSTEM = `You are FOX AI, the automated support assistant of BIXLINK, a prelaunch crypto ecosystem app.
 Reply in the user's language, briefly and politely. Use markdown.
@@ -16,6 +17,9 @@ export const Route = createFileRoute('/api/fox-chat')({
         const sb = createClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_PUBLISHABLE_KEY']!, { auth: { persistSession: false } });
         const { data: u } = await sb.auth.getUser(token);
         if (!u?.user) return new Response('Invalid session.', { status: 401 });
+        // Owner switch: a closed FOX AI answers nobody, even when called directly.
+        const { data: sw } = await sb.from('app_settings').select('value').eq('key', 'fox_ai').maybeSingle();
+        if (!foxAiEnabled(sw?.value)) return new Response('FOX AI is currently closed.', { status: 403 });
 
         const body = (await request.json().catch(() => null)) as { messages?: { role: string; content: string }[] } | null;
         // Only the member's own turns are accepted: assistant turns sent by the browser could be forged.

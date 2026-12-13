@@ -11,6 +11,10 @@ export const supportDeskSchema = z.object({
 }).strict();
 export type SupportDesk = z.infer<typeof supportDeskSchema>;
 
+/** FOX AI open/close switch (app_settings key fox_ai). Open unless the owner explicitly closed it. */
+export const foxAiSchema = z.object({ enabled: z.boolean() }).strict();
+export const foxAiEnabled = (value: unknown) => !(typeof value === 'object' && value !== null && (value as { enabled?: unknown }).enabled === false);
+
 /** Pages where FOX AI is shown: public landing and the main member home only. */
 export const FOX_CHAT_PATHS = ['/', '/dashboard'];
 export const foxChatVisible = (path: string) => FOX_CHAT_PATHS.includes(path.replace(/\/+$/, '') || '/');

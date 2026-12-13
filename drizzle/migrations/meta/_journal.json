@@ -2052,6 +2052,13 @@
       "when": 1797075337307,
       "tag": "0292_admin2_own_withdraw_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 293,
+      "version": "7",
+      "when": 1797143537180,
+      "tag": "0293_fox_ai_public_switch",
+      "breakpoints": true
     }
   ]
 }

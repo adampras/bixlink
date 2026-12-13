@@ -211,3 +211,9 @@ html body .hub-midnight.hub-refined.hub-aurum .hub-tile:active, html body .hub-m
   html body .hub-midnight.hub-refined.hub-aurum :is(.hub-grabber, .hub-title, .hub-group, .flt-tile, .flt-tile.is-active .flt-icon) { animation: none !important; }
   html body .hub-midnight.hub-refined.hub-aurum .hub-group::after { display: none !important; }
 }
+
+/* Gold navigation: every bottom-bar entry is gold on all themes — soft when idle, full when active. */
+:root { --dock-gold: #FFD700; }
+html nav.glass-dock.glass-dock.glass-dock.glass-dock > :is(a, button) { --rm: var(--dock-gold); color: color-mix(in oklab, var(--dock-gold) 62%, transparent) !important; }
+html nav.glass-dock.glass-dock.glass-dock.glass-dock > :is(a, button).mobile-nav-on { color: var(--dock-gold) !important; }
+html nav.glass-dock.glass-dock.glass-dock.glass-dock > .mobile-nav-on::after { background: var(--dock-gold) !important; }
