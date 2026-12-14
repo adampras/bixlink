@@ -16,14 +16,20 @@ export function liveResumeStep(s: { paused: boolean; moved: boolean; stalledMs: 
 
 /**
  * The host's own camera after returning from another app. A camera the phone closed is opened
- * again at once; one that still looks open gets 2.5 s to show a moving picture, then it is
- * opened again — at most twice per return, so a covered lens never restarts the camera in a loop.
+ * again at once; one the phone has muted gets 2.5 s to recover, then it is opened again.
+ * Preview frame counters alone never stop a live, unmuted camera — some phones don't update them.
+ * At most twice per real return from a hidden app, never merely on keyboard/menu focus.
  */
 export function hostCameraStep(s: { ended: boolean; muted: boolean; moved: boolean; sinceBackMs: number; tried: number }): 'none' | 'wait' | 'reopen' {
   if (s.tried >= 2) return 'none';
   if (s.ended) return 'reopen';
-  if (s.moved && !s.muted) return 'none';
+  if (!s.muted) return 'none';
   return s.sinceBackMs >= 2500 ? 'reopen' : 'wait';
+}
+
+/** Only a real app return / restored page may arm a destructive host-camera check. */
+export function hostCameraReturned(wasHidden: boolean, restoredPage: boolean): boolean {
+  return wasHidden || restoredPage;
 }
 
 /** Frames shown so far; changes only while the picture really moves. */

@@ -7,7 +7,7 @@ import { Eye, Gift, Heart, MessageCircle, Mic, MicOff, Radio, Send, Share2, Swit
 import { Link } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
 import { useLiveRtc } from '@/lib/bixtok-rtc';
-import { BIX_PIP_EVENT, hostCameraStep, liveFrames, liveResumeStep, nativePip } from '@/lib/bixtok-resume';
+import { BIX_PIP_EVENT, hostCameraReturned, hostCameraStep, liveFrames, liveResumeStep, nativePip } from '@/lib/bixtok-resume';
 import { useReplayRecorder } from '@/lib/bixtok-replay';
 import { MEDIA_HELP, listCameras, openLiveMedia, type MediaIssue } from '@/lib/bixtok-media';
 import { allBackdrops, backdropCss } from '@/lib/bixtok-backdrops';
@@ -380,12 +380,16 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
     let frames = -1; let since = Date.now(); let tried = 0;
     // Host camera after a return: 0 = nothing to check, otherwise the time the check started.
     let armed = 0; let camFrames = -1; let camTried = 0;
-    const onBack = () => {
-      if (document.visibilityState !== 'visible') return;
+    let wasHidden = document.visibilityState === 'hidden';
+    const onBack = (event: Event) => {
+      if (document.visibilityState !== 'visible') { wasHidden = true; armed = 0; return; }
+      const returned = hostCameraReturned(wasHidden, event.type === 'pageshow' && (event as PageTransitionEvent).persisted === true);
+      wasHidden = false;
       frames = -1; since = Date.now(); tried = 0;
       if (publishing) {
-        // The phone took the camera away while the app was closed: open it again.
-        play(cam.current); armed = Date.now(); camTried = 0; camFrames = cam.current ? liveFrames(cam.current) : -1;
+        // Focus/keyboard changes can replay a preview, but must not stop a healthy camera.
+        play(cam.current);
+        if (returned) { armed = Date.now(); camTried = 0; camFrames = cam.current ? liveFrames(cam.current) : -1; }
       }
       if (!host) {
         play(view.current);
@@ -394,7 +398,7 @@ export function BixtokLiveRoom({ live, me, cfg, following, onFollow, onClose, on
     };
     const tick = setInterval(() => {
       if (armed && publishing && document.visibilityState === 'visible') {
-        // Phones often hand back a camera that still looks open but sends a black picture: open it again.
+        // Reopen only a track the phone ended or muted, not an unreliable preview frame counter.
         const t = raw.current?.getVideoTracks()[0]; const c = cam.current;
         if (!t || sharingRef.current || offRef.current) armed = 0;
         else {

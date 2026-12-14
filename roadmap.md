@@ -1,3 +1,7 @@
+## BIXTOK host camera recovery
+- [x] Prevent focus/keyboard and stationary preview counters from restarting a healthy host camera; preserve viewer recovery and guest audio.
+- [x] Eighteen regressions pass; simulated host camera on the running app survives typing/focus/PiP and real visibility return, and ended camera reopens with playback resumed. All writes blocked; no real broadcast touched. Physical Admin 1 phone and multi-device guest audio remain unverified.
+
 ## Admin 2 withdrawal placement and notice wording
 - [x] Move the review queue above Wallet finance and address controls; signed-in Admin 2 phone check confirms the queue comes first, without horizontal overflow.
 - [x] Remove the Admin 1 processing wording from both queue and popup; own withdrawal now says “Penarikan akun Admin 2 · diproses Admin 2.” Signed-in own-request card verified.
