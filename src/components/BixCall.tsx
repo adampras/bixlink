@@ -10,6 +10,7 @@ import { Mic, MicOff, Video, VideoOff, PhoneOff, Phone, SwitchCamera, Volume2, M
 import { Button } from '@/components/ui/button';
 import { syncBixCallTheme } from '@/lib/bix-call-theme';
 import { openVoiceShield, type VoiceShield } from '@/lib/bix-voice';
+import { LOOP, PEER_GRACE_MS, loopStep, type LoopState } from '@/lib/bix-call-duplex';
 import { supabase } from '@/integrations/supabase/client';
 import { getBixCallToken } from '@/lib/bix-call.functions';
 import foxLogo from '@/assets/bixlink-logo-gold.webp';
@@ -303,7 +304,7 @@ function CallScreen({ call, onAccept, onDecline, onEnd, onClose }: { call: Activ
     // Full volume in every mode (video calls run on the loudspeaker and need the most headroom).
     // Echo-safe levels: earpiece softer, loudspeaker below max so the phone's echo canceller can keep up; lower further on howl.
     const base = 1;
-    audioBox.current?.querySelectorAll('audio').forEach(a => { a.muted = false; a.volume = howlRef.current ? base * 0.4 : base; });
+    audioBox.current?.querySelectorAll('audio').forEach(a => { a.muted = false; a.volume = howlRef.current ? base * LOOP.duck : base; });
   };
   // Voice booster: remote voice goes through a Web Audio gain + limiter in both earpiece and loudspeaker modes, so it is louder without distortion.
   const boostRef = useRef<{ ctx: AudioContext; gain: GainNode; srcs: Map<MediaStream, MediaStreamAudioSourceNode> } | null>(null);
@@ -313,7 +314,8 @@ function CallScreen({ call, onAccept, onDecline, onEnd, onClose }: { call: Activ
       if (!boostRef.current) { const ctx = new AC(); const gain = ctx.createGain(); const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 8; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.2; gain.connect(lim); lim.connect(ctx.destination); boostRef.current = { ctx, gain, srcs: new Map() }; }
       const b = boostRef.current; if (b.ctx.state === 'suspended') void b.ctx.resume().catch(() => {});
       if (b.ctx.state !== 'running') return false;
-      b.gain.gain.value = (loudRef.current ? VOICE_BOOST.loud : VOICE_BOOST.ear) * vol;
+      // Glide to the new level: a jump in gain is heard as a click or a cut in the voice.
+      b.gain.gain.setTargetAtTime((loudRef.current ? VOICE_BOOST.loud : VOICE_BOOST.ear) * vol, b.ctx.currentTime, 0.08);
       const live = new Set<MediaStream>();
       audioBox.current?.querySelectorAll('audio').forEach(a => { const ms = a.srcObject as MediaStream | null; if (!ms || !ms.getAudioTracks().length) return; live.add(ms); if (!b.srcs.has(ms)) { const n = b.ctx.createMediaStreamSource(ms); n.connect(b.gain); b.srcs.set(ms, n); } });
       b.srcs.forEach((n, ms) => { if (!live.has(ms)) { n.disconnect(); b.srcs.delete(ms); } });
@@ -359,23 +361,18 @@ function CallScreen({ call, onAccept, onDecline, onEnd, onClose }: { call: Activ
   // Remote voice level: drives the waveform and the "Ruang Dekat" half-duplex duck.
   useEffect(() => {
     if (link !== 'on') return;
-    let hang = 0, both = 0, quiet = 0;
+    let hang = 0; let loop: LoopState = { both: 0, hold: 0 };
     const t = setInterval(() => {
       const r = roomRef.current; if (!r) return;
       let m = 0; r.remoteParticipants.forEach(p => { m = Math.max(m, p.audioLevel ?? 0); });
       if (!ear) setLevel(m);
       if (m > 0.04) hang = 4; else if (hang > 0) hang--;
       voiceRef.current?.setDuck(nearRef.current && hang > 0);
-      // Anti-feedback: when both sides are loud at once (phones close together loop each other), duck playback.
       const me = r.localParticipant.audioLevel ?? 0;
-      // Only very loud, sustained overlap (~1.5 s) counts as a loop, so normal two-way talk is never muted.
-      // Loop detector: loud overlap for ~0.6 s = phones feeding each other; hold the duck ~2 s after it stops.
-      // Two-way talk must stay audible even with phones side by side: only a strong, sustained loop (~1.2 s) ducks, and only partially.
-      if (me > 0.25 && m > 0.25) both = Math.min(20, both + 1); else both = Math.max(0, both - 2);
-      if (both >= 8) quiet = 10; else if (quiet > 0) quiet--;
-      const h = quiet > 0;
-      const base = 1;
-      const vol = h ? base * 0.55 : base;
+      // Two-way talk: both voices stay at full level when people speak at once; only an unbroken speaker-to-mic loop is lowered (loopStep).
+      const step = loopStep(loop, me, m); loop = step;
+      const h = step.duck;
+      const vol = h ? LOOP.duck : 1;
       if (h !== howlRef.current) { howlRef.current = h; setHowl(h); }
       if (micLowRef.current) { micLowRef.current = false; setMicLow(false); }
       setMyLevel(me);
@@ -414,7 +411,7 @@ function CallScreen({ call, onAccept, onDecline, onEnd, onClose }: { call: Activ
   // Join room when accepted (caller joins as soon as callee accepts)
   useEffect(() => {
     if (!live || call.id === 'sim') return;
-    let room: Room | null = null; let cancelled = false;
+    let room: Room | null = null; let cancelled = false; let goneT: ReturnType<typeof setTimeout> | undefined;
     setLink('connecting');
     (async () => {
       try {
@@ -432,7 +429,9 @@ function CallScreen({ call, onAccept, onDecline, onEnd, onClose }: { call: Activ
         room.on(LK!.RoomEvent.TrackMuted, (pub, p) => { if (!p.isLocal && pub.kind === LK!.Track.Kind.Video) setRemoteVideo(false); });
         room.on(LK!.RoomEvent.TrackUnmuted, (pub, p) => { if (!p.isLocal && pub.kind === LK!.Track.Kind.Video) setRemoteVideo(true); });
         room.on(LK!.RoomEvent.TrackUnsubscribed, (t: RemoteTrack) => { t.detach().forEach(e => { if (e.tagName === 'AUDIO') e.remove(); }); if (t.kind === LK!.Track.Kind.Video) setRemoteVideo(false); });
-        room.on(LK!.RoomEvent.ParticipantDisconnected, () => onEnd());
+        // A short drop of the other phone must not end the call: wait for it to rejoin, end only if it stays away.
+        room.on(LK!.RoomEvent.ParticipantDisconnected, () => { clearTimeout(goneT); goneT = setTimeout(() => { if (!cancelled && room && room.remoteParticipants.size === 0) onEnd(); }, PEER_GRACE_MS); });
+        room.on(LK!.RoomEvent.ParticipantConnected, () => clearTimeout(goneT));
         // After a network hiccup, re-bind every remote track so neither side goes silent/black.
         room.on(LK!.RoomEvent.Reconnected, () => { void room?.startAudio().catch(() => {}); room?.remoteParticipants.forEach(p => p.trackPublications.forEach(pub => { const tr = pub.track as RemoteTrack | undefined; if (!tr) return; if (tr.kind === LK!.Track.Kind.Audio) attachAudio(tr); else if (remoteV.current) { tr.attach(remoteV.current); if (backV.current) tr.attach(backV.current); } })); });
         room.on(LK!.RoomEvent.ConnectionQualityChanged, (q, p) => { if (p.isLocal) setQuality(String(q) as 'excellent' | 'good' | 'poor' | 'unknown'); });
@@ -457,7 +456,7 @@ function CallScreen({ call, onAccept, onDecline, onEnd, onClose }: { call: Activ
       } catch { if (!cancelled) setLink('fail'); }
     })();
     return () => {
-      cancelled = true;
+      cancelled = true; clearTimeout(goneT);
       room?.localParticipant.trackPublications.forEach(p => p.track?.mediaStreamTrack?.stop());
       void room?.disconnect(true); roomRef.current = null; voiceRef.current?.stop(); voiceRef.current = null;
     };
