@@ -12,6 +12,9 @@ import { getMyLeader } from '@/lib/bixlink.functions';
 import { supabase } from '@/integrations/supabase/client';
 import '@/components/page-tidy.css';
 import { profitGate, profitSourceOf, showsAssistance, type ProfitSource } from '@/lib/profit-source';
+import { CapStatusCard } from '@/components/CapStatusCard';
+import { earningMs } from '@/lib/cap-status';
+import { useProfitOverview } from '@/lib/use-profit-overview';
 
 export const Route = createFileRoute('/profit')({
   head: () => ({ meta: [
@@ -42,7 +45,7 @@ function ProfitPage() {
   const [showPositions, setShowPositions] = useState(false);
   const leaderFn = useServerFn(getMyLeader);
   const { data: leader } = useQuery({ queryKey: ['my-leader', user?.id], queryFn: () => leaderFn(), enabled: !!user });
-  const { data: overview } = useQuery({ queryKey: ['profit-claimed', user?.id], enabled: !!user, queryFn: async () => { const { data: c, error } = await supabase.rpc('bix_profit_overview'); if (error) throw error; return new Map((c ?? []).map(x => [x.stake_id, { source: x.source, claimed: Number(x.claimed_usd) }])); } });
+  const { overview, fetchedAt: overviewAt } = useProfitOverview(user?.id);
 
   useEffect(() => {
     const update = () => { if (!document.hidden) setNow(Date.now()); };
@@ -58,13 +61,15 @@ function ProfitPage() {
   const active = useMemo(() => boosterActive ? (data?.stakes ?? []).filter(stake => stake.status === 'active' && stake.activated_at) : [], [boosterActive, data?.stakes]);
   const rows = useMemo(() => active.map(stake => {
     const started = new Date(stake.activated_at ?? stake.created_at).getTime();
-    const elapsed = now === null ? 0 : Math.max(0, Math.min(now - started, Number(stake.lock_days) * 24 * 60 * MINUTE));
-    const annual = Number(stake.amount_usd) * Number(stake.apy) / 100;
     const info = overview?.get(stake.id);
+    const paused = info?.paused === true;
+    const elapsed = now === null ? 0 : earningMs({ now, started, lockMs: Number(stake.lock_days) * 24 * 60 * MINUTE, pausedSec: info?.pausedSec ?? 0, paused, fetchedAt: overviewAt || now });
+    const annual = Number(stake.amount_usd) * Number(stake.apy) / 100;
     const accrued = Math.max(0, annual * elapsed / YEAR - (info?.claimed ?? 0));
-    const daily = annual / 365;
+    const daily = paused ? 0 : annual / 365;
     return {
       ...stake,
+      paused,
       source: profitSourceOf(info?.source, stake.funded_vusdt),
       accrued,
       usdt: accrued * splitUsdt,
@@ -72,10 +77,10 @@ function ProfitPage() {
       daily,
       minute: daily / 1440,
     };
-  }), [active, bixPrice, now, splitBix, splitUsdt, overview]);
+  }), [active, bixPrice, now, splitBix, splitUsdt, overview, overviewAt]);
   const sum = (list: typeof rows) => list.reduce((acc, row) => ({ accrued: acc.accrued + row.accrued, usdt: acc.usdt + row.usdt, bix: acc.bix + row.bix, daily: acc.daily + row.daily, minute: acc.minute + row.minute }), { accrued: 0, usdt: 0, bix: 0, daily: 0, minute: 0 });
   const totals = sum(rows);
-  const groups = PROFIT_GROUPS.map(group => { const list = rows.filter(row => row.source === group.source); return { ...group, count: list.length, totals: sum(list) }; }).filter(group => group.source === 'real' || showsAssistance(group.count, leader));
+  const groups = PROFIT_GROUPS.map(group => { const list = rows.filter(row => row.source === group.source); return { ...group, count: list.length, paused: list.some(row => row.paused), totals: sum(list) }; }).filter(group => group.source === 'real' || showsAssistance(group.count, leader));
   const withdraw = async (source: ProfitSource) => {
     setBusy(source); setMsg(null);
     const { data: r, error } = await supabase.rpc('bix_claim_stake_profit_src', { p_source: source });
@@ -83,7 +88,7 @@ function ProfitPage() {
     if (error) { setMsg({ source, text: error.message }); return; }
     const res = r as { usdt: number; bix: number };
     setMsg({ source, text: `Moved to main wallet: ${number(res.usdt, { maximumFractionDigits: 4 })} USDT + ${number(res.bix, { maximumFractionDigits: 4 })} BIX.` });
-    await Promise.all([qc.invalidateQueries({ queryKey: ['profit-claimed'] }), qc.invalidateQueries({ queryKey: ['my-bixlink'] })]);
+    await Promise.all([qc.invalidateQueries({ queryKey: ['profit-claimed'] }), qc.invalidateQueries({ queryKey: ['my-bixlink'] }), qc.invalidateQueries({ queryKey: ['cap-status'] })]);
   };
   const nextRefresh = now === null ? 60 : 60 - Math.floor((now % MINUTE) / 1000);
 
@@ -93,6 +98,8 @@ function ProfitPage() {
         <h1 className="min-w-0 whitespace-nowrap font-display text-lg font-extrabold leading-tight sm:text-3xl lg:text-4xl">STAKING <span className="text-chart-3">PROFIT</span></h1>
         <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-1.5 text-[9px] font-bold sm:px-3 sm:text-xs ${boosterActive ? 'border-chart-2/40 bg-chart-2/10 text-chart-2' : 'border-border bg-muted text-muted-foreground'}`}><i className={`h-1.5 w-1.5 rounded-full ${boosterActive ? 'animate-pulse bg-chart-2' : 'bg-muted-foreground'}`}/> {boosterActive ? `BOOSTER LIVE · ${nextRefresh}s` : 'BOOSTER PAUSED'}</span>
       </div>
+
+      <CapStatusCard userId={user?.id}/>
 
        <section aria-label="Profit summary" className="profit-summary mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="profit-metric profit-metric--total"><TrendingUp/><span>Total active profit</span><strong className="numeric">{money(totals.accrued)}</strong><small>Projected accrued yield</small></div>
@@ -109,6 +116,7 @@ function ProfitPage() {
             <div className="profit-withdraw__info">
               <span className="eyebrow"><Icon size={14}/> {group.title}</span>
               <p className="profit-withdraw__hint">{group.hint}</p>
+              {group.paused && <p data-testid="profit-paused" className="mt-1 inline-block rounded-full border border-border px-2 py-0.5 text-[10px] font-bold text-muted-foreground">Paused by admin</p>}
               <strong className="numeric profit-withdraw__total">{money(group.totals.accrued)}</strong>
               <div className="profit-withdraw__amounts"><div><small>USDT</small><b className="numeric">{number(group.totals.usdt, { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</b></div><div><small>BIX</small><b className="numeric">{number(group.totals.bix, { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</b></div></div>
               <small className="numeric profit-withdraw__meta">{group.count} active · +{money(group.totals.daily)} / day</small>

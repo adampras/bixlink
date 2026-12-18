@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { ChronoBadge } from '@/components/ChronoWatch';
 import { StakePackageLayouts } from '@/components/StakePackageLayouts';
 import { InstitutionalStakeHeader } from '@/components/InstitutionalStake';
+import { useProfitOverview, hasPausableStake, earningDays } from '@/lib/use-profit-overview';
 import { BixShell } from '@/components/BixShell';
 import { MemberGate } from '@/components/MemberGate';
 import { Button } from '@/components/ui/button';
@@ -57,10 +58,11 @@ function StakePage() {
   const qc = useQueryClient();
   const daily = (p: Package) => (p.price_usd * p.apy / 100 / 365);
   useEffect(() => { setNow(Date.now()); const t = setInterval(() => { if (!document.hidden) setNow(Date.now()); }, 1000); return () => clearInterval(t); }, []);
-  const liveOf = (s: { amount_usd: number | string; apy: number | string; lock_days: number; activated_at: string | null; created_at: string }) => { const d = Math.max(0, Math.min(elapsedDays(s), s.lock_days)); return Number(s.amount_usd) * Number(s.apy) / 100 / 365 * d; };
   const activeStakes = (data?.stakes ?? []).filter(s => s.status === 'active');
+  const { overview: pauseInfo, fetchedAt: pauseAt } = useProfitOverview(user?.id, hasPausableStake(data?.stakes));
+  const liveOf = (s: (typeof activeStakes)[number]) => { const info = pauseInfo?.get(s.id); const d = info ? earningDays(s, info, now || pauseAt, pauseAt) : Math.max(0, Math.min(elapsedDays(s), s.lock_days)); return Number(s.amount_usd) * Number(s.apy) / 100 / 365 * d; };
   const liveTotal = activeStakes.reduce((n, s) => n + liveOf(s), 0);
-  const perDay = activeStakes.reduce((n, s) => n + Number(s.amount_usd) * Number(s.apy) / 100 / 365, 0);
+  const perDay = activeStakes.reduce((n, s) => n + (pauseInfo?.get(s.id)?.paused ? 0 : Number(s.amount_usd) * Number(s.apy) / 100 / 365), 0);
   return <BixShell><main className="stake-compact mx-auto max-w-7xl px-5 py-3 md:px-8 md:py-10">
     <MemberGate ready={ready} signedIn={!!user} title="STAKE">
       <div className="stake-lux-head auric-card text-center">

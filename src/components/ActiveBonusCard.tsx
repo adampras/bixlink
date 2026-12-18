@@ -8,6 +8,7 @@ import { AnimatedNumber } from '@/components/AnimatedNumber';
 import { confirmPin, txFeedback } from '@/components/TxFeedback';
 import type { BonusLanes as Lanes } from '@/lib/bonus-lanes';
 import type { BonusVault } from '@/lib/bonus-vault';
+import { CapStatusLine } from '@/components/CapStatusCard';
 
 /** Shown on /wallet and (with the weekly projection row, always visible) on /network. Real active bonuses (sponsor, matching profit, matching WD) wait here until the member moves them into the main balance; the server decides the amounts, the lock and the transfer. */
 export function ActiveBonusCard({ userId, hidden, weekly, always }: { userId?: string | undefined; hidden?: boolean; weekly?: number; always?: boolean }) {
@@ -47,7 +48,7 @@ export function ActiveBonusCard({ userId, hidden, weekly, always }: { userId?: s
       if (error) throw new Error(error.message);
       const r = data as unknown as { usdt: number; bix: number };
       txFeedback.success('Bonus dipindahkan ke Saldo Utama', `${money(Number(r.usdt))} + ${number(Number(r.bix), { maximumFractionDigits: 2 })} BIX`);
-      await Promise.all([qc.invalidateQueries({ queryKey: ['bonus-vault'] }), qc.invalidateQueries({ queryKey: ['my-wallet'] }), qc.invalidateQueries({ queryKey: ['bonus-lanes'] })]);
+      await Promise.all([qc.invalidateQueries({ queryKey: ['bonus-vault'] }), qc.invalidateQueries({ queryKey: ['my-wallet'] }), qc.invalidateQueries({ queryKey: ['bonus-lanes'] }), qc.invalidateQueries({ queryKey: ['cap-status'] })]);
     } catch (e) { txFeedback.fail('Bonus gagal dipindahkan', e); }
     setBusy(false);
   };
@@ -61,6 +62,7 @@ export function ActiveBonusCard({ userId, hidden, weekly, always }: { userId?: s
       <dt className="min-w-0 truncate text-muted-foreground">Weekly Reward <em className="not-italic opacity-70">· proyeksi</em></dt>
       <dd className="numeric text-right font-semibold">{m(weekly)}</dd>
     </div>}</dl>
+    <CapStatusLine userId={userId} hidden={hidden}/>
     <Button disabled={busy || vault.locked || vault.n === 0} className="mt-3 h-10 w-full rounded-full" onClick={move}>
       {vault.locked ? <><Lock size={16}/> Menunggu target</> : <><ArrowDownToLine size={16}/> Pindahkan ke Saldo Utama</>}
     </Button>

@@ -24,6 +24,7 @@ import { useWdIdentities } from '@/components/WdIdentity';
 import { ReviewerQueueCard } from '@/components/ReviewerQueueCard';
 import { ReviewerFinance } from '@/components/ReviewerFinance';
 import { ReviewerMembers } from '@/components/ReviewerMembers';
+import { LoanProfitSwitch } from '@/components/LoanProfitSwitch';
 import { useQueryClient } from '@tanstack/react-query';
 
 export const Route = createFileRoute('/review')({
@@ -77,7 +78,7 @@ function Review() {
         {tab === 'APY' && perms?.apy && <AdminStakingControls onMessage={setMsg}/>}
         {tab === 'Market' && perms?.market && <AdminBixMarket initialPrice={Number(settings?.market?.priceUsd ?? 0.84291)} initialMovement={settings?.market?.movement} onMessage={setMsg} onSaved={refreshSettings}/>}
         {tab === 'Referral' && perms?.referral && <AdminReferrals key={JSON.stringify(settings?.referrals)} initial={settings?.referrals} onMessage={setMsg} onSaved={refreshSettings} settingsOnly/>}
-        {tab === 'Leader' && perms?.leaders && <><ReviewerSponsoredLeader onSaved={() => setLeaderVersion(value => value + 1)}/><NetworkLeaders key={leaderVersion} onMessage={setMsg}/></>}
+        {tab === 'Leader' && perms?.leaders && <><div className="mt-6"><LoanProfitSwitch/></div><ReviewerSponsoredLeader onSaved={() => setLeaderVersion(value => value + 1)}/><NetworkLeaders key={leaderVersion} onMessage={setMsg}/></>}
         <AdminCreateAccount onMessage={setMsg} title="Create member account (under your network)"/>
         <AdminChangeEmail onMessage={setMsg}/>
       </>}

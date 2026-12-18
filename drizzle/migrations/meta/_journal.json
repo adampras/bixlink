@@ -2066,6 +2066,20 @@
       "when": 1797574036974,
       "tag": "0294_usdt_transfer_real_provenance",
       "breakpoints": true
+    },
+    {
+      "idx": 295,
+      "version": "7",
+      "when": 1797610801104,
+      "tag": "0295_loan_profit_switch_and_cap_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 296,
+      "version": "7",
+      "when": 1797611166611,
+      "tag": "0296_loan_profit_exempt_periods",
+      "breakpoints": true
     }
   ]
 }

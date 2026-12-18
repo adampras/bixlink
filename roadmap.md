@@ -1,3 +1,11 @@
+## Cap indicator and loan passive-profit switch
+- [x] Cap/reinvest card on Profit and a short line in the Bonus Aktif card (Wallet, Network); reference only, nothing stops at the cap.
+- [x] Admin 1 switches loan passive profit per network and can open Admin 2's own switch; pause periods recorded in the database, self-checked on apply (all active stakes earn the same with no pause).
+- [x] Review fixes: Open/clone periods are recorded so later access changes never rewrite past pauses; Staking and HOME live figures follow the pause. Six rule tests pass; Admin 1 phone check shows the three switches (ON, ON, closed), the cap card and the cap line, no overflow or page errors. No switch was flipped on live data.
+- [ ] Not exercised: flipping a switch from the app, Admin 2's delegated view, a paused member's screens.
+- [ ] Known limits: a member moved between admin networks, or a stake whose source later changes real↔milestone, is read with today's network/source for past pauses; migration 0295's self-check needs a leader in both networks on a fresh database.
+- [ ] Owner decision: should earnings really stop at the cap? Not built.
+
 ## Real USDT transfers and BIX-128113 reconciliation
 - [x] Real share travels with Deposit-source member transfers for every account; unused loans and clones pass nothing, Admin 1 and Open accounts pass in full. In-migration trial transfer (rolled back) confirmed the recorded share, the sender's reduced capacity and the recipient's gain.
 - [x] Owner-approved reconciliation: two 1,000 USDT stakes (BIX-309103, BIX-260606) now real; BIX-128113 real turnover 6,900 USDT, VVIP 2 approved with 500 BIX; USDT balances of the three accounts checked unchanged. Not exercised: a member transfer from the phone app after publishing.

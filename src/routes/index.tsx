@@ -4,6 +4,7 @@ import { createFileRoute, Link, type ErrorComponentProps } from '@tanstack/react
 import { queryOptions, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { ArrowDownToLine, ArrowUpFromLine, ArrowUpRight, Coins, Database, Globe2, RefreshCw, ShieldCheck, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useProfitOverview, hasPausableStake } from '@/lib/use-profit-overview';
 import { BixShell } from '@/components/BixShell';
 import { getHomeMarketData } from '@/lib/market.functions';
 import { money, number } from '@/lib/bixlink';
@@ -81,7 +82,8 @@ function Home() {
 
 function MemberHome() {
   const { user, ready, data: member } = useMember();
-  const perSecond = (member?.stakes ?? []).filter(s => s.status === 'active').reduce((n, s) => n + Number(s.amount_usd) * Number(s.apy) / 100 / 365 / 86400, 0);
+  const { overview: pauseInfo } = useProfitOverview(user?.id, hasPausableStake(member?.stakes));
+  const perSecond = (member?.stakes ?? []).filter(s => s.status === 'active' && !pauseInfo?.get(s.id)?.paused).reduce((n, s) => n + Number(s.amount_usd) * Number(s.apy) / 100 / 365 / 86400, 0);
   const { data } = useSuspenseQuery(homeQuery);
   const { data: cfg } = usePublicConfig();
   const showOverview = cfg?.readiness.homeOverviewEnabled ?? false;

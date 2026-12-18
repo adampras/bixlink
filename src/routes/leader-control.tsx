@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Crown, Landmark, UserPlus, LayoutGrid, Wallet, Trophy, Search, X } from 'lucide-react';
 import { ChallengeReview } from '@/components/ChallengeReview';
 import { WdMatchingPanel } from '@/components/WdMatchingPanel';
+import { LoanProfitSwitch } from '@/components/LoanProfitSwitch';
 import { BixShell } from '@/components/BixShell';
 import { MemberGate } from '@/components/MemberGate';
 import { Button } from '@/components/ui/button';
@@ -57,6 +58,7 @@ function Control() {
   ];
   return <>
     <div className="flex gap-2 overflow-x-auto pb-1">{tabs.map(t => <button key={t.id} onClick={() => setTab(t.id)} className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold ${tab === t.id ? 'border-primary bg-primary/15 text-primary' : 'border-border text-muted-foreground'}`}><t.Icon size={13}/>{t.label}</button>)}</div>
+    {(tab === 'leader' || tab === 'loan') && <LoanProfitSwitch/>}
     {(tab === 'leader' || tab === 'loan') && <Roster kind={tab}/>}
     {tab === 'none' && <Candidates/>}
     {tab === 'packages' && <Packages/>}

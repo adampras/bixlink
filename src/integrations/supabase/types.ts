@@ -1085,6 +1085,81 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_loan_profit_control: {
+        Row: {
+          id: number
+          owner1_on: boolean
+          owner2_delegated: boolean
+          owner2_on: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          owner1_on?: boolean
+          owner2_delegated?: boolean
+          owner2_on?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: number
+          owner1_on?: boolean
+          owner2_delegated?: boolean
+          owner2_on?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      bix_loan_profit_exempt: {
+        Row: {
+          from_at: string
+          id: string
+          to_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          from_at?: string
+          id?: string
+          to_at?: string | null
+          user_id: string
+        }
+        Update: {
+          from_at?: string
+          id?: string
+          to_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bix_loan_profit_pauses: {
+        Row: {
+          id: string
+          lane: string
+          off_at: string
+          on_at: string | null
+          set_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          lane: string
+          off_at?: string
+          on_at?: string | null
+          set_by?: string | null
+        }
+        Update: {
+          id?: string
+          lane?: string
+          off_at?: string
+          on_at?: string | null
+          set_by?: string | null
+        }
+        Relationships: []
+      }
       bix_mall_orders: {
         Row: {
           address: string
@@ -5828,6 +5903,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      bix_cap_status: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_challenge_verified_team: { Args: { p_user: string }; Returns: number }
       bix_chat_delete: {
         Args: { p_everyone?: boolean; p_id: string }
@@ -6272,6 +6348,22 @@ export type Database = {
         Returns: Json
       }
       bix_loan_package_save: { Args: { p_config: Json }; Returns: Json }
+      bix_loan_profit_exempt_sync: {
+        Args: { p_user: string }
+        Returns: undefined
+      }
+      bix_loan_profit_is_paused: { Args: { p_user: string }; Returns: boolean }
+      bix_loan_profit_lane: { Args: { p_user: string }; Returns: string }
+      bix_loan_profit_paused_sec: {
+        Args: { p_from: string; p_to: string; p_user: string }
+        Returns: number
+      }
+      bix_loan_profit_set: {
+        Args: { p_on: boolean; p_target: string }
+        Returns: Json
+      }
+      bix_loan_profit_state: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_loan_profit_sync: { Args: { p_by: string }; Returns: undefined }
       bix_loan_quota: { Args: { p_sponsor: string }; Returns: Json }
       bix_loan_settle: { Args: { p_user: string }; Returns: boolean }
       bix_loan_shortfall: { Args: { p_user: string }; Returns: number }
@@ -6317,6 +6409,7 @@ export type Database = {
       }
       bix_mall_qr_visible: { Args: { p_name: string }; Returns: boolean }
       bix_mall_sellers: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_max_cap_pct: { Args: { p_usd: number }; Returns: number }
       bix_member_shop_slots: { Args: { p_user: string }; Returns: number }
       bix_merchant_tier: { Args: { p_user: string }; Returns: string }
       bix_mining_conversion_status: {
@@ -6568,6 +6661,8 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           claimed_usd: number
+          paused: boolean
+          paused_sec: number
           source: string
           stake_id: string
         }[]
@@ -6706,6 +6801,10 @@ export type Database = {
       bix_stake_bix: {
         Args: { p_amount: number; p_days: number }
         Returns: string
+      }
+      bix_stake_earned: {
+        Args: { p_source: string; p_stake: string }
+        Returns: number
       }
       bix_stake_onchain_backed: {
         Args: { p_member: string; p_stake: string }
