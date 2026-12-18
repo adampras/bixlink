@@ -2059,6 +2059,13 @@
       "when": 1797143537180,
       "tag": "0293_fox_ai_public_switch",
       "breakpoints": true
+    },
+    {
+      "idx": 294,
+      "version": "7",
+      "when": 1797574036974,
+      "tag": "0294_usdt_transfer_real_provenance",
+      "breakpoints": true
     }
   ]
 }

@@ -2972,6 +2972,7 @@ export type Database = {
           created_at: string
           id: string
           note: string | null
+          real_usd: number | null
           recipient_code: string
           recipient_id: string
           sender_code: string
@@ -2984,6 +2985,7 @@ export type Database = {
           created_at?: string
           id?: string
           note?: string | null
+          real_usd?: number | null
           recipient_code: string
           recipient_id: string
           sender_code: string
@@ -2995,6 +2997,7 @@ export type Database = {
           created_at?: string
           id?: string
           note?: string | null
+          real_usd?: number | null
           recipient_code?: string
           recipient_id?: string
           sender_code?: string
@@ -6831,6 +6834,7 @@ export type Database = {
         Args: { p_days: number; p_lock: number }
         Returns: number
       }
+      bix_usdt_legacy_delta: { Args: { p_user: string }; Returns: number }
       bix_usdt_member_delta: { Args: { p_user: string }; Returns: number }
       bix_usdt_member_send: {
         Args: {
@@ -6841,6 +6845,11 @@ export type Database = {
         }
         Returns: string
       }
+      bix_usdt_real_in: {
+        Args: { p_before: string; p_user: string }
+        Returns: number
+      }
+      bix_usdt_real_out: { Args: { p_user: string }; Returns: number }
       bix_usdt_recipient_check: { Args: { p_code: string }; Returns: Json }
       bix_usdt_transfer_quota: { Args: { p_user: string }; Returns: Json }
       bix_username_available: { Args: { p_username: string }; Returns: boolean }

@@ -1,3 +1,7 @@
+## Real USDT transfers and BIX-128113 reconciliation
+- [x] Real share travels with Deposit-source member transfers for every account; unused loans and clones pass nothing, Admin 1 and Open accounts pass in full. In-migration trial transfer (rolled back) confirmed the recorded share, the sender's reduced capacity and the recipient's gain.
+- [x] Owner-approved reconciliation: two 1,000 USDT stakes (BIX-309103, BIX-260606) now real; BIX-128113 real turnover 6,900 USDT, VVIP 2 approved with 500 BIX; USDT balances of the three accounts checked unchanged. Not exercised: a member transfer from the phone app after publishing.
+
 ## BIXTOK host camera recovery
 - [x] Prevent focus/keyboard and stationary preview counters from restarting a healthy host camera; preserve viewer recovery and guest audio.
 - [x] Eighteen regressions pass; simulated host camera on the running app survives typing/focus/PiP and real visibility return, and ended camera reopens with playback resumed. All writes blocked; no real broadcast touched. Physical Admin 1 phone and multi-device guest audio remain unverified.
