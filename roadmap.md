@@ -431,3 +431,7 @@
 ## Minimal solid Profit cards
 - [x] Compact separate Active/Milestone claim cards with emerald/slate solid surfaces and unchanged claim controls.
 - [x] Build OK; signed-in 384×631 and 1280×1800 checks passed: solid backgrounds, 150px claim cards, no horizontal overflow, cap/stake expansion unchanged. No claims or switches pressed.
+
+## Solid compact Cap Status placement
+- [x] Move cap after the source boxes, below the final Milestone; solid indigo card with stronger percentage/bar and remaining amount, no financial changes.
+- [x] Build OK; signed-in 384×631 and 1280×1800 checks pass: cap below final Milestone box, solid indigo, 28px percentage/10px bar, compact height, working breakdown and no overflow. No claims or switches pressed.

@@ -46,9 +46,10 @@ export function CapStatusCard({ userId }: { userId?: string | undefined }) {
     </div>
     <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
       <b className="numeric min-w-0 truncate text-xl">{money(Number(data.used_usd))} <span className="text-sm font-semibold text-muted-foreground">/ {money(Number(data.cap_usd))}</span></b>
-      <b className="numeric shrink-0 text-sm">{pct.toFixed(0)}%</b>
+      <b className="cap-percent numeric shrink-0 text-sm">{pct.toFixed(0)}%</b>
     </div>
     <div className="mt-2"><Bar pct={pct} level={level}/></div>
+    <div className="cap-remaining"><span>Remaining to cap</span><b className="numeric">{money(Number(data.remaining_usd))}</b></div>
     <details className="cap-breakdown mt-2"><summary className="cursor-pointer text-xs font-semibold text-muted-foreground">Cap details</summary>
     <dl className="mt-3 divide-y divide-border/60 text-xs">{rows.map(([label, value, detail]) => <div key={label} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 py-1.5">
       <dt className="min-w-0 text-muted-foreground"><span className="block truncate">{label}</span>{detail && <small className="numeric block truncate opacity-80">{detail}</small>}</dt>

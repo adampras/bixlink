@@ -127,8 +127,8 @@ function ProfitPage() {
         })}
       </section>
 
-      <CapStatusCard userId={user?.id}/>
       <ProfitBoxes userId={user?.id} passive={{ usd: realGroup?.accrued ?? 0, usdt: realGroup?.usdt ?? 0, bix: realGroup?.bix ?? 0 }} daily={realGroup?.daily ?? 0} milestone={milestoneGroup ? { usd: milestoneGroup.accrued, usdt: milestoneGroup.usdt, bix: milestoneGroup.bix } : undefined} weekly={{ reward: weekly.reward, active: weekly.active, minimum: weeklyMin, qualified: weekly.qualified }}/>
+      <CapStatusCard userId={user?.id}/>
        <section aria-label="Profit summary" className="profit-summary mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="profit-metric profit-metric--total"><TrendingUp/><span>Total active profit</span><strong className="numeric">{money(totals.accrued)}</strong><small>Projected accrued yield</small></div>
         <div className="profit-metric profit-metric--usdt"><WalletCards/><span>USDT profit · {Math.round(splitUsdt * 100)}%</span><strong className="numeric">{number(totals.usdt, { minimumFractionDigits: 8, maximumFractionDigits: 8 })}</strong><small>Virtual USDT allocation</small></div>

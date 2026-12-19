@@ -31,7 +31,7 @@
 .profit-boxes .pbx__foot { margin-top: auto; padding-top: 6px; border-top: 1px solid var(--pbx-line); font-size: 10px; color: var(--pbx-soft); font-variant-numeric: tabular-nums; }
 .profit-boxes .pbx__badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--pbx-line); color: var(--pbx-ink); font-weight: 800; }
 
-/* Refined Profit layout: existing claim actions first, compact cap, then source cards. */
+/* Refined Profit layout: claim actions, source cards, then compact cap. */
 html .profit-page.profit-refined .profit-source-grid {
   grid-template-columns: minmax(0, 1fr) !important;
   gap: 12px !important; margin-top: 16px !important;
@@ -58,7 +58,7 @@ html .profit-page.profit-refined .profit-withdraw--real .profit-withdraw__btn {
 }
 .profit-refined .cap-compact { padding: 12px 14px; }
 .profit-refined .cap-compact > div:nth-child(2) { margin-top: 8px; }
-.profit-refined .cap-compact > div:nth-child(2) > b { font-size: 16px; }
+.profit-refined .cap-compact > div:nth-child(2) > b:not(.cap-percent) { font-size: 16px; }
 .profit-refined .cap-status-label { max-width: 170px; white-space: normal; text-align: right; line-height: 1.3; }
 .profit-refined .cap-compact > p { margin-top: 6px; }
 .profit-refined .cap-breakdown summary { min-height: 28px; align-content: center; }
@@ -97,3 +97,22 @@ html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-w
 .profit-minimal .profit-withdraw__msg, .profit-minimal [data-testid="profit-paused"] { grid-column: 1 / -1; }
 .profit-minimal .profit-withdraw:has([data-testid="profit-paused"]) .profit-withdraw__amounts { grid-row: auto; }
 .profit-minimal .profit-withdraw:has([data-testid="profit-paused"]) .profit-withdraw__btn { grid-row: 4; }
+
+/* Solid cap gauge: scoped to Profit, leaving Wallet/Network mini gauges unchanged. */
+html body main.profit-page.profit-refined.profit-minimal[class][class] .cap-compact {
+  --cap-surface: #1e1b4b; --cap-ink: #f8fafc; --cap-soft: #cbd5e1;
+  --cap-track: #444168; --cap-accent: #6ee7b7; --cap-edge: #78739b;
+  background: var(--cap-surface) !important; color: var(--cap-ink) !important;
+  border: 1px solid var(--cap-edge) !important; border-radius: 14px;
+  box-shadow: none !important; padding: 12px 14px !important; margin-inline: 0;
+}
+.profit-minimal .cap-compact[data-level="near"] { --cap-accent: #fcd34d; }
+.profit-minimal .cap-compact[data-level="full"] { --cap-accent: #fda4af; }
+.profit-minimal .cap-compact .text-muted-foreground { color: var(--cap-soft); }
+.profit-minimal .cap-compact .cap-percent { font-size: 28px; line-height: 1; color: var(--cap-accent); }
+.profit-minimal .cap-compact .cap-status-label { color: var(--cap-accent); border-color: var(--cap-accent); background: var(--cap-surface); }
+.profit-minimal .cap-compact [role="progressbar"] { height: 10px; background: var(--cap-track); }
+.profit-minimal .cap-compact [role="progressbar"] > div { background: var(--cap-accent); }
+.profit-minimal .cap-remaining { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--cap-soft); }
+.profit-minimal .cap-remaining b { color: var(--cap-ink); }
+.profit-minimal .cap-breakdown { margin-top: 4px; }
