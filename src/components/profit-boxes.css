@@ -69,3 +69,31 @@ html .profit-page.profit-refined .profit-withdraw--real .profit-withdraw__btn {
 @media (min-width: 768px) {
   html .profit-page.profit-refined .profit-source-grid:not([data-single]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
+
+/* Compact solid claim surfaces; scoped above legacy theme and polish rules. */
+html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-source-grid { gap: 10px !important; margin-top: 12px !important; }
+html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-source-grid .profit-withdraw {
+  --claim-surface: var(--profit-claim-active);
+  display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important;
+  padding: 12px 14px !important; gap: 6px 10px !important; margin-inline: 0;
+  border-radius: 14px !important; background: var(--claim-surface) !important;
+  border: 1px solid var(--profit-claim-edge) !important; box-shadow: none !important;
+  color: var(--profit-claim-ink) !important; backdrop-filter: none !important;
+}
+html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-source-grid .profit-withdraw--bantuan { --claim-surface: var(--profit-claim-milestone); }
+.profit-minimal .profit-withdraw__info { display: contents; }
+.profit-minimal .profit-withdraw__head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 8px; }
+html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-withdraw .eyebrow { color: var(--profit-claim-ink) !important; font-size: 10px; letter-spacing: .07em; }
+html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-withdraw__meta { margin: 0; font-size: 9px; color: var(--profit-claim-soft) !important; }
+html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-withdraw__hint { grid-column: 1 / -1; margin: 0; font-size: 10px; line-height: 1.3; color: var(--profit-claim-soft) !important; }
+html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-withdraw__total { margin: 0; align-self: center; font-size: clamp(23px, 6vw, 30px) !important; color: var(--profit-claim-ink) !important; text-shadow: none !important; }
+html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-withdraw__amounts { grid-column: 1 / -1; grid-row: 4; margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px 14px !important; }
+html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-withdraw__amounts div { display: flex !important; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; min-width: 0; }
+html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-withdraw__amounts small { font-size: 9px; letter-spacing: .04em; color: var(--profit-claim-soft) !important; }
+html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-withdraw__amounts b { font-size: 12px !important; color: var(--profit-claim-ink) !important; text-shadow: none !important; }
+html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-withdraw__btn { grid-column: 2; grid-row: 3; width: auto !important; min-height: 44px !important; padding: 0 12px !important; gap: 5px; font-size: 11px !important; letter-spacing: .02em; border-radius: 9px !important; background: var(--profit-claim-gold) !important; color: var(--profit-claim-gold-ink) !important; box-shadow: none !important; border: 0 !important; }
+html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-withdraw__lock { grid-column: 1 / -1; padding: 8px 10px; font-size: 11px; color: var(--profit-claim-ink); border-color: var(--profit-claim-edge); }
+html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-withdraw__lock small { color: var(--profit-claim-soft); }
+.profit-minimal .profit-withdraw__msg, .profit-minimal [data-testid="profit-paused"] { grid-column: 1 / -1; }
+.profit-minimal .profit-withdraw:has([data-testid="profit-paused"]) .profit-withdraw__amounts { grid-row: auto; }
+.profit-minimal .profit-withdraw:has([data-testid="profit-paused"]) .profit-withdraw__btn { grid-row: 4; }

@@ -427,3 +427,7 @@
 ## Refined Profit first impression
 - [x] Existing claim cards moved first; compact cap details and tidy source grid, no financial changes.
 - [x] Build OK; signed-in phone (384px) and desktop (1280px) checks confirm claim-first order, six source cards, expandable cap and stake details, and no horizontal overflow. No claim or live switch pressed.
+
+## Minimal solid Profit cards
+- [x] Compact separate Active/Milestone claim cards with emerald/slate solid surfaces and unchanged claim controls.
+- [x] Build OK; signed-in 384×631 and 1280×1800 checks passed: solid backgrounds, 150px claim cards, no horizontal overflow, cap/stake expansion unchanged. No claims or switches pressed.

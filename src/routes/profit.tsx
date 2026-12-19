@@ -98,7 +98,7 @@ function ProfitPage() {
   const weekly = weeklyReward(((data?.tree ?? []) as (WeeklyNode & { parent_id: string | null })[]).filter(node => node.parent_id === user?.id), weeklyMin, cfg?.referrals.rewardPlus ?? 5);
   const nextRefresh = now === null ? 60 : 60 - Math.floor((now % MINUTE) / 1000);
 
-  return <BixShell><main className="profit-page profit-refined mx-auto max-w-7xl px-5 py-6 md:px-8 md:py-10">
+  return <BixShell><main className="profit-page profit-refined profit-minimal mx-auto max-w-7xl px-5 py-6 md:px-8 md:py-10">
     <MemberGate ready={ready} signedIn={!!user} title="PROFIT">
       <div className="flex items-center justify-between gap-2">
         <h1 className="min-w-0 whitespace-nowrap font-display text-lg font-extrabold leading-tight sm:text-3xl lg:text-4xl"><span className="text-chart-3">PROFIT</span></h1>
@@ -111,18 +111,17 @@ function ProfitPage() {
           const Icon = group.icon;
           return <article key={group.source} data-testid={`profit-${group.source}`} className={`profit-withdraw profit-withdraw--${group.source}`}>
             <div className="profit-withdraw__info">
-              <span className="eyebrow"><Icon size={14}/> {group.title}</span>
+              <div className="profit-withdraw__head"><span className="eyebrow"><Icon size={14}/> {group.title}</span><small className="numeric profit-withdraw__meta">{group.count} active · +{money(group.totals.daily)} / day</small></div>
               <p className="profit-withdraw__hint">{group.hint}</p>
               {group.paused && <p data-testid="profit-paused" className="mt-1 inline-block rounded-full border border-border px-2 py-0.5 text-[10px] font-bold text-muted-foreground">Paused by admin</p>}
               <strong className="numeric profit-withdraw__total">{money(group.totals.accrued)}</strong>
               <div className="profit-withdraw__amounts"><div><small>USDT</small><b className="numeric">{number(group.totals.usdt, { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</b></div><div><small>BIX</small><b className="numeric">{number(group.totals.bix, { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</b></div></div>
-              <small className="numeric profit-withdraw__meta">{group.count} active · +{money(group.totals.daily)} / day</small>
             </div>
             {gate === 'closed'
               ? <div className="profit-withdraw__lock"><Lock size={16}/><div><b>Account closed by Owner 1</b><small>Claims are frozen for this account.</small></div></div>
               : gate === 'target'
                 ? <div className="profit-withdraw__lock"><Lock size={16}/><div><b>Opens at team target</b><small className="numeric">Team turnover {money(leader?.turnover ?? 0)} / {money(leader?.target ?? 0)} target</small></div></div>
-                : <button type="button" className="profit-withdraw__btn" disabled={busy !== null || group.totals.accrued < 0.01} onClick={() => withdraw(group.source)}><ArrowDownToLine size={18}/>{busy === group.source ? 'Processing…' : group.action}</button>}
+                : <button type="button" className="profit-withdraw__btn" aria-label={group.action} title={group.action} disabled={busy !== null || group.totals.accrued < 0.01} onClick={() => withdraw(group.source)}><ArrowDownToLine size={18}/>{busy === group.source ? 'Processing…' : 'Claim'}</button>}
             {msg?.source === group.source && <p className="profit-withdraw__msg">{msg.text}</p>}
           </article>;
         })}
