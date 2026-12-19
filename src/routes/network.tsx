@@ -1,3 +1,7 @@
+import { NetworkSolidTree } from '@/components/NetworkSolidTree';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import type { NetworkDesign } from '@/lib/network-tree';
 import { BonusLanes } from '@/components/BonusLanes';
 import { BixAvatar } from '@/components/BixAvatar';
 import { usePolish } from '@/lib/polish-preview';
@@ -35,6 +39,7 @@ function NetworkPage() {
  useEffect(() => { if (localStorage.getItem('bix-avatar') === 'f') setGender('f'); }, []);
  const pickGender = (g: 'm'|'f') => { setGender(g); localStorage.setItem('bix-avatar', g); };
  const openRegister = (id: string) => { setRegTarget(id); setRegOpen(true); };
+ const designQ = useQuery({ queryKey: ['network-design', user?.id], enabled: !!user, staleTime: 15000, queryFn: async () => { const { data, error } = await supabase.rpc('bix_network_design'); if (error) throw error; return data as unknown as NetworkDesign; } });
  const tree = (data?.tree ?? []) as Node[];
  const metrics = useMemo(() => new Map((Array.isArray(data?.bixMetrics) ? data.bixMetrics as unknown as BixMetric[] : []).map(m => [m.user_id,m])),[data?.bixMetrics]);
  const children = useMemo(() => {const map = new Map<string, Node[]>();for(const node of tree){const parent=node.parent_id ?? user?.id;if(parent)map.set(parent,[...(map.get(parent) ?? []),node]);}return map;},[tree,user?.id]);
@@ -100,6 +105,7 @@ function NetworkPage() {
  <nav className="nx-breadcrumb" aria-label="Network ancestry"><Button size="sm" variant="ghost" onClick={() => {setSelected(null);setGeneration(null);setSearch('');}}>YOU</Button>{ancestors.map(n => <span key={n.user_id}><ChevronRight size={12}/><Button size="sm" variant="ghost" onClick={() => {setSelected(n.user_id);setGeneration(null);setSearch('');}}>{identity(n)}</Button></span>)}</nav>
  {focus && !term && !generation && <div className="nx-focus"><UserRound size={20}/><div><b>{identity(focus)}</b><p>{focus.member_code} · L{focus.depth}</p></div><div className="ml-auto text-right text-xs"><p>{money(Number(focus.stake_value_usd ?? 0))} USDT stake</p><p className="text-chart-3">{bix(Number(metrics.get(focus.user_id)?.stake_bix ?? 0))} stake</p></div></div>}
  <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">{Array.from({length:deepest},(_,i) => { const c = tree.filter(n => n.depth===i+1).length; return <button key={i} type="button" onClick={() => {setGeneration(generation===i+1 ? null : i+1);setSelected(null);setSearch('');}} className={`numeric shrink-0 rounded-full border px-3 py-1 text-[11px] font-bold ${generation===i+1 ? 'border-chart-3 bg-chart-3/10 text-chart-3' : 'border-border text-muted-foreground'}`}>L{i+1} · {c}</button>; })}</div>
+ {designQ.data?.show && user ? <NetworkSolidTree nodes={tree} root={focus?.user_id ?? user.id} statuses={designQ.data.nodes} search={search} generation={generation} metrics={metrics} onBranch={drill} renderBonus={id => { const e=earnedFrom(id); return e.n>0 ? <button type="button" className="nx-earned mt-2 w-full" onClick={() => {setHistFrom(id);setTab('history');window.scrollTo({top:0,behavior:'smooth'});}}><span>Bonus dari anggota ini · {e.n} catatan</span><b>{e.usdt>0 && `+${money(e.usdt)} `}{e.bix>0 && `+${bix(e.bix)}`}</b><em>Lihat riwayat →</em></button> : <p className="mt-2 text-[11px]">Belum ada bonus dari anggota ini.</p>; }}/> : <>
  <div className="rm-network-members mt-3 divide-y divide-border/60 overflow-hidden rounded-xl border border-chart-3/30">{visible.slice(0, showAllRows ? undefined : 8).map(n => {
  const m=metrics.get(n.user_id);const count=children.get(n.user_id)?.length ?? 0;const active=Number(n.stake_value_usd ?? 0)>0 || Number(m?.stake_bix ?? 0)>0;const pkg=n.top_package && n.top_package!=='NONE' ? n.top_package : Number(m?.stake_bix ?? 0)>0 ? 'BIX BOOSTER' : 'NO STAKE';const isOpen=expanded===n.user_id;
  return <div key={n.user_id} className="bg-card/40">
@@ -112,7 +118,8 @@ function NetworkPage() {
  </div>;
  })}</div>
  {visible.length > 8 && <Button size="sm" variant="ghost" className="mt-2 w-full text-chart-3" onClick={() => setShowAllRows(v => !v)}>{showAllRows ? 'Show less' : `Show all ${visible.length} members`}</Button>}
- {!visible.length && <div className="py-10 text-center text-sm text-muted-foreground">{term ? 'No matching members.' : focus ? 'No direct members in this branch yet.' : 'Your network starts here.'}{!tree.length && <Button asChild className="mt-4"><Link to="/profile">Referral link <ArrowUpRight/></Link></Button>}</div>}
+ </>}
+ {!visible.length && !designQ.data?.show && <div className="py-10 text-center text-sm text-muted-foreground">{term ? 'No matching members.' : focus ? 'No direct members in this branch yet.' : 'Your network starts here.'}{!tree.length && <Button asChild className="mt-4"><Link to="/profile">Referral link <ArrowUpRight/></Link></Button>}</div>}
  <div className="nx-controls"><div className="flex items-center gap-2"><Button size="icon" variant="outline" aria-label="Back one generation" disabled={!focus && !generation} onClick={() => {setSelected(focus?.parent_id===user?.id ? null : focus?.parent_id ?? null);setGeneration(null);}}><ArrowLeft size={16}/></Button><span className="text-xs text-muted-foreground">{focus ? `L${focus.depth+1}` : generation ? `L${generation}` : 'L1'} · Unlimited depth</span></div><label className="flex items-center gap-2 text-xs text-muted-foreground">Generation<select aria-label="Select generation" className="form-input" value={generation ?? ''} onChange={e => {setGeneration(e.target.value ? Number(e.target.value) : null);setSelected(null);setSearch('');}}><option value="">Branch view</option>{Array.from({length:deepest},(_,i) => <option key={i} value={i+1}>L{i+1}</option>)}</select></label></div>
  </section>
  <DownlineRadar/>

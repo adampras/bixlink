@@ -1599,6 +1599,22 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_network_design_control: {
+        Row: {
+          id: number
+          owner2_open: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          id: number
+          owner2_open?: boolean
+        }
+        Update: {
+          id?: number
+          owner2_open?: boolean
+        }
+        Relationships: []
+      }
       bix_network_leaders: {
         Row: {
           assigned_by: string
@@ -6484,6 +6500,12 @@ export type Database = {
       bix_network_bonus_split_for: {
         Args: { p_total: number; p_user: string }
         Returns: Record<string, unknown>
+      }
+      bix_network_design: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_network_design_set: { Args: { p_open: boolean }; Returns: Json }
+      bix_network_design_state: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       bix_network_insert: {
         Args: { p_child: string; p_new: string }

@@ -435,3 +435,8 @@
 ## Solid compact Cap Status placement
 - [x] Move cap after the source boxes, below the final Milestone; solid indigo card with stronger percentage/bar and remaining amount, no financial changes.
 - [x] Build OK; signed-in 384×631 and 1280×1800 checks pass: cap below final Milestone box, solid indigo, 28px percentage/10px bar, compact height, working breakdown and no overflow. No claims or switches pressed.
+
+## Solid branch Network and VIP
+- [x] Branching compact solid status cards, recorded VIP crown, no-loan hiding; preserve network and finance rules.
+- [x] Admin 1 switch for Admin 2 and descendants, closed default retains classic presentation.
+- [x] Six classification/cycle tests pass; signed-in Admin 1 branch/detail/search and 384px/1280px solid-card layout verified. Admin 1 switch shown OFF; signed-in Admin 2 sees classic Network and server rejects its attempt to open the switch. No live switch flipped; descendant-account view with switch ON not exercised.

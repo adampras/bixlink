@@ -34,6 +34,7 @@ export function AdminModuleSwitches({ readiness, simple, onMessage, onSaved }: {
   const [fiat, setFiat] = useState<FiatGateway | null>(null);
   // Owner 1 only on the server: whether the Admin 2 network sees the classified bonus boxes on /profit.
   const boxesQ = useQuery({ queryKey: ['profit-boxes-admin'], retry: false, queryFn: async () => { const { data, error } = await supabase.rpc('bix_profit_boxes_state'); if (error) throw error; return (data as unknown as { owner2_open?: boolean } | null)?.owner2_open === true; } });
+  const networkQ = useQuery({ queryKey: ['network-design-admin'], retry: false, queryFn: async () => { const { data, error } = await supabase.rpc('bix_network_design_state'); if (error) throw error; return (data as unknown as { owner2_open: boolean }).owner2_open; } });
   useEffect(() => { if (fiatQ.data) setFiat(fiatQ.data); }, [fiatQ.data]);
   async function run(task: () => Promise<unknown>, note: string) {
     setBusy(true);
@@ -65,6 +66,10 @@ export function AdminModuleSwitches({ readiness, simple, onMessage, onSaved }: {
         const next = { ...fiat, [lane]: !fiat[lane] };
         run(async () => { const { data, error } = await supabase.rpc('bix_fiat_gateway_set', { p_admin1: next.admin1, p_admin2: next.admin2 }); if (error) throw new Error(error.message); setFiat(readFiatGateway(data)); await qc.invalidateQueries({ queryKey: ['fiat-gateway'] }); }, `${label} ${next[lane] ? 'dibuka' : 'ditutup'}.`);
       }))}
+      {networkQ.data !== undefined && row('network-design-o2', 'Pohon Jaringan & VIP · Jaringan Admin 2', 'Kotak solid bercabang dan mahkota VIP. Admin 1 dan jaringannya selalu melihatnya. OFF: Admin 2 dan jaringannya memakai tampilan lama.', networkQ.data, () => {
+        const on = !networkQ.data;
+        run(async () => { const { error } = await supabase.rpc('bix_network_design_set', { p_open: on }); if (error) throw new Error(error.message); await Promise.all([qc.invalidateQueries({ queryKey: ['network-design-admin'] }), qc.invalidateQueries({ queryKey: ['network-design'] })]); }, `Pohon jaringan Admin 2 ${on ? 'dibuka' : 'ditutup'}.`);
+      })}
       {boxesQ.data !== undefined && row('profit-boxes-o2', 'Kotak bonus Profit · Jaringan Admin 2', 'Kotak berwarna per sumber bonus di menu Profit. Jaringan Admin 1 selalu melihatnya. OFF (Tutup): jaringan Admin 2 memakai tampilan lama.', boxesQ.data, () => {
         const on = !boxesQ.data;
         run(async () => { const { error } = await supabase.rpc('bix_profit_boxes_set', { p_open: on }); if (error) throw new Error(error.message); await Promise.all([qc.invalidateQueries({ queryKey: ['profit-boxes-admin'] }), qc.invalidateQueries({ queryKey: ['profit-boxes'] })]); }, `Kotak bonus Profit jaringan Admin 2 ${on ? 'dibuka' : 'ditutup'}.`);
