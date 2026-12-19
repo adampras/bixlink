@@ -39,20 +39,22 @@ export function CapStatusCard({ userId }: { userId?: string | undefined }) {
     ['Active bonus received', money(Number(data.bonus_usd)), `${money(Number(data.bonus_usdt))} + ${bix(data.bonus_bix)}`],
     ['Remaining to cap', money(Number(data.remaining_usd)), ''],
   ];
-  return <section data-testid="cap-status-card" data-level={level} aria-label="Cap status" className="mt-5 rounded-2xl border border-border bg-card p-4">
+  return <section data-testid="cap-status-card" data-level={level} aria-label="Cap status" className="cap-compact mt-5 rounded-2xl border border-border bg-card p-4">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
       <p className="flex min-w-0 items-center gap-2 text-xs font-extrabold tracking-wider text-chart-3"><Gauge size={15} className="shrink-0"/><span className="truncate">CAP STATUS</span></p>
-      <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${TONE[level]}`}>{STATUS[level]}</span>
+      <span title={STATUS[level]} className={`cap-status-label shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${TONE[level]}`}>{STATUS[level]}</span>
     </div>
     <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
       <b className="numeric min-w-0 truncate text-xl">{money(Number(data.used_usd))} <span className="text-sm font-semibold text-muted-foreground">/ {money(Number(data.cap_usd))}</span></b>
       <b className="numeric shrink-0 text-sm">{pct.toFixed(0)}%</b>
     </div>
     <div className="mt-2"><Bar pct={pct} level={level}/></div>
+    <details className="cap-breakdown mt-2"><summary className="cursor-pointer text-xs font-semibold text-muted-foreground">Cap details</summary>
     <dl className="mt-3 divide-y divide-border/60 text-xs">{rows.map(([label, value, detail]) => <div key={label} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 py-1.5">
       <dt className="min-w-0 text-muted-foreground"><span className="block truncate">{label}</span>{detail && <small className="numeric block truncate opacity-80">{detail}</small>}</dt>
       <dd className="numeric text-right font-semibold">{value}</dd>
     </div>)}</dl>
+    </details>
     {level !== 'ok' && <Button asChild className="mt-3 h-10 w-full rounded-full"><Link to="/stake">Reinvest now <ArrowUpRight size={16}/></Link></Button>}
     <p className="mt-3 text-[10px] leading-4 text-muted-foreground">Reference from your active packages. Earnings are not stopped automatically.</p>
   </section>;

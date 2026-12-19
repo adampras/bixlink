@@ -30,3 +30,42 @@
 .profit-boxes .pbx__sub { font-size: 10.5px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .profit-boxes .pbx__foot { margin-top: auto; padding-top: 6px; border-top: 1px solid var(--pbx-line); font-size: 10px; color: var(--pbx-soft); font-variant-numeric: tabular-nums; }
 .profit-boxes .pbx__badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--pbx-line); color: var(--pbx-ink); font-weight: 800; }
+
+/* Refined Profit layout: existing claim actions first, compact cap, then source cards. */
+html .profit-page.profit-refined .profit-source-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 12px !important; margin-top: 16px !important;
+}
+html .profit-page.profit-refined .profit-source-grid .profit-withdraw {
+  padding: 18px !important; gap: 12px !important; border-radius: 20px;
+  background: linear-gradient(135deg, color-mix(in oklab, var(--chart-2) 12%, var(--card)), var(--card)) !important;
+  border-color: color-mix(in oklab, var(--chart-3) 40%, var(--border)) !important;
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--chart-3) 20%, transparent) !important;
+}
+html .profit-page.profit-refined .profit-withdraw--bantuan {
+  background: var(--card) !important; border-color: var(--border) !important;
+}
+html .profit-page.profit-refined .profit-withdraw__total { font-size: clamp(28px, 8vw, 40px) !important; line-height: 1.15; letter-spacing: -.03em; }
+html .profit-page.profit-refined .profit-withdraw__amounts { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+html .profit-page.profit-refined .profit-withdraw__amounts div { display: grid !important; gap: 4px; padding: 10px 12px !important; border: 1px solid var(--border) !important; border-radius: 12px !important; }
+html .profit-page.profit-refined .profit-withdraw__amounts b { font-size: 16px !important; overflow-wrap: anywhere; }
+html .profit-page.profit-refined .profit-withdraw__btn {
+  min-height: 46px !important; font-size: 12px !important; border-radius: 12px !important;
+}
+html .profit-page.profit-refined .profit-withdraw--real .profit-withdraw__btn {
+  background: linear-gradient(135deg, var(--chart-3), color-mix(in oklab, var(--chart-3) 70%, var(--background))) !important;
+  color: var(--background) !important; border-color: var(--chart-3) !important;
+}
+.profit-refined .cap-compact { padding: 12px 14px; }
+.profit-refined .cap-compact > div:nth-child(2) { margin-top: 8px; }
+.profit-refined .cap-compact > div:nth-child(2) > b { font-size: 16px; }
+.profit-refined .cap-status-label { max-width: 170px; white-space: normal; text-align: right; line-height: 1.3; }
+.profit-refined .cap-compact > p { margin-top: 6px; }
+.profit-refined .cap-breakdown summary { min-height: 28px; align-content: center; }
+.profit-refined:has(.profit-boxes) .profit-summary { display: none; }
+.profit-refined .profit-boxes .pbx { padding: 14px; border-radius: 16px; gap: 6px; }
+.profit-refined .profit-boxes .pbx__head { min-height: 26px; letter-spacing: .03em; }
+.profit-refined .profit-boxes .pbx__main { font-size: clamp(18px, 5vw, 26px); }
+@media (min-width: 768px) {
+  html .profit-page.profit-refined .profit-source-grid:not([data-single]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}

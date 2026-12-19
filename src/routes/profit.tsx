@@ -98,22 +98,12 @@ function ProfitPage() {
   const weekly = weeklyReward(((data?.tree ?? []) as (WeeklyNode & { parent_id: string | null })[]).filter(node => node.parent_id === user?.id), weeklyMin, cfg?.referrals.rewardPlus ?? 5);
   const nextRefresh = now === null ? 60 : 60 - Math.floor((now % MINUTE) / 1000);
 
-  return <BixShell><main className="profit-page mx-auto max-w-7xl px-5 py-6 md:px-8 md:py-10">
+  return <BixShell><main className="profit-page profit-refined mx-auto max-w-7xl px-5 py-6 md:px-8 md:py-10">
     <MemberGate ready={ready} signedIn={!!user} title="PROFIT">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="min-w-0 whitespace-nowrap font-display text-lg font-extrabold leading-tight sm:text-3xl lg:text-4xl">STAKING <span className="text-chart-3">PROFIT</span></h1>
+        <h1 className="min-w-0 whitespace-nowrap font-display text-lg font-extrabold leading-tight sm:text-3xl lg:text-4xl"><span className="text-chart-3">PROFIT</span></h1>
         <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-1.5 text-[9px] font-bold sm:px-3 sm:text-xs ${boosterActive ? 'border-chart-2/40 bg-chart-2/10 text-chart-2' : 'border-border bg-muted text-muted-foreground'}`}><i className={`h-1.5 w-1.5 rounded-full ${boosterActive ? 'animate-pulse bg-chart-2' : 'bg-muted-foreground'}`}/> {boosterActive ? `BOOSTER LIVE · ${nextRefresh}s` : 'BOOSTER PAUSED'}</span>
       </div>
-
-      <CapStatusCard userId={user?.id}/>
-      <ProfitBoxes userId={user?.id} passive={{ usd: realGroup?.accrued ?? 0, usdt: realGroup?.usdt ?? 0, bix: realGroup?.bix ?? 0 }} daily={realGroup?.daily ?? 0} milestone={milestoneGroup ? { usd: milestoneGroup.accrued, usdt: milestoneGroup.usdt, bix: milestoneGroup.bix } : undefined} weekly={{ reward: weekly.reward, active: weekly.active, minimum: weeklyMin, qualified: weekly.qualified }}/>
-
-       <section aria-label="Profit summary" className="profit-summary mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="profit-metric profit-metric--total"><TrendingUp/><span>Total active profit</span><strong className="numeric">{money(totals.accrued)}</strong><small>Projected accrued yield</small></div>
-        <div className="profit-metric profit-metric--usdt"><WalletCards/><span>USDT profit · {Math.round(splitUsdt * 100)}%</span><strong className="numeric">{number(totals.usdt, { minimumFractionDigits: 8, maximumFractionDigits: 8 })}</strong><small>Virtual USDT allocation</small></div>
-        <div className="profit-metric profit-metric--bix"><Coins/><span>BIX profit · {Math.round(splitBix * 100)}%</span><strong className="numeric">{number(totals.bix, { minimumFractionDigits: 8, maximumFractionDigits: 8 })}</strong><small>At ${bixPrice.toFixed(6)} reference</small></div>
-        <div className="profit-metric profit-metric--daily"><Clock3/><span>Daily profit</span><strong className="numeric">{money(totals.daily)}</strong><small>+{money(totals.minute)} each minute</small></div>
-      </section>
 
       <section aria-label="Claim profit" className="profit-source-grid mt-5" data-single={groups.length === 1 || undefined}>
         {groups.map(group => {
@@ -136,6 +126,15 @@ function ProfitPage() {
             {msg?.source === group.source && <p className="profit-withdraw__msg">{msg.text}</p>}
           </article>;
         })}
+      </section>
+
+      <CapStatusCard userId={user?.id}/>
+      <ProfitBoxes userId={user?.id} passive={{ usd: realGroup?.accrued ?? 0, usdt: realGroup?.usdt ?? 0, bix: realGroup?.bix ?? 0 }} daily={realGroup?.daily ?? 0} milestone={milestoneGroup ? { usd: milestoneGroup.accrued, usdt: milestoneGroup.usdt, bix: milestoneGroup.bix } : undefined} weekly={{ reward: weekly.reward, active: weekly.active, minimum: weeklyMin, qualified: weekly.qualified }}/>
+       <section aria-label="Profit summary" className="profit-summary mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="profit-metric profit-metric--total"><TrendingUp/><span>Total active profit</span><strong className="numeric">{money(totals.accrued)}</strong><small>Projected accrued yield</small></div>
+        <div className="profit-metric profit-metric--usdt"><WalletCards/><span>USDT profit · {Math.round(splitUsdt * 100)}%</span><strong className="numeric">{number(totals.usdt, { minimumFractionDigits: 8, maximumFractionDigits: 8 })}</strong><small>Virtual USDT allocation</small></div>
+        <div className="profit-metric profit-metric--bix"><Coins/><span>BIX profit · {Math.round(splitBix * 100)}%</span><strong className="numeric">{number(totals.bix, { minimumFractionDigits: 8, maximumFractionDigits: 8 })}</strong><small>At ${bixPrice.toFixed(6)} reference</small></div>
+        <div className="profit-metric profit-metric--daily"><Clock3/><span>Daily profit</span><strong className="numeric">{money(totals.daily)}</strong><small>+{money(totals.minute)} each minute</small></div>
       </section>
 
       <h2 className="mt-6"><Button variant="ghost" className="h-auto w-full justify-between gap-3 px-0 py-3 hover:bg-transparent" aria-expanded={showPositions} aria-controls="profit-positions" onClick={() => setShowPositions(value => !value)}><span className="font-display text-sm font-bold sm:text-lg">PROFIT PER STAKE</span><span className="flex items-center gap-2"><span className="numeric text-xs text-muted-foreground">{rows.length} active</span><ChevronDown size={16} className={`transition-transform motion-reduce:transition-none ${showPositions ? 'rotate-180' : ''}`}/></span></Button></h2>

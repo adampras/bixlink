@@ -423,3 +423,7 @@
 ## Admin 2 WD details and own-withdrawal notice
 - [x] Admin 2 queue cards restored to full requester details with Approve/Reject; Admin 2's own withdrawal is notified and listed (read-only, Admin 1 decides). Checked signed in as Admin 2 on a phone-size screen; six scope tests pass.
 - [ ] The pop-up for a brand-new incoming WD was not triggered in the check — it appears only when a new request arrives while Admin 2 is online.
+
+## Refined Profit first impression
+- [x] Existing claim cards moved first; compact cap details and tidy source grid, no financial changes.
+- [x] Build OK; signed-in phone (384px) and desktop (1280px) checks confirm claim-first order, six source cards, expandable cap and stake details, and no horizontal overflow. No claim or live switch pressed.
