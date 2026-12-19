@@ -32,6 +32,8 @@ export function AdminModuleSwitches({ readiness, simple, onMessage, onSaved }: {
   // Owner 1 only on the server; other consoles get an error and simply do not see these two switches.
   const fiatQ = useQuery({ queryKey: ['fiat-gateway-admin'], retry: false, queryFn: async () => { const { data, error } = await supabase.rpc('bix_fiat_gateway_admin'); if (error) throw error; return readFiatGateway(data); } });
   const [fiat, setFiat] = useState<FiatGateway | null>(null);
+  // Owner 1 only on the server: whether the Admin 2 network sees the classified bonus boxes on /profit.
+  const boxesQ = useQuery({ queryKey: ['profit-boxes-admin'], retry: false, queryFn: async () => { const { data, error } = await supabase.rpc('bix_profit_boxes_state'); if (error) throw error; return (data as unknown as { owner2_open?: boolean } | null)?.owner2_open === true; } });
   useEffect(() => { if (fiatQ.data) setFiat(fiatQ.data); }, [fiatQ.data]);
   async function run(task: () => Promise<unknown>, note: string) {
     setBusy(true);
@@ -63,6 +65,10 @@ export function AdminModuleSwitches({ readiness, simple, onMessage, onSaved }: {
         const next = { ...fiat, [lane]: !fiat[lane] };
         run(async () => { const { data, error } = await supabase.rpc('bix_fiat_gateway_set', { p_admin1: next.admin1, p_admin2: next.admin2 }); if (error) throw new Error(error.message); setFiat(readFiatGateway(data)); await qc.invalidateQueries({ queryKey: ['fiat-gateway'] }); }, `${label} ${next[lane] ? 'dibuka' : 'ditutup'}.`);
       }))}
+      {boxesQ.data !== undefined && row('profit-boxes-o2', 'Kotak bonus Profit · Jaringan Admin 2', 'Kotak berwarna per sumber bonus di menu Profit. Jaringan Admin 1 selalu melihatnya. OFF (Tutup): jaringan Admin 2 memakai tampilan lama.', boxesQ.data, () => {
+        const on = !boxesQ.data;
+        run(async () => { const { error } = await supabase.rpc('bix_profit_boxes_set', { p_open: on }); if (error) throw new Error(error.message); await Promise.all([qc.invalidateQueries({ queryKey: ['profit-boxes-admin'] }), qc.invalidateQueries({ queryKey: ['profit-boxes'] })]); }, `Kotak bonus Profit jaringan Admin 2 ${on ? 'dibuka' : 'ditutup'}.`);
+      })}
     </div>
   </section>;
 }

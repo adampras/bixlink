@@ -2254,6 +2254,28 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_profit_boxes_control: {
+        Row: {
+          id: number
+          owner2_open: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          owner2_open?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: number
+          owner2_open?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       bix_profit_claims: {
         Row: {
           bix_amount: number
@@ -6645,6 +6667,13 @@ export type Database = {
       }
       bix_profile_set_avatar: { Args: { p_path: string }; Returns: undefined }
       bix_profile_set_status: { Args: { p_status: string }; Returns: undefined }
+      bix_profit_boxes: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_profit_boxes_set: { Args: { p_open: boolean }; Returns: Json }
+      bix_profit_boxes_state: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      bix_profit_boxes_visible: { Args: { p_user: string }; Returns: boolean }
       bix_profit_claim_core: {
         Args: { p_source: string; p_user: string }
         Returns: Json

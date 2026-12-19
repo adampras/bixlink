@@ -15,6 +15,8 @@ import { profitGate, profitSourceOf, showsAssistance, type ProfitSource } from '
 import { CapStatusCard } from '@/components/CapStatusCard';
 import { earningMs } from '@/lib/cap-status';
 import { useProfitOverview } from '@/lib/use-profit-overview';
+import { ProfitBoxes } from '@/components/ProfitBoxes';
+import { weeklyReward, type WeeklyNode } from '@/lib/profit-boxes';
 
 export const Route = createFileRoute('/profit')({
   head: () => ({ meta: [
@@ -90,6 +92,10 @@ function ProfitPage() {
     setMsg({ source, text: `Moved to main wallet: ${number(res.usdt, { maximumFractionDigits: 4 })} USDT + ${number(res.bix, { maximumFractionDigits: 4 })} BIX.` });
     await Promise.all([qc.invalidateQueries({ queryKey: ['profit-claimed'] }), qc.invalidateQueries({ queryKey: ['my-bixlink'] }), qc.invalidateQueries({ queryKey: ['cap-status'] })]);
   };
+  const realGroup = groups.find(group => group.source === 'real')?.totals;
+  const milestoneGroup = groups.find(group => group.source === 'bantuan')?.totals;
+  const weeklyMin = cfg?.referrals.minimumDirect ?? 3;
+  const weekly = weeklyReward(((data?.tree ?? []) as (WeeklyNode & { parent_id: string | null })[]).filter(node => node.parent_id === user?.id), weeklyMin, cfg?.referrals.rewardPlus ?? 5);
   const nextRefresh = now === null ? 60 : 60 - Math.floor((now % MINUTE) / 1000);
 
   return <BixShell><main className="profit-page mx-auto max-w-7xl px-5 py-6 md:px-8 md:py-10">
@@ -100,6 +106,7 @@ function ProfitPage() {
       </div>
 
       <CapStatusCard userId={user?.id}/>
+      <ProfitBoxes userId={user?.id} passive={{ usd: realGroup?.accrued ?? 0, usdt: realGroup?.usdt ?? 0, bix: realGroup?.bix ?? 0 }} daily={realGroup?.daily ?? 0} milestone={milestoneGroup ? { usd: milestoneGroup.accrued, usdt: milestoneGroup.usdt, bix: milestoneGroup.bix } : undefined} weekly={{ reward: weekly.reward, active: weekly.active, minimum: weeklyMin, qualified: weekly.qualified }}/>
 
        <section aria-label="Profit summary" className="profit-summary mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="profit-metric profit-metric--total"><TrendingUp/><span>Total active profit</span><strong className="numeric">{money(totals.accrued)}</strong><small>Projected accrued yield</small></div>

@@ -2080,6 +2080,13 @@
       "when": 1797611166611,
       "tag": "0296_loan_profit_exempt_periods",
       "breakpoints": true
+    },
+    {
+      "idx": 297,
+      "version": "7",
+      "when": 1797638723370,
+      "tag": "0297_profit_boxes_admin2_switch",
+      "breakpoints": true
     }
   ]
 }

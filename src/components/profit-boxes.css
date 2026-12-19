@@ -1,0 +1,32 @@
+/* /profit classified bonus boxes: one solid colour per source so members can tell them apart at a glance.
+   Tokens live on the wrapper; boxes never hard-code colours. */
+.profit-boxes {
+  --pbx-ink: oklch(0.985 0 0);
+  --pbx-soft: oklch(0.985 0 0 / 74%);
+  --pbx-line: oklch(1 0 0 / 22%);
+  --pbx-passive: #065f46;
+  --pbx-sponsor: #0b4f8a;
+  --pbx-matching: #5b21b6;
+  --pbx-wd: #8a6a00;
+  --pbx-weekly: #c2410c;
+  --pbx-vip: #9f1239;
+  --pbx-milestone: #334155;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+}
+@media (min-width: 1024px) { .profit-boxes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
+.profit-boxes .pbx { min-width: 0; margin-inline: 0; display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 14px; border: 1px solid var(--pbx-line); background: var(--pbx-bg); color: var(--pbx-ink); box-shadow: inset 0 1px 0 oklch(1 0 0 / 16%); }
+.profit-boxes .pbx--passive { --pbx-bg: var(--pbx-passive); }
+.profit-boxes .pbx--sponsor { --pbx-bg: var(--pbx-sponsor); }
+.profit-boxes .pbx--matching { --pbx-bg: var(--pbx-matching); }
+.profit-boxes .pbx--wd { --pbx-bg: var(--pbx-wd); }
+.profit-boxes .pbx--weekly { --pbx-bg: var(--pbx-weekly); }
+.profit-boxes .pbx--vip { --pbx-bg: var(--pbx-vip); }
+.profit-boxes .pbx--milestone { --pbx-bg: var(--pbx-milestone); grid-column: 1 / -1; }
+.profit-boxes .pbx__head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; font-size: 10px; font-weight: 900; letter-spacing: .06em; line-height: 1.25; }
+.profit-boxes .pbx__head svg { width: 15px; height: 15px; flex-shrink: 0; }
+.profit-boxes .pbx__src { font-size: 10px; line-height: 1.35; color: var(--pbx-soft); min-height: 2.7em; }
+.profit-boxes .pbx--milestone .pbx__src { min-height: 0; }
+.profit-boxes .pbx__main { margin-top: 2px; font-size: clamp(16px, 4.8vw, 22px); font-weight: 900; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.profit-boxes .pbx__sub { font-size: 10.5px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.profit-boxes .pbx__foot { margin-top: auto; padding-top: 6px; border-top: 1px solid var(--pbx-line); font-size: 10px; color: var(--pbx-soft); font-variant-numeric: tabular-nums; }
+.profit-boxes .pbx__badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--pbx-line); color: var(--pbx-ink); font-weight: 800; }

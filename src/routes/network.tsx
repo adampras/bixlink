@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { useMember, usePublicConfig } from '@/lib/useMember';
 import { money, number } from '@/lib/bixlink';
 import { LeaderChallenge } from '@/components/LeaderChallenge';
+import { weeklyReward as weeklyRewardOf } from '@/lib/profit-boxes';
 
 export const Route = createFileRoute('/network')({ head: () => ({ meta: [{ title: 'Network Explorer — BIXLINK' }, { name: 'description', content: 'Explore every referral generation, USDT and BIX stakes, and owner-reviewed BIX direct bonuses.' }, { property: 'og:title', content: 'Network Explorer — BIXLINK' }, { property: 'og:description', content: 'Your BIXLINK referral hierarchy, staking activity and BIX direct bonus records.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }), component: NetworkPage });
 
@@ -40,10 +41,8 @@ function NetworkPage() {
  const directNodes = tree.filter(n => n.parent_id === user?.id);
  const totalUsdt = tree.reduce((sum,n) => sum+Number(n.stake_value_usd ?? 0),0);
  const totalBix = tree.reduce((sum,n) => sum+Number(metrics.get(n.user_id)?.stake_bix ?? 0),0);
- const weeklyDirect = directNodes.filter(n => Number(n.weekly_stake_usd ?? 0)>0).length;
  const minimum = cfg?.referrals.minimumDirect ?? 3;
- const weeklyUsdt = directNodes.reduce((sum,n) => sum+Number(n.weekly_stake_usd ?? 0),0);
- const weeklyReward = weeklyDirect >= minimum ? weeklyUsdt*(cfg?.referrals.rewardPlus ?? 5)/100 : 0;
+ const weeklyPlan = weeklyRewardOf(directNodes, minimum, cfg?.referrals.rewardPlus ?? 5); const weeklyDirect = weeklyPlan.active; const weeklyReward = weeklyPlan.reward;
  const levels = cfg?.referrals.levels ?? [12,6,3,2,1]; const unlocked = Math.min(levels.length,directNodes.length);
  const deepest = tree.reduce((max,n) => Math.max(max,n.depth),0);
  const focus = tree.find(n => n.user_id === selected);
