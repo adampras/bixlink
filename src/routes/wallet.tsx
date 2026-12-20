@@ -7,6 +7,7 @@ import { LuxTilt } from '@/components/LuxTilt';
 import { VaultStage } from '@/components/TechSuite';
 import { PoweredBy } from '@/components/PoweredBy';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { useStakeModes } from '@/lib/use-stake-modes';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { useQuery, useQueryClient } from '@tanstack/react-query';

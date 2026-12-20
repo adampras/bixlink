@@ -1,7 +1,8 @@
 ## 100% BIX staking, method switches and Admin 2 BIX supply
-- [ ] Two steps (owner's choice): member buys BIX with withdrawable USDT at the reference price, then stakes it; early unstake returns BIX; profit split and bonuses unchanged.
-- [ ] Three staking methods switched per admin network by Admin 1, with a delegation switch for Admin 2's own panel; 100% BIX starts closed.
-- [ ] Admin 2 panel: 1,000,000 BIX supply (sales limit, pending the owner's answer) with purchase, staking, sale, transfer and credit history.
+- [x] Two steps (owner's choice): buy BIX with withdrawable USDT at the reference price, then stake it; early unstake returns BIX; profit split and bonuses unchanged. Database self-check on a real member (rolled back): closed method refused, purchase moved 10 USDT to BIX once, no staking without bought BIX, no double staking, unstake returned BIX not USDT, closed USDT method refused on the direct path.
+- [x] Three methods switched per admin network by Admin 1 with a delegation switch for Admin 2; 100% BIX starts closed. Admin 1 phone check: 7 switches, supply 1,000,000; Staking dialog with the method opened only in the test browser shows 3 methods and asks to buy BIX first.
+- [x] Admin 2 BIX tab: supply as sales limit (owner confirmed) plus purchase, staking, sale, transfer and credit history.
+- [ ] Not exercised: a real purchase and stake from the app, flipping a switch on live data, the Admin 2 account's own screens.
 
 ## Network register, profit transfer lock and bonus sources
 - [x] Register button and its server path removed from Network; staking-profit USDT transfers refused in the database and the form (owner confirmed: profit only). Migration self-check refused a real member's profit transfer.
