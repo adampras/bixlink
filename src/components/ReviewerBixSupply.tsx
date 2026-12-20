@@ -45,7 +45,7 @@ export function ReviewerBixSupply() {
   const cols = COLS[kind];
   return <section data-testid="o2-bix-supply" aria-label="Suplai dan riwayat BIX jaringan" className="mt-6">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
-      <h2 className="min-w-0 truncate font-display text-lg font-bold">Suplai BIX Jaringan Admin 2</h2>
+      <h2 className="min-w-0 truncate font-display text-lg font-bold">Suplai BIX</h2>
       {s && <span className="shrink-0 text-xs text-muted-foreground">{number(Number(s.members))} akun</span>}
     </div>
     {sum.isError ? <p className="mt-3 text-sm text-destructive">Ringkasan BIX belum dapat dimuat.</p> : !s ? <p className="mt-3 text-sm text-muted-foreground">Memuat ringkasan…</p> : <>
