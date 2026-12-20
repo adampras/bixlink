@@ -10314,3 +10314,19 @@ html body .bixtok-room[role="dialog"] { max-height: none; height: 100%; overflow
 .bxl-giftlog li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: .45rem; padding: .45rem .6rem; border-radius: .7rem; font-size: .75rem; background: color-mix(in oklab, var(--chart-3) 10%, transparent); border: 1px solid color-mix(in oklab, var(--chart-3) 28%, transparent); }
 .bxl-giftlog li :is(em, span:last-child) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font-style: normal; color: var(--chart-3); }
 .bxl-giftlog > small { display: block; margin-top: .8rem; text-align: center; }
+
+/* Network tree: isolated luxury surfaces, independent of the selected app theme. */
+:root {
+  --tree-surface: oklch(.19 .018 265);
+  --tree-depth: oklch(.13 .015 265);
+  --tree-ink: oklch(.96 .008 85);
+  --tree-soft: oklch(.76 .022 265);
+  --tree-gold: oklch(.82 .105 85);
+  --tree-real: oklch(.32 .075 165);
+  --tree-loan: oklch(.33 .105 300);
+  --tree-free: oklch(.27 .025 265);
+  --tree-milestone: oklch(.34 .042 255);
+  --tree-jade: oklch(.8 .12 165);
+  --tree-amethyst: oklch(.77 .13 300);
+  --tree-platinum: oklch(.82 .025 255);
+}
