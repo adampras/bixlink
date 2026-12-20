@@ -380,7 +380,7 @@ function LiveLobby({ data, onEnter, onNote }: { data: { cfg: Cfg; lives: Live[];
   const official = async () => { setBusy(true);
     const { data: id, error } = await supabase.rpc('bixtok_start_official_live', { p_title: otitle });
     setBusy(false); if (error) return onNote(error.message);
-    await qc.invalidateQueries({ queryKey: ['bixtok'] }); onNote('Official LIVE started · all members notified');
+    await qc.invalidateQueries({ queryKey: ['bixtok'] }); onNote('Official LIVE started');
     const { data: me } = await supabase.auth.getUser();
     const { data: row } = await supabase.from('bixtok_lives').select('host_name').eq('id', id as string).maybeSingle();
     onEnter({ id: id as string, host_id: me.user!.id, host_name: row?.host_name ?? 'BIXLINK OFFICIAL', title: otitle || 'BIXLINK Official Presentation', started_at: new Date().toISOString(), kind: 'official' }); };
@@ -404,7 +404,7 @@ function LiveLobby({ data, onEnter, onNote }: { data: { cfg: Cfg; lives: Live[];
   return <div className="bixtok-lobby">
     {data.owner1 && <div className="bixtok-golive bxt-official-card">
       <h2><Radio size={18}/> OFFICIAL BROADCAST</h2>
-      <p className="text-xs text-muted-foreground">Presentation and promotion LIVE. Starting it sends a notification to every member.</p>
+      <p className="text-xs text-muted-foreground">Presentation and promotion LIVE.</p>
       <form onSubmit={e => { e.preventDefault(); void official(); }}>
         <input className="form-input" maxLength={80} placeholder="Presentation title" value={otitle} onChange={e => setOtitle(e.target.value)}/>
         <button className="bixtok-cta" disabled={busy}>{busy ? 'Starting…' : 'Go Live Official'}</button>

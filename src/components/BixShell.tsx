@@ -14,7 +14,8 @@ import { usePresaleStatus, presaleOpen } from '@/components/PresaleEntry';
 import headerLogo from '@/assets/bixlink-logo-gold.webp';
 const headerMark = { url: headerLogo };
 import { FLAG_CODE, LANGUAGES, type Language, useI18n } from '@/lib/i18n';
-import { getMarketUpdates } from '@/lib/updates.functions';
+import { getMyTransferFeed } from '@/lib/notifications.functions';
+import { latestNoticeTime, memberNotices, unreadNotices } from '@/lib/member-notifications';
 import { resolvePresentationTheme } from '@/lib/presentation-theme';
 import { isBlockedByMaintenance, maintenanceMessage } from '@/lib/site-control';
 import { TxFeedbackHost } from '@/components/TxFeedback';
@@ -26,7 +27,6 @@ import { LayoutGrid, Sun, Moon, MessageCircle, Phone, Users, Settings, CircleDot
 import { SiteSearch } from '@/components/SiteSearch';
 import { SitePopup } from '@/components/SitePopup';
 import { MemberWelcome } from '@/components/MemberWelcome';
-import { stakingUpdates } from '@/lib/staking-activity';
 import { DockHub } from '@/components/DockHub';
 import { useMatrix } from '@/lib/dock-hub';
 import { useDesignAccess, lockedEcosystem } from '@/lib/design-release';
@@ -69,25 +69,20 @@ export function BixShell({ children }: { children: React.ReactNode }) {
   const path = useRouterState({ select: s => s.location.pathname });
   const callTab = useRouterState({ select: s => (s.location.search as { tab?: string }).tab });
   const navLoading = useRouterState({ select: s => s.status === 'pending' });
-  const { language, setLanguage, t, updates } = useI18n();
+  const { language, setLanguage, t } = useI18n();
   const marketEnabled = publicConfig?.readiness.marketEnabled === true;
   const reviewerRole = useReviewerAccess(user?.id);
   const presale = usePresaleStatus(user?.id);
   const presaleOn = Boolean(user) && presaleOpen(presale.data);
-  const official = useQuery({ queryKey: ['bix-market-updates'], queryFn: () => getMarketUpdates(), enabled: Boolean(user) && marketEnabled, staleTime: 60_000, refetchInterval: 60_000 });
   const myWallet = useQuery({ queryKey: ['my-wallet', user?.id], queryFn: () => getMyWallet(), enabled: Boolean(user), staleTime: 15_000, refetchInterval: 30_000 });
-  const txUpdates = useMemo(() => {
-    const rows = [...(myWallet.data?.transactions ?? []), ...(myWallet.data?.swaps ?? [])] as Array<{ id: string; status?: string; type?: string; created_at: string; amount_usd?: number | null; bix_amount?: number | null }>;
-    return rows.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 12).map(r => {
-      const kind = String(r.type ?? 'swap').replace(/_/g, ' ');
-      const amount = r.amount_usd != null ? `$${Number(r.amount_usd).toLocaleString('en-US', { maximumFractionDigits: 2 })}` : r.bix_amount != null ? `${Number(r.bix_amount).toLocaleString('en-US')} BIX` : '';
-      return { id: `tx:${r.id}:${r.status}`, title: `${kind.toUpperCase()} · ${String(r.status ?? '').toUpperCase()}`, body: `${amount} · ${new Date(r.created_at).toLocaleString()}` };
-    });
-  }, [myWallet.data]);
-  const baseUpdates = marketEnabled && official.data?.announcements.length ? official.data.announcements.map(post => ({ id: `${post.id}:${post.published_at}`, title: post.title, body: post.body })) : updates;
-  const visibleUpdates = useMemo(() => [...stakingUpdates(memberData?.stakes ?? []), ...txUpdates, ...baseUpdates], [memberData?.stakes, txUpdates, baseUpdates]);
+  // Bell: only the member's own deposits, staking, BIX/USDT transfers and withdrawals — no announcements or BIXTOK LIVE.
+  const fetchFeed = useServerFn(getMyTransferFeed);
+  const feed = useQuery({ queryKey: ['my-transfer-feed', user?.id], queryFn: () => fetchFeed(), enabled: Boolean(user), staleTime: 60_000, refetchInterval: 120_000 });
+  const noticesReady = Boolean(user && memberData && myWallet.data && feed.data);
+  const visibleUpdates = useMemo(() => user ? memberNotices({ userId: user.id, lang: language === 'id' ? 'id' : 'en', stakes: memberData?.stakes ?? [], wallet: myWallet.data?.transactions ?? [], bix: feed.data?.bix ?? [], usdt: feed.data?.usdt ?? [] }) : [], [user, language, memberData?.stakes, myWallet.data?.transactions, feed.data]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [readIds, setReadIds] = useState<string[]>([]);
+  const [seen, setSeen] = useState<number | null>(null);
+  const seenKey = user ? `bixlink-notif-seen:${user.id}` : null;
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const notificationRef = useRef<HTMLDivElement>(null);
   const languageRef = useRef<HTMLDivElement>(null);
@@ -101,7 +96,6 @@ export function BixShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const syncPreferences = () => {
       setNotificationsEnabled(window.localStorage.getItem('bixlink-notifications') !== 'off');
-      try { setReadIds(JSON.parse(window.localStorage.getItem('bixlink-read-updates') ?? '[]')); } catch { setReadIds([]); }
     };
     syncPreferences();
     window.addEventListener('bixlink-preferences', syncPreferences);
@@ -116,12 +110,23 @@ export function BixShell({ children }: { children: React.ReactNode }) {
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
   }, []);
-  const unread = useMemo(() => notificationsEnabled ? visibleUpdates.filter(item => !readIds.includes(item.id)).length : 0, [notificationsEnabled, readIds, visibleUpdates]);
+  // Read mark is kept per account on this device. A first visit (new account or new device) starts with everything already seen.
+  useEffect(() => {
+    if (!seenKey) { setSeen(null); return; }
+    const stored = Number(window.localStorage.getItem(seenKey));
+    if (stored > 0) { setSeen(stored); return; }
+    if (!noticesReady) return;
+    const first = latestNoticeTime(visibleUpdates);
+    window.localStorage.setItem(seenKey, String(first)); setSeen(first);
+  }, [seenKey, noticesReady, visibleUpdates]);
+  const unread = useMemo(() => notificationsEnabled && noticesReady ? unreadNotices(visibleUpdates, seen) : 0, [notificationsEnabled, noticesReady, seen, visibleUpdates]);
   const markAllRead = () => {
-    const ids = visibleUpdates.map(item => item.id);
-    setReadIds(ids);
-    window.localStorage.setItem('bixlink-read-updates', JSON.stringify(ids));
+    if (!seenKey || !noticesReady) return;
+    const next = latestNoticeTime(visibleUpdates);
+    setSeen(next); window.localStorage.setItem(seenKey, String(next));
   };
+  const bellWasOpen = useRef(false);
+  useEffect(() => { if (bellWasOpen.current && !notificationsOpen) markAllRead(); bellWasOpen.current = notificationsOpen; }, [notificationsOpen]);
   const selectedLanguage = LANGUAGES.find(item => item.code === language) ?? LANGUAGES[0];
 
   const mall = path === '/nft-marketplace';
@@ -140,7 +145,7 @@ export function BixShell({ children }: { children: React.ReactNode }) {
         <div className="header-search-slot hidden md:contents"><SiteSearch member={Boolean(user)}/></div>
         {user && <ViewSwitch/>}
         <div className="header-island"><Button type="button" variant="ghost" size="icon" className="mode-toggle" aria-label={colorMode === 'dark' ? 'Switch to day mode' : 'Switch to night mode'} onClick={toggleMode}>{colorMode === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}</Button><div className="language-control" ref={languageRef}><Button type="button" variant="ghost" className="language-trigger" aria-label={t('language')} aria-haspopup="menu" aria-expanded={languagesOpen} onClick={() => setLanguagesOpen(value => !value)}><span className={`flag-symbol flag-${selectedLanguage.flag}`} aria-hidden/><b className="flag-code">{FLAG_CODE[selectedLanguage.flag]}</b><ChevronDown/></Button>{languagesOpen && typeof document !== 'undefined' && createPortal(<div ref={languageMenuRef} data-no-translate className="language-menu language-menu--portal" role="menu" aria-label={t('language')}>{LANGUAGES.map(item => <Button key={item.code} type="button" variant="ghost" role="menuitemradio" aria-checked={language === item.code} title={item.label} className={language === item.code ? 'is-active' : ''} onClick={() => { setLanguage(item.code as Language); setLanguagesOpen(false); }}><span className={`flag-symbol flag-${item.flag}`} aria-hidden/><b className="flag-code">{FLAG_CODE[item.flag]}</b><span className="sr-only">{item.label}</span></Button>)}</div>, document.body)}</div></div>
-        {user ? <><div className="notification-control" ref={notificationRef}><Button title={t('notifications')} variant="ghost" size="icon" className="header-icon" aria-label={t('notifications')} aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(value => !value)}><Bell/>{unread > 0 && <span className="notification-count">{unread}</span>}</Button>{notificationsOpen && <div className="notification-menu"><div className="notification-menu-head"><div><span>{t('latestUpdates')}</span><b>{t('notifications')}</b></div>{unread > 0 && <Button size="icon" variant="ghost" title={t('markRead')} onClick={markAllRead}><CheckCheck/></Button>}</div>{notificationsEnabled ? <div className="notification-list">{visibleUpdates.map(item => <article key={item.id} className={readIds.includes(item.id) ? 'is-read' : ''}><i/><div><b>{item.title}</b><p>{item.body}</p></div></article>)}{marketEnabled && <Link to="/market" className="block px-4 py-3 text-xs font-bold text-chart-3" onClick={() => setNotificationsOpen(false)}>Market &amp; Updates →</Link>}</div> : <p className="notification-empty">{t('noUpdates')}</p>}</div>}</div><Button asChild title={t('profile')} variant={path === '/profile' || path === '/settings' ? 'default' : 'ghost'} size="icon" className="header-icon"><Link to="/profile" aria-label={t('profile')}><User/></Link></Button></> : <Button asChild size="sm" className="header-signin max-[480px]:w-auto! max-[480px]:px-3!"><Link to="/auth" aria-label="LAUNCH APP"><LogIn/> <span className="max-[480px]:inline!">LAUNCH APP</span></Link></Button>}
+        {user ? <><div className="notification-control" ref={notificationRef}><Button title={t('notifications')} variant="ghost" size="icon" className="header-icon" aria-label={t('notifications')} aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(value => !value)}><Bell/>{unread > 0 && <span className="notification-count">{unread}</span>}</Button>{notificationsOpen && <div className="notification-menu"><div className="notification-menu-head"><div><span>{t('latestUpdates')}</span><b>{t('notifications')}</b></div>{unread > 0 && <Button size="icon" variant="ghost" title={t('markRead')} onClick={markAllRead}><CheckCheck/></Button>}</div>{notificationsEnabled ? <div className="notification-list">{!visibleUpdates.length && <p className="notification-empty">{t('noUpdates')}</p>}{visibleUpdates.map(item => <article key={item.id} className={seen === null || item.time <= seen ? 'is-read' : ''}><i/><div><b>{item.title}</b><p>{item.body}</p></div></article>)}{marketEnabled && <Link to="/market" className="block px-4 py-3 text-xs font-bold text-chart-3" onClick={() => setNotificationsOpen(false)}>Market &amp; Updates →</Link>}</div> : <p className="notification-empty">{t('noUpdates')}</p>}</div>}</div><Button asChild title={t('profile')} variant={path === '/profile' || path === '/settings' ? 'default' : 'ghost'} size="icon" className="header-icon"><Link to="/profile" aria-label={t('profile')}><User/></Link></Button></> : <Button asChild size="sm" className="header-signin max-[480px]:w-auto! max-[480px]:px-3!"><Link to="/auth" aria-label="LAUNCH APP"><LogIn/> <span className="max-[480px]:inline!">LAUNCH APP</span></Link></Button>}
       </div>
     </div></header></div>
     {path !== '/stake' && path !== '/call' && !mall && <MarketTicker/>}

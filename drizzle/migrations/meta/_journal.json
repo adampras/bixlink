@@ -2122,6 +2122,13 @@
       "when": 1797749430600,
       "tag": "0302_admin2_market_owner_only",
       "breakpoints": true
+    },
+    {
+      "idx": 303,
+      "version": "7",
+      "when": 1797750156401,
+      "tag": "0303_bixtok_official_live_no_announcement",
+      "breakpoints": true
     }
   ]
 }
