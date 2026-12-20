@@ -56,7 +56,7 @@ export const assignReferral = createServerFn({ method: 'POST' }).middleware([req
   });
 
 export const requestStake = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator((data: { packageId: string; days: number; mode?: 'usdt' | 'hybrid' }) => z.object({ packageId: z.string().min(1).max(40), days: z.number().int().refine(d => [30, 60, 90, 180, 360].includes(d)), mode: z.enum(['usdt', 'hybrid']).default('usdt') }).parse(data))
+  .inputValidator((data: { packageId: string; days: number; mode?: 'usdt' | 'hybrid' | 'bix' }) => z.object({ packageId: z.string().min(1).max(40), days: z.number().int().refine(d => [30, 60, 90, 180, 360].includes(d)), mode: z.enum(['usdt', 'hybrid', 'bix']).default('usdt') }).parse(data))
   .handler(async ({ data, context }) => {
     const { data: id, error } = await context.supabase.rpc('request_bix_duration_stake_mode', { p_package: data.packageId, p_days: data.days, p_mode: data.mode });
     if (error) throw new Error(error.message);
@@ -80,7 +80,7 @@ export const unstakeStake = createServerFn({ method: 'POST' }).middleware([requi
   .handler(async ({ data, context }) => {
     const { data: res, error } = await context.supabase.rpc('bix_unstake', { p_stake: data.stakeId });
     if (error) throw new Error(error.message);
-    return res as { penalty_pct: number; refund_usd: number; nft?: boolean };
+    return res as { penalty_pct: number; refund_usd: number; nft?: boolean; mode?: string; refund_bix?: number };
   });
 
 export const createReferral = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {

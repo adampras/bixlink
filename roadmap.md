@@ -1,3 +1,8 @@
+## 100% BIX staking, method switches and Admin 2 BIX supply
+- [ ] Two steps (owner's choice): member buys BIX with withdrawable USDT at the reference price, then stakes it; early unstake returns BIX; profit split and bonuses unchanged.
+- [ ] Three staking methods switched per admin network by Admin 1, with a delegation switch for Admin 2's own panel; 100% BIX starts closed.
+- [ ] Admin 2 panel: 1,000,000 BIX supply (sales limit, pending the owner's answer) with purchase, staking, sale, transfer and credit history.
+
 ## Network register, profit transfer lock and bonus sources
 - [x] Register button and its server path removed from Network; staking-profit USDT transfers refused in the database and the form (owner confirmed: profit only). Migration self-check refused a real member's profit transfer.
 - [x] Wallet bonus card and Network Bonus tab (for accounts with boxes) removed; waiting bonuses move from the Active Bonus card on Profit. Each box opens its sources. Admin 1 phone check: six sheets, Network two tabs, Wallet, Transfer, no overflow; claim card seen with sample data only.

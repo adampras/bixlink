@@ -5,7 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { getReviewerQueue, getReviewerSettings, reviewerDecide, getReviewerPermissions, type ReviewerPermissions } from '@/lib/reviewer.functions';
 import { BixShell } from '@/components/BixShell';
 import { Button } from '@/components/ui/button';
-import { Percent, Wallet, TrendingUp, Users, Crown, Contact } from 'lucide-react';
+import { Percent, Wallet, TrendingUp, Users, Crown, Contact, Coins } from 'lucide-react';
 import { AdminStakingControls } from '@/components/AdminStakingControls';
 import { AdminBixMarket } from '@/components/AdminBixMarket';
 import { AdminReferrals } from '@/components/AdminReferrals';
@@ -25,6 +25,8 @@ import { ReviewerQueueCard } from '@/components/ReviewerQueueCard';
 import { ReviewerFinance } from '@/components/ReviewerFinance';
 import { ReviewerMembers } from '@/components/ReviewerMembers';
 import { LoanProfitSwitch } from '@/components/LoanProfitSwitch';
+import { StakeModeSwitch } from '@/components/StakeModeSwitch';
+import { ReviewerBixSupply } from '@/components/ReviewerBixSupply';
 import { useQueryClient } from '@tanstack/react-query';
 
 export const Route = createFileRoute('/review')({
@@ -75,7 +77,8 @@ function Review() {
         <input aria-label="Cari transaksi" value={search} onChange={e => setSearch(e.target.value)} placeholder="Cari username, kode BIX, WhatsApp, TxID atau alamat wallet" className="mt-3 h-10 w-full rounded-full border border-border bg-background px-4 text-sm"/>
         <div className="mt-5 space-y-2">{list.map(t => <ReviewerQueueCard key={t.id} item={t} who={who.data?.[t.id]} busy={deciding === t.id} onDecide={async s => { if (deciding) return; setDeciding(t.id); try { await decide({ data: { id: t.id, status: s } }); await refresh(); await qc.invalidateQueries({ queryKey: ['admin-pending-withdraws'] }); setMsg(s === 'approved' ? 'Disetujui.' : 'Ditolak.'); } catch (e) { setMsg(e instanceof Error && e.message ? e.message : 'Could not update.'); } finally { setDeciding(null); } }}/>)}{!list.length && <p className="text-sm text-muted-foreground">Tidak ada transaksi.</p>}</div><div className="mt-10 border-t border-border pt-6"><ReviewerFinance/><ReviewerDepositWallet wallet={settings?.wallet ?? null} title="WALLET A · ANY AMOUNT (TxID)" onSaved={refreshSettings} onMessage={setMsg}/><ReviewerDepositWallet wallet={settings?.uniqueWallet ?? null} title="WALLET B · UNIQUE CODE (3 digits)" onSaved={refreshSettings} onMessage={setMsg}/><ReviewerMultiWallets onMessage={setMsg}/><DepositRecovery onMessage={(m) => { setMsg(m); void refresh(); }}/><OwnerRevenueTable/><DepositAudit onMessage={setMsg}/></div></>}
         {tab === 'Member' && perms?.wallet && <ReviewerMembers/>}
-        {tab === 'APY' && perms?.apy && <AdminStakingControls onMessage={setMsg}/>}
+        {tab === 'APY' && perms?.apy && <><div className="mt-6"><StakeModeSwitch/></div><AdminStakingControls onMessage={setMsg}/></>}
+        {tab === 'BIX' && perms?.wallet && <ReviewerBixSupply/>}
         {tab === 'Market' && perms?.market && <AdminBixMarket initialPrice={Number(settings?.market?.priceUsd ?? 0.84291)} initialMovement={settings?.market?.movement} onMessage={setMsg} onSaved={refreshSettings}/>}
         {tab === 'Referral' && perms?.referral && <AdminReferrals key={JSON.stringify(settings?.referrals)} initial={settings?.referrals} onMessage={setMsg} onSaved={refreshSettings} settingsOnly/>}
         {tab === 'Leader' && perms?.leaders && <><div className="mt-6"><LoanProfitSwitch/></div><ReviewerSponsoredLeader onSaved={() => setLeaderVersion(value => value + 1)}/><NetworkLeaders key={leaderVersion} onMessage={setMsg}/></>}
@@ -85,4 +88,4 @@ function Review() {
   </main></BixShell>;
 }
 
-const TABS = [{ label: 'APY', icon: Percent, perm: 'apy' }, { label: 'Wallet', icon: Wallet, perm: 'wallet' }, { label: 'Member', icon: Contact, perm: 'wallet' }, { label: 'Market', icon: TrendingUp, perm: 'market' }, { label: 'Referral', icon: Users, perm: 'referral' }, { label: 'Leader', icon: Crown, perm: 'leaders' }] as const;
+const TABS = [{ label: 'APY', icon: Percent, perm: 'apy' }, { label: 'Wallet', icon: Wallet, perm: 'wallet' }, { label: 'Member', icon: Contact, perm: 'wallet' }, { label: 'BIX', icon: Coins, perm: 'wallet' }, { label: 'Market', icon: TrendingUp, perm: 'market' }, { label: 'Referral', icon: Users, perm: 'referral' }, { label: 'Leader', icon: Crown, perm: 'leaders' }] as const;

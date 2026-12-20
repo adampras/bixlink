@@ -6,12 +6,19 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/compone
 import { money, number, type Package } from '@/lib/bixlink';
 import { confirmPin } from '@/components/TxFeedback';
 import { allowanceCheck, spendableUsdt } from '@/lib/loan-allowance';
+import { BixStakeBuy } from '@/components/BixStakeBuy';
+import { DEFAULT_MODES, MODE_LABEL, bixForStake, buyShortfallUsd, openModes, type StakeMode, type StakeModes } from '@/lib/stake-modes';
 
-export function StakeConfirmation({ pkg, usdt, bix, reference, allowance = 0, close, submit }: {
+export function StakeConfirmation({ pkg, usdt, bix, reference, allowance = 0, modes = DEFAULT_MODES, initialMode, onBought, close, submit }: {
   pkg: Package; usdt: number; bix: number; reference: number; allowance?: number; close: () => void;
-  submit: (mode: 'usdt' | 'hybrid') => Promise<{ id: string; status: string }>;
+  /** Methods the admin opened for this member; the server refuses a closed one. */
+  modes?: StakeModes; initialMode?: StakeMode | undefined; onBought?: () => Promise<unknown> | void;
+  submit: (mode: StakeMode) => Promise<{ id: string; status: string }>;
 }) {
-  const [mode, setMode] = useState<'usdt' | 'hybrid'>('usdt');
+  const open = openModes(modes);
+  const [picked, setMode] = useState<StakeMode>(initialMode ?? 'usdt');
+  // The switches can change while the dialog is open: fall back to the first open method.
+  const mode: StakeMode = open.includes(picked) ? picked : open[0] ?? 'usdt';
   const [agree, setAgree] = useState(false);
   const [agreeCancel, setAgreeCancel] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -20,11 +27,14 @@ export function StakeConfirmation({ pkg, usdt, bix, reference, allowance = 0, cl
   const [error, setError] = useState('');
   const [receipt, setReceipt] = useState<{ id: string; status: string; at?: number } | null>(null);
   const price = Number(pkg.price_usd);
-  const usdtNeed = mode === 'hybrid' ? price * .7 : price;
-  const bixNeed = mode === 'hybrid' ? price * .3 / reference : 0;
+  const usdtNeed = mode === 'bix' ? 0 : mode === 'hybrid' ? price * .7 : price;
+  const bixNeed = mode === 'bix' ? bixForStake(price, reference) : mode === 'hybrid' ? price * .3 / reference : 0;
+  // 100% BIX stakes only BIX bought for staking; the assistance package is never involved.
+  const bixReady = mode === 'bix' ? Math.min(bix, modes.stakableBix) : bix;
+  const buyUsd = mode === 'bix' ? buyShortfallUsd(price, reference, bixReady) : 0;
   const profit = price * pkg.apy / 100 / 365 * pkg.lock_days;
-  const check = allowanceCheck(allowance, price, pkg.lock_days, mode);
-  const insufficient = spendableUsdt(usdt, allowance, check) < usdtNeed || bix < bixNeed;
+  const check = mode === 'bix' ? 'none' : allowanceCheck(allowance, price, pkg.lock_days, mode);
+  const insufficient = open.length === 0 || spendableUsdt(usdt, allowance, check) < usdtNeed || bixReady < bixNeed - 1e-6;
   // A wrong amount may be sent without own USDT: the server then cancels the assistance package and refuses the stake.
   const blocked = !agree || check === 'terms' || (check === 'wrong' ? !agreeCancel : insufficient);
   return <Dialog open onOpenChange={open => { if (!open && !busy) close(); }}><DialogContent className="stake-detail-dialog" onEscapeKeyDown={e => { if (busy) e.preventDefault(); }} onInteractOutside={e => { if (busy) e.preventDefault(); }}>
@@ -32,15 +42,19 @@ export function StakeConfirmation({ pkg, usdt, bix, reference, allowance = 0, cl
     <DialogTitle className="pr-8 font-display text-2xl">{receipt ? 'Request receipt' : pkg.id}</DialogTitle>
     <DialogDescription>{receipt ? 'Status verified from your recorded staking activity.' : `${pkg.lock_days}-day contract · review before confirming`}</DialogDescription>
     {receipt ? <>
-      <div role="status" className="stake-receipt lux-plaque rounded-2xl py-6 text-center">{receipt.status === 'active' || receipt.status === 'completed' ? <div className="lux-seal"><CheckCircle2 size={32}/></div> : <Clock3 className="mx-auto text-chart-3" size={36}/>}<span className="lux-eyebrow mt-3 block">OFFICIAL STAKING RECEIPT</span><strong className="mt-1 block font-display text-xl uppercase lux-gold-text">{receipt.status}</strong><p className="mt-2 text-muted-foreground">{money(price)} · {pkg.id}</p><dl className="mx-auto mt-3 grid max-w-xs gap-1 text-left text-xs">{[['Date & time', new Date(receipt.at ?? Date.now()).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })], ['Payment', mode === 'usdt' ? '100% USDT' : '70% USDT · 30% BIX'], ['Lock period', `${pkg.lock_days} days`], ['Ends (est.)', new Date((receipt.at ?? Date.now()) + pkg.lock_days * 864e5).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })], ['Daily projection', money(price * pkg.apy / 100 / 365)]].map(([k, v]) => <div key={k} className="flex justify-between gap-3 border-b border-border/40 py-1"><dt className="text-muted-foreground">{k}</dt><dd className="numeric font-bold">{v}</dd></div>)}</dl><p className="mt-3 break-all font-mono text-[10px] text-muted-foreground">{receipt.id}</p></div>
+      <div role="status" className="stake-receipt lux-plaque rounded-2xl py-6 text-center">{receipt.status === 'active' || receipt.status === 'completed' ? <div className="lux-seal"><CheckCircle2 size={32}/></div> : <Clock3 className="mx-auto text-chart-3" size={36}/>}<span className="lux-eyebrow mt-3 block">OFFICIAL STAKING RECEIPT</span><strong className="mt-1 block font-display text-xl uppercase lux-gold-text">{receipt.status}</strong><p className="mt-2 text-muted-foreground">{money(price)} · {pkg.id}</p><dl className="mx-auto mt-3 grid max-w-xs gap-1 text-left text-xs">{[['Date & time', new Date(receipt.at ?? Date.now()).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })], ['Payment', MODE_LABEL[mode]], ['Lock period', `${pkg.lock_days} days`], ['Ends (est.)', new Date((receipt.at ?? Date.now()) + pkg.lock_days * 864e5).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })], ['Daily projection', money(price * pkg.apy / 100 / 365)]].map(([k, v]) => <div key={k} className="flex justify-between gap-3 border-b border-border/40 py-1"><dt className="text-muted-foreground">{k}</dt><dd className="numeric font-bold">{v}</dd></div>)}</dl><p className="mt-3 break-all font-mono text-[10px] text-muted-foreground">{receipt.id}</p></div>
       <p className="text-xs leading-5 text-muted-foreground">Your wallet notifications track recorded status changes. Projected yield is not spendable; completion does not trigger an automatic payout.</p>
       <Button asChild><Link to="/wallet"><Wallet size={16}/> Open wallet</Link></Button><Button variant="outline" onClick={close}>View staking history</Button>
     </> : <>
       <strong className="numeric text-3xl text-foreground">{money(price)}</strong>
-      <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Payment method">{(['usdt', 'hybrid'] as const).map(m => <Button key={m} disabled={busy} variant="outline" role="radio" aria-checked={m === mode} className={`h-auto min-h-16 whitespace-normal px-3 py-3 text-left ${m === mode ? 'border-primary bg-primary/10' : ''}`} onClick={() => { setMode(m); setAgree(false); setAgreeCancel(false); }}>{m === 'usdt' ? '100% USDT' : '70% USDT · 30% BIX'}</Button>)}</div>
+      <div className={`grid gap-2 ${open.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'}`} role="radiogroup" aria-label="Payment method">{open.map(m => <Button key={m} disabled={busy} variant="outline" role="radio" aria-checked={m === mode} className={`h-auto min-h-16 min-w-0 whitespace-normal px-2 py-3 text-left text-xs sm:px-3 sm:text-sm ${m === mode ? 'border-primary bg-primary/10' : ''}`} onClick={() => { setMode(m); setAgree(false); setAgreeCancel(false); }}>{MODE_LABEL[m]}</Button>)}</div>
+      {open.length === 0 && <p role="alert" className="text-xs text-destructive">Staking is currently closed by the admin.</p>}
       <dl className="grid grid-cols-2 gap-4 border-y border-border py-4 text-xs"><div><dt className="text-muted-foreground">Daily projection</dt><dd className="mt-1 text-lg font-bold text-primary">{money(price * pkg.apy / 100 / 365)}</dd></div><div><dt className="text-muted-foreground">Profit · {pkg.lock_days} days</dt><dd className="mt-1 text-lg font-bold text-primary">{money(profit)}</dd></div><div><dt className="text-muted-foreground">Principal + projected yield</dt><dd className="mt-1 text-xl font-bold">{money(price + profit)}</dd></div><div><dt className="text-muted-foreground">Annual rate snapshot</dt><dd className="mt-1 text-lg font-bold">{number(pkg.apy)}%</dd></div></dl>
-      <p className="text-xs text-muted-foreground">Required: {money(usdtNeed)} USDT{bixNeed > 0 ? ` + ${number(bixNeed, { maximumFractionDigits: 2 })} BIX at internal reference ${number(reference, { maximumFractionDigits: 6 })}` : ''}. Available: {money(usdt)} USDT · {number(bix, { maximumFractionDigits: 2 })} BIX. Internal ledger only, not a blockchain payment.</p>
-      {insufficient && check !== 'wrong' && <p role="alert" className="text-xs text-destructive">Insufficient balance for this payment method.</p>}
+      {mode === 'bix'
+        ? <p className="text-xs text-muted-foreground">Required: <b className="numeric text-foreground">{number(bixNeed, { maximumFractionDigits: 6 })} BIX</b> bought for staking, at internal reference {number(reference, { maximumFractionDigits: 6 })}. Ready to stake: <b className="numeric text-foreground">{number(bixReady, { maximumFractionDigits: 6 })} BIX</b>. The package keeps its USD value for profit and bonuses; an early unstake returns BIX after the penalty, not USDT. Internal ledger only, not a blockchain payment.</p>
+        : <p className="text-xs text-muted-foreground">Required: {money(usdtNeed)} USDT{bixNeed > 0 ? ` + ${number(bixNeed, { maximumFractionDigits: 2 })} BIX at internal reference ${number(reference, { maximumFractionDigits: 6 })}` : ''}. Available: {money(usdt)} USDT · {number(bix, { maximumFractionDigits: 2 })} BIX. Internal ledger only, not a blockchain payment.</p>}
+      {mode === 'bix' && insufficient && <><p role="alert" className="text-xs text-destructive">Buy BIX first: this package needs more BIX than you have ready to stake.</p><BixStakeBuy modes={modes} usdt={usdt} presetUsd={buyUsd} onBought={async () => { await onBought?.(); }}/></>}
+      {mode !== 'bix' && insufficient && check !== 'wrong' && open.length > 0 && <p role="alert" className="text-xs text-destructive">Insufficient balance for this payment method.</p>}
       {check === 'match' && <p className="text-xs text-chart-2">This request uses your assistance package.</p>}
       {check === 'terms' && <p role="alert" className="text-xs text-destructive">Your assistance package requires 100% USDT and a 360-day lock.</p>}
       {check === 'wrong' && <div role="alert" className="rounded-xl border border-destructive/50 bg-destructive/10 p-3 text-xs leading-5">

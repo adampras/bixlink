@@ -2614,6 +2614,80 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_stake_buys: {
+        Row: {
+          bix: number
+          created_at: string
+          id: string
+          is_real: boolean
+          price_usd: number
+          usd: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bix: number
+          created_at?: string
+          id?: string
+          is_real?: boolean
+          price_usd: number
+          usd: number
+          user_id: string
+        }
+        Update: {
+          bix?: number
+          created_at?: string
+          id?: string
+          is_real?: boolean
+          price_usd?: number
+          usd?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bix_stake_mode_control: {
+        Row: {
+          id: number
+          o1_bix: boolean
+          o1_hybrid: boolean
+          o1_usdt: boolean
+          o2_bix: boolean
+          o2_hybrid: boolean
+          o2_usdt: boolean
+          owner2_delegated: boolean
+          owner2_supply_bix: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          o1_bix?: boolean
+          o1_hybrid?: boolean
+          o1_usdt?: boolean
+          o2_bix?: boolean
+          o2_hybrid?: boolean
+          o2_usdt?: boolean
+          owner2_delegated?: boolean
+          owner2_supply_bix?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: number
+          o1_bix?: boolean
+          o1_hybrid?: boolean
+          o1_usdt?: boolean
+          o2_bix?: boolean
+          o2_hybrid?: boolean
+          o2_usdt?: boolean
+          owner2_delegated?: boolean
+          owner2_supply_bix?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       bix_stake_profit_withdrawals: {
         Row: {
           amount_bix: number
@@ -6526,6 +6600,13 @@ export type Database = {
       }
       bix_nft_sell: { Args: { p_card: string }; Returns: Json }
       bix_nft_tier: { Args: { p_days: number; p_usd: number }; Returns: string }
+      bix_o2_bix_ledger: {
+        Args: { p_kind: string; p_limit?: number; p_q?: string }
+        Returns: Json
+      }
+      bix_o2_bix_sold: { Args: Record<PropertyKey, never>; Returns: number }
+      bix_o2_bix_summary: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_o2_desk_scope: { Args: Record<PropertyKey, never>; Returns: string[] }
       bix_owner_vault: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_owner_wallet_save: {
         Args: {
@@ -6548,6 +6629,7 @@ export type Database = {
         Returns: string
       }
       bix_owner_wallets_save_extra: { Args: { p_wallets: Json }; Returns: Json }
+      bix_owner2_id: { Args: Record<PropertyKey, never>; Returns: string }
       bix_p2p_bix_delta: { Args: { p_user: string }; Returns: number }
       bix_p2p_cancel: { Args: { p_offer: string }; Returns: undefined }
       bix_p2p_fiat_act: {
@@ -6779,6 +6861,10 @@ export type Database = {
         }[]
       }
       bix_release_pending_bonuses: { Args: { p_user: string }; Returns: number }
+      bix_request_stake_bix_core: {
+        Args: { p_days: number; p_package: string }
+        Returns: string
+      }
       bix_request_stake_mode_core: {
         Args: { p_days: number; p_mode: string; p_package: string }
         Returns: string
@@ -6854,10 +6940,20 @@ export type Database = {
         Args: { p_amount: number; p_days: number }
         Returns: string
       }
+      bix_stake_bix_left: { Args: { p_user: string }; Returns: number }
+      bix_stake_bix_real_left: { Args: { p_user: string }; Returns: number }
+      bix_stake_buy_bix: { Args: { p_usd: number }; Returns: Json }
       bix_stake_earned: {
         Args: { p_source: string; p_stake: string }
         Returns: number
       }
+      bix_stake_modes: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_stake_modes_for: { Args: { p_user: string }; Returns: Json }
+      bix_stake_modes_set: {
+        Args: { p_mode: string; p_on: boolean; p_target: string }
+        Returns: Json
+      }
+      bix_stake_modes_state: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_stake_onchain_backed: {
         Args: { p_member: string; p_stake: string }
         Returns: boolean
@@ -6879,6 +6975,7 @@ export type Database = {
         Args: { p_amounts: Json; p_enabled: boolean; p_expected: string }
         Returns: Json
       }
+      bix_stake_supply_set: { Args: { p_bix: number }; Returns: Json }
       bix_stake_tier_award: { Args: { p_user: string }; Returns: undefined }
       bix_staking_skin_admin: {
         Args: Record<PropertyKey, never>

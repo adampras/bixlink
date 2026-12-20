@@ -2101,6 +2101,13 @@
       "when": 1797739844102,
       "tag": "0299_profit_box_sources_and_sponsor_transfer_lock",
       "breakpoints": true
+    },
+    {
+      "idx": 300,
+      "version": "7",
+      "when": 1797745443525,
+      "tag": "0300_stake_bix_mode_switches_o2_supply",
+      "breakpoints": true
     }
   ]
 }

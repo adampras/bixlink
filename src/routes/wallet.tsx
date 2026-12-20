@@ -50,6 +50,7 @@ const STATUS: Record<string, string> = { pending: 'text-chart-3', approved: 'tex
 
 function WalletPage() {
   const { user, ready } = useMember();
+  const { modes: stakeModes } = useStakeModes(user?.id);
   const { data: cfg } = usePublicConfig();
   const verifyTx = useServerFn(verifyDeposit); const [flex, setFlex] = useState(true); const [txHash, setTxHash] = useState('');
   const fetchWallet = useServerFn(getMyWallet); const fetchFiat = useServerFn(getFiatRates); const createIntent = useServerFn(createDepositIntent); const checkIntent = useServerFn(checkDepositIntent); const claimIntent = useServerFn(claimDepositIntent); const [claimed, setClaimed] = useState(false); const withdraw = useServerFn(requestWithdraw); const swap = useServerFn(requestSwap);
@@ -208,7 +209,8 @@ function WalletPage() {
         <p className="mt-2 text-sm text-muted-foreground">Funds received in wallet code</p>
         <span className="mt-2 inline-block rounded-full border border-chart-2 bg-chart-2/10 px-4 py-1 font-mono text-sm font-bold text-chart-2">{success.walletCode} · USDT {success.network}</span>
         <p className="mt-4 break-all font-mono text-[11px] text-muted-foreground">TxID {success.txHash}</p>
-        <Button className="mt-6 w-full rounded-full bg-chart-2 text-background hover:bg-chart-2/90" onClick={() => setSuccess(null)}>Done</Button>
+        {stakeModes.bix && <Button asChild variant="outline" className="mt-6 w-full rounded-full border-chart-3 text-chart-3"><Link to="/stake" search={{ pay: 'bix' }}>Buy BIX for 100% BIX staking</Link></Button>}
+        <Button className={`${stakeModes.bix ? 'mt-2' : 'mt-6'} w-full rounded-full bg-chart-2 text-background hover:bg-chart-2/90`} onClick={() => setSuccess(null)}>Done</Button>
       </div></div>}
     </MemberGate>
   <WalletGateway open={cfg?.readiness.sovereignWalletEnabled !== false}/>
