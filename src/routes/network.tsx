@@ -5,13 +5,11 @@ import type { NetworkDesign } from '@/lib/network-tree';
 import { BonusLanes } from '@/components/BonusLanes';
 import { BixAvatar } from '@/components/BixAvatar';
 import { usePolish } from '@/lib/polish-preview';
-import { ActiveBonusCard } from '@/components/ActiveBonusCard';
 import { ChronoBadge } from '@/components/ChronoWatch';
 import { CallButtons } from '@/components/BixCall';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, BadgeCheck, ChevronRight, Coins, GitBranch, Lock, Search, ShieldCheck, UserPlus, UserRound, Users } from 'lucide-react';
-import { PlacementRegister } from '@/components/PlacementRegister';
+import { ArrowLeft, ArrowUpRight, BadgeCheck, ChevronRight, Coins, GitBranch, Lock, Search, ShieldCheck, UserRound, Users } from 'lucide-react';
 import { DownlineRadar } from '@/components/GrowthExperience';
 import avatarM from '@/assets/alliance-avatar-id.jpg';
 import avatarF from '@/assets/network-avatar-female.jpg';
@@ -22,7 +20,7 @@ import { Button } from '@/components/ui/button';
 import { useMember, usePublicConfig } from '@/lib/useMember';
 import { money, number } from '@/lib/bixlink';
 import { LeaderChallenge } from '@/components/LeaderChallenge';
-import { weeklyReward as weeklyRewardOf } from '@/lib/profit-boxes';
+import { weeklyReward as weeklyRewardOf, type ProfitBoxes as Boxes } from '@/lib/profit-boxes';
 
 export const Route = createFileRoute('/network')({ head: () => ({ meta: [{ title: 'Network Explorer — BIXLINK' }, { name: 'description', content: 'Explore every referral generation, USDT and BIX stakes, and owner-reviewed BIX direct bonuses.' }, { property: 'og:title', content: 'Network Explorer — BIXLINK' }, { property: 'og:description', content: 'Your BIXLINK referral hierarchy, staking activity and BIX direct bonus records.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }), component: NetworkPage });
 
@@ -35,10 +33,12 @@ function NetworkPage() {
  const polish = usePolish(); const { user, ready, data, error } = useMember(); const { data: cfg } = usePublicConfig();
  const [selected, setSelected] = useState<string | null>(null); const [expanded, setExpanded] = useState<string | null>(null); const [showAllRows, setShowAllRows] = useState(false); const [search, setSearch] = useState(''); const [generation, setGeneration] = useState<number | null>(null);
  const [tab, setTab] = useState<'team'|'bonus'|'history'>('team'); const [histFrom, setHistFrom] = useState<string|null>(null);
- const [gender, setGender] = useState<'m'|'f'>('m'); const [regOpen, setRegOpen] = useState(false); const [regTarget, setRegTarget] = useState('');
+ const [gender, setGender] = useState<'m'|'f'>('m');
  useEffect(() => { if (localStorage.getItem('bix-avatar') === 'f') setGender('f'); }, []);
  const pickGender = (g: 'm'|'f') => { setGender(g); localStorage.setItem('bix-avatar', g); };
- const openRegister = (id: string) => { setRegTarget(id); setRegOpen(true); };
+ // Accounts that see the classified bonus boxes on /profit read every bonus there, so the Bonus tab is not repeated here.
+ const boxesQ = useQuery({ queryKey: ['profit-boxes', user?.id], enabled: !!user, queryFn: async () => { const { data, error } = await supabase.rpc('bix_profit_boxes'); if (error) throw error; return data as unknown as Boxes | null; } });
+ const bonusTab = boxesQ.data ? boxesQ.data.show !== true : false;
  const designQ = useQuery({ queryKey: ['network-design', user?.id], enabled: !!user, staleTime: 15000, queryFn: async () => { const { data, error } = await supabase.rpc('bix_network_design'); if (error) throw error; return data as unknown as NetworkDesign; } });
  const tree = (data?.tree ?? []) as Node[];
  const metrics = useMemo(() => new Map((Array.isArray(data?.bixMetrics) ? data.bixMetrics as unknown as BixMetric[] : []).map(m => [m.user_id,m])),[data?.bixMetrics]);
@@ -79,11 +79,9 @@ function NetworkPage() {
    <div className="nx-gender" role="group" aria-label="Avatar">{(['m','f'] as const).map(g => <button key={g} type="button" aria-pressed={gender===g} onClick={() => pickGender(g)}>{g==='m' ? 'Pria' : 'Wanita'}</button>)}</div></div>
   <dl className="nx-mini">{[['Network USDT',money(totalUsdt),''],['Sponsor USDT',money(usdtDirectBonus),'text-chart-2'],['BIX credited',bix(approved),'text-chart-3'],['BIX pending',bix(pending),'']].map(([l,v,c]) => <div key={l}><dt>{l}</dt><dd className={`numeric ${c}`}>{v}</dd></div>)}</dl>
   <div className="nx-pills" aria-label={`Matching access ${unlocked}/${levels.length}`}>{levels.map((pct,i) => <span key={i} className={i<unlocked ? 'on' : ''}>L{i+1} {pct}% {i<unlocked ? <BadgeCheck size={11}/> : <Lock size={10}/>}</span>)}</div>
-  <Button size="sm" className="mt-3 w-full" onClick={() => openRegister(user?.id ?? '')}><UserPlus size={15}/> Register New Member</Button>
  </section>
- {user && <PlacementRegister open={regOpen} onOpenChange={setRegOpen} initial={regTarget || user.id} options={[{ id: user.id, label: `YOU · ${data?.referral?.code ?? ''} (L1)` }, ...tree.map(n => ({ id: n.user_id, label: `${n.member_code ?? ''} ${identity(n)} → member jadi L${n.depth+1}` }))]}/>}
- <div className="nx-tabs" role="tablist" aria-label="Network sections">{([['team','Team',Users],['bonus','Bonus',BadgeCheck],['history','History',GitBranch]] as const).map(([k,l,I]) => <button key={k} type="button" role="tab" aria-selected={tab===k} onClick={() => {setTab(k); if(k!=='history') setHistFrom(null);}}><I size={14}/>{l}{k==='history' && history.length>0 && <em>{history.length}</em>}</button>)}</div>
- {tab==='bonus' && <><ActiveBonusCard userId={user?.id} weekly={weeklyReward} always/><div className="mt-4"><BonusLanes userId={user?.id}/></div>
+ <div className="nx-tabs" role="tablist" aria-label="Network sections">{([['team','Team',Users],['bonus','Bonus',BadgeCheck],['history','History',GitBranch]] as const).filter(([k]) => k!=='bonus' || bonusTab).map(([k,l,I]) => <button key={k} type="button" role="tab" aria-selected={tab===k} onClick={() => {setTab(k); if(k!=='history') setHistFrom(null);}}><I size={14}/>{l}{k==='history' && history.length>0 && <em>{history.length}</em>}</button>)}</div>
+ {tab==='bonus' && bonusTab && <><div className="mt-4"><BonusLanes userId={user?.id}/></div>
  <section aria-label="Leader bonus hub" className="rm-network-panel mt-6 rounded-2xl border border-chart-3/50 bg-card p-4 md:p-5">
   <div className="eyebrow">LEADER BONUS HUB</div><h2 className="mt-1 font-display text-lg font-bold">My network bonuses</h2>
   <div className="mt-4 grid grid-cols-3 gap-2">{[
@@ -124,7 +122,7 @@ function NetworkPage() {
  </section>
  <DownlineRadar/>
  </>}
- {tab==='bonus' && <details className="nx-plan-details"><summary className="cursor-pointer text-sm font-bold text-chart-3">How each bonus works · tap to expand</summary><section className="nx-plan"><div><h2 className="font-display text-lg font-bold">Direct sponsor · USDT</h2><p className="mt-2 text-2xl font-bold text-chart-2">{cfg?.referrals.direct ?? 10}% <span className="text-sm text-muted-foreground">· {cfg?.referrals.splitUsdt ?? 70}% USDT / {cfg?.referrals.splitBix ?? 30}% BIX</span></p><p className="mt-2 text-xs text-muted-foreground">Credited once per active direct-member USDT stake. Total: {money(usdtDirectBonus)}.</p></div><div><h2 className="font-display text-lg font-bold">Matching profit · daily</h2><p className="mt-2 text-2xl font-bold text-chart-3">{levels.join(' / ')}%</p><p className="mt-2 text-xs text-muted-foreground">Paid every day 00:05 Makassar from each downline's daily staking yield, level N unlocked with N active direct members. Same {cfg?.referrals.splitUsdt ?? 70}/{cfg?.referrals.splitBix ?? 30} split. Total: {money(matchingTotal)}.</p></div><div><h2 className="font-display text-lg font-bold">Weekly RewardPlus · USDT</h2><p className="mt-2 flex items-center gap-2 text-chart-2"><BadgeCheck size={18}/>{weeklyDirect>=minimum ? 'Qualified' : `${weeklyDirect}/${minimum} direct`} <b>{money(weeklyReward)}</b></p><p className="mt-2 text-xs text-muted-foreground">RewardPlus {cfg?.referrals.rewardPlus ?? 5}% · USDT package weekly turnover. Resets Monday 12 AM Makassar. Projection only.</p></div></section>
+ {tab==='bonus' && bonusTab && <details className="nx-plan-details"><summary className="cursor-pointer text-sm font-bold text-chart-3">How each bonus works · tap to expand</summary><section className="nx-plan"><div><h2 className="font-display text-lg font-bold">Direct sponsor · USDT</h2><p className="mt-2 text-2xl font-bold text-chart-2">{cfg?.referrals.direct ?? 10}% <span className="text-sm text-muted-foreground">· {cfg?.referrals.splitUsdt ?? 70}% USDT / {cfg?.referrals.splitBix ?? 30}% BIX</span></p><p className="mt-2 text-xs text-muted-foreground">Credited once per active direct-member USDT stake. Total: {money(usdtDirectBonus)}.</p></div><div><h2 className="font-display text-lg font-bold">Matching profit · daily</h2><p className="mt-2 text-2xl font-bold text-chart-3">{levels.join(' / ')}%</p><p className="mt-2 text-xs text-muted-foreground">Paid every day 00:05 Makassar from each downline's daily staking yield, level N unlocked with N active direct members. Same {cfg?.referrals.splitUsdt ?? 70}/{cfg?.referrals.splitBix ?? 30} split. Total: {money(matchingTotal)}.</p></div><div><h2 className="font-display text-lg font-bold">Weekly RewardPlus · USDT</h2><p className="mt-2 flex items-center gap-2 text-chart-2"><BadgeCheck size={18}/>{weeklyDirect>=minimum ? 'Qualified' : `${weeklyDirect}/${minimum} direct`} <b>{money(weeklyReward)}</b></p><p className="mt-2 text-xs text-muted-foreground">RewardPlus {cfg?.referrals.rewardPlus ?? 5}% · USDT package weekly turnover. Resets Monday 12 AM Makassar. Projection only.</p></div></section>
  <section className="nx-plan"><div><h2 className="font-display text-lg font-bold">BIX direct referral</h2><p className="mt-2 text-2xl font-bold text-chart-3">{cfg?.referrals.bixDirectEnabled===false ? 'Closed' : `${cfg?.referrals.bixDirectPct ?? cfg?.referrals.direct ?? 10}%`} <span className="text-sm text-muted-foreground">· 100% BIX</span></p><p className="mt-2 text-xs text-muted-foreground">New BIX Booster stakes create one bonus record per stake. Owner-approved credits use the existing reserve; pending bonuses are not spendable.</p></div></section></details>}
  {tab==='history' && <section className="rm-network-panel mt-4 rounded-2xl border border-chart-3/40 bg-card p-4 md:p-5"><div><div className="eyebrow">BONUS HISTORY</div><h2 className="mt-1 font-display text-lg font-bold">Network bonus records</h2>{histFrom && <button type="button" className="nx-hist-filter mt-2" onClick={() => setHistFrom(null)}>Dari: {nameOf(histFrom)} · {shownHistory.length} catatan <b>✕ Semua</b></button>}</div>
  {(shownHistory.length ? <div className="mt-4 divide-y divide-border/60">{shownHistory.slice(0,100).map(h => <div key={h.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-3 text-xs"><div className="min-w-0"><b className="block truncate text-sm">{h.label}</b><p className="truncate text-muted-foreground">From {h.from} · {h.detail}</p><p className="text-[10px] text-muted-foreground">{new Date(h.at).toLocaleString()}</p></div><div className="text-right numeric">{h.usdt>0 && <p className="font-bold text-chart-2">+{money(h.usdt)}</p>}{h.bix>0 && <p className="font-bold text-chart-3">+{bix(h.bix)}</p>}<span className={`mt-1 inline-block rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase ${h.status==='pending' ? 'border-border text-muted-foreground' : h.status==='rejected' ? 'border-destructive text-destructive' : 'border-chart-2 text-chart-2'}`}>{h.status}</span></div></div>)}</div> : <p className="mt-4 text-sm text-muted-foreground">No bonus records yet. Bonuses appear here when your network stakes.</p>)}</section>}

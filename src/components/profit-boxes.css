@@ -22,7 +22,7 @@
 .profit-boxes .pbx--weekly { --pbx-bg: var(--pbx-weekly); }
 .profit-boxes .pbx--vip { --pbx-bg: var(--pbx-vip); }
 .profit-boxes .pbx--milestone { --pbx-bg: var(--pbx-milestone); grid-column: 1 / -1; }
-.profit-boxes .pbx__head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; font-size: 10px; font-weight: 900; letter-spacing: .06em; line-height: 1.25; }
+.profit-boxes .pbx__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; font-size: 10px; font-weight: 900; letter-spacing: .06em; line-height: 1.25; }
 .profit-boxes .pbx__head svg { width: 15px; height: 15px; flex-shrink: 0; }
 .profit-boxes .pbx__src { font-size: 10px; line-height: 1.35; color: var(--pbx-soft); min-height: 2.7em; }
 .profit-boxes .pbx--milestone .pbx__src { min-height: 0; }
@@ -81,6 +81,7 @@ html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-s
   color: var(--profit-claim-ink) !important; backdrop-filter: none !important;
 }
 html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-source-grid .profit-withdraw--bantuan { --claim-surface: var(--profit-claim-milestone); }
+html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-source-grid .profit-withdraw--bonus { --claim-surface: var(--profit-claim-bonus); }
 .profit-minimal .profit-withdraw__info { display: contents; }
 .profit-minimal .profit-withdraw__head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 8px; }
 html body main.profit-page.profit-refined.profit-minimal[class][class] .profit-withdraw .eyebrow { color: var(--profit-claim-ink) !important; font-size: 10px; letter-spacing: .07em; }
@@ -116,3 +117,42 @@ html body main.profit-page.profit-refined.profit-minimal[class][class] .cap-comp
 .profit-minimal .cap-remaining { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--cap-soft); }
 .profit-minimal .cap-remaining b { color: var(--cap-ink); }
 .profit-minimal .cap-breakdown { margin-top: 4px; }
+
+/* Boxes are buttons: pressing one opens where that income came from. */
+.profit-boxes button.pbx { width: 100%; text-align: left; font: inherit; cursor: pointer; appearance: none; transition: transform .12s ease, filter .12s ease; }
+.profit-boxes button.pbx:active { transform: scale(.98); filter: brightness(1.12); }
+.profit-boxes button.pbx:focus-visible { outline: 2px solid var(--pbx-ink); outline-offset: 2px; }
+.profit-boxes .pbx__go { width: 14px; height: 14px; opacity: .8; }
+.profit-boxes .pbx__src, .profit-boxes .pbx__sub, .profit-boxes .pbx__foot { display: block; }
+@media (prefers-reduced-motion: reduce) { .profit-boxes button.pbx { transition: none; } .profit-boxes button.pbx:active { transform: none; } }
+
+/* Source sheet: a body portal, so it carries its own solid surface and re-points the semantic tokens for the parts it hosts. */
+.pbx-sheet[class][class] {
+  --background: #0b1220; --foreground: #f8fafc; --card: #121b30; --card-foreground: #f8fafc; --muted-foreground: #b6c2d6; --border: #2c3857;
+  --pbx-passive: #065f46; --pbx-sponsor: #0b4f8a; --pbx-matching: #5b21b6; --pbx-wd: #8a6a00; --pbx-weekly: #c2410c; --pbx-vip: #9f1239; --pbx-milestone: #334155;
+  display: block; padding: 0 0 16px; max-width: 30rem; max-height: min(88dvh, 720px); overflow-y: auto;
+  background: var(--background) !important; color: var(--foreground) !important; border: 1px solid var(--border) !important; border-radius: 18px; backdrop-filter: none !important;
+}
+.pbx-sheet--passive { --pbx-bg: var(--pbx-passive); } .pbx-sheet--sponsor { --pbx-bg: var(--pbx-sponsor); } .pbx-sheet--matching { --pbx-bg: var(--pbx-matching); }
+.pbx-sheet--wd { --pbx-bg: var(--pbx-wd); } .pbx-sheet--weekly { --pbx-bg: var(--pbx-weekly); } .pbx-sheet--vip { --pbx-bg: var(--pbx-vip); } .pbx-sheet--milestone { --pbx-bg: var(--pbx-milestone); }
+.pbx-sheet > * { margin-inline: 16px; }
+.pbx-sheet > .pbx-sheet__head { margin: 0 0 12px; padding: 16px 44px 14px 16px; background: var(--pbx-bg); color: #fff; text-align: left; gap: 4px; }
+.pbx-sheet__title { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; font-size: 12px; font-weight: 900; letter-spacing: .06em; color: #fff; }
+.pbx-sheet__title svg { width: 16px; height: 16px; }
+.pbx-sheet__total { font-size: 26px; line-height: 1.15; font-weight: 900; font-variant-numeric: tabular-nums; }
+.pbx-sheet__rule { font-size: 11px; line-height: 1.4; color: rgb(255 255 255 / 82%); }
+.pbx-sheet__label { font-size: 10px; font-weight: 900; letter-spacing: .08em; color: var(--muted-foreground); }
+.pbx-rows { margin-top: 6px; margin-bottom: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.pbx-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 12px; font-size: 13px; }
+.pbx-row + .pbx-row { border-top: 1px solid var(--border); }
+.pbx-row small { display: block; font-size: 10px; line-height: 1.35; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.pbx-row__amt { text-align: right; max-width: 46vw; }
+.pbx-row__amt b { display: block; font-size: 13px; }
+.pbx-empty, .pbx-note { margin-top: 8px; font-size: 12px; color: var(--muted-foreground); }
+.pbx-empty { padding: 14px 12px; border: 1px dashed var(--border); border-radius: 12px; text-align: center; }
+.pbx-levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.pbx-levels > div { min-width: 0; padding: 6px 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); text-align: center; font-size: 10px; }
+.pbx-levels b, .pbx-levels span, .pbx-levels small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pbx-levels small { color: var(--muted-foreground); }
+.pbx-progress { margin-top: 6px; margin-bottom: 8px; font-size: 12px; }
+.pbx-progress > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-bottom: 6px; }

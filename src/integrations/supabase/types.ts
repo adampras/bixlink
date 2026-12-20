@@ -6689,6 +6689,7 @@ export type Database = {
       }
       bix_profile_set_avatar: { Args: { p_path: string }; Returns: undefined }
       bix_profile_set_status: { Args: { p_status: string }; Returns: undefined }
+      bix_profit_box_sources: { Args: { p_kind: string }; Returns: Json }
       bix_profit_boxes: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_profit_boxes_set: { Args: { p_open: boolean }; Returns: Json }
       bix_profit_boxes_state: {

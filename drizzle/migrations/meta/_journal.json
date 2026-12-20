@@ -2094,6 +2094,13 @@
       "when": 1797710405639,
       "tag": "0298_network_solid_tree_switch",
       "breakpoints": true
+    },
+    {
+      "idx": 299,
+      "version": "7",
+      "when": 1797739844102,
+      "tag": "0299_profit_box_sources_and_sponsor_transfer_lock",
+      "breakpoints": true
     }
   ]
 }

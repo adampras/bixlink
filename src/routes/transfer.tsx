@@ -10,9 +10,9 @@ import { Button } from '@/components/ui/button';
 import { confirmPin, txFeedback } from '@/components/TxFeedback';
 import { useMember, usePublicConfig } from '@/lib/useMember';
 import { dateTime, money } from '@/lib/bixlink';
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Check, Lock, PenLine, Send, ShieldCheck, TrendingUp, UserRound, Users, Wallet } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Lock, PenLine, Send, ShieldCheck, UserRound, Users } from 'lucide-react';
 
-export const Route = createFileRoute('/transfer')({ head: () => ({ meta: [{ title: 'Transfer — BIXLINK' }, { name: 'description', content: 'Send USDT to other BIXLINK members: deposit USDT to anyone, staking profit within your leader team.' }, { property: 'og:title', content: 'Transfer — BIXLINK' }, { property: 'og:description', content: 'USDT member transfers inside BIXLINK.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }), component: TransferPage });
+export const Route = createFileRoute('/transfer')({ head: () => ({ meta: [{ title: 'Transfer — BIXLINK' }, { name: 'description', content: 'Send deposit USDT to other BIXLINK members inside the internal ledger.' }, { property: 'og:title', content: 'Transfer — BIXLINK' }, { property: 'og:description', content: 'USDT member transfers inside BIXLINK.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }), component: TransferPage });
 
 function TransferPage() {
   const { user, ready, data: mine } = useMember(); const { data: cfg } = usePublicConfig();
@@ -53,42 +53,34 @@ function TransferPage() {
 function RealUsdtTransfer({ userId, enabled, myCode }: { userId: string | undefined; enabled: boolean; myCode: string | undefined }) {
   const fetchQ = useServerFn(getUsdtTransfers); const check = useServerFn(checkUsdtRecipient); const send = useServerFn(sendUsdtTransfer);
   const q = useQuery({ queryKey: ['usdt-member-transfers', userId], enabled: !!userId, queryFn: () => fetchQ() });
-  const [bucket, setBucket] = useState<'deposit' | 'profit'>('deposit');
+  const bucket = 'deposit' as const;
   const [code, setCode] = useState(''); const [amount, setAmount] = useState(''); const [note, setNote] = useState('');
   const [who, setWho] = useState<{ found: boolean; self?: boolean; name?: string; team?: boolean } | null>(null);
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState('');
-  const avail = bucket === 'profit' ? q.data?.profit ?? 0 : q.data?.deposit ?? 0;
+  const avail = q.data?.deposit ?? 0;
   async function lookup(c: string) { setWho(null); if (!/^BIX-\d{6}$/.test(c)) return; try { setWho(await check({ data: { code: c } })); } catch { setWho(null); } }
-  const blocked = bucket === 'profit' && who?.found && !who.self && !who.team;
   async function submit(e: React.FormEvent) {
-    e.preventDefault(); if (!enabled || busy || blocked || !(await confirmPin())) return; setBusy(true); setMsg('');
+    e.preventDefault(); if (!enabled || busy || !(await confirmPin())) return; setBusy(true); setMsg('');
     try { await send({ data: { code, amount: Number(amount), bucket, note } }); txFeedback.success('Transfer sent', `${money(Number(amount))} USDT to ${code}`); setMsg(`Sent ${money(Number(amount))} USDT to ${code}.`); setAmount(''); setNote(''); await q.refetch(); }
     catch (err) { const m = err instanceof Error ? err.message : 'Transfer failed'; txFeedback.fail('Transfer failed', m); setMsg(m); }
     finally { setBusy(false); }
   }
   return <section>
     <div className="hubx-hero pay-hero"><div className="pay-hero__top"><Link to="/wallet" aria-label="Back to Wallet" className="pay-hero__back"><ArrowLeft size={15}/></Link><h1 className="pay-hero__title font-display">TRANSFER <span>USDT</span></h1>{enabled ? <span className="pay-hero__tag"><Users size={11}/> MEMBER</span> : <span className="pay-hero__soon"><Lock size={11}/> Closed</span>}</div>
-      <span className="hubx-hero__label">{bucket === 'profit' ? 'STAKING PROFIT · AVAILABLE' : 'DEPOSIT USDT · AVAILABLE'}</span>
+      <span className="hubx-hero__label">DEPOSIT USDT · AVAILABLE</span>
       <div className="hubx-hero__num numeric"><b>{money(avail)}</b><em>USDT</em></div>
       {myCode && <span className="hubx-chip numeric">{myCode}</span>}
     </div>
-    <div className="lxp-srcs mt-3" role="radiogroup" aria-label="USDT source">
-      {(['deposit', 'profit'] as const).map(b => <button type="button" key={b} role="radio" aria-checked={bucket === b} onClick={() => setBucket(b)} className={`lxp-src${bucket === b ? ' is-on' : ''}`}>
-        <span className="lxp-src__top"><i>{b === 'deposit' ? <Wallet size={15}/> : <TrendingUp size={15}/>}</i>{bucket === b && <Check size={14} className="lxp-src__tick"/>}</span>
-        <span className="lxp-src__label">{b === 'deposit' ? 'Deposit USDT' : 'Staking profit'}</span>
-        <b className="numeric">{money(b === 'deposit' ? q.data?.deposit ?? 0 : q.data?.profit ?? 0)}</b>
-        <small>{b === 'deposit' ? 'To all members' : 'Within leader team'}</small>
-      </button>)}
-    </div>
+    <p data-testid="transfer-profit-closed" className="mt-3 flex items-start gap-2 rounded-2xl border border-border bg-card p-3 text-xs text-muted-foreground"><Lock size={14} className="mt-0.5 shrink-0 text-chart-3"/><span>Staking profit can no longer be sent to other members. Withdraw it to your own wallet instead.</span></p>
     {!enabled ? <div className="mt-4 flex items-center gap-3 rounded-[20px] border border-chart-3 bg-chart-3/10 p-5 text-sm font-bold text-chart-3"><Lock size={18}/> USDT transfers are currently closed by Admin 1.</div> :
     <form onSubmit={submit} className="lxp-panel mt-4 rounded-[20px] border border-border bg-card p-4">
       <label className="lxp-field" style={{ marginTop: 0 }}><span>RECIPIENT CODE</span><div className="lxp-input"><UserRound size={15}/><input required value={code} onChange={e => { const c = e.target.value.toUpperCase(); setCode(c); void lookup(c); }} className="numeric uppercase" placeholder="BIX-123456" autoCapitalize="characters" autoComplete="off"/></div></label>
       {who && (!who.found ? <p className="lxp-who is-bad">Member not found.</p> : who.self ? <p className="lxp-who is-bad">You cannot send to yourself.</p> :
-        <div className={`lxp-who ${who.team ? 'is-team' : 'is-out'}`}><span className="lxp-who__av">{(who.name ?? '?').slice(0, 1).toUpperCase()}</span><div className="min-w-0"><b>{who.name}</b><small>{who.team ? 'Same leader team — profit and deposit USDT allowed' : 'Outside your leader team — only deposit USDT allowed'}</small></div><ShieldCheck size={16}/></div>)}
+        <div className="lxp-who is-team"><span className="lxp-who__av">{(who.name ?? '?').slice(0, 1).toUpperCase()}</span><div className="min-w-0"><b>{who.name}</b><small>Member found — sent from your deposit USDT</small></div><ShieldCheck size={16}/></div>)}
       <label className="lxp-field"><span>AMOUNT (USDT) <i>available {money(avail)}</i></span><div className="lxp-input lxp-input--amount"><input required className="numeric" type="number" inputMode="decimal" min="1" step="0.01" max={avail || undefined} value={amount} onChange={e => setAmount(e.target.value)} placeholder="0.00"/><em>USDT</em></div></label>
       <div className="lxp-quick" role="group" aria-label="Quick amount">{([['25%', 0.25], ['50%', 0.5], ['MAX', 1]] as const).map(([l, f]) => <button type="button" key={l} disabled={!(avail >= 1)} onClick={() => setAmount(String(Math.floor(avail * f * 100) / 100))}>{l}</button>)}</div>
       <label className="lxp-field"><span>NOTE (OPTIONAL)</span><div className="lxp-input"><PenLine size={15}/><input maxLength={120} value={note} onChange={e => setNote(e.target.value)}/></div></label>
-      <Button disabled={busy || !!blocked || Number(amount) > avail} className="lxp-cta mt-5 h-12 w-full rounded-full bg-chart-3 font-bold text-background">{busy ? 'Sending…' : 'Send USDT'} <Send/></Button>
+      <Button disabled={busy || Number(amount) > avail} className="lxp-cta mt-5 h-12 w-full rounded-full bg-chart-3 font-bold text-background">{busy ? 'Sending…' : 'Send USDT'} <Send/></Button>
       <p className="tx-hint">Nothing is sent until you confirm with your PIN.</p>
     </form>}
     {msg && <p role="status" className="mt-4 text-sm text-chart-2">{msg}</p>}

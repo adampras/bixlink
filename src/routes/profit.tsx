@@ -17,6 +17,7 @@ import { earningMs } from '@/lib/cap-status';
 import { useProfitOverview } from '@/lib/use-profit-overview';
 import { ProfitBoxes } from '@/components/ProfitBoxes';
 import { weeklyReward, type WeeklyNode } from '@/lib/profit-boxes';
+import { BonusClaimCard, useBonusVault } from '@/components/BonusClaimCard';
 
 export const Route = createFileRoute('/profit')({
   head: () => ({ meta: [
@@ -95,7 +96,9 @@ function ProfitPage() {
   const realGroup = groups.find(group => group.source === 'real')?.totals;
   const milestoneGroup = groups.find(group => group.source === 'bantuan')?.totals;
   const weeklyMin = cfg?.referrals.minimumDirect ?? 3;
-  const weekly = weeklyReward(((data?.tree ?? []) as (WeeklyNode & { parent_id: string | null })[]).filter(node => node.parent_id === user?.id), weeklyMin, cfg?.referrals.rewardPlus ?? 5);
+  const directNodes = ((data?.tree ?? []) as (WeeklyNode & { parent_id: string | null; user_id: string; member_code?: string | null; username?: string | null; full_name?: string | null })[]).filter(node => node.parent_id === user?.id);
+  const weekly = weeklyReward(directNodes, weeklyMin, cfg?.referrals.rewardPlus ?? 5);
+  const vault = useBonusVault(user?.id);
   const nextRefresh = now === null ? 60 : 60 - Math.floor((now % MINUTE) / 1000);
 
   return <BixShell><main className="profit-page profit-refined profit-minimal mx-auto max-w-7xl px-5 py-6 md:px-8 md:py-10">
@@ -105,7 +108,7 @@ function ProfitPage() {
         <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-1.5 text-[9px] font-bold sm:px-3 sm:text-xs ${boosterActive ? 'border-chart-2/40 bg-chart-2/10 text-chart-2' : 'border-border bg-muted text-muted-foreground'}`}><i className={`h-1.5 w-1.5 rounded-full ${boosterActive ? 'animate-pulse bg-chart-2' : 'bg-muted-foreground'}`}/> {boosterActive ? `BOOSTER LIVE · ${nextRefresh}s` : 'BOOSTER PAUSED'}</span>
       </div>
 
-      <section aria-label="Claim profit" className="profit-source-grid mt-5" data-single={groups.length === 1 || undefined}>
+      <section aria-label="Claim profit" className="profit-source-grid mt-5" data-single={(groups.length === 1 && !vault) || undefined}>
         {groups.map(group => {
           const gate = profitGate(group.source, leader);
           const Icon = group.icon;
@@ -125,9 +128,13 @@ function ProfitPage() {
             {msg?.source === group.source && <p className="profit-withdraw__msg">{msg.text}</p>}
           </article>;
         })}
+        {vault && <BonusClaimCard vault={vault}/>}
       </section>
 
-      <ProfitBoxes userId={user?.id} passive={{ usd: realGroup?.accrued ?? 0, usdt: realGroup?.usdt ?? 0, bix: realGroup?.bix ?? 0 }} daily={realGroup?.daily ?? 0} milestone={milestoneGroup ? { usd: milestoneGroup.accrued, usdt: milestoneGroup.usdt, bix: milestoneGroup.bix } : undefined} weekly={{ reward: weekly.reward, active: weekly.active, minimum: weeklyMin, qualified: weekly.qualified }}/>
+      <ProfitBoxes userId={user?.id} passive={{ usd: realGroup?.accrued ?? 0, usdt: realGroup?.usdt ?? 0, bix: realGroup?.bix ?? 0 }} daily={realGroup?.daily ?? 0} milestone={milestoneGroup ? { usd: milestoneGroup.accrued, usdt: milestoneGroup.usdt, bix: milestoneGroup.bix } : undefined} weekly={{ reward: weekly.reward, active: weekly.active, minimum: weeklyMin, qualified: weekly.qualified }}
+        stakes={rows.map(row => ({ id: row.id, pkg: row.package_id, amount: Number(row.amount_usd), apy: Number(row.apy), accrued: row.accrued, daily: row.daily, source: row.source }))}
+        directs={directNodes.map(node => ({ code: node.member_code ?? node.user_id.slice(0, 8), name: node.username || node.full_name || node.member_code || node.user_id.slice(0, 8), weekly: Number(node.weekly_stake_usd ?? 0) }))}
+        plan={{ direct: Number(cfg?.referrals.direct ?? 10), levels: cfg?.referrals.levels ?? [12, 6, 3, 2, 1], splitUsdt: Math.round(splitUsdt * 100), splitBix: Math.round(splitBix * 100), rewardPlus: Number(cfg?.referrals.rewardPlus ?? 5) }}/>
       <CapStatusCard userId={user?.id}/>
        <section aria-label="Profit summary" className="profit-summary mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="profit-metric profit-metric--total"><TrendingUp/><span>Total active profit</span><strong className="numeric">{money(totals.accrued)}</strong><small>Projected accrued yield</small></div>

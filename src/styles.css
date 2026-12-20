@@ -7,6 +7,7 @@
 :root {
   --profit-claim-active: oklch(.36 .075 165);
   --profit-claim-milestone: oklch(.28 .035 260);
+  --profit-claim-bonus: oklch(.33 .07 55);
   --profit-claim-ink: oklch(.98 .005 90);
   --profit-claim-soft: oklch(.86 .015 170);
   --profit-claim-edge: oklch(.83 .075 85 / 40%);

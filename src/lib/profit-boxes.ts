@@ -7,6 +7,19 @@ export type ProfitBoxes = {
   vip?: { bix: number; level: number; n: number };
 };
 
+export type BoxKind = 'passive' | 'sponsor' | 'matching' | 'wd' | 'weekly' | 'vip' | 'milestone';
+/** One of the member's own active stakes, as the page projects it. */
+export type StakeRow = { id: string; pkg: string; amount: number; apy: number; accrued: number; daily: number; source: string };
+/** A direct member and what they staked this week. */
+export type DirectRow = { code: string; name: string; weekly: number };
+export type BoxPlan = { direct: number; levels: number[]; splitUsdt: number; splitBix: number; rewardPlus: number };
+/** bix_profit_box_sources: recorded bonuses grouped per source member (top 100), `members` counts all of them. */
+export type BoxSources = {
+  rows: { code: string | null; name: string; level: number; n: number; usdt: number; bix: number; usd: number; base: number; last_at: string }[];
+  members: number;
+  levels: { level: number; members: number; usd: number }[];
+};
+
 export type WeeklyNode = { weekly_stake_usd?: number | null };
 
 /**

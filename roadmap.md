@@ -1,3 +1,9 @@
+## Network register, profit transfer lock and bonus sources
+- [x] Register button and its server path removed from Network; staking-profit USDT transfers refused in the database and the form (owner confirmed: profit only). Migration self-check refused a real member's profit transfer.
+- [x] Wallet bonus card and Network Bonus tab (for accounts with boxes) removed; waiting bonuses move from the Active Bonus card on Profit. Each box opens its sources. Admin 1 phone check: six sheets, Network two tabs, Wallet, Transfer, no overflow; claim card seen with sample data only.
+- [ ] Not exercised: a real bonus move from the new card, an Admin 2 network account (boxes switch off keeps its Bonus tab).
+- [ ] Owner decision: should earnings stop at the cap (auto-freeze)? Not built.
+
 ## Cap indicator and loan passive-profit switch
 - [x] Cap/reinvest card on Profit and a short line in the Bonus Aktif card (Wallet, Network); reference only, nothing stops at the cap.
 - [x] Admin 1 switches loan passive profit per network and can open Admin 2's own switch; pause periods recorded in the database, self-checked on apply (all active stakes earn the same with no pause).
