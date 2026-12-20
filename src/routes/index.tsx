@@ -93,7 +93,8 @@ function MemberHome() {
   const idrReference = recordedStake * 16250;
   const basePrice = Number(data.bixPriceUsd ?? 0.84291);
   const myPrice = useBixPrice().data;
-  const { price: bixPrice, movement: bixMovement } = memberMarket(myPrice, basePrice, data.movement);
+  // Until the member's own answer arrives the chart stays a fixed line, so an Admin 2 member never sees Admin 1's chart.
+  const { price: bixPrice, movement: bixMovement } = memberMarket(myPrice, basePrice, myPrice ? data.movement : null);
   const presale = usePresaleStatus(user?.id);
   const presaleVisible = Boolean(user) && presaleOpen(presale.data);
 

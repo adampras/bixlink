@@ -48,7 +48,7 @@ export function AdminPricePlan({ onMessage }: { onMessage: (m: string) => void }
       <div><span className="block text-muted-foreground">Harga dasar (di luar jadwal)</span><b>${Number(d.base).toFixed(2)}</b></div>
     </div>}
     <label className="flex items-center gap-2"><input type="checkbox" checked={f.enabled} onChange={e => setF({ ...f, enabled: e.target.checked })}/><span><b>Jadwal harga aktif</b> — bila dimatikan, semua akun kembali ke harga dasar.</span></label>
-    <label className="flex items-center gap-2"><input type="checkbox" checked={f.owner2} onChange={e => setF({ ...f, owner2: e.target.checked })}/><span><b>Buka untuk Admin 2 dan jaringannya</b> — selama tertutup, mereka tetap di harga dasar.</span></label>
+    <p className="rounded-lg border border-border p-3 text-xs leading-5 text-muted-foreground"><b className="text-foreground">Admin 2 dan jaringannya</b> memakai harga yang diatur Admin 2 di panelnya sendiri (tab Market). Jadwal ini dan daftar akun pilihan di bawah tidak berlaku untuk akun di jaringan Admin 2.</p>
     <div>
       <p className="mb-2 text-xs font-bold text-muted-foreground">POLA KENAIKAN</p>
       <div className="flex flex-wrap gap-2"><button type="button" className={pill(f.mode === 'step')} onClick={() => setF({ ...f, mode: 'step' })}>Naik tetap per bulan</button><button type="button" className={pill(f.mode === 'custom')} onClick={() => setF({ ...f, mode: 'custom' })}>Pola nominal sendiri</button></div>

@@ -2115,6 +2115,13 @@
       "when": 1797749099714,
       "tag": "0301_admin2_own_bix_market",
       "breakpoints": true
+    },
+    {
+      "idx": 302,
+      "version": "7",
+      "when": 1797749430600,
+      "tag": "0302_admin2_market_owner_only",
+      "breakpoints": true
     }
   ]
 }
