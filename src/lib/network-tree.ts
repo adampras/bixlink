@@ -8,17 +8,12 @@ export function memberKind(s: NetworkStatus | undefined, bix: number): 'real' | 
   if (Number(s.milestone_usd) > 0) return 'milestone';
   return 'free';
 }
-export function branchRows(nodes: NetworkNode[], root: string, open: ReadonlySet<string>): { node: NetworkNode; indent: number }[] {
-  const children = new Map<string, NetworkNode[]>();
-  for (const n of nodes) if (n.parent_id) children.set(n.parent_id, [...(children.get(n.parent_id) ?? []), n]);
-  const rows: { node: NetworkNode; indent: number }[] = [];
-  const seen = new Set<string>([root]);
-  function walk(parent: string, indent: number) {
-    for (const node of children.get(parent) ?? []) {
-      if (seen.has(node.user_id)) continue;
-      seen.add(node.user_id); rows.push({ node, indent });
-      if (open.has(node.user_id)) walk(node.user_id, indent + 1);
-    }
-  }
-  walk(root, 0); return rows;
+export function childIndex(nodes: NetworkNode[]): Map<string, NetworkNode[]> {
+  const index = new Map<string, NetworkNode[]>();
+  for (const n of nodes) if (n.parent_id && n.parent_id !== n.user_id) index.set(n.parent_id, [...(index.get(n.parent_id) ?? []), n]);
+  return index;
+}
+/** Direct members of one card; anyone already on the path above is skipped so a cycle can never repeat a branch. */
+export function branchChildren(index: ReadonlyMap<string, NetworkNode[]>, parent: string, path: ReadonlySet<string>): NetworkNode[] {
+  return (index.get(parent) ?? []).filter(n => !path.has(n.user_id));
 }
