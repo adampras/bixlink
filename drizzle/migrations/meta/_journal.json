@@ -2129,6 +2129,20 @@
       "when": 1797750156401,
       "tag": "0303_bixtok_official_live_no_announcement",
       "breakpoints": true
+    },
+    {
+      "idx": 304,
+      "version": "7",
+      "when": 1797752459652,
+      "tag": "0304_cap_control_admin2_and_passive_overview",
+      "breakpoints": true
+    },
+    {
+      "idx": 305,
+      "version": "7",
+      "when": 1797752880477,
+      "tag": "0305_cap_enforced_for_admin2_network",
+      "breakpoints": true
     }
   ]
 }

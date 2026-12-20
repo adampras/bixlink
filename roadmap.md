@@ -457,3 +457,9 @@
 - [x] Branching compact solid status cards, recorded VIP crown, no-loan hiding; preserve network and finance rules.
 - [x] Admin 1 switch for Admin 2 and descendants, closed default retains classic presentation.
 - [x] Six classification/cycle tests pass; signed-in Admin 1 branch/detail/search and 384px/1280px solid-card layout verified. Admin 1 switch shown OFF; signed-in Admin 2 sees classic Network and server rejects its attempt to open the switch. No live switch flipped; descendant-account view with switch ON not exercised.
+
+## Passive profit indicators and Admin 2 cap switch
+- [x] Profit: ready / claimed so far / left to cap strip with the member's own passive claim history.
+- [x] Admin 1 (Users → Profit Pasif Member) and Admin 2 (Member tab): passive profit per member with claim history, approved withdrawals and cap status.
+- [x] Admin 2 cap switch, enforced by owner's answer "Hentikan di batas": claims of passive profit and bonuses stop at the package cap for the Admin 2 network; starts at Tanpa Capping. Rollback test on a real Admin 2 network member passed.
+- [ ] Not exercised: flipping the live switch, the Admin 2 account's own screen, and a real member claim at the cap.

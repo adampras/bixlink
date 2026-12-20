@@ -1,26 +1,14 @@
 import { Link } from '@tanstack/react-router';
-import { useQuery } from '@tanstack/react-query';
 import { ArrowUpRight, Gauge } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { money, number } from '@/lib/bixlink';
-import { capLevel, capPercent, type CapLevel, type CapStatus } from '@/lib/cap-status';
+import { capLevel, capMode, capPercent, type CapLevel } from '@/lib/cap-status';
+import { useCapStatus } from '@/lib/use-cap-status';
 
 const BAR: Record<CapLevel, string> = { ok: 'bg-chart-2', near: 'bg-chart-3', full: 'bg-destructive' };
 const TONE: Record<CapLevel, string> = { ok: 'border-chart-2/40 text-chart-2', near: 'border-chart-3/60 text-chart-3', full: 'border-destructive/60 text-destructive' };
 const STATUS: Record<CapLevel, string> = { ok: 'On track', near: 'Near the cap — plan your reinvest', full: 'Cap reached — time to reinvest' };
-
-function useCapStatus(userId?: string | undefined) {
-  return useQuery({
-    queryKey: ['cap-status', userId],
-    enabled: !!userId,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('bix_cap_status');
-      if (error) throw error;
-      return data as unknown as CapStatus | null;
-    },
-  });
-}
+const NOTE = { reference: 'Reference from your active packages. Earnings are not stopped automatically.', enforced: 'Claims stop at this cap until you reinvest. Anything above it is held, not lost.' } as const;
 
 function Bar({ pct, level }: { pct: number; level: CapLevel }) {
   return <div role="progressbar" aria-label="Cap used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} className="h-2 overflow-hidden rounded-full bg-muted">
@@ -32,6 +20,14 @@ function Bar({ pct, level }: { pct: number; level: CapLevel }) {
 export function CapStatusCard({ userId }: { userId?: string | undefined }) {
   const { data } = useCapStatus(userId);
   if (!data || !(Number(data.cap_usd) > 0)) return null;
+  const mode = capMode(data);
+  if (mode === 'none') return <section data-testid="cap-status-card" data-level="ok" data-mode="none" aria-label="Cap status" className="cap-compact mt-5 rounded-2xl border border-border bg-card p-4">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+      <p className="flex min-w-0 items-center gap-2 text-xs font-extrabold tracking-wider text-chart-3"><Gauge size={15} className="shrink-0"/><span className="truncate">CAP STATUS</span></p>
+      <span className="cap-status-label shrink-0 rounded-full border border-chart-2/40 px-2 py-0.5 text-[10px] font-bold text-chart-2">NO CAP</span>
+    </div>
+    <p className="mt-2 text-[11px] leading-4 text-muted-foreground">Your network runs without a cap. Earnings are not limited by your packages.</p>
+  </section>;
   const pct = capPercent(Number(data.used_usd), Number(data.cap_usd)); const level = capLevel(pct);
   const bix = (v: number) => `${number(Number(v), { maximumFractionDigits: 2 })} BIX`;
   const rows: [string, string, string][] = [
@@ -39,7 +35,7 @@ export function CapStatusCard({ userId }: { userId?: string | undefined }) {
     ['Active bonus received', money(Number(data.bonus_usd)), `${money(Number(data.bonus_usdt))} + ${bix(data.bonus_bix)}`],
     ['Remaining to cap', money(Number(data.remaining_usd)), ''],
   ];
-  return <section data-testid="cap-status-card" data-level={level} aria-label="Cap status" className="cap-compact mt-5 rounded-2xl border border-border bg-card p-4">
+  return <section data-testid="cap-status-card" data-level={level} data-mode={mode} aria-label="Cap status" className="cap-compact mt-5 rounded-2xl border border-border bg-card p-4">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
       <p className="flex min-w-0 items-center gap-2 text-xs font-extrabold tracking-wider text-chart-3"><Gauge size={15} className="shrink-0"/><span className="truncate">CAP STATUS</span></p>
       <span title={STATUS[level]} className={`cap-status-label shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${TONE[level]}`}>{STATUS[level]}</span>
@@ -57,7 +53,7 @@ export function CapStatusCard({ userId }: { userId?: string | undefined }) {
     </div>)}</dl>
     </details>
     {level !== 'ok' && <Button asChild className="mt-3 h-10 w-full rounded-full"><Link to="/stake">Reinvest now <ArrowUpRight size={16}/></Link></Button>}
-    <p className="mt-3 text-[10px] leading-4 text-muted-foreground">Reference from your active packages. Earnings are not stopped automatically.</p>
+    <p className="mt-3 text-[10px] leading-4 text-muted-foreground">{NOTE[mode]}</p>
   </section>;
 }
 
@@ -65,6 +61,14 @@ export function CapStatusCard({ userId }: { userId?: string | undefined }) {
 export function CapStatusLine({ userId, hidden }: { userId?: string | undefined; hidden?: boolean | undefined }) {
   const { data } = useCapStatus(userId);
   if (!data || !(Number(data.cap_usd) > 0)) return null;
+  const mode = capMode(data);
+  if (mode === 'none') return <section data-testid="cap-status-card" data-level="ok" data-mode="none" aria-label="Cap status" className="cap-compact mt-5 rounded-2xl border border-border bg-card p-4">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+      <p className="flex min-w-0 items-center gap-2 text-xs font-extrabold tracking-wider text-chart-3"><Gauge size={15} className="shrink-0"/><span className="truncate">CAP STATUS</span></p>
+      <span className="cap-status-label shrink-0 rounded-full border border-chart-2/40 px-2 py-0.5 text-[10px] font-bold text-chart-2">NO CAP</span>
+    </div>
+    <p className="mt-2 text-[11px] leading-4 text-muted-foreground">Your network runs without a cap. Earnings are not limited by your packages.</p>
+  </section>;
   const pct = capPercent(Number(data.used_usd), Number(data.cap_usd)); const level = capLevel(pct);
   return <div data-testid="cap-status-line" data-level={level} className="mt-3 border-t border-border/60 pt-3 text-xs">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capLevel, capPercent, earningMs } from './cap-status';
+import { capLevel, capMode, capPercent, earningMs } from './cap-status';
 
 const DAY = 86_400_000;
 
@@ -32,5 +32,17 @@ describe('loan passive profit pause', () => {
   });
   it('stops at the end of the lock period', () => {
     expect(earningMs({ ...base, now: 40 * DAY })).toBe(30 * DAY);
+  });
+});
+
+describe('capMode', () => {
+  it('shows no cap when the network runs without one', () => {
+    expect(capMode({ capped: false, enforced: false })).toBe('none');
+    expect(capMode({ capped: false, enforced: true })).toBe('none');
+  });
+  it('is a reference unless the server enforces it', () => {
+    expect(capMode({})).toBe('reference');
+    expect(capMode({ capped: true })).toBe('reference');
+    expect(capMode({ capped: true, enforced: true })).toBe('enforced');
   });
 });

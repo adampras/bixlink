@@ -267,6 +267,28 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_cap_control: {
+        Row: {
+          id: number
+          owner2_capped: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          owner2_capped?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: number
+          owner2_capped?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       bix_chat_flags: {
         Row: {
           favorite: boolean
@@ -6040,7 +6062,17 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      bix_cap_applies: { Args: { p_user: string }; Returns: boolean }
+      bix_cap_control_role: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      bix_cap_control_set: { Args: { p_capped: boolean }; Returns: Json }
+      bix_cap_control_state: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_cap_enforced: { Args: { p_user: string }; Returns: boolean }
+      bix_cap_room: { Args: { p_user: string }; Returns: number }
       bix_cap_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_cap_status_for: { Args: { p_user: string }; Returns: Json }
       bix_challenge_verified_team: { Args: { p_user: string }; Returns: number }
       bix_chat_delete: {
         Args: { p_everyone?: boolean; p_id: string }
@@ -6583,6 +6615,10 @@ export type Database = {
         Returns: Json
       }
       bix_my_loan_allowance: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_my_passive_history: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bix_my_shop_slots: { Args: Record<PropertyKey, never>; Returns: number }
       bix_network_bix_metrics: {
         Args: Record<PropertyKey, never>
@@ -6713,6 +6749,7 @@ export type Database = {
         Args: { p_count: number; p_mode: string; p_total: number }
         Returns: number[]
       }
+      bix_passive_history_for: { Args: { p_user: string }; Returns: Json }
       bix_pay_lookup: { Args: { p_code: string }; Returns: boolean }
       bix_pay_send: {
         Args: { p_amount: number; p_code: string; p_note: string }
@@ -6921,6 +6958,11 @@ export type Database = {
         Args: { p_limit?: number; p_q?: string }
         Returns: Json
       }
+      bix_reviewer_passive: {
+        Args: { p_limit?: number; p_q?: string }
+        Returns: Json
+      }
+      bix_reviewer_passive_history: { Args: { p_user: string }; Returns: Json }
       bix_reviewer_save_wallet: { Args: { p_wallet: Json }; Returns: undefined }
       bix_reviewer_update_setting: {
         Args: { p_key: string; p_value: Json }

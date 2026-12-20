@@ -27,6 +27,8 @@ import { ReviewerMembers } from '@/components/ReviewerMembers';
 import { LoanProfitSwitch } from '@/components/LoanProfitSwitch';
 import { StakeModeSwitch } from '@/components/StakeModeSwitch';
 import { ReviewerBixSupply } from '@/components/ReviewerBixSupply';
+import { CapControlSwitch } from '@/components/CapControlSwitch';
+import { ReviewerPassive } from '@/components/ReviewerPassive';
 import { useQueryClient } from '@tanstack/react-query';
 
 export const Route = createFileRoute('/review')({
@@ -76,7 +78,7 @@ function Review() {
         {tab === 'Wallet' && perms?.wallet && <><h2 className="mt-6 font-display text-lg font-bold">Tinjau Deposit & Penarikan</h2><div className="mt-4 flex flex-wrap gap-2">{([['pending', 'Menunggu'], ['approved', 'Disetujui'], ['rejected', 'Ditolak'], ['all', 'Semua']] as const).map(([s, label]) => <Button key={s} size="sm" variant={filter === s ? 'default' : 'outline'} className="rounded-full" onClick={() => setFilter(s)}>{label}</Button>)}</div>
         <input aria-label="Cari transaksi" value={search} onChange={e => setSearch(e.target.value)} placeholder="Cari username, kode BIX, WhatsApp, TxID atau alamat wallet" className="mt-3 h-10 w-full rounded-full border border-border bg-background px-4 text-sm"/>
         <div className="mt-5 space-y-2">{list.map(t => <ReviewerQueueCard key={t.id} item={t} who={who.data?.[t.id]} busy={deciding === t.id} onDecide={async s => { if (deciding) return; setDeciding(t.id); try { await decide({ data: { id: t.id, status: s } }); await refresh(); await qc.invalidateQueries({ queryKey: ['admin-pending-withdraws'] }); setMsg(s === 'approved' ? 'Disetujui.' : 'Ditolak.'); } catch (e) { setMsg(e instanceof Error && e.message ? e.message : 'Could not update.'); } finally { setDeciding(null); } }}/>)}{!list.length && <p className="text-sm text-muted-foreground">Tidak ada transaksi.</p>}</div><div className="mt-10 border-t border-border pt-6"><ReviewerFinance/><ReviewerDepositWallet wallet={settings?.wallet ?? null} title="WALLET A · ANY AMOUNT (TxID)" onSaved={refreshSettings} onMessage={setMsg}/><ReviewerDepositWallet wallet={settings?.uniqueWallet ?? null} title="WALLET B · UNIQUE CODE (3 digits)" onSaved={refreshSettings} onMessage={setMsg}/><ReviewerMultiWallets onMessage={setMsg}/><DepositRecovery onMessage={(m) => { setMsg(m); void refresh(); }}/><OwnerRevenueTable/><DepositAudit onMessage={setMsg}/></div></>}
-        {tab === 'Member' && perms?.wallet && <ReviewerMembers/>}
+        {tab === 'Member' && perms?.wallet && <><CapControlSwitch/><ReviewerPassive/><ReviewerMembers/></>}
         {tab === 'APY' && perms?.apy && <><div className="mt-6"><StakeModeSwitch/></div><AdminStakingControls onMessage={setMsg}/></>}
         {tab === 'BIX' && perms?.wallet && <ReviewerBixSupply/>}
         {tab === 'Market' && perms?.market && <AdminBixMarket initialPrice={Number(settings?.market?.priceUsd ?? 0.84291)} initialMovement={settings?.market?.movement} ownNetwork={settings?.ownMarket === true} onMessage={setMsg} onSaved={refreshSettings}/>}

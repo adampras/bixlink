@@ -13,6 +13,7 @@ import { supabase } from '@/integrations/supabase/client';
 import '@/components/page-tidy.css';
 import { profitGate, profitSourceOf, showsAssistance, type ProfitSource } from '@/lib/profit-source';
 import { CapStatusCard } from '@/components/CapStatusCard';
+import { PassiveProfitPanel } from '@/components/PassiveProfitPanel';
 import { earningMs } from '@/lib/cap-status';
 import { useProfitOverview } from '@/lib/use-profit-overview';
 import { ProfitBoxes } from '@/components/ProfitBoxes';
@@ -91,7 +92,7 @@ function ProfitPage() {
     if (error) { setMsg({ source, text: error.message }); return; }
     const res = r as { usdt: number; bix: number };
     setMsg({ source, text: `Moved to main wallet: ${number(res.usdt, { maximumFractionDigits: 4 })} USDT + ${number(res.bix, { maximumFractionDigits: 4 })} BIX.` });
-    await Promise.all([qc.invalidateQueries({ queryKey: ['profit-claimed'] }), qc.invalidateQueries({ queryKey: ['my-bixlink'] }), qc.invalidateQueries({ queryKey: ['cap-status'] })]);
+    await Promise.all([qc.invalidateQueries({ queryKey: ['profit-claimed'] }), qc.invalidateQueries({ queryKey: ['my-bixlink'] }), qc.invalidateQueries({ queryKey: ['cap-status'] }), qc.invalidateQueries({ queryKey: ['passive-history'] })]);
   };
   const realGroup = groups.find(group => group.source === 'real')?.totals;
   const milestoneGroup = groups.find(group => group.source === 'bantuan')?.totals;
@@ -130,6 +131,7 @@ function ProfitPage() {
         })}
         {vault && <BonusClaimCard vault={vault}/>}
       </section>
+      <PassiveProfitPanel userId={user?.id} ready={groups.reduce((total, group) => total + group.totals.accrued, 0)}/>
 
       <ProfitBoxes userId={user?.id} passive={{ usd: realGroup?.accrued ?? 0, usdt: realGroup?.usdt ?? 0, bix: realGroup?.bix ?? 0 }} daily={realGroup?.daily ?? 0} milestone={milestoneGroup ? { usd: milestoneGroup.accrued, usdt: milestoneGroup.usdt, bix: milestoneGroup.bix } : undefined} weekly={{ reward: weekly.reward, active: weekly.active, minimum: weeklyMin, qualified: weekly.qualified }}
         stakes={rows.map(row => ({ id: row.id, pkg: row.package_id, amount: Number(row.amount_usd), apy: Number(row.apy), accrued: row.accrued, daily: row.daily, source: row.source }))}

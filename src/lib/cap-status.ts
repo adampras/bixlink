@@ -4,7 +4,19 @@ export type CapStatus = {
   passive_usd: number; passive_usdt: number; passive_bix: number;
   bonus_usd: number; bonus_usdt: number; bonus_bix: number;
   used_usd: number; remaining_usd: number;
+  /** Whether this account's network shows a cap at all, and whether the server stops claims at it. */
+  capped?: boolean; enforced?: boolean;
+  /** Passive profit claimed since the account began, across finished packages too. */
+  claimed_usd?: number; claimed_usdt?: number; claimed_bix?: number; claims?: number; last_claim_at?: string | null;
 };
+export type CapMode = 'none' | 'reference' | 'enforced';
+export type PassiveClaim = { id: string; at: string; pkg: string | null; stakeUsd: number | null; usd: number; usdt: number; bix: number; source: string };
+
+/** No cap for the network, a cap shown as a reference, or a cap the server enforces on claims. */
+export function capMode(s: Pick<CapStatus, 'capped' | 'enforced'>): CapMode {
+  if (s.capped === false) return 'none';
+  return s.enforced === true ? 'enforced' : 'reference';
+}
 export type CapLevel = 'ok' | 'near' | 'full';
 
 /** Share of the package cap already received, 0–100. */
