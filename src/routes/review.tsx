@@ -79,7 +79,7 @@ function Review() {
         {tab === 'Member' && perms?.wallet && <ReviewerMembers/>}
         {tab === 'APY' && perms?.apy && <><div className="mt-6"><StakeModeSwitch/></div><AdminStakingControls onMessage={setMsg}/></>}
         {tab === 'BIX' && perms?.wallet && <ReviewerBixSupply/>}
-        {tab === 'Market' && perms?.market && <AdminBixMarket initialPrice={Number(settings?.market?.priceUsd ?? 0.84291)} initialMovement={settings?.market?.movement} onMessage={setMsg} onSaved={refreshSettings}/>}
+        {tab === 'Market' && perms?.market && <AdminBixMarket initialPrice={Number(settings?.market?.priceUsd ?? 0.84291)} initialMovement={settings?.market?.movement} ownNetwork={settings?.ownMarket === true} onMessage={setMsg} onSaved={refreshSettings}/>}
         {tab === 'Referral' && perms?.referral && <AdminReferrals key={JSON.stringify(settings?.referrals)} initial={settings?.referrals} onMessage={setMsg} onSaved={refreshSettings} settingsOnly/>}
         {tab === 'Leader' && perms?.leaders && <><div className="mt-6"><LoanProfitSwitch/></div><ReviewerSponsoredLeader onSaved={() => setLeaderVersion(value => value + 1)}/><NetworkLeaders key={leaderVersion} onMessage={setMsg}/></>}
         <AdminCreateAccount onMessage={setMsg} title="Create member account (under your network)"/>

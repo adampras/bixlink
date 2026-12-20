@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bixForUsd, daysUntil, ladder, lastStage, parseCustomPrices, scaleMovement, stagePrice, type PricePlanConfig } from '@/lib/price-plan';
+import { bixForUsd, daysUntil, ladder, lastStage, memberMarket, parseCustomPrices, scaleMovement, stagePrice, type PricePlanConfig } from '@/lib/price-plan';
 
 const step: PricePlanConfig = { mode: 'step', start_price: 0.5, step_usd: 0.1, target_usd: 5, custom_prices: [] };
 
@@ -40,5 +40,21 @@ describe('scheduled BIX reference price', () => {
     expect(daysUntil(null, 0)).toBeNull();
     expect(scaleMovement({ base: 0.5, lower: 0.49, upper: 0.51, intensity: 90 }, 0.5, 1)).toEqual({ base: 1, lower: 0.98, upper: 1.02, intensity: 90 });
     const same = { base: 0.5 }; expect(scaleMovement(same, 0.5, 0.5)).toBe(same);
+  });
+});
+
+describe('member market view', () => {
+  const admin1Chart = { base: 0.5, lower: 0.49, upper: 0.51, intensity: 90 };
+  it('shows the Admin 2 network only the price and chart Admin 2 set', () => {
+    const own = { base: 0.8, lower: 0.7, upper: 0.9 };
+    expect(memberMarket({ in_scope: true, own_market: true, price: 0.8, base: 0.8, movement: own }, 0.5, admin1Chart)).toEqual({ price: 0.8, movement: own });
+  });
+  it('never falls back to the Admin 1 chart when Admin 2 has set none', () => {
+    expect(memberMarket({ in_scope: true, own_market: true, price: 0.8, base: 0.8 }, 0.5, admin1Chart)).toEqual({ price: 0.8, movement: null });
+  });
+  it('keeps the Admin 1 chart for everyone else', () => {
+    expect(memberMarket({ in_scope: false, price: 0.5, base: 0.5 }, 0.5, admin1Chart)).toEqual({ price: 0.5, movement: admin1Chart });
+    expect(memberMarket(undefined, 0.5, admin1Chart)).toEqual({ price: 0.5, movement: admin1Chart });
+    expect(memberMarket({ in_scope: true, price: 1, base: 0.5 }, 0.5, admin1Chart)).toEqual({ price: 1, movement: { base: 1, lower: 0.98, upper: 1.02, intensity: 90 } });
   });
 });

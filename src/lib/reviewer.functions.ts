@@ -27,9 +27,14 @@ export const getReviewerSettings = createServerFn({ method: 'GET' }).middleware(
   const wallets = (settings['deposit_wallets'] as { wallets?: DepositWallet[] } | undefined)?.wallets ?? [];
   const { data: own } = await context.supabase.from('bix_owner_deposit_wallets').select('code,label,network,asset,address,enabled,unique_code,unique_label,unique_network,unique_asset,unique_address,unique_enabled').eq('owner_id', context.userId).maybeSingle();
   void wallets; void reviewerDepositWallet;
+  // Admin 2 edits its own network's market; other reviewers keep the shared one.
+  const { data: ownState, error: ownError } = await context.supabase.rpc('bix_o2_market_state');
+  if (ownError) throw ownError;
+  const netMarket = ownState as { role?: string; price?: number | null; movement?: Json } | null;
+  const ownMarket = netMarket?.role === 'owner2';
   const wallet = own && own.address ? { code: own.code, label: own.label, network: own.network, asset: own.asset, address: own.address, enabled: own.enabled, mode: 'flex' } : { code: own?.code ?? 'OWN-NEW', label: own?.label ?? '', network: own?.network ?? 'BEP20', asset: own?.asset ?? 'USDT', address: own?.address ?? '', enabled: own?.enabled ?? false, mode: 'flex' };
   const uniqueWallet = { code: own?.unique_code ?? 'UNQ-NEW', label: own?.unique_label ?? '', network: own?.unique_network ?? 'BEP20', asset: own?.unique_asset ?? 'USDT', address: own?.unique_address ?? '', enabled: own?.unique_enabled ?? false, mode: 'unique' };
-  return { wallet: wallet as DepositWallet, uniqueWallet: uniqueWallet as DepositWallet, market: settings['bix_market'] as { priceUsd?: number; movement?: Json } | undefined, referrals: settings['referrals'] as Record<string, Json> | undefined };
+  return { wallet: wallet as DepositWallet, uniqueWallet: uniqueWallet as DepositWallet, market: (ownMarket ? { priceUsd: Number(netMarket?.price ?? 0), movement: netMarket?.movement ?? null } : settings['bix_market']) as { priceUsd?: number; movement?: Json } | undefined, ownMarket, referrals: settings['referrals'] as Record<string, Json> | undefined };
 });
 
 export const saveReviewerDepositWallet = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])

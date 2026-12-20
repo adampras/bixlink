@@ -30,6 +30,20 @@ async function settingAccess(context: { supabase: any; userId: string }, key: st
   return 'reviewer' as const;
 }
 
+/** Admin 2's own network market; null for every other caller, who edits the shared setting. */
+async function ownMarket(context: { supabase: any }): Promise<{ price: number; movement: unknown } | null> {
+  const { data, error } = await context.supabase.rpc('bix_o2_market_state');
+  if (error) throw error;
+  const state = data as { role?: string; price?: number | null; movement?: unknown } | null;
+  return state?.role === 'owner2' ? { price: Number(state.price ?? 0), movement: state.movement ?? null } : null;
+}
+async function saveOwnMarket(context: { supabase: any }, price: number, movement: unknown) {
+  const { data, error } = await context.supabase.rpc('bix_o2_market_save', { p_price: price, p_movement: movement ?? null });
+  if (error) throw new Error(error.message);
+  const saved = data as { price?: number; movement?: unknown } | null;
+  if (!saved || Math.abs(Number(saved.price) - price) > 1e-9 || canonicalJson(saved.movement ?? null) !== canonicalJson(movement ?? null)) throw new Error('Could not confirm saved settings');
+}
+
 export const getMyData = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const [stakes, referral, tree, admin, bixMetrics, bonuses, usdtBonuses] = await Promise.all([
     context.supabase.from('stakes').select('*').eq('user_id', context.userId).order('created_at', { ascending: false }),
@@ -255,6 +269,15 @@ export const updateSetting = createServerFn({ method: 'POST' }).middleware([requ
   })
   .handler(async ({ context, data }) => {
     const access = await settingAccess(context, data.key);
+    const own = data.key === 'bix_market' && access === 'reviewer' ? await ownMarket(context) : null;
+    if (own) {
+      // Admin 2 saves its own network's reference; Admin 1's market is never touched from here.
+      const price = Number(data.value['priceUsd']);
+      const mv = resolveMovement(own.movement);
+      const now = Date.now();
+      await saveOwnMarket(context, price, mv ? { ...mv, lower: Number((price * .9).toFixed(6)), upper: Number((price * 1.1).toFixed(6)), base: price, startedAt: now, pausedAt: mv.enabled ? null : now } : null);
+      return { ok: true };
+    }
     if (data.key === 'bix_market') {
       const { data: current, error: readError } = await context.supabase.from('app_settings').select('value').eq('key', 'bix_market').maybeSingle();
       if (readError) throw readError;
@@ -306,15 +329,21 @@ export const updateInternalMovement = createServerFn({ method: 'POST' }).middlew
   .inputValidator((input: MovementInput) => movementInputSchema.parse(input))
   .handler(async ({ context, data }) => {
     const access = await settingAccess(context, 'bix_market');
-    const { data: row, error } = await context.supabase.from('app_settings').select('value').eq('key', 'bix_market').single();
-    if (error) throw error;
-    const current = row.value as Record<string, Json | undefined>;
+    const own = access === 'reviewer' ? await ownMarket(context) : null;
+    let current: Record<string, Json | undefined>;
+    if (own) current = { priceUsd: own.price, movement: own.movement as Json };
+    else {
+      const { data: row, error } = await context.supabase.from('app_settings').select('value').eq('key', 'bix_market').single();
+      if (error) throw error;
+      current = row.value as Record<string, Json | undefined>;
+    }
     const old = resolveMovement(current['movement']);
     const now = Date.now();
     const same = old && old.lower === data.lower && old.upper === data.upper && old.intervalSeconds === data.intervalSeconds && old.intensity === data.intensity && old.bias === data.bias;
     const base = old ? simulatedQuote(old, now) : Number(current['priceUsd']);
     if (!Number.isFinite(base) || base <= 0) throw new Error('Set a valid ledger reference first.');
     const movement = same ? { ...old, ...data, startedAt: data.enabled && !old.enabled ? now - ((old.pausedAt ?? now) - old.startedAt) : old.startedAt, pausedAt: data.enabled ? null : old.enabled ? now : old.pausedAt } : { ...data, base: Math.min(data.upper, Math.max(data.lower, base)), startedAt: now, pausedAt: data.enabled ? null : now };
+    if (own) { await saveOwnMarket(context, own.price, movement); return { ok: true }; }
     const value = { ...current, movement };
     const { error: writeError } = access === 'reviewer'
       ? await context.supabase.rpc('bix_reviewer_update_setting', { p_key: 'bix_market', p_value: value as Json })

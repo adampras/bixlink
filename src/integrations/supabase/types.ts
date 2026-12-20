@@ -1278,6 +1278,31 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_market_o2: {
+        Row: {
+          id: number
+          movement: Json | null
+          price_usd: number | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          movement?: Json | null
+          price_usd?: number | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: number
+          movement?: Json | null
+          price_usd?: number | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       bix_member_products: {
         Row: {
           category: string
@@ -6607,6 +6632,12 @@ export type Database = {
       bix_o2_bix_sold: { Args: Record<PropertyKey, never>; Returns: number }
       bix_o2_bix_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_o2_desk_scope: { Args: Record<PropertyKey, never>; Returns: string[] }
+      bix_o2_market_price: { Args: { p_user: string }; Returns: number }
+      bix_o2_market_save: {
+        Args: { p_movement: Json; p_price: number }
+        Returns: Json
+      }
+      bix_o2_market_state: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_owner_vault: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_owner_wallet_save: {
         Args: {

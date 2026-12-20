@@ -14,7 +14,7 @@ function movementForm(value: unknown, price: number): MovementInput {
   return c ? { enabled:c.enabled, lower:c.lower, upper:c.upper, intervalSeconds:c.intervalSeconds, intensity:c.intensity, bias:c.bias } : { enabled:false, lower:price*.9, upper:price*1.1, intervalSeconds:5, intensity:50, bias:'balanced' };
 }
 
-export function AdminBixMarket({ initialPrice, initialMovement, onMessage, onSaved }: { initialPrice: number; initialMovement?: unknown; onMessage: (message: string) => void; onSaved: () => Promise<void> }) {
+export function AdminBixMarket({ initialPrice, initialMovement, onMessage, onSaved, ownNetwork = false }: { initialPrice: number; initialMovement?: unknown; onMessage: (message: string) => void; onSaved: () => Promise<void>; ownNetwork?: boolean }) {
   const saveSetting = useServerFn(updateSetting);
   const saveMovement = useServerFn(updateInternalMovement);
   const qc = useQueryClient();
@@ -22,14 +22,14 @@ export function AdminBixMarket({ initialPrice, initialMovement, onMessage, onSav
   const [price, setPrice] = useState(String(initialPrice));
   const [movement, setMovement] = useState<MovementInput>(() => movementForm(initialMovement, initialPrice));
   useEffect(() => { setMovement(movementForm(initialMovement, initialPrice)); setPrice(String(initialPrice)); }, [initialMovement, initialPrice]);
-  async function refresh() { await onSaved(); await qc.invalidateQueries({queryKey:['bix-home-market']}); await qc.invalidateQueries({queryKey:['bix-public-config']}); }
+  async function refresh() { await onSaved(); await qc.invalidateQueries({queryKey:['bix-home-market']}); await qc.invalidateQueries({queryKey:['bix-public-config']}); await qc.invalidateQueries({queryKey:['bix-price-me']}); }
   const [saving, setSaving] = useState(false);
   const numericPrice = Number(price);
   const valid = Number.isFinite(numericPrice) && numericPrice > 0 && numericPrice <= 1_000_000;
 
   return <section className="mt-8 max-w-2xl">
     <div className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-chart-3/10 text-chart-3"><CircleDollarSign size={20}/></span><div><span className="eyebrow">INTERNAL MARKET</span><h2 className="mt-2 font-display text-xl font-black">BIX reference price</h2></div></div>
-    <p className="mt-4 text-sm leading-6 text-muted-foreground">Ledger reference for swaps and rewards. Simulated movement is display-only and does not change this reference.</p>
+    <p className="mt-4 text-sm leading-6 text-muted-foreground">{ownNetwork ? 'Reference price for your network only. Buying BIX for staking and the BIX share of profit and bonuses use it as soon as it is saved. Your members see only this chart; its movement is display-only.' : 'Ledger reference for swaps and rewards. Simulated movement is display-only and does not change this reference.'}</p>
     <label className="mt-5 block text-xs font-bold uppercase text-muted-foreground">Price per BIX in USDT<input className="form-input numeric mt-2" type="number" min="0.000001" max="1000000" step="0.000001" value={price} onChange={event => setPrice(event.target.value)}/></label>
     <div className="mt-4 grid grid-cols-2 gap-3 text-sm"><div className="rounded-xl border border-border p-3"><span className="text-xs text-muted-foreground">Fixed supply</span><b className="numeric mt-1 block">21,000,000 BIX</b></div><div className="rounded-xl border border-border p-3"><span className="text-xs text-muted-foreground">Implied valuation</span><b className="numeric mt-1 block text-chart-3">{valid ? money(numericPrice * SUPPLY) : '—'}</b></div></div>
     <div className="mt-4 flex gap-2 text-xs leading-5 text-muted-foreground"><ShieldCheck className="mt-0.5 shrink-0 text-chart-2" size={15}/><span>Existing requests keep their recorded price. Only future requests use the new reference.</span></div>

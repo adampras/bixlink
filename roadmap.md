@@ -1,3 +1,8 @@
+## Admin 2 own BIX reference price and chart
+- [x] Admin 2's Market tab saves a price and chart used only by its network; USD→BIX conversions follow it at once; Admin 1's market is no longer editable by Admin 2. Database self-check (restored): Admin 2 and a direct downline follow the new price, an Admin 1 member does not, unauthorised save refused.
+- [ ] Not exercised: saving from the Admin 2 account's own panel, an Admin 2 member's HOME chart on a phone.
+- [ ] Unchanged by earlier owner decision: BIX→USDT (swap, booster USDT withdrawal) and buyback stay on the base price; Mining page still shows the base price.
+
 ## 100% BIX staking, method switches and Admin 2 BIX supply
 - [x] Two steps (owner's choice): buy BIX with withdrawable USDT at the reference price, then stake it; early unstake returns BIX; profit split and bonuses unchanged. Database self-check on a real member (rolled back): closed method refused, purchase moved 10 USDT to BIX once, no staking without bought BIX, no double staking, unstake returned BIX not USDT, closed USDT method refused on the direct path.
 - [x] Three methods switched per admin network by Admin 1 with a delegation switch for Admin 2; 100% BIX starts closed. Admin 1 phone check: 7 switches, supply 1,000,000; Staking dialog with the method opened only in the test browser shows 3 methods and asks to buy BIX first.

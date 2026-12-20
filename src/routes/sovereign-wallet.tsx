@@ -76,13 +76,21 @@ function SovereignApp() {
   const [hide, setHide] = useState(false);
   const [msg, setMsg] = useState('');
   const [prefillTo, setPrefillTo] = useState('');
-  const [bixRef, setBixRef] = useState(0);
+  const [baseRef, setBixRef] = useState(0);
+  const [myRef, setMyRef] = useState<number | null>(null);
+  const bixRef = myRef ?? baseRef;
   const [sendToken, setSendToken] = useState('BIX');
   const { t, language } = useI18n();
   const curLang = LANGUAGES.find(l => l.code === language) ?? LANGUAGES[0];
   const [asset, setAsset] = useState<string | null>(null);
   const [mode, setMode] = useState<'ledger' | 'web3'>('ledger');
   const member = useMember();
+  const memberId = member.user?.id;
+  // Signed-in members value BIX at their own server-decided reference (scheduled or Admin 2 network price).
+  useEffect(() => {
+    if (!memberId) { setMyRef(null); return; }
+    void supabase.rpc('bix_price_me').then(({ data }) => { const mine = data as { in_scope?: boolean; price?: number } | null; setMyRef(mine?.in_scope && Number(mine.price) > 0 ? Number(mine.price) : null); });
+  }, [memberId]);
   const { data: swCfg } = usePublicConfig();
   const fetchWallet = useServerFn(getMyWallet);
   const walletQ = useQuery({ queryKey: ['my-wallet', member.user?.id], queryFn: () => fetchWallet(), enabled: !!member.user, staleTime: 15_000, refetchInterval: 30_000 });
