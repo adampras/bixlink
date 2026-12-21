@@ -38,15 +38,15 @@ export function LoanProfitSwitch() {
       { target: 'owner2', label: 'Profit pasif loan · Jaringan Admin 2', on: s.owner2_on, onText: 'ON', offText: 'OFF' },
       { target: 'delegate', label: 'Admin 2 boleh mengatur jaringannya sendiri', on: s.owner2_delegated, onText: 'Buka', offText: 'Tutup' },
     ]
-    : [{ target: 'owner2', label: 'Profit pasif loan · Jaringan Anda', on: s.owner2_on, onText: 'ON', offText: 'OFF' }];
+    : [{ target: 'owner2', label: 'Profit pasif akun bantuan', on: s.owner2_on, onText: 'Buka', offText: 'Tutup' }];
   return <section data-testid="loan-profit-switch" aria-label="Saklar profit pasif akun loan" className="rounded-2xl border border-border bg-card/70 p-3">
-    <p className="flex items-center gap-2 text-[10px] font-black tracking-widest text-muted-foreground"><Power size={13} className="shrink-0"/> SAKLAR PROFIT PASIF AKUN LOAN</p>
+    <p className="flex items-center gap-2 text-[10px] font-black tracking-widest text-muted-foreground"><Power size={13} className="shrink-0"/> SAKLAR PROFIT PASIF AKUN BANTUAN</p>
     <div className="mt-2 divide-y divide-border/60">{rows.map(r => <label key={r.target} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 py-2 text-sm">
       <span className="min-w-0 font-bold">{r.label}</span>
       <span className={`text-[11px] font-black ${r.on ? 'text-chart-2' : 'text-muted-foreground'}`}>{r.on ? r.onText : r.offText}</span>
       <Switch checked={r.on} disabled={busy !== null} onCheckedChange={v => set(r.target, v, r.label)} aria-label={r.label}/>
     </label>)}</div>
-    <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Saat dimatikan, paket dari modal loan/bantuan berhenti menambah profit pasif. Dihidupkan lagi, profit lanjut dari angka terakhir. Staking dari deposit riil, akun Open dan clone tidak terpengaruh.</p>
+    <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Saat ditutup, paket dari modal bantuan/loan berhenti menambah profit pasif. Saat dibuka lagi, profit lanjut dari angka terakhir. Staking dari deposit riil tidak terpengaruh.</p>
     {msg && <p role="status" className="mt-1 text-xs text-primary">{msg}</p>}
   </section>;
 }

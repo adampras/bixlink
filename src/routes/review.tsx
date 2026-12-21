@@ -48,7 +48,7 @@ const REVIEW_GROUPS: ReviewerGroup[] = [
   { title: '1 · Operasional', tone: 'cyan', hint: 'Ringkasan, transaksi dan member', tabs: [
     ['Ringkasan', 'dashboard utama pintasan keuangan omzet'],
     ['Transaksi', 'wallet deposit withdraw wd penarikan persetujuan menunggu recovery audit laporan pendapatan'],
-    ['Member', 'akun jaringan daftar profit pasif klaim capping cap'],
+    ['Member', 'akun jaringan daftar profit pasif bantuan loan klaim capping cap pencarian id user'],
   ] },
   { title: '2 · Staking & BIX', tone: 'emerald', hint: 'Paket, suplai, harga dan chart', tabs: [
     ['Staking', 'apy yield profit harian paket durasi metode usdt bix desain'],
@@ -206,11 +206,14 @@ function Review() {
           { title: 'Recovery & Laporan', content: <div className="mt-6"><DepositRecovery onMessage={message => { setMsg(message); void refresh(); }}/><OwnerRevenueTable/><DepositAudit onMessage={setMsg}/></div> },
         ]}/>}
 
-        {tab === 'Member' && perms?.wallet && <AdminWorkspace label="Member" panels={[
-          { title: 'Daftar Member', content: <ReviewerMembers/> },
-          { title: 'Profit Pasif', content: <ReviewerPassive/> },
-          { title: 'Kontrol Capping', content: <CapControlSwitch/> },
-        ]}/>}
+        {tab === 'Member' && perms?.wallet && <>
+          <div className="mt-6"><LoanProfitSwitch/></div>
+          <AdminWorkspace label="Member" panels={[
+            { title: 'Daftar Member', content: <ReviewerMembers/> },
+            { title: 'Profit Pasif', content: <ReviewerPassive/> },
+            { title: 'Kontrol Capping', content: <CapControlSwitch/> },
+          ]}/>
+        </>}
 
         {tab === 'Staking' && perms?.apy && <><div className="mt-6"><StakeModeSwitch/></div><AdminStakingControls onMessage={setMsg}/></>}
 
