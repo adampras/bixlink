@@ -57,7 +57,7 @@ export function StakeModeSwitch() {
         <span className={`text-[11px] font-black ${s.owner2_delegated ? 'text-chart-2' : 'text-muted-foreground'}`}>{s.owner2_delegated ? 'Buka' : 'Tutup'}</span>
         <Switch checked={s.owner2_delegated} disabled={busy} onCheckedChange={v => flip('delegate', 'usdt', v)} aria-label="Admin 2 boleh mengatur metode staking jaringannya sendiri"/>
       </label>}
-      <div className="py-2 text-sm">
+      {s.role === 'owner1' && <div className="py-2 text-sm">
         <p className="font-bold">Suplai BIX jaringan Admin 2</p>
         <p className="numeric text-[11px] text-muted-foreground">Terjual {number(Number(s.sold), { maximumFractionDigits: 2 })} BIX · sisa {number(left, { maximumFractionDigits: 2 })} BIX</p>
         {s.role === 'owner1' ? <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
@@ -68,9 +68,9 @@ export function StakeModeSwitch() {
             return data;
           })}>Simpan</Button>
         </div> : <p className="numeric text-[11px] text-muted-foreground">Suplai {number(Number(s.supply), { maximumFractionDigits: 2 })} BIX · diatur Admin 1</p>}
-      </div>
+      </div>}
     </div>
-    <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Metode yang ditutup tidak tampil di menu Staking dan ditolak server. Staking yang sudah berjalan tidak terpengaruh. 100% BIX: member membeli BIX dengan USDT riil di harga acuan, lalu men-staking BIX itu; nilai paket, omzet, bonus dan pembagian profit tetap mengikuti aturan staking.</p>
+    {s.role === 'owner1' && <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Metode yang ditutup tidak tampil di menu Staking dan ditolak server. Staking yang sudah berjalan tidak terpengaruh. 100% BIX: member membeli BIX dengan USDT riil di harga acuan, lalu men-staking BIX itu; nilai paket, omzet, bonus dan pembagian profit tetap mengikuti aturan staking.</p>}
     {msg && <p role="status" className="mt-1 text-xs text-primary">{msg}</p>}
   </section>;
 }
