@@ -45,7 +45,6 @@ export function BixStakeBuy({ modes, usdt, presetUsd, onBought }: { modes: Stake
       <Button className="h-10 shrink-0 rounded-full" disabled={busy || !valid} onClick={buy}>{busy ? 'Buying…' : 'Buy BIX'}</Button>
     </div>
     <p className="numeric mt-1 text-[11px] text-muted-foreground">You receive ≈ {number(receive, { maximumFractionDigits: 6 })} BIX · USDT balance {money(usdt)}</p>
-    {modes.supplyLeft !== null && <p className="numeric text-[11px] text-muted-foreground">Network supply left: {number(modes.supplyLeft, { maximumFractionDigits: 2 })} BIX</p>}
     {done && <p role="status" className="mt-1 text-xs font-bold text-chart-2">Purchased: {done}</p>}
     {error && <p role="alert" className="mt-1 text-xs text-destructive">{error}</p>}
   </section>;
