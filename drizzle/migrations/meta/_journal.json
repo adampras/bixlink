@@ -2143,6 +2143,13 @@
       "when": 1797752880477,
       "tag": "0305_cap_enforced_for_admin2_network",
       "breakpoints": true
+    },
+    {
+      "idx": 306,
+      "version": "7",
+      "when": 1797831636751,
+      "tag": "0306_usdt_transfer_switch_admin2_network",
+      "breakpoints": true
     }
   ]
 }

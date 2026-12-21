@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { usdtSendSchema, type UsdtTransferSource } from '@/lib/usdt-transfer';
 
 // Real USDT member transfers: deposit USDT goes to any member; staking-profit USDT is not transferable.
-// All checks live in the bix_usdt_member_send RPC.
+// All checks live in the bix_usdt_member_send RPC, including the per-network open/closed switch (bix_usdt_transfer_open_for).
 export const getUsdtTransfers = createServerFn({ method: 'GET' })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {

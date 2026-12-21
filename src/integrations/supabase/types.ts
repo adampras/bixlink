@@ -3302,6 +3302,28 @@ export type Database = {
           },
         ]
       }
+      bix_usdt_transfer_control: {
+        Row: {
+          id: number
+          owner2_open: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          owner2_open?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: number
+          owner2_open?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       bix_vbix_ledger: {
         Row: {
           amount_vbix: number
@@ -7172,7 +7194,17 @@ export type Database = {
       }
       bix_usdt_real_out: { Args: { p_user: string }; Returns: number }
       bix_usdt_recipient_check: { Args: { p_code: string }; Returns: Json }
+      bix_usdt_transfer_open: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      bix_usdt_transfer_open_for: { Args: { p_user: string }; Returns: boolean }
       bix_usdt_transfer_quota: { Args: { p_user: string }; Returns: Json }
+      bix_usdt_transfer_set: { Args: { p_open: boolean }; Returns: Json }
+      bix_usdt_transfer_state: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bix_username_available: { Args: { p_username: string }; Returns: boolean }
       bix_verified_stake_funds: { Args: { p_user: string }; Returns: number }
       bix_vip_auto_release: { Args: { p_user: string }; Returns: number }

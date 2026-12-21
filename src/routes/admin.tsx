@@ -59,6 +59,7 @@ import { AdminModuleSwitches } from '@/components/AdminModuleSwitches';
 import { StakeModeSwitch } from '@/components/StakeModeSwitch';
 import { ReviewerBixSupply } from '@/components/ReviewerBixSupply';
 import { CapControlSwitch } from '@/components/CapControlSwitch';
+import { UsdtTransferSwitch } from '@/components/UsdtTransferSwitch';
 import { ReviewerPassive } from '@/components/ReviewerPassive';
 import { AdminSiteControl } from '@/components/AdminSiteControl';
 import type { SiteControl } from '@/lib/site-control';
@@ -114,7 +115,7 @@ function Admin() {
          </div>; })}</div></AdminFold>
        <p className="mt-6 text-xs text-muted-foreground">Inactive and Ban both block login; Active restores access. Stake and referral data remain saved.</p></div> },
        { title: 'Audit Omzet & Deposit Riil', content: <><AdminFold title="Omset member" tone="emerald" defaultOpen><AdminTurnover members={data?.members ?? []}/></AdminFold><AdminFold title="Audit deposit · real vs support · saklar omset" tone="cyan"><DepositAudit onMessage={setMessage}/></AdminFold><AdminFold title="Network leader" tone="gold"><NetworkLeaders onMessage={setMessage}/></AdminFold></> },
-       { title: 'Reviewer Admin 2', content: <div className="mt-6"><AdminReviewers members={data?.members ?? []} onMessage={setMessage}/><CapControlSwitch/><ReviewerBixSupply/></div> },
+       { title: 'Reviewer Admin 2', content: <div className="mt-6"><AdminReviewers members={data?.members ?? []} onMessage={setMessage}/><CapControlSwitch/><UsdtTransferSwitch/><ReviewerBixSupply/></div> },
        { title: 'Profit Pasif Member', content: <ReviewerPassive/> },
      ]}/>}
     {tab === 'Stakes' && <AdminUnstake initial={(data?.settings.find(s=>s.key==='unstake')?.value as {tiers?: {days:number;pct:number}[]} | undefined)?.tiers} onMessage={setMessage}/>}

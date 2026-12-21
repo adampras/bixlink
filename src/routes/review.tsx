@@ -29,6 +29,7 @@ import { LoanProfitSwitch } from '@/components/LoanProfitSwitch';
 import { StakeModeSwitch } from '@/components/StakeModeSwitch';
 import { ReviewerBixSupply } from '@/components/ReviewerBixSupply';
 import { CapControlSwitch } from '@/components/CapControlSwitch';
+import { UsdtTransferSwitch } from '@/components/UsdtTransferSwitch';
 import { ReviewerPassive } from '@/components/ReviewerPassive';
 import { AdminNavigation, type AdminGroup } from '@/components/AdminNavigation';
 import { AdminWorkspace } from '@/components/AdminWorkspace';
@@ -207,7 +208,7 @@ function Review() {
         ]}/>}
 
         {tab === 'Member' && perms?.wallet && <>
-          <div className="mt-6"><LoanProfitSwitch/></div>
+          <div className="mt-6"><LoanProfitSwitch/><UsdtTransferSwitch/></div>
           <AdminWorkspace label="Member" panels={[
             { title: 'Daftar Member', content: <ReviewerMembers/> },
             { title: 'Profit Pasif', content: <ReviewerPassive/> },

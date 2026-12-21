@@ -9,6 +9,7 @@ import { MemberGate } from '@/components/MemberGate';
 import { Button } from '@/components/ui/button';
 import { confirmPin, txFeedback } from '@/components/TxFeedback';
 import { useMember, usePublicConfig } from '@/lib/useMember';
+import { useUsdtTransferOpen } from '@/lib/use-usdt-transfer-open';
 import { dateTime, money } from '@/lib/bixlink';
 import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Lock, PenLine, Send, ShieldCheck, UserRound, Users } from 'lucide-react';
 
@@ -31,7 +32,7 @@ function TransferPage() {
     finally { setBusy(false); }
   }
   return <BixShell><main className="mx-auto max-w-3xl px-5 pt-3 pb-10 md:px-8 md:pt-6"><MemberGate ready={ready} signedIn={!!user} title="TRANSFER">
-    <RealUsdtTransfer userId={user?.id} enabled={!!cfg?.usdtTransfer.enabled} myCode={myCode}/>
+    <RealUsdtTransfer userId={user?.id} myCode={myCode}/>
     {q.data?.canSend && <>
     <div className="mt-12"/>{mine?.isAdmin && <div className="eyebrow">VIRTUAL USDT · TESTING</div>}<h2 className="section-title">VIRTUAL <span>USDT</span></h2>
     <div className="hubx-hero mt-5"><span className="hubx-hero__label">VIRTUAL USDT BALANCE</span><div className="hubx-hero__num numeric"><b>{money(q.data?.balance ?? 0)}</b><em>vUSDT</em></div><span className="hubx-chip numeric">{myCode ?? '—'}</span><p className="mt-2 text-[10.5px] text-muted-foreground">Test balance only — separate from your real wallet and cannot be withdrawn.</p></div>
@@ -50,7 +51,8 @@ function TransferPage() {
   </MemberGate></main></BixShell>;
 }
 
-function RealUsdtTransfer({ userId, enabled, myCode }: { userId: string | undefined; enabled: boolean; myCode: string | undefined }) {
+function RealUsdtTransfer({ userId, myCode }: { userId: string | undefined; myCode: string | undefined }) {
+  const gate = useUsdtTransferOpen(userId); const enabled = gate.data === true;
   const fetchQ = useServerFn(getUsdtTransfers); const check = useServerFn(checkUsdtRecipient); const send = useServerFn(sendUsdtTransfer);
   const q = useQuery({ queryKey: ['usdt-member-transfers', userId], enabled: !!userId, queryFn: () => fetchQ() });
   const bucket = 'deposit' as const;
@@ -72,7 +74,7 @@ function RealUsdtTransfer({ userId, enabled, myCode }: { userId: string | undefi
       {myCode && <span className="hubx-chip numeric">{myCode}</span>}
     </div>
     <p data-testid="transfer-profit-closed" className="mt-3 flex items-start gap-2 rounded-2xl border border-border bg-card p-3 text-xs text-muted-foreground"><Lock size={14} className="mt-0.5 shrink-0 text-chart-3"/><span>Staking profit can no longer be sent to other members. Withdraw it to your own wallet instead.</span></p>
-    {!enabled ? <div className="mt-4 flex items-center gap-3 rounded-[20px] border border-chart-3 bg-chart-3/10 p-5 text-sm font-bold text-chart-3"><Lock size={18}/> USDT transfers are currently closed by Admin 1.</div> :
+    {!enabled ? <div className="mt-4 flex items-center gap-3 rounded-[20px] border border-chart-3 bg-chart-3/10 p-5 text-sm font-bold text-chart-3"><Lock size={18}/> {gate.isPending ? 'Checking transfer access…' : 'USDT transfers are currently closed.'}</div> :
     <form onSubmit={submit} className="lxp-panel mt-4 rounded-[20px] border border-border bg-card p-4">
       <label className="lxp-field" style={{ marginTop: 0 }}><span>RECIPIENT CODE</span><div className="lxp-input"><UserRound size={15}/><input required value={code} onChange={e => { const c = e.target.value.toUpperCase(); setCode(c); void lookup(c); }} className="numeric uppercase" placeholder="BIX-123456" autoCapitalize="characters" autoComplete="off"/></div></label>
       {who && (!who.found ? <p className="lxp-who is-bad">Member not found.</p> : who.self ? <p className="lxp-who is-bad">You cannot send to yourself.</p> :

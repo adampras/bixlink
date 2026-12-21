@@ -1,3 +1,4 @@
+import { useUsdtTransferOpen } from '@/lib/use-usdt-transfer-open';
 import { Web3Connect } from '@/components/Web3Connect';
 import { SovereignSheen } from '@/components/SovereignLux';
 import { ChronoTap, type ChronoAction } from '@/components/ChronoWatch';
@@ -50,7 +51,7 @@ const ICON = { deposit: ArrowDownToLine, withdraw: ArrowUpFromLine, reward: Gift
 const STATUS: Record<string, string> = { pending: 'text-chart-3', approved: 'text-chart-2', rejected: 'text-destructive' };
 
 function WalletPage() {
-  const { user, ready } = useMember();
+  const { user, ready } = useMember(); const transferOpen = useUsdtTransferOpen(user?.id).data === true;
   const { modes: stakeModes } = useStakeModes(user?.id);
   const { data: cfg } = usePublicConfig();
   const verifyTx = useServerFn(verifyDeposit); const [flex, setFlex] = useState(true); const [txHash, setTxHash] = useState('');
@@ -143,7 +144,7 @@ function WalletPage() {
       {Number(data?.balance ?? 0) === 0 && <section aria-label="Quick start" className="wallet-quick auric-card mt-4 rounded-2xl border p-4"><div className="eyebrow">GET STARTED IN 3 STEPS</div><ol className="mt-2 grid grid-cols-3 gap-2 text-center text-[11px]">{['Select network & copy address', 'Send USDT from exchange', 'Aktifkan paket staking'].map((s, i) => <li key={s} className="rounded-xl border border-border bg-card/60 p-2"><b className="mx-auto mb-1 grid h-6 w-6 place-items-center rounded-full bg-chart-3 text-[11px] text-background">{i + 1}</b>{s}</li>)}</ol><Button className="mt-3 w-full rounded-full" onClick={() => setModal('deposit')}><ArrowDownToLine size={16}/> Start First Deposit</Button></section>}
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Link to="/pay" className="wallet-tile wallet-tile--pay wallet-tile--square"><span className={`wallet-tile-status${cfg?.bixPay.enabled ? ' is-open' : ''}`}><i/>{cfg?.bixPay.enabled ? 'LIVE' : 'OFF'}</span><span className="wallet-tile-icon"><QrCode size={24}/></span><b className="wallet-tile-title">BIX PAY</b><span className="wallet-tile-sub">QR Pay · BIX</span></Link>
-        <Link to="/transfer" className="wallet-tile wallet-tile--transfer wallet-tile--square"><span className={`wallet-tile-status${cfg?.usdtTransfer.enabled ? ' is-open' : ''}`}><i/>{cfg?.usdtTransfer.enabled ? 'LIVE' : 'OFF'}</span><span className="wallet-tile-icon"><Send size={22}/></span><b className="wallet-tile-title">TRANSFER</b><span className="wallet-tile-sub">Member · USDT</span></Link>
+        <Link to="/transfer" className="wallet-tile wallet-tile--transfer wallet-tile--square"><span className={`wallet-tile-status${transferOpen ? ' is-open' : ''}`}><i/>{transferOpen ? 'LIVE' : 'OFF'}</span><span className="wallet-tile-icon"><Send size={22}/></span><b className="wallet-tile-title">TRANSFER</b><span className="wallet-tile-sub">Member · USDT</span></Link>
       </div>
       {notice && <p role="status" className="mt-4 text-sm text-chart-2">{notice}</p>}
 
