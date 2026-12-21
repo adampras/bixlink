@@ -48,6 +48,5 @@ export function BixStakeBuy({ modes, usdt, presetUsd, onBought }: { modes: Stake
     {modes.supplyLeft !== null && <p className="numeric text-[11px] text-muted-foreground">Network supply left: {number(modes.supplyLeft, { maximumFractionDigits: 2 })} BIX</p>}
     {done && <p role="status" className="mt-1 text-xs font-bold text-chart-2">Purchased: {done}</p>}
     {error && <p role="alert" className="mt-1 text-xs text-destructive">{error}</p>}
-    <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Paid with withdrawable USDT only. The BIX goes to your BIX balance and can then be staked with the 100% BIX method. Internal ledger, not a blockchain payment.</p>
   </section>;
 }
