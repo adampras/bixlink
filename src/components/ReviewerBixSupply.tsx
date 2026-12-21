@@ -8,7 +8,7 @@ import { money, number } from '@/lib/bixlink';
 type Kind = 'buy' | 'stake' | 'sell' | 'transfer' | 'credit';
 type Row = Record<string, string | number | boolean | null | undefined>;
 type Summary = Record<'members' | 'supply' | 'sold' | 'left' | 'staked_bix' | 'staked_usd' | 'buy_count' | 'buy_usd' | 'ready_bix' | 'returned_bix' | 'swap_bought' | 'swap_sold' | 'sent_out' | 'received_in' | 'internal' | 'credited', number>;
-const KINDS: [Kind, string][] = [['buy', 'Pembelian'], ['stake', 'Staking BIX'], ['sell', 'Penjualan / Penarikan'], ['transfer', 'Kiriman antar akun'], ['credit', 'Kredit masuk']];
+const KINDS: [Kind, string][] = [['buy', 'Pembelian'], ['stake', 'Staking BIX'], ['sell', 'Penjualan / Penarikan'], ['transfer', 'Kiriman antar akun']];
 const bix = (v: unknown) => `${number(Number(v ?? 0), { maximumFractionDigits: 4 })} BIX`;
 const when = (v: unknown) => v ? new Date(String(v)).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
 const who = (name: unknown, code: unknown) => <><b className="block truncate">{String(name ?? '—')}</b><span className="numeric text-[11px] text-muted-foreground">{String(code ?? '')}</span></>;
@@ -54,7 +54,6 @@ export function ReviewerBixSupply() {
           {([['Suplai', s.supply, 'text-foreground'], ['Terjual', s.sold, 'text-chart-3'], ['Sisa', s.left, 'text-chart-2']] as const).map(([label, value, tone]) => <div key={label} className="min-w-0"><span className="block text-[11px] text-muted-foreground">{label}</span><b className={`numeric block truncate text-base sm:text-xl ${tone}`}>{number(Number(value), { maximumFractionDigits: 2 })}</b><span className="text-[10px] text-muted-foreground">BIX</span></div>)}
         </div>
         <div role="progressbar" aria-label="Suplai BIX terjual" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><i className="block h-full rounded-full bg-chart-3" style={{ width: `${pct}%` }}/></div>
-        <p className="mt-1 text-[11px] text-muted-foreground">Setiap pembelian BIX untuk staking di jaringan ini mengurangi suplai. Angka suplai diatur Admin 1.</p>
       </div>
       <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">{cards.map(([label, value, note]) => <div key={label} className="min-w-0 rounded-[16px] border border-border bg-card p-3">
         <span className="block truncate text-xs text-muted-foreground">{label}</span>
