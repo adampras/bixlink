@@ -166,8 +166,8 @@ function Review() {
         {perms && !hasGrantedSection && <p className="mt-6 text-sm text-muted-foreground">Owner 1 has not granted access to any sections for this account.</p>}
         {msg && <p role="status" className="mt-4 text-sm text-chart-2">{msg}</p>}
 
-        {tab === 'Ringkasan' && <section aria-label="Ringkasan Admin 2" className="mt-6">
-          <div className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><LayoutDashboard size={20}/></span><div className="min-w-0"><h2 className="font-display text-xl font-black">Ringkasan Admin 2</h2><p className="mt-1 text-sm text-muted-foreground">Pantau pekerjaan yang menunggu, lalu buka menu yang diperlukan.</p></div></div>
+        {tab === 'Ringkasan' && <section aria-label="Ringkasan Admin" className="mt-6">
+          <div className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><LayoutDashboard size={20}/></span><div className="min-w-0"><h2 className="font-display text-xl font-black">Ringkasan Admin</h2><p className="mt-1 text-sm text-muted-foreground">Pantau pekerjaan yang menunggu, lalu buka menu yang diperlukan.</p></div></div>
           {perms?.wallet && <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
             {[
               ['Transaksi menunggu', pending.length, 'Deposit dan penarikan'],
@@ -177,7 +177,7 @@ function Review() {
               <span className="block text-xs text-muted-foreground">{label}</span><b className="numeric mt-1 block text-2xl text-chart-3">{count}</b><span className="mt-1 block text-[11px] text-muted-foreground">{note}</span>
             </button>)}
           </div>}
-          {perms?.wallet ? <ReviewerFinance/> : <p className="mt-5 rounded-[18px] border border-border bg-card p-4 text-sm text-muted-foreground">Ringkasan keuangan tersedia saat izin Wallet dibuka oleh Admin 1.</p>}
+          {perms?.wallet ? <ReviewerFinance/> : <p className="mt-5 rounded-[18px] border border-border bg-card p-4 text-sm text-muted-foreground">Ringkasan keuangan tersedia saat izin Wallet dibuka.</p>}
           <div className="mt-8"><h3 className="font-display text-lg font-bold">Pintasan Pekerjaan</h3><div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">{visibleTabs.filter(name => name !== 'Ringkasan').map(name => {
             const detail = TAB_DETAILS[name]; const Icon = detail.icon;
             return <button key={name} type="button" onClick={() => selectTab(name)} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[18px] border border-border bg-card p-4 text-left transition-colors hover:border-primary/60">
