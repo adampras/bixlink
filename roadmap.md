@@ -1,3 +1,7 @@
+## Admin 2 navigation tidy-up
+- [x] Group searchable navigation into Ringkasan, Transaksi, Member, Staking, BIX & Harga, Bonus & Leader and Pengaturan; split long workspaces into focused sub-panels while preserving every permission and operation.
+- [x] Verified with the real Admin 2 adminpanel account at 384px and 1280px: menu search, all panels, browser-back category sync and WD notification shortcut pass without overflow or page errors; no financial setting or transaction submitted.
+
 ## Admin 2 own BIX reference price and chart
 - [x] Admin 2's Market tab saves a price and chart used only by its network; USD→BIX conversions follow it at once; Admin 1's market is no longer editable by Admin 2. Database self-check (restored): Admin 2 and a direct downline follow the new price, an Admin 1 member does not, unauthorised save refused.
 - [ ] Not exercised: saving from the Admin 2 account's own panel, an Admin 2 member's HOME chart on a phone.

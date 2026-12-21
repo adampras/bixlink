@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -9,12 +9,13 @@ export function AdminNavigation({ groups, tab, onSelect }: { groups: AdminGroup[
   const [query, setQuery] = useState('');
   const current = groups.find(g => g.tabs.some(([n]) => n === tab)) ?? groups[0];
   const [openCat, setOpenCat] = useState(current?.title ?? '');
+  useEffect(() => { if (current?.title) setOpenCat(current.title); }, [current?.title]);
   const term = query.trim().toLowerCase();
   const visible = term
     ? groups.map(g => ({ ...g, tabs: g.tabs.filter(([n, k]) => `${n} ${k} ${g.title}`.toLowerCase().includes(term)) })).filter(g => g.tabs.length)
     : groups.filter(g => g.title === openCat);
-  const pick = (name: string) => {
-    onSelect(name); setQuery('');
+  const pick = (name: string, groupTitle: string) => {
+    onSelect(name); setOpenCat(groupTitle); setQuery('');
     requestAnimationFrame(() => document.getElementById('admin-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
   return <nav aria-label="Owner sections" className="admin-navigation mt-6 min-w-0 border-b border-border pb-5">
@@ -28,7 +29,7 @@ export function AdminNavigation({ groups, tab, onSelect }: { groups: AdminGroup[
     </div>}
     <div className="mt-3 grid gap-3">
       {visible.map(g => {
-        const btns = <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">{g.tabs.map(([name]) => <button key={name} type="button" aria-pressed={tab === name} className="admin-cat-btn" onClick={() => pick(name)}>{name}</button>)}</div>;
+        const btns = <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">{g.tabs.map(([name]) => <button key={name} type="button" aria-pressed={tab === name} className="admin-cat-btn" onClick={() => pick(name, g.title)}>{name}</button>)}</div>;
         // Category name already shown by the active chip above, so the big box is only kept while searching.
         return term
           ? <section key={g.title} className={`admin-cat admin-cat--${g.tone}`} aria-label={g.title}><header><b>{g.title}</b></header>{btns}</section>
