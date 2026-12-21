@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hubCobaltPreview } from './dock-hub';
 
-describe('HUB cobalt preview audience', () => {
+describe('HUB Admin 1 preview audience', () => {
   it('shows the preview to authenticated Admin 1 only', () => {
     expect(hubCobaltPreview('admin1', true)).toBe(true);
     expect(hubCobaltPreview('admin2', false)).toBe(false);

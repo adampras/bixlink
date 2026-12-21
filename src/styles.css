@@ -3,6 +3,7 @@
 @import "tw-animate-css";
 @import "leaflet/dist/leaflet.css";
 @import "./components/hub-cobalt.css";
+@import "./components/hub-flagship.css";
 
 :root {
   --profit-claim-active: oklch(.36 .075 165);
@@ -10329,4 +10330,18 @@ html body .bixtok-room[role="dialog"] { max-height: none; height: 100%; overflow
   --tree-jade: oklch(.8 .12 165);
   --tree-amethyst: oklch(.77 .13 300);
   --tree-platinum: oklch(.82 .025 255);
+}
+
+/* Admin-only HUB flagship material tokens. */
+:root {
+  --hfp-floor: oklch(.12 .012 280);
+  --hfp-raised: oklch(.18 .018 280);
+  --hfp-ink: oklch(.96 .014 85);
+  --hfp-muted: oklch(.72 .025 270);
+  --hfp-gold: oklch(.86 .14 85);
+  --hfp-violet: oklch(.66 .23 305);
+  --hfp-cyan: oklch(.79 .13 225);
+  --hfp-emerald: oklch(.76 .17 160);
+  --hfp-edge: color-mix(in oklch, var(--hfp-gold) 28%, transparent);
+  --hfp-reflection: color-mix(in oklch, var(--hfp-ink) 14%, transparent);
 }

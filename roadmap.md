@@ -1,3 +1,8 @@
+## HUB flagship icons — Admin 1 preview
+- [x] Create 21 optimized luxury icons, including star-shield BIXCARE without medical plus; large BIXTOK/CALL/GO trio, smaller balanced categories, search and pause effects.
+- [x] Select only via existing account-keyed server Owner 1 answer; keep member launcher and service permissions unchanged.
+- [x] Real Admin 1 phone/desktop checks pass: 21 icons, large trio, pause/play, search/clear, BIXCARE navigation, no overflow/page errors; actual non-owner account keeps the standard HUB. Two audience tests and automatic build pass.
+
 ## Admin 2 navigation tidy-up
 - [x] Group searchable navigation into Ringkasan, Transaksi, Member, Staking, BIX & Harga, Bonus & Leader and Pengaturan; split long workspaces into focused sub-panels while preserving every permission and operation.
 - [x] Verified with the real Admin 2 adminpanel account at 384px and 1280px: menu search, all panels, browser-back category sync and WD notification shortcut pass without overflow or page errors; no financial setting or transaction submitted.

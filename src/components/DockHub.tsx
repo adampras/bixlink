@@ -32,6 +32,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { readEntry, GATEWAY, ENTRY_SEEN, takeHubAfterLogin, type Entry } from '@/lib/hub-entry';
 import { HUB_ITEMS, PILLARS, hubVisible, hubOrdered, pillarOf, hubCobaltPreview } from '@/lib/dock-hub';
 import { useSession } from '@/lib/useMember';
+import { HubFlagshipPreview } from '@/components/HubFlagshipPreview';
 
 const ICONS: Record<string, LucideIcon> = { home: Home, trade: CandlestickChart, bixtrade: Bot, bixgo: CarFront, boost: Rocket, mining: Cpu, exchange: ArrowLeftRight, presale: Gem, arena: Swords, bixtok: Clapperboard, buyback: HandCoins, vault: Landmark, nft: Store, pay: Send, profile: UserRound, onchain: WalletCards, call: PhoneCall, settings: Settings2, gold: Coins, care: ShieldCheck, game: Gamepad2 };
 const ART: Record<string, string> = { bixgo: artGo, nft: artMall, call: artCall, bixtok: artTok, gold: artGold, mining: artMining, arena: artArena, game: artGame, care: artCare, trade: artTrade, bixtrade: artBot, presale: artPresale, boost: artBoost, buyback: artBuyback, exchange: artExchange, onchain: artOnchain, pay: artPay, vault: artVault, home: artHome, profile: artProfile, settings: artSettings };
@@ -101,8 +102,8 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
   const beginTilt = (e: React.PointerEvent) => {
     endTilt();
     if (!(e.target instanceof Element) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const tile = e.target.closest('.flt-tile, .hub-tile, .orb-tile');
-    const el = tile?.querySelector<HTMLElement>('.flt-icon, .orb-ring, .hub-emblem, img');
+    const tile = e.target.closest('.flt-tile, .hub-tile, .orb-tile, .hfp-tile');
+    const el = tile?.querySelector<HTMLElement>('.flt-icon, .orb-ring, .hub-emblem, .hfp-emblem, img');
     if (!el) return;
     tiltTarget.current = el;
     el.classList.add('hub-tilt-target', 'hub-is-tilted');
@@ -184,14 +185,14 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
       <LayoutGrid size={24} strokeWidth={on ? 2.4 : 2} className="shrink-0"/><span>HUB</span>
     </button>
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetContent side="bottom" ref={sheetRef} data-hub-preview={cobalt ? 'cobalt' : undefined} onPointerDownCapture={beginTilt} onPointerMoveCapture={moveTilt} onPointerUpCapture={endTilt} onPointerCancelCapture={endTilt} onScrollCapture={endTilt} onTouchStart={onTStart} onTouchMove={onTMove} onTouchEnd={onTEnd} onTouchCancel={onTEnd} className={`hub-midnight hub-spring hub-lux hub-refined hub-aurum ${float.data ? 'hub-float' : orbit.data ? 'hub-orbit' : ''} max-h-[80vh] overflow-y-auto overscroll-contain rounded-t-3xl pb-8`} style={{ transform: drag ? `translateY(${drag}px)` : undefined, transition: moving ? 'none' : 'transform .55s cubic-bezier(.16,1.18,.3,1), opacity .3s ease', opacity: drag > 0 ? Math.max(0.55, 1 - drag / 1400) : 1 }}>
+      <SheetContent side="bottom" ref={sheetRef} data-hub-preview={cobalt ? 'flagship' : undefined} onPointerDownCapture={beginTilt} onPointerMoveCapture={moveTilt} onPointerUpCapture={endTilt} onPointerCancelCapture={endTilt} onScrollCapture={endTilt} onTouchStart={onTStart} onTouchMove={onTMove} onTouchEnd={onTEnd} onTouchCancel={onTEnd} className={`hub-midnight hub-spring hub-lux hub-refined hub-aurum ${float.data ? 'hub-float' : orbit.data ? 'hub-orbit' : ''} max-h-[80vh] overflow-y-auto overscroll-contain rounded-t-3xl pb-8`} style={{ transform: drag ? `translateY(${drag}px)` : undefined, transition: moving ? 'none' : 'transform .55s cubic-bezier(.16,1.18,.3,1), opacity .3s ease', opacity: drag > 0 ? Math.max(0.55, 1 - drag / 1400) : 1 }}>
         <div className="hub-handle touch-none -mt-6 cursor-grab px-6 pt-6 pb-1" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} aria-label="Swipe down to close HUB">
         <div className="hub-grabber" aria-hidden/>
         <SheetHeader><SheetTitle className="hub-title font-display tracking-widest" data-text="BIX HUB">BIX HUB</SheetTitle><p className="hub-gate" aria-hidden><i/>GATEWAY ONLINE</p></SheetHeader>
         <SovereignHubHello open={open}/>
         </div>
         {owner1.data && <section className="hub-group hub-tone-gold mt-3"><button type="button" className="hub-group-head w-full" onClick={() => setCsOpen(v => !v)} aria-expanded={csOpen}><span>CS 1 · CS 2 · CS 3 control</span><em>{csOpen ? 'Close' : 'Open'}</em></button>{csOpen && <div className="mt-2"><SupportCommandCenter/></div>}</section>}
-        {entry && entry !== 'call' && !q.trim() && (() => { const g = GATEWAY[entry]; const it = items.find(i => i.id === g.id); return <Link to={g.to} onClick={() => pick(g.id)} className="sbg-hero mt-3">
+        {!cobalt && entry && entry !== 'call' && !q.trim() && (() => { const g = GATEWAY[entry]; const it = items.find(i => i.id === g.id); return <Link to={g.to} onClick={() => pick(g.id)} className="sbg-hero mt-3">
           {it && ART[g.id] && <img src={ART[g.id]} alt="" className="sbg-art" draggable={false}/>}
           <span className="sbg-kicker"><i/>{g.kicker}</span>
           <span className="sbg-title">{g.title}</span>
@@ -199,18 +200,19 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
           <span className="sbg-line">{g.line}</span>
           <span className="sbg-cta">{g.cta}<ArrowRight size={15}/></span>
         </Link>; })()}
-        {float.data && PILLARS.map(p => { const list = items.filter(i => pillarOf(i.id) === p.id); if (!list.length) return null;
+        {cobalt && <HubFlagshipPreview items={items} path={path} onPick={pick}/>}
+        {!cobalt && float.data && PILLARS.map(p => { const list = items.filter(i => pillarOf(i.id) === p.id); if (!list.length) return null;
           return <section key={p.id} data-hub-category={p.id} className="hub-group hub-float-category mt-3" aria-label={p.label}>
             <h3 className="hub-group-head"><span>{p.label}</span></h3>
             <FloatGrid items={list} path={path} onPick={pick}/>
           </section>;
         })}
-        {!float.data && orbit.data && <>
+        {!cobalt && !float.data && orbit.data && <>
           <label className="orb-search"><Search size={15}/><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search BIXLINK services" aria-label="Search services"/></label>
           {q.trim() ? <section className="orb-group"><h3>Results</h3><div className="orb-grid">{items.filter(i => (i.label + ' ' + i.note).toLowerCase().includes(q.trim().toLowerCase())).map((i, n) => tile(i, n))}</div></section>
             : <OrbitPages pages={PILLARS.map(p => ({ id: p.id, g: p.label, list: items.filter(i => pillarOf(i.id) === p.id) })).filter(x => x.list.length)} render={tile}/>}
         </>}
-        {!float.data && !orbit.data && <>
+        {!cobalt && !float.data && !orbit.data && <>
         {PILLARS.map(p => { const list = items.filter(i => pillarOf(i.id) === p.id); if (!list.length) return null;
           return <section key={p.id} data-hub-category={p.id} className="hub-group mt-3">
           <h3 className="hub-group-head"><span>{p.label}</span></h3>

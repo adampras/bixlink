@@ -34,3 +34,5 @@
 - FOX AI availability is its own app_settings key (`fox_ai`, publicly readable, owner-written through updateSetting) read by `useFoxAi`; the chat route re-checks it with `foxAiEnabled`, because `support_desk` is not readable by members and hiding the button alone would leave the endpoint open.
 - Dock colour is one token (`--dock-gold` in lux-polish.css) applied to every `nav.glass-dock` entry with a four-class selector so it outranks theme and chrono per-item colours — one colour rule for all docks.
 - BIXTOK feed videos start at half visibility and preload one screen ahead (rootMargin 150%, none in low-power/save-data) so the next clip already has frames when the swipe settles.
+
+- HUB flagship preview (HubFlagshipPreview, hub-flagship.css) replaces launcher presentation only for the account-keyed bix_is_owner1 answer via sheet-local data-hub-preview="flagship"; use the passed visible catalog and pick callback so member visibility, service access and navigation remain unchanged. Never use LIVE/encryption/activity badges for decorative effects.
