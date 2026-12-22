@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { buybackAmountSchema } from '@/lib/transaction-limits';
+import { buybackWalletSchema } from '@/lib/buyback-wallet';
 
 async function canReview(supabase: any) {
   const [a, r] = await Promise.all([supabase.rpc('is_bix_admin'), supabase.rpc('bix_reviewer_can', { p_section: 'market' })]);
@@ -27,13 +28,15 @@ export const getBuyback = createServerFn({ method: 'GET' }).middleware([requireS
     ]);
     queue = (rows ?? []).map(r => ({ ...r, detail: det.data?.find((d: any) => d.swap_id === r.id) ?? null, username: prof.data?.find((p: any) => p.user_id === r.user_id)?.username ?? '-', code: codes.data?.find((c: any) => c.user_id === r.user_id)?.code ?? '-' }));
   }
-  return { bixBalance: Number((bal.data as any)?.bix_balance ?? 0), mine: mine.data ?? [], owner, queue };
+  const { data: details, error: detailsError } = await supabase.from('bix_buyback_details').select('swap_id,usdt_bep20_wallet').eq('user_id', userId).in('swap_id', (mine.data ?? []).map(r => r.id));
+  if (detailsError) throw detailsError;
+  return { bixBalance: Number((bal.data as any)?.bix_balance ?? 0), mine: (mine.data ?? []).map(r => ({ ...r, usdt_bep20_wallet: details?.find(d => d.swap_id === r.id)?.usdt_bep20_wallet ?? null })), owner, queue };
 });
 
 export const requestBuyback = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator((d: { amount: number; method: 'email' | 'telegram' | 'whatsapp'; contact: string }) => z.object({ amount: buybackAmountSchema, method: z.enum(['email', 'telegram', 'whatsapp']), contact: z.string().trim().min(3).max(120) }).parse(d))
+  .inputValidator((d: { amount: number; method: 'email' | 'telegram' | 'whatsapp'; contact: string; wallet: string }) => z.object({ amount: buybackAmountSchema, method: z.enum(['email', 'telegram', 'whatsapp']), contact: z.string().trim().min(3).max(120), wallet: buybackWalletSchema }).parse(d))
   .handler(async ({ context, data }) => {
-    const { data: id, error } = await context.supabase.rpc('bix_buyback_request', { p_amount: data.amount, p_method: data.method, p_contact: data.contact });
+    const { data: id, error } = await context.supabase.rpc('bix_buyback_request', { p_amount: data.amount, p_method: data.method, p_contact: data.contact, p_wallet: data.wallet });
     if (error) throw new Error(error.message);
     try {
       const { supabaseAdmin } = await import('@/integrations/supabase/client.server');

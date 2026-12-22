@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { getBuyback, requestBuyback, reviewBuyback } from '@/lib/buyback.functions';
 import { dateTime, money, number } from '@/lib/bixlink';
 import { useMember } from '@/lib/useMember';
+import { buybackWalletSchema } from '@/lib/buyback-wallet';
 import { buybackAmountSchema, DEV_BUYBACK_MINIMUM_BIX } from '@/lib/transaction-limits';
 
 export const Route = createFileRoute('/buyback')({
@@ -34,15 +35,17 @@ function BuybackPage() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['buyback'], enabled: !!user, queryFn: () => fetchFn(), refetchInterval: 20000 });
   const [amount, setAmount] = useState(''); const [method, setMethod] = useState<'email' | 'telegram' | 'whatsapp'>('email');
+  const [wallet, setWallet] = useState('');
   const [contact, setContact] = useState(''); const [busy, setBusy] = useState(false);
   if (!user) return <main className="mx-auto max-w-md p-6 text-center"><p className="text-muted-foreground">Sign in to sell BIX to the dev buyback desk.</p><Button asChild className="mt-4"><Link to="/auth">Sign in</Link></Button></main>;
   const a = Number(amount);
   const submit = async () => {
     if (!buybackAmountSchema.safeParse(a).success) { toast.error('Minimum 500 BIX; maximum 1,000,000 BIX'); return; }
+    if (!buybackWalletSchema.safeParse(wallet).success) { toast.error('Enter a valid USDT BEP-20 wallet address'); return; }
     if (contact.trim().length < 3) { toast.error('Enter your confirmation contact'); return; }
     if (!window.confirm(`Sell ${a} BIX for ${money(a * 0.25)} USDT? BIX is held until the developer reviews it.`)) return;
     setBusy(true);
-    try { await req({ data: { amount: a, method, contact } }); toast.success('Buyback request sent — BIX held in escrow'); setAmount(''); await qc.invalidateQueries({ queryKey: ['buyback'] }); }
+    try { await req({ data: { amount: a, method, contact, wallet } }); toast.success('Buyback request sent — BIX held in escrow'); setAmount(''); setWallet(''); await qc.invalidateQueries({ queryKey: ['buyback'] }); }
     catch (e) { toast.error(e instanceof Error ? e.message : 'Request failed'); } finally { setBusy(false); }
   };
   const act = async (id: string, approve: boolean) => {
@@ -67,12 +70,15 @@ function BuybackPage() {
       <p className="mt-4 text-xs text-muted-foreground">Confirmation contact (choose one)</p>
       <div className="mt-1 grid grid-cols-3 gap-2">{METHODS.map(x => <Button key={x.id} size="sm" variant={method === x.id ? 'default' : 'outline'} aria-pressed={method === x.id} onClick={() => setMethod(x.id)}><x.icon size={14}/>{x.label}</Button>)}</div>
       <input className="form-input mt-2 w-full" placeholder={m.ph} value={contact} onChange={e => setContact(e.target.value)} maxLength={120} />
-      <Button className="mt-4 w-full" disabled={busy || !buybackAmountSchema.safeParse(a).success} onClick={submit}>Sell to Dev Buyback</Button>
+      <label className="mt-4 grid gap-1 text-xs text-muted-foreground">USDT BEP-20 wallet address<input className="form-input w-full min-w-0 font-mono" placeholder="0x…" value={wallet} onChange={e => setWallet(e.target.value)} autoComplete="off" spellCheck={false} maxLength={44} required aria-describedby="buyback-wallet-note"/></label>
+      <p id="buyback-wallet-note" className="mt-1 text-[11px] text-muted-foreground">Use your own USDT wallet on BNB Smart Chain (BEP-20). This records an address for review; it does not send an on-chain payment.</p>
+      {wallet.trim() && !buybackWalletSchema.safeParse(wallet).success && <p role="status" className="mt-1 text-xs text-destructive">Enter 0x followed by 40 hexadecimal characters. The zero address is not allowed.</p>}
+      <Button className="mt-4 w-full" disabled={busy || !buybackAmountSchema.safeParse(a).success || !buybackWalletSchema.safeParse(wallet).success} onClick={submit}>Sell to Dev Buyback</Button>
       <p className="mt-2 text-[11px] text-muted-foreground">Your BIX is held until reviewed. The developer verifies the BIX source; BIX not earned from real staking may be rejected and returned to your balance.</p>
     </section>
 
     <section><h2 className="mb-2 text-sm font-bold">My buyback requests</h2><div className="divide-y divide-border rounded-xl border border-border bg-card text-xs">
-      {(d?.mine ?? []).map(r => <div key={r.id} className="flex items-center justify-between p-3"><span className="numeric">{number(Number(r.amount_in))} BIX → {money(Number(r.amount_out))}</span><span className={r.status === 'approved' ? 'text-chart-2' : r.status === 'rejected' ? 'text-destructive' : 'text-chart-3'}>{r.status}</span></div>)}
+      {(d?.mine ?? []).map(r => <div key={r.id} className="flex items-center justify-between p-3"><span className="min-w-0"><span className="numeric">{number(Number(r.amount_in))} BIX → {money(Number(r.amount_out))}</span><span className="mt-1 block break-all font-mono text-[10px] text-muted-foreground">BEP-20: {r.usdt_bep20_wallet ?? 'Not recorded (older request)'}</span></span><span className={r.status === 'approved' ? 'text-chart-2' : r.status === 'rejected' ? 'text-destructive' : 'text-chart-3'}>{r.status}</span></div>)}
       {!d?.mine.length && <p className="p-3 text-muted-foreground">No requests yet.</p>}</div></section>
 
     {d?.owner && <section><h2 className="mb-2 font-bold">Antrean Owner · {pending.length} pending</h2><div className="space-y-2">
@@ -80,6 +86,7 @@ function BuybackPage() {
         return <div key={r.id} className={`rounded-xl border bg-card p-3 text-xs ${r.status === 'pending' ? (ok ? 'border-chart-2' : 'border-destructive') : 'border-border opacity-70'}`}>
           <div className="flex flex-wrap items-center justify-between gap-2"><b className="numeric text-base">{number(Number(r.amount_in))} BIX → {money(Number(r.amount_out))}</b><span className="text-muted-foreground">{dateTime(r.created_at)}</span></div>
           <p className="text-muted-foreground">{r.username} · {r.code} · {r.detail?.contact_method}: <span className="font-mono text-foreground">{r.detail?.contact_value}</span></p>
+          <p className="mt-2 break-all text-muted-foreground">USDT BEP-20: <span className="font-mono text-foreground">{r.detail?.usdt_bep20_wallet ?? 'Not recorded (older request)'}</span></p>
           <p className={`mt-1 font-bold ${ok ? 'text-chart-2' : 'text-destructive'}`}>{s['is_clone'] ? '⚠️ CLONE ACCOUNT' : ok ? '✓ Sumber staking real cukup' : '⚠️ Non-staking source exceeds sell amount'}</p>
           <div className="mt-1 grid grid-cols-2 gap-x-3 text-muted-foreground">{SRC.map(([k, l]) => <span key={k}>{l}: <b className="numeric text-foreground">{number(Number(s[k] ?? 0))}</b></span>)}<span>Deposit real: <b className="numeric text-foreground">{money(Number(s['real_deposit_usd'] ?? 0))}</b></span></div>
           {r.status === 'pending' ? <div className="mt-2 flex gap-2"><Button size="sm" disabled={busy || Number(r.amount_in) < DEV_BUYBACK_MINIMUM_BIX} onClick={() => act(r.id, true)}><Check/>Buy</Button><Button size="sm" variant="destructive" disabled={busy} onClick={() => act(r.id, false)}><X/>Reject</Button></div> : <p className="mt-1 uppercase">{r.status}{r.detail?.review_note ? ` · ${r.detail.review_note}` : ''}</p>}

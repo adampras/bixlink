@@ -1,3 +1,4 @@
+import { useBixTransferOpen } from '@/lib/use-bix-transfer-open';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
@@ -7,7 +8,7 @@ import { ChronoBadge } from '@/components/ChronoWatch';
 import { BixShell } from '@/components/BixShell';
 import { MemberGate } from '@/components/MemberGate';
 import { Button } from '@/components/ui/button';
-import { useMember, usePublicConfig } from '@/lib/useMember';
+import { useMember } from '@/lib/useMember';
 import { getBixPay, lookupBixPay, sendBixPay } from '@/lib/bixlink.functions';
 import { ScanLine, QrCode, Lock, ArrowUpRight, ArrowDownLeft, Copy, ShieldCheck, ArrowLeft, ChevronRight, UserRound, PenLine, Zap, Clock } from 'lucide-react';
 import { dateTime, number } from '@/lib/bixlink';
@@ -35,8 +36,8 @@ const parse = (raw: string): Payload | null => {
 
 function PayPage() {
   const { user, ready } = useMember();
-  const { data: cfg } = usePublicConfig();
-  const enabled = (cfg?.bixPay.enabled ?? false) || cfg?.isAdmin === true;
+  const availability = useBixTransferOpen(user?.id);
+  const enabled = availability.data === true;
   const fetchPay = useServerFn(getBixPay); const lookup = useServerFn(lookupBixPay); const send = useServerFn(sendBixPay);
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ['bix-pay', user?.id], queryFn: () => fetchPay(), enabled: !!user });
@@ -52,7 +53,7 @@ function PayPage() {
 
   useEffect(() => { const held = sessionStorage.getItem('bixgo_scan'); sessionStorage.removeItem('bixgo_scan'); const p = parse(held || window.location.href); if (p) { setCode(p.code); if (p.amount) setAmount(String(p.amount)); if (p.note) setNote(p.note); } else if (new URLSearchParams(window.location.search).get('scan') === '1') setScan(true); }, []);
 
-  const gate = () => { if (!enabled) { setMsg('Coming soon — BIX PAY is not open yet.'); return false; } return true; };
+  const gate = () => { if (!enabled) { setMsg('BIX transfers are currently closed for this account.'); return false; } return true; };
   const review = async () => {
     if (!gate()) return;
     setBusy(true); setMsg('');
@@ -72,6 +73,7 @@ function PayPage() {
     <MemberGate ready={ready} signedIn={!!user} title="BIX PAY">
       {(() => { const [whole, frac] = number(Number(data?.bixBalance ?? 0), { maximumFractionDigits: 8 }).split('.'); return <div className="hubx-hero pay-hero"><div className="pay-hero__top"><Link to="/wallet" aria-label="Back to Wallet" className="pay-hero__back"><ArrowLeft size={15}/></Link><b className="pay-hero__title font-display">BIX <span>PAY</span></b>{!enabled ? <span className="pay-hero__soon"><Lock size={11}/> Soon</span> : <span className="pay-hero__tag"><ScanLine size={11}/> UTILITY</span>}</div><ChronoBadge tone="#e11d48" label="SETTLEMENT"/><span className="hubx-hero__label">BIX BALANCE</span><div className="hubx-hero__num numeric"><b>{whole}</b>{frac && <small>.{frac}</small>}<em>BIX</em></div><button type="button" className="hubx-chip numeric" onClick={() => { if (data?.code) { navigator.clipboard.writeText(data.code); setMsg('Member code copied.'); } }}>{data?.code ?? '—'}<Copy size={11}/></button></div>; })()}
 
+      {!enabled && <p role="status" className="mt-3 text-sm text-chart-3">{availability.isPending ? 'Checking BIX transfer availability…' : availability.isError ? 'Unable to check BIX transfer availability. Please refresh.' : 'BIX transfers are currently closed for this account.'}</p>}
       <div className="hubx-tabs lxp-tabs mt-3">{(['pay', 'receive'] as const).map(t => <button key={t} onClick={() => setTab(t)} className={tab === t ? 'is-on' : ''}>{t === 'pay' ? <><ArrowUpRight size={14}/> Pay</> : <><ArrowDownLeft size={14}/> Receive</>}</button>)}</div>
 
       {tab === 'pay' ? <section className="rm-pay-panel lxp-panel mt-4 rounded-[20px] border border-primary bg-card p-4">
@@ -85,7 +87,7 @@ function PayPage() {
         <label className="lxp-field"><span>AMOUNT (BIX)</span><div className="lxp-input lxp-input--amount"><input className="numeric" type="number" inputMode="decimal" min="0.0001" step="any" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0.00"/><em>BIX</em></div></label>
         <div className="lxp-quick" role="group" aria-label="Quick amount">{([['25%', 0.25], ['50%', 0.5], ['MAX', 1]] as const).map(([l, f]) => <button type="button" key={l} disabled={!(bal > 0)} onClick={() => setAmount(String(Math.floor(Math.min(bal * f, 100000) * 1e8) / 1e8))}>{l}</button>)}</div>
         <label className="lxp-field"><span>NOTE (OPTIONAL)</span><div className="lxp-input"><PenLine size={15}/><input maxLength={120} value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. Order #12"/></div></label>
-        <Button disabled={busy || (enabled && (!code || !(Number(amount) > 0)))} className="lxp-cta mt-5 h-12 w-full rounded-full bg-primary" onClick={review}>{enabled ? <>Review payment <ArrowUpRight size={16}/></> : <><Lock size={16}/> Pay · Coming soon</>}</Button>
+        <Button disabled={busy || !enabled || !code || !(Number(amount) > 0)} className="lxp-cta mt-5 h-12 w-full rounded-full bg-primary" onClick={review}>{enabled ? <>Review payment <ArrowUpRight size={16}/></> : <><Lock size={16}/> Pay · Coming soon</>}</Button>
         <p className="tx-hint">Checks the recipient first; nothing is sent until you confirm with your PIN.</p>
         <ul className="lxp-facts"><li><Zap size={13}/><b>Instant</b><span>Internal ledger</span></li><li><ShieldCheck size={13}/><b className="numeric">100,000</b><span>Max BIX per payment</span></li><li><Clock size={13}/><b className="numeric">500,000</b><span>Max BIX per 24 hours</span></li></ul>
         <p className="tx-hint">The owner can reverse suspicious payments.</p>
@@ -101,7 +103,7 @@ function PayPage() {
           <Button variant="outline" className="mt-4 rounded-full" onClick={() => { navigator.clipboard.writeText(qrUrl); setMsg('Payment link copied.'); }}><Copy/> Copy payment link</Button>
           <p className="tx-hint">Share the link in chat — it opens BIX PAY with your code and amount filled in.</p></>
           : <p className="text-sm text-muted-foreground">Your member code is being prepared.</p>}
-        {!enabled && <p className="mt-4 text-xs text-chart-3">Receiving opens when the owner launches BIX PAY.</p>}
+        {!enabled && <p className="mt-4 text-xs text-chart-3">Sending BIX is closed for this account. You can still receive from eligible senders.</p>}
       </section>}
 
       {msg && <p role="status" className="mt-4 text-sm text-chart-2">{msg}</p>}

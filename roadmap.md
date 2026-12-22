@@ -1,3 +1,9 @@
+## Transfer BIX mandiri dan wallet Dev Buyback
+- [x] Saklar transfer BIX pada menu Member, daftar akun pilihan berpaginasi dan penegakan izin pengirim; jaringan lain tidak berubah. Posisi awal Buka mempertahankan pengaturan sebelumnya.
+- [x] Kolom wallet USDT BEP-20 pada Dev Buyback, validasi wajib di formulir dan server, riwayat sendiri/peninjau mengikuti akses lama; penyelesaian tidak berubah.
+- [x] Uji rollback: tutup menolak, member tidak bisa mengizinkan dirinya, admin memilih/menghapus akun dan membuka saklar, jaringan lain tidak berubah, alamat salah/nol/tanpa alamat ditolak. Lima unit tests lulus; panel nyata serta wallet di HP/desktop tanpa overflow/page error. Tidak mengirim transaksi riil.
+- [ ] Menambahkan akun pilihan awal menunggu ID BIX/username dari pemilik.
+
 ## HUB flagship icons — Admin 1 preview
 - [x] Create 21 optimized luxury icons, including star-shield BIXCARE without medical plus; large BIXTOK/CALL/GO trio, smaller balanced categories, search and pause effects.
 - [x] Select only via existing account-keyed server Owner 1 answer; keep member launcher and service permissions unchanged.

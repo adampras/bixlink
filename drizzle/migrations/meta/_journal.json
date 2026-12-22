@@ -2150,6 +2150,13 @@
       "when": 1797831636751,
       "tag": "0306_usdt_transfer_switch_admin2_network",
       "breakpoints": true
+    },
+    {
+      "idx": 307,
+      "version": "7",
+      "when": 1797914044952,
+      "tag": "0307_bix_transfer_scoped_control_and_buyback_wallet",
+      "breakpoints": true
     }
   ]
 }

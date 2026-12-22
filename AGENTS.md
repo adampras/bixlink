@@ -16,7 +16,7 @@
 - Share session store and layout placeholders.
 - Sovereign Wallet owns in-place account screens and reuses authenticated ledger RPCs; virtual USDT stays explicitly separate from asset USDT, preventing accidental balance substitution.
 - Sovereign market: read-only terminal with timestamped public-data caches; signature login reuses WalletSignIn with an in-place callback so identities/authorization stay unchanged.
-- BIX PAY member transfers move BIX instantly in the internal ledger via a SECURITY DEFINER RPC gated by the owner-controlled bix_pay setting; owner can reverse — keeps transfers atomic and centrally controllable.
+- BIX PAY uses bix_transfer_open_for in the send RPC and all wallets: delegated network switch/selected senders, otherwise central setting; retain locks/reversal — one enforced decision.
 - Clone accounts (bix_clone_accounts) are funded only via bix_allocations and excluded from member stats — auditable and separate.
 - Withdrawable USDT only via bix_balance_ledger; BIX locks via bix_assert_bix_unlocked — one server gate per asset.
 - NETWORK: cycle-safe exploration, ancestry breadcrumbs, separate BIX/USDT metrics.

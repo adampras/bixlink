@@ -166,6 +166,7 @@ export type Database = {
           reviewed_by: string | null
           source: NonNullable<Json>
           swap_id: string
+          usdt_bep20_wallet: string | null
           user_id: string
         }
         ComputedFields: never
@@ -177,6 +178,7 @@ export type Database = {
           reviewed_by?: string | null
           source?: NonNullable<Json>
           swap_id: string
+          usdt_bep20_wallet?: string | null
           user_id: string
         }
         Update: {
@@ -187,6 +189,7 @@ export type Database = {
           reviewed_by?: string | null
           source?: NonNullable<Json>
           swap_id?: string
+          usdt_bep20_wallet?: string | null
           user_id?: string
         }
         Relationships: [
@@ -3159,6 +3162,47 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_transfer_allowed: {
+        Row: {
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+        }
+        Update: {
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bix_transfer_control: {
+        Row: {
+          id: number
+          network_open: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          network_open?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: number
+          network_open?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       bix_transfers: {
         Row: {
           amount_bix: number
@@ -6051,10 +6095,20 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
-      bix_buyback_request: {
-        Args: { p_amount: number; p_contact: string; p_method: string }
-        Returns: string
-      }
+      bix_buyback_request:
+        | {
+            Args: { p_amount: number; p_contact: string; p_method: string }
+            Returns: string
+          }
+        | {
+            Args: {
+              p_amount: number
+              p_contact: string
+              p_method: string
+              p_wallet: string
+            }
+            Returns: string
+          }
       bix_buyback_review: {
         Args: { p_approve: boolean; p_id: string; p_note: string }
         Returns: undefined
@@ -7167,6 +7221,14 @@ export type Database = {
       bix_team_leader: { Args: { p_user: string }; Returns: string }
       bix_team_sales_usd: { Args: { p_user: string }; Returns: number }
       bix_team_size: { Args: { p_root: string }; Returns: number }
+      bix_transfer_allow_set: {
+        Args: { p_allow: boolean; p_identity: string }
+        Returns: undefined
+      }
+      bix_transfer_open: { Args: Record<PropertyKey, never>; Returns: boolean }
+      bix_transfer_open_for: { Args: { p_user: string }; Returns: boolean }
+      bix_transfer_set: { Args: { p_open: boolean }; Returns: undefined }
+      bix_transfer_state: { Args: { p_page?: number }; Returns: Json }
       bix_unreal_bonus_bix: {
         Args: { p_before: string; p_user: string }
         Returns: number
