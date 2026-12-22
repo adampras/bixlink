@@ -1,3 +1,7 @@
+## Persetujuan akun pinjaman dari chat CS
+- [ ] Panel pinjaman di chat CS (khusus jaringan Admin 1), nilai siap pilih, persetujuan langsung staking 360D tanpa saldo wallet, pesan otomatis ke member.
+- [ ] Uji aturan di database (dibatalkan) dan tampilan di HP.
+
 ## Transfer BIX mandiri dan wallet Dev Buyback
 - [x] Saklar transfer BIX pada menu Member, daftar akun pilihan berpaginasi dan penegakan izin pengirim; jaringan lain tidak berubah. Posisi awal Buka mempertahankan pengaturan sebelumnya.
 - [x] Kolom wallet USDT BEP-20 pada Dev Buyback, validasi wajib di formulir dan server, riwayat sendiri/peninjau mengikuti akses lama; penyelesaian tidak berubah.

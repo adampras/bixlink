@@ -7,6 +7,7 @@ import { CS_QUICK_REPLIES, deskForOperator, threadMatches, type DeskLang } from 
 import { photoCaption } from '@/lib/bix-chat-room';
 import { VOICE_BODY } from '@/lib/bix-group-chat';
 import { STICKER_BODY } from '@/components/BixStickers';
+import { SupportLoanPanel } from '@/components/SupportLoanPanel';
 
 type Op = { id: string; code: string | null; name: string; active: boolean };
 type Thread = { peer: string; name: string; code?: string | null; last: string; at: string; mine: boolean; unread: number; network: 'admin1' | 'admin2' };
@@ -92,6 +93,7 @@ export function SupportCommandCenter() {
     </> : <div className="grid gap-2">
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2"><button type="button" className="text-xs text-primary" onClick={() => setPeer(null)}>← Kembali</button>
         <span className="min-w-0"><b className="block truncate text-sm">@{peer.name}</b>{peer.code && <small className="block truncate text-[10px] text-muted-foreground">{peer.code}</small>}</span>{tag(peer.network)}</div>
+      {cur && peer.network === 'admin1' && <SupportLoanPanel key={peer.peer} op={cur} peer={peer.peer} name={peer.name} code={peer.code ?? null}/>}
       <div className="csc-log">{(thread.data ?? []).map(m => { const note = caption(m);
         return <div key={m.id} className={`csc-msg${m.mine ? ' is-mine' : ''}`}>{m.path && <Attachment m={m} onOpen={setZoom}/>}{note && <p>{note}</p>}<time>{new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>; })}<div ref={end}/></div>
       <div className="csc-quick" role="group" aria-label="Balasan cepat">

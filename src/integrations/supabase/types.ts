@@ -7178,6 +7178,16 @@ export type Database = {
       bix_studio_status: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_support_file_owner1: { Args: { p_name: string }; Returns: boolean }
       bix_support_inbox: { Args: { p_op: string }; Returns: Json }
+      bix_support_loan_amounts: {
+        Args: Record<PropertyKey, never>
+        Returns: number[]
+      }
+      bix_support_loan_block: { Args: { p_peer: string }; Returns: string }
+      bix_support_loan_grant: {
+        Args: { p_op: string; p_peer: string; p_usd: number }
+        Returns: Json
+      }
+      bix_support_loan_state: { Args: { p_peer: string }; Returns: Json }
       bix_support_operator_set: {
         Args: {
           p_active: boolean
