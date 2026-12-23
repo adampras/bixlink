@@ -2171,6 +2171,13 @@
       "when": 1798008929757,
       "tag": "0309_virtual_stake_owner1_and_selected_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 310,
+      "version": "7",
+      "when": 1798009774480,
+      "tag": "0310_packages_owner1_scope_and_small_tiers",
+      "breakpoints": true
     }
   ]
 }

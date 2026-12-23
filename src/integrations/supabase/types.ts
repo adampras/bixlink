@@ -2135,6 +2135,28 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_package_scope_control: {
+        Row: {
+          id: number
+          owner2_open: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          owner2_open?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: number
+          owner2_open?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       bix_pending_network_bonuses: {
         Row: {
           archived_at: string | null
@@ -5652,6 +5674,7 @@ export type Database = {
           enabled: boolean
           id: string
           lock_days: number
+          network_scope: string
           price_usd: number
           retired: boolean
         }
@@ -5664,6 +5687,7 @@ export type Database = {
           enabled?: boolean
           id: string
           lock_days: number
+          network_scope?: string
           price_usd: number
           retired?: boolean
         }
@@ -5675,6 +5699,7 @@ export type Database = {
           enabled?: boolean
           id?: string
           lock_days?: number
+          network_scope?: string
           price_usd?: number
           retired?: boolean
         }
@@ -6839,6 +6864,15 @@ export type Database = {
         Returns: string
       }
       bix_p2p_usdt_delta: { Args: { p_user: string }; Returns: number }
+      bix_package_open_for: {
+        Args: { p_package: string; p_user: string }
+        Returns: boolean
+      }
+      bix_package_scope_set: { Args: { p_open: boolean }; Returns: Json }
+      bix_package_scope_state: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bix_packet_bix_delta: { Args: { p_user: string }; Returns: number }
       bix_packet_split: {
         Args: { p_count: number; p_mode: string; p_total: number }
