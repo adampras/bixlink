@@ -192,8 +192,11 @@ export const getOwnerTurnover = createServerFn({ method: 'GET' }).middleware([re
   const cloneSet = new Set((clones.data ?? []).map(c => c.user_id));
   // Stakes from Admin 2 branches routed to Admin 1 wallets count for Admin 1, never for Admin 2.
   const stakeSum = (ids: Set<string>) => { let own = 0, toOwner1 = 0; for (const s of stakes ?? []) { if (cloneSet.has(s.user_id) || !ids.has(s.user_id)) continue; if (s.attributed_owner1) toOwner1 += Number(s.amount_usd); else own += Number(s.amount_usd); } return { stake: own, stakeOwner1: toOwner1 }; };
+  // Branches moved to Admin 1 (bix_owner1_look_ids) never count for a sub-owner network.
+  const { data: moved } = await supabaseAdmin.from('bix_owner1_look_ids').select('user_id');
+  const movedSet = new Set((moved ?? []).map(m => m.user_id));
   const kids = new Map<string, string[]>();
-  for (const r of refs.data ?? []) if (r.referred_by) kids.set(r.referred_by, [...(kids.get(r.referred_by) ?? []), r.user_id]);
+  for (const r of refs.data ?? []) if (r.referred_by && !movedSet.has(r.user_id)) kids.set(r.referred_by, [...(kids.get(r.referred_by) ?? []), r.user_id]);
   const sum = (ids: Set<string> | null) => { let dep = 0, wd = 0, n = 0; for (const t of txs.data ?? []) { if (cloneSet.has(t.user_id) || (ids && !ids.has(t.user_id))) continue; if (t.type === 'deposit') { dep += Number(t.amount_usd); n++; } else wd += Number(t.amount_usd); } return { deposit: dep, withdraw: wd, count: n }; };
   const owners = (roles.data ?? []).map(({ user_id }) => {
     const seen = new Set<string>(); const stack = [...(kids.get(user_id) ?? [])];
@@ -245,12 +248,8 @@ async function auditCaller(context: { supabase: any; userId: string }): Promise<
   if (!(await isReviewer(context))) throw new Error('Owner access required');
   if (!(await readPermissions(context.userId)).wallet) throw new Error('This Owner 2 section is turned off');
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  const { data: refs } = await supabaseAdmin.from('referral_codes').select('user_id,referred_by');
-  const kids = new Map<string, string[]>();
-  for (const r of refs ?? []) if (r.referred_by) kids.set(r.referred_by, [...(kids.get(r.referred_by) ?? []), r.user_id]);
-  const seen = new Set<string>(); const stack = [...(kids.get(context.userId) ?? [])];
-  while (stack.length) { const id = stack.pop()!; if (seen.has(id)) continue; seen.add(id); stack.push(...(kids.get(id) ?? [])); }
-  return { owner: false, scope: seen };
+  // One SQL scope for every Admin 2 view: it leaves out branches moved to Admin 1.
+  return { owner: false, scope: new Set(await reviewerScope(supabaseAdmin, context.userId)) };
 }
 
 export const getDepositAudit = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {

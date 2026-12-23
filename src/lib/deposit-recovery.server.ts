@@ -1,5 +1,6 @@
 // Server-only helpers: who may recover on-chain deposits, and on which wallets/members.
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { readReviewerScopePages } from './reviewer-scope';
 import type { Database } from '@/integrations/supabase/types';
 import type { DepositNetwork, DepositAsset } from './deposit.server';
 import { isNearAmount } from './deposit-recovery';
@@ -10,14 +11,6 @@ export type RecoveryCaller = { owner1: boolean; userId: string; scope: Set<strin
 
 const net = (n: string | null | undefined): DepositNetwork => (n === 'TRC20' || n === 'ERC20' ? n : 'BEP20');
 const asset = (a: string | null | undefined): DepositAsset => (a === 'USDC' ? 'USDC' : 'USDT');
-
-function downline(refs: { user_id: string; referred_by: string | null }[], root: string) {
-  const kids = new Map<string, string[]>();
-  for (const r of refs) if (r.referred_by) kids.set(r.referred_by, [...(kids.get(r.referred_by) ?? []), r.user_id]);
-  const seen = new Set<string>(); const stack = [...(kids.get(root) ?? [])];
-  while (stack.length) { const id = stack.pop()!; if (seen.has(id)) continue; seen.add(id); stack.push(...(kids.get(id) ?? [])); }
-  return seen;
-}
 
 /** Owner 1 (server-verified admin) sees every deposit wallet; Owner 2 only its own wallets and its downline, and only with the Wallet permission. */
 export async function recoveryCaller(context: { supabase: any; userId: string }, admin: Admin): Promise<RecoveryCaller> {
@@ -34,8 +27,9 @@ export async function recoveryCaller(context: { supabase: any; userId: string },
   const { data: perm } = await admin.from('app_settings').select('value').eq('key', 'reviewer_permissions').maybeSingle();
   const store = (perm?.value ?? {}) as { wallet?: boolean; users?: Record<string, { wallet?: boolean }> };
   if ((store.users?.[context.userId]?.wallet ?? store.wallet) === false) throw new Error('This Owner 2 section is turned off');
-  const [{ data: rows }, { data: refs }] = await Promise.all([ownRows.eq('owner_id', context.userId), admin.from('referral_codes').select('user_id,referred_by')]);
-  return { owner1: false, userId: context.userId, scope: downline(refs ?? [], context.userId), wallets: ownerRowWallets(rows ?? [], 'Owner 2') };
+  // Same SQL scope as the Admin 2 queues: branches moved to Admin 1 are left out.
+  const [{ data: rows }, ids] = await Promise.all([ownRows.eq('owner_id', context.userId), readReviewerScopePages((from, to) => admin.rpc('bix_reviewer_downline', { p_reviewer: context.userId }).range(from, to))]);
+  return { owner1: false, userId: context.userId, scope: new Set(ids), wallets: ownerRowWallets(rows ?? [], 'Owner 2') };
 }
 
 function ownerRowWallets(rows: any[], owner: string): RecoveryWallet[] {

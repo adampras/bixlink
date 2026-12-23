@@ -2185,6 +2185,13 @@
       "when": 1798012196965,
       "tag": "0311_owner1_look_for_selected_networks",
       "breakpoints": true
+    },
+    {
+      "idx": 312,
+      "version": "7",
+      "when": 1798012619629,
+      "tag": "0312_owner1_rules_for_selected_networks",
+      "breakpoints": true
     }
   ]
 }
