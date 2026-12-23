@@ -10335,13 +10335,13 @@ html body .bixtok-room[role="dialog"] { max-height: none; height: 100%; overflow
 /* Admin-only HUB flagship material tokens. */
 :root {
   --hfp-floor: oklch(.12 .012 280);
-  --hfp-raised: oklch(.18 .018 280);
+  --hfp-raised: oklch(.23 .028 280);
   --hfp-ink: oklch(.96 .014 85);
-  --hfp-muted: oklch(.72 .025 270);
-  --hfp-gold: oklch(.86 .14 85);
-  --hfp-violet: oklch(.66 .23 305);
+  --hfp-muted: oklch(.79 .025 270);
+  --hfp-gold: oklch(.9 .14 85);
+  --hfp-violet: oklch(.73 .21 305);
   --hfp-cyan: oklch(.79 .13 225);
   --hfp-emerald: oklch(.76 .17 160);
-  --hfp-edge: color-mix(in oklch, var(--hfp-gold) 28%, transparent);
-  --hfp-reflection: color-mix(in oklch, var(--hfp-ink) 14%, transparent);
+  --hfp-edge: color-mix(in oklch, var(--hfp-gold) 45%, transparent);
+  --hfp-reflection: color-mix(in oklch, var(--hfp-ink) 22%, transparent);
 }

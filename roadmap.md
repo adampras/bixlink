@@ -1,3 +1,8 @@
+## Perapian HUB dan kontrol CS
+- [x] Kontrol CS hanya untuk akun Admin 1; akses desain jaringan tidak lagi menampilkan kontrol CS.
+- [x] Hapus kedipan dan kilau bergerak; aksen warna lebih terang, kartu dan pemisah kategori lebih rapi.
+- [x] Tiga tes akses lulus dan build OK. Pemeriksaan layar sekali terhalang jendela Welcome; tidak diulang sesuai permintaan hemat kredit.
+
 ## Staking saldo virtual (Admin 1 dan akun pilihan)
 - [x] Staking Admin 1 gagal "statement timeout": pemeriksaan dana dilewati untuk Admin 1 dan akun pilihan, staking dicatat sebagai dana virtual. Uji rollback: Admin 1 500 USDT 77 ms, akun pilihan berhasil, pilih-diri dan saldo kosong ditolak.
 - [x] Daftar akun pilihan di panel Admin 1 (Overview, di bawah saklar metode staking).

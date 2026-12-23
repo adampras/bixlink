@@ -44,3 +44,6 @@ export const pillarOf = (id: string) => PILLARS.find(p => (p.ids as readonly str
 
 /** Preview only; never grants service access. Requires the server Owner 1 answer. */
 export const hubCobaltPreview = (userId: string | undefined, owner1: boolean | undefined) => !!userId && owner1 === true;
+
+/** CS controls require the owner identity, not membership of the flagship design audience. */
+export const hubCsVisible = (userId: string | undefined, isOwner1: boolean | undefined) => !!userId && isOwner1 === true;

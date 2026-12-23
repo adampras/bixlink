@@ -30,7 +30,7 @@ import { SupportCommandCenter } from '@/components/SupportCommandCenter';
 import { openCallGate } from '@/components/BixCallGate';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { readEntry, GATEWAY, ENTRY_SEEN, takeHubAfterLogin, type Entry } from '@/lib/hub-entry';
-import { HUB_ITEMS, PILLARS, hubVisible, hubOrdered, pillarOf, hubCobaltPreview } from '@/lib/dock-hub';
+import { HUB_ITEMS, PILLARS, hubVisible, hubOrdered, pillarOf, hubCobaltPreview, hubCsVisible } from '@/lib/dock-hub';
 import { useSession } from '@/lib/useMember';
 import { HubFlagshipPreview } from '@/components/HubFlagshipPreview';
 
@@ -124,6 +124,7 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
   useEffect(() => { const h = () => setOpen(true); window.addEventListener('bix-hub-open', h); return () => window.removeEventListener('bix-hub-open', h); }, []);
   const owner1 = useQuery({ queryKey: ['hub-flagship', user?.id], staleTime: 300_000, enabled: open && !!user, queryFn: async () => { const { data, error } = await supabase.rpc('bix_hub_flagship_access' as never); return !error && data === true; } });
   const cobalt = hubCobaltPreview(user?.id, owner1.data);
+  const csOwner = useQuery({ queryKey: ['is-owner1', user?.id], staleTime: 300_000, enabled: open && !!user, queryFn: async () => { const { data, error } = await supabase.rpc('bix_is_owner1'); return !error && data === true; } });
   const orbit = useQuery({ queryKey: ['bix-hub-orbit'], staleTime: 60_000, queryFn: async () => Boolean(((await supabase.rpc('bix_hub_orbit_access' as never)).data as { on?: boolean } | null)?.on) });
   const float = useQuery({ queryKey: ['bix-hub-float'], staleTime: 60_000, queryFn: async () => Boolean(((await supabase.rpc('bix_hub_float_access' as never)).data as { on?: boolean } | null)?.on) });
   const [csOpen, setCsOpen] = useState(false);
@@ -191,7 +192,7 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
         <SheetHeader><SheetTitle className="hub-title font-display tracking-widest" data-text="BIX HUB">BIX HUB</SheetTitle><p className="hub-gate" aria-hidden><i/>GATEWAY ONLINE</p></SheetHeader>
         <SovereignHubHello open={open}/>
         </div>
-        {owner1.data && <section className="hub-group hub-tone-gold mt-3"><button type="button" className="hub-group-head w-full" onClick={() => setCsOpen(v => !v)} aria-expanded={csOpen}><span>CS 1 · CS 2 · CS 3 control</span><em>{csOpen ? 'Close' : 'Open'}</em></button>{csOpen && <div className="mt-2"><SupportCommandCenter/></div>}</section>}
+        {hubCsVisible(user?.id, csOwner.data) && <section className="hub-group hub-tone-gold mt-3"><button type="button" className="hub-group-head w-full" onClick={() => setCsOpen(v => !v)} aria-expanded={csOpen}><span>CS 1 · CS 2 · CS 3 control</span><em>{csOpen ? 'Close' : 'Open'}</em></button>{csOpen && <div className="mt-2"><SupportCommandCenter/></div>}</section>}
         {!cobalt && entry && entry !== 'call' && !q.trim() && (() => { const g = GATEWAY[entry]; const it = items.find(i => i.id === g.id); return <Link to={g.to} onClick={() => pick(g.id)} className="sbg-hero mt-3">
           {it && ART[g.id] && <img src={ART[g.id]} alt="" className="sbg-art" draggable={false}/>}
           <span className="sbg-kicker"><i/>{g.kicker}</span>
