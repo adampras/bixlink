@@ -3445,6 +3445,25 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_virtual_stake_allowed: {
+        Row: {
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+        }
+        Update: {
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       bix_vusdt_clawbacks: {
         Row: {
           amount_usd: number
@@ -7306,6 +7325,12 @@ export type Database = {
           target_usd: number
         }[]
       }
+      bix_virtual_stake_allow_set: {
+        Args: { p_allow: boolean; p_identity: string }
+        Returns: undefined
+      }
+      bix_virtual_stake_ok: { Args: { p_user: string }; Returns: boolean }
+      bix_virtual_stake_state: { Args: { p_page?: number }; Returns: Json }
       bix_vusdt_balance: { Args: { p_user: string }; Returns: number }
       bix_vusdt_clawback: {
         Args: { p_amount: number; p_note: string; p_user: string }

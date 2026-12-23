@@ -1,3 +1,8 @@
+## Staking saldo virtual (Admin 1 dan akun pilihan)
+- [x] Staking Admin 1 gagal "statement timeout": pemeriksaan dana dilewati untuk Admin 1 dan akun pilihan, staking dicatat sebagai dana virtual. Uji rollback: Admin 1 500 USDT 77 ms, akun pilihan berhasil, pilih-diri dan saldo kosong ditolak.
+- [x] Daftar akun pilihan di panel Admin 1 (Overview, di bawah saklar metode staking).
+- [ ] Mengisi akun pilihan menunggu ID BIX/username dari pemilik.
+
 ## Persetujuan akun pinjaman dari chat CS
 - [ ] Panel pinjaman di chat CS (khusus jaringan Admin 1), nilai siap pilih, persetujuan langsung staking 360D tanpa saldo wallet, pesan otomatis ke member.
 - [ ] Uji aturan di database (dibatalkan) dan tampilan di HP.
