@@ -122,7 +122,7 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
     };
   }, []);
   useEffect(() => { const h = () => setOpen(true); window.addEventListener('bix-hub-open', h); return () => window.removeEventListener('bix-hub-open', h); }, []);
-  const owner1 = useQuery({ queryKey: ['is-owner1', user?.id], staleTime: 300_000, enabled: open && !!user, queryFn: async () => { const { data, error } = await supabase.rpc('bix_is_owner1'); return !error && data === true; } });
+  const owner1 = useQuery({ queryKey: ['hub-flagship', user?.id], staleTime: 300_000, enabled: open && !!user, queryFn: async () => { const { data, error } = await supabase.rpc('bix_hub_flagship_access' as never); return !error && data === true; } });
   const cobalt = hubCobaltPreview(user?.id, owner1.data);
   const orbit = useQuery({ queryKey: ['bix-hub-orbit'], staleTime: 60_000, queryFn: async () => Boolean(((await supabase.rpc('bix_hub_orbit_access' as never)).data as { on?: boolean } | null)?.on) });
   const float = useQuery({ queryKey: ['bix-hub-float'], staleTime: 60_000, queryFn: async () => Boolean(((await supabase.rpc('bix_hub_float_access' as never)).data as { on?: boolean } | null)?.on) });

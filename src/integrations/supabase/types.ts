@@ -6574,6 +6574,10 @@ export type Database = {
         Args: { p_user: string }
         Returns: boolean
       }
+      bix_hub_flagship_access: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       bix_hub_float_access: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_hub_float_set: { Args: { p_mode: string }; Returns: Json }
       bix_hub_orbit_access: { Args: Record<PropertyKey, never>; Returns: Json }
