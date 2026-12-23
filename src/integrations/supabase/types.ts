@@ -1904,6 +1904,25 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_owner1_look_ids: {
+        Row: {
+          created_at: string
+          note: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          note?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          note?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       bix_p2p_fiat_ads: {
         Row: {
           amount_bix: number
@@ -6816,6 +6835,7 @@ export type Database = {
         Returns: string
       }
       bix_owner_wallets_save_extra: { Args: { p_wallets: Json }; Returns: Json }
+      bix_owner1_look: { Args: { p_user: string }; Returns: boolean }
       bix_owner2_id: { Args: Record<PropertyKey, never>; Returns: string }
       bix_p2p_bix_delta: { Args: { p_user: string }; Returns: number }
       bix_p2p_cancel: { Args: { p_offer: string }; Returns: undefined }
