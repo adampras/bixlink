@@ -46,6 +46,7 @@ import { MAX_PINS, arrangeThreads, canPin, flagOf, type ChatFilter, type ChatFla
 import { Pin, Heart } from 'lucide-react';
 import { seenLabel } from '@/lib/bix-group-chat';
 import { ChatBox, JumpLatest, readDraft, useChatDraft, useJumpLatest } from '@/components/BixChatAids';
+import { BixConfirmDialog, type BixConfirmState } from '@/components/BixConfirmDialog';
 import { toast } from 'sonner';
 import { useDismissMenu } from '@/hooks/use-dismiss-menu';
 import { MessageCirclePlus, PhoneIncoming, PhoneOutgoing, PhoneMissed } from 'lucide-react';
@@ -414,16 +415,25 @@ function ChatTab({ me, tier, onOpen }: { me: string; tier: Tier | null; onOpen: 
   const shown = arrangeThreads(threads ?? [], flags, flt);
   const unreadChats = (threads ?? []).filter(t => t.unread > 0).length;
   const holdT = useRef<number | undefined>(undefined);
-  const clearThread = async (t: Thread) => {
+  const [confirmDlg, setConfirmDlg] = useState<BixConfirmState | null>(null);
+  const clearThread = (t: Thread) => {
     setAct(null);
-    if (!confirm(`Hapus seluruh percakapan dengan @${t.name}? Riwayat hilang dari HP Anda.`)) return;
-    const { data } = await supabase.from('bix_messages' as never).select('id').or(`and(sender_id.eq.${me},recipient_id.eq.${t.peer}),and(sender_id.eq.${t.peer},recipient_id.eq.${me})`).limit(1000);
-    const ids = ((data as { id: string }[] | null) ?? []).map(x => x.id);
-    for (let i = 0; i < ids.length; i += 8) await Promise.all(ids.slice(i, i + 8).map(id => supabase.rpc('bix_chat_delete' as never, { p_id: id, p_everyone: false } as never)));
-    try { localStorage.setItem(`bc-clear-${t.peer}`, new Date().toISOString()); } catch { /* optional */ }
-    setThreads(l => (l ?? []).filter(x => x.peer !== t.peer));
+    setConfirmDlg({
+      title: `Hapus percakapan @${t.name}?`,
+      body: 'Seluruh riwayat percakapan ini akan hilang dari perangkat Anda.',
+      confirmLabel: 'Hapus',
+      tone: 'danger',
+      onConfirm: async () => {
+        const { data } = await supabase.from('bix_messages' as never).select('id').or(`and(sender_id.eq.${me},recipient_id.eq.${t.peer}),and(sender_id.eq.${t.peer},recipient_id.eq.${me})`).limit(1000);
+        const ids = ((data as { id: string }[] | null) ?? []).map(x => x.id);
+        for (let i = 0; i < ids.length; i += 8) await Promise.all(ids.slice(i, i + 8).map(id => supabase.rpc('bix_chat_delete' as never, { p_id: id, p_everyone: false } as never)));
+        try { localStorage.setItem(`bc-clear-${t.peer}`, new Date().toISOString()); } catch { /* optional */ }
+        setThreads(l => (l ?? []).filter(x => x.peer !== t.peer));
+      },
+    });
   };
   return <>
+    <BixConfirmDialog state={confirmDlg} onClose={() => setConfirmDlg(null)}/>
     {act && createPortal(<div className="comm-sheet-bg" onClick={() => setAct(null)}><div className="comm-sheet" role="menu" onClick={e => e.stopPropagation()}>
       <b className="comm-sheet-title">@{act.name}</b>
       <button type="button" onClick={() => { const a = act; setAct(null); onOpen(a.peer, a.name); }}>💬 Buka chat</button>
@@ -806,10 +816,17 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
   };
 
   const clearAll = async () => {
-    if (!confirm(`Bersihkan semua chat dengan @${name}? Teks, gambar, video dan voice note hilang dari HP Anda.`)) return;
-    const ids = msgs.map(m => m.id); setMsgs([]); setCalls([]);
-    for (let i = 0; i < ids.length; i += 8) await Promise.all(ids.slice(i, i + 8).map(id => supabase.rpc('bix_chat_delete' as never, { p_id: id, p_everyone: false } as never)));
-    try { localStorage.setItem(`bc-clear-${peer.id}`, new Date().toISOString()); } catch { /* optional */ }
+    setConfirmDlg({
+      title: `Bersihkan chat @${name}?`,
+      body: 'Semua teks, gambar, video, dan pesan suara akan hilang dari perangkat Anda.',
+      confirmLabel: 'Bersihkan',
+      tone: 'danger',
+      onConfirm: async () => {
+        const ids = msgs.map(m => m.id); setMsgs([]); setCalls([]);
+        for (let i = 0; i < ids.length; i += 8) await Promise.all(ids.slice(i, i + 8).map(id => supabase.rpc('bix_chat_delete' as never, { p_id: id, p_everyone: false } as never)));
+        try { localStorage.setItem(`bc-clear-${peer.id}`, new Date().toISOString()); } catch { /* optional */ }
+      },
+    });
   };
   const remove = async (m: Msg, everyone: boolean) => {
     setMenu(null);
@@ -886,8 +903,8 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     if (error) return fail(error.message);
     setPayOpen(false); setAmt(''); setNote(''); added(data);
   };
-  const reqAct = async (m: Msg, a: 'pay' | 'decline' | 'cancel') => {
-    if (a === 'pay' && !window.confirm(`Kirim ${fmtBix(m.meta?.amount)} BIX ke @${name} via BIX PAY?`)) return;
+  const [confirmDlg, setConfirmDlg] = useState<BixConfirmState | null>(null);
+  const runReqAct = async (m: Msg, a: 'pay' | 'decline' | 'cancel') => {
     setBusy(true);
     const { data, error } = await supabase.rpc('bix_chat_request_act' as never, { p_id: m.id, p_action: a } as never);
     setBusy(false);
@@ -895,6 +912,19 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
     const st = a === 'pay' ? 'paid' : a === 'decline' ? 'declined' : 'cancelled';
     setMsgs(l => l.map(x => x.id === m.id ? { ...x, meta: { ...x.meta, status: st } } : x));
     if (a === 'pay') { try { navigator.vibrate?.(20); } catch { /* optional */ } added(data); }
+  };
+  const reqAct = async (m: Msg, a: 'pay' | 'decline' | 'cancel') => {
+    if (a === 'pay') {
+      setConfirmDlg({
+        title: 'Konfirmasi BIX PAY',
+        body: `Kirim ${fmtBix(m.meta?.amount)} BIX ke @${name} via BIX PAY?`,
+        confirmLabel: 'Kirim BIX',
+        tone: 'gold',
+        onConfirm: () => runReqAct(m, a),
+      });
+      return;
+    }
+    await runReqAct(m, a);
   };
   const react = async (m: Msg, e: string) => {
     setMenu(null);
@@ -1055,6 +1085,7 @@ function ChatRoom({ me, peer, tier, onBack }: { me: string; peer: { id: string; 
       </span>}
       {text.trim() ? <button type="submit" className="comm-fab" aria-label="Kirim"><Send size={16}/></button> : <button type="button" aria-label={recording ? 'Stop & kirim' : 'Rekam pesan suara'} className={`comm-fab${recording ? ' is-rec' : ''}`} onClick={() => void toggleRec()} disabled={locked || busy}>{recording ? <Square size={14}/> : <Mic size={16}/>}</button>}
     </form>
+    <BixConfirmDialog state={confirmDlg} onClose={() => setConfirmDlg(null)}/>
   </main>;
 }
 
@@ -1113,13 +1144,16 @@ function ContactQr() {
 
 function SavedContacts({ onChat }: { onChat: (id: string, name: string) => void }) {
   const [list, setList] = useState<BixContact[]>([]);
+  const [confirmDlg, setConfirmDlg] = useState<BixConfirmState | null>(null);
   useEffect(() => { const r = () => setList(readContacts()); r(); window.addEventListener(CONTACTS_EVENT, r); return () => window.removeEventListener(CONTACTS_EVENT, r); }, []);
   const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
   if (!list.length) return null;
-  const press = (c: BixContact) => { hold.current = setTimeout(() => { if (window.confirm(`Hapus kontak @${c.name}?`)) removeContact(c.id); }, 650); };
+  const askRemove = (c: BixContact) => setConfirmDlg({ title: `Hapus kontak @${c.name}?`, body: 'Kontak ini akan dihapus dari daftar tersimpan di perangkat Anda.', confirmLabel: 'Hapus', tone: 'danger', onConfirm: () => removeContact(c.id) });
+  const press = (c: BixContact) => { hold.current = setTimeout(() => askRemove(c), 650); };
   const release = () => { if (hold.current) clearTimeout(hold.current); hold.current = null; };
   return <section className="comm-card bcl-feed"><h3 className="comm-h"><UserPlus size={13} className="mr-1 inline"/><span className="bcl-feed-k">Kontak tersimpan</span><span className="bcl-feed-t">Chat &amp; Contact Feed</span></h3>
-    {list.map(c => <div key={c.id} className="comm-peer bcl-feed-card" onPointerDown={() => press(c)} onPointerUp={release} onPointerLeave={release} onContextMenu={e => { e.preventDefault(); if (window.confirm(`Hapus kontak @${c.name}?`)) removeContact(c.id); }}><span className="bcl-medal"><BixAvatar app="bixcall" userId={c.id} name={c.name}/></span><span className="min-w-0 flex-1"><b className="block truncate">@{c.name}</b><span className="comm-meta"><small className="numeric">{c.code}</small><small className="bcl-feed-tier"> · Member</small></span></span>
+    {list.map(c => <div key={c.id} className="comm-peer bcl-feed-card" onPointerDown={() => press(c)} onPointerUp={release} onPointerLeave={release} onContextMenu={e => { e.preventDefault(); askRemove(c); }}><span className="bcl-medal"><BixAvatar app="bixcall" userId={c.id} name={c.name}/></span><span className="min-w-0 flex-1"><b className="block truncate">@{c.name}</b><span className="comm-meta"><small className="numeric">{c.code}</small><small className="bcl-feed-tier"> · Member</small></span></span>
       <span className="comm-actions"><button aria-label="Chat" className="bcl-feed-chat" onClick={() => onChat(c.id, c.name)}><MessageCircle size={15}/></button><button aria-label="Hapus kontak" className="bcl-feed-del" onClick={() => removeContact(c.id)}><Trash2 size={14}/></button></span></div>)}
+    <BixConfirmDialog state={confirmDlg} onClose={() => setConfirmDlg(null)}/>
   </section>;
 }

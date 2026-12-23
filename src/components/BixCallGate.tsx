@@ -26,7 +26,7 @@ export function BixCallGate() {
   return createPortal(<div className={`bcg${phase === 'out' ? ' is-out' : ''}`} role="status" aria-label="Membuka BIX CALL" data-no-translate>
     <div className="bcg-core"><i className="bcg-ring" aria-hidden/><i className="bcg-ring is-2" aria-hidden/><span className="bcg-mark"><BixCallMark size={76} skin="obsidian"/></span></div>
     <b className="bcg-name">BIX <span>CALL</span></b>
-    <small className="bcg-sub">Secure channel</small>
+    <small className="bcg-sub">Saluran aman</small>
     <span className="bcg-bar" aria-hidden><i/></span>
   </div>, document.body);
 }

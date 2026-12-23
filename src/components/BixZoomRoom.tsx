@@ -16,7 +16,7 @@ function Tile({ p, big }: { p: Participant; big?: boolean }) {
   useEffect(() => { const el = ref.current; if (track && el) { track.attach(el); return () => { track.detach(el); }; } return undefined; }, [track]);
   const muted = p.getTrackPublication(Track.Source.Microphone)?.isMuted ?? true;
   return (
-    <div data-zoom-tile={p.identity} className={`relative overflow-hidden rounded-xl bg-card ${big ? "h-full" : "aspect-video"} ${p.isSpeaking ? "ring-2 ring-[#22c55e]" : "ring-1 ring-border"}`}>
+    <div data-zoom-tile={p.identity} className={`relative overflow-hidden rounded-xl bg-card ${big ? "h-full" : "aspect-video"} ${p.isSpeaking ? "ring-2 bxz-speaking" : "ring-1 ring-border"}`}>
       {track ? <video ref={ref} autoPlay playsInline muted={p.isLocal} className={`h-full w-full ${pub?.source === Track.Source.ScreenShare ? "object-contain" : "object-cover"}`} />
         : <div className="grid h-full w-full place-items-center"><span className="grid h-16 w-16 place-items-center rounded-full bg-primary text-2xl font-black text-primary-foreground">{(p.name || "M")[0]?.toUpperCase()}</span></div>}
       <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded bg-background/70 px-1.5 py-0.5 text-[11px]">{muted && <MicOff size={11} />}{p.name || "Member"}{p.isLocal ? " (Anda)" : ""}</span>
@@ -138,7 +138,7 @@ export function ZoomRoom({ code, me, startShare, onLeave }: { code: string; me: 
           <aside className="absolute inset-x-0 bottom-0 top-1/3 flex flex-col rounded-t-2xl border-t border-border bg-card">
             <div className="flex items-center justify-between border-b border-border px-3 py-2"><b className="text-sm">{panel === "chat" ? "Chat rapat" : `Peserta (${people.length})`}</b><button type="button" aria-label="Tutup" onClick={() => setPanel("none")}><X size={18} /></button></div>
             {panel === "people" ? (
-              <ul className="flex-1 overflow-y-auto p-2">{people.map((p) => <li key={p.identity} className="flex items-center gap-2 py-1.5 text-sm"><span className="flex-1">{p.name || "Member"}{p.isLocal ? " (Anda)" : ""}</span>{hands[p.identity] && <Hand size={14} className="text-[#ffd700]" />}{(p.getTrackPublication(Track.Source.Microphone)?.isMuted ?? true) ? <MicOff size={14} /> : <Mic size={14} />}{p.getTrackPublication(Track.Source.Camera)?.isMuted === false ? <Video size={14} /> : <VideoOff size={14} />}</li>)}
+              <ul className="flex-1 overflow-y-auto p-2">{people.map((p) => <li key={p.identity} className="flex items-center gap-2 py-1.5 text-sm"><span className="flex-1">{p.name || "Member"}{p.isLocal ? " (Anda)" : ""}</span>{hands[p.identity] && <Hand size={14} className="bxz-hand-on" />}{(p.getTrackPublication(Track.Source.Microphone)?.isMuted ?? true) ? <MicOff size={14} /> : <Mic size={14} />}{p.getTrackPublication(Track.Source.Camera)?.isMuted === false ? <Video size={14} /> : <VideoOff size={14} />}</li>)}
                 {info?.isHost && <li className="mt-3 flex gap-2"><button type="button" className="flex-1 rounded-lg border border-border py-2 text-xs" onClick={() => send({ muteAll: true })}>Mute semua</button><button type="button" className="flex-1 rounded-lg bg-destructive py-2 text-xs font-bold text-destructive-foreground" onClick={() => void endAll()}>Akhiri untuk semua</button></li>}
               </ul>
             ) : (
@@ -154,10 +154,10 @@ export function ZoomRoom({ code, me, startShare, onLeave }: { code: string; me: 
         <button type="button" className={btn} onClick={() => void toggleMic()}>{mic ? <Mic size={20} /> : <MicOff size={20} className="text-destructive" />}{mic ? "Mute" : "Unmute"}</button>
         <button type="button" className={btn} onClick={() => void toggleCam()}>{cam ? <Video size={20} /> : <VideoOff size={20} className="text-destructive" />}{cam ? "Stop Video" : "Video"}</button>
         {cam && <button type="button" className={btn} onClick={() => void flip()}><SwitchCamera size={20} />Balik</button>}
-        <button type="button" className={btn} onClick={() => void toggleShare()}><MonitorUp size={20} className={share ? "text-[#22c55e]" : ""} />{share ? "Stop Share" : "Share"}</button>
+        <button type="button" className={btn} onClick={() => void toggleShare()}><MonitorUp size={20} className={share ? "bxz-share-on" : ""} />{share ? "Stop Share" : "Share"}</button>
         <button type="button" className={btn} onClick={() => setPanel(panel === "people" ? "none" : "people")}><Users size={20} />Peserta</button>
         <button type="button" className={`${btn} relative`} onClick={() => { setPanel(panel === "chat" ? "none" : "chat"); setUnread(0); }}><MessageSquare size={20} />Chat{unread > 0 && <i className="absolute right-2 top-1 rounded-full bg-destructive px-1 text-[9px] not-italic text-destructive-foreground">{unread}</i>}</button>
-        <button type="button" className={btn} onClick={hand}><Hand size={20} className={hands[me] ? "text-[#ffd700]" : ""} />Tangan</button>
+        <button type="button" className={btn} onClick={hand}><Hand size={20} className={hands[me] ? "bxz-hand-on" : ""} />Tangan</button>
         <button type="button" className={btn} onClick={() => void pip()}><PictureInPicture2 size={20} />Melayang</button>
       </nav>
     </div>

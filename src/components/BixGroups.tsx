@@ -17,6 +17,7 @@ import { bixText, type Angpao } from '@/lib/bix-angpao';
 import { PHOTO_BODY, VOICE_BODY, clock, dayLabel, isSystemNote, seenShort, senderTone, swipeOffset, swipeReplies } from '@/lib/bix-group-chat';
 import { ChatBox, JumpLatest, readDraft, useBatch, useChatDraft, useJumpLatest } from '@/components/BixChatAids';
 import { ComposerLink, LinkCard, LinkText } from '@/components/BixLinkPreview';
+import { BixConfirmDialog, type BixConfirmState } from '@/components/BixConfirmDialog';
 import { useDismissMenu } from '@/hooks/use-dismiss-menu';
 import { canEditAt, plainText } from '@/lib/bix-chat-format';
 
@@ -135,15 +136,23 @@ function MembersSheet({ g, me, roster, onClose, onAdd, onReload, onPhoto }: { g:
   const expLeft = (() => { if (!g.invite_expires_at) return 'never'; const ms = new Date(g.invite_expires_at).getTime() - Date.now(); if (ms <= 0) return 'expired'; return `${Math.floor(ms / 864e5)}d ${Math.floor(ms / 36e5) % 24}h`; })();
   const online = roster.filter(m => presence(m.last_seen) === 'online').length;
   const [rowMenu, setRowMenu] = useState<string | null>(null); const [only, setOnly] = useState(!!g.admins_only); const [copied, setCopied] = useState(false);
+  const [confirmDlg, setConfirmDlg] = useState<BixConfirmState | null>(null);
   const rowMenuRef = useDismissMenu(rowMenu !== null, () => setRowMenu(null));
   const setAdmin = async (m: Mem, on: boolean) => {
     const { error } = await supabase.rpc('bix_group_set_admin', { p_group: g.id, p_user: m.id, p_on: on });
     if (error) setErr(error.message); else { setErr(on ? `@${m.name} sekarang Admin grup.` : `@${m.name} bukan admin lagi.`); onReload(); }
   };
-  const remove = async (m: Mem) => {
-    if (!confirm(`Keluarkan @${m.name} dari grup?`)) return;
-    const { error } = await supabase.rpc('bix_group_remove_member', { p_group: g.id, p_user: m.id });
-    if (error) setErr(error.message); else onReload();
+  const remove = (m: Mem) => {
+    setConfirmDlg({
+      title: `Keluarkan @${m.name}?`,
+      body: `Anggota ini akan dikeluarkan dari grup ${g.name}.`,
+      confirmLabel: 'Keluarkan',
+      tone: 'danger',
+      onConfirm: async () => {
+        const { error } = await supabase.rpc('bix_group_remove_member', { p_group: g.id, p_user: m.id });
+        if (error) setErr(error.message); else onReload();
+      },
+    });
   };
   const toggleOnly = async (v: boolean) => {
     setOnly(v); const { error } = await supabase.from('bix_groups').update({ admins_only: v } as never).eq('id', g.id);
@@ -242,6 +251,7 @@ function MembersSheet({ g, me, roster, onClose, onAdd, onReload, onPhoto }: { g:
         <button type="button" className={tab === 'settings' ? 'is-on' : ''} onClick={() => setTab('settings')}><Settings size={17}/><small>Settings</small></button>
       </nav>
     </div>
+    <BixConfirmDialog state={confirmDlg} onClose={() => setConfirmDlg(null)}/>
   </GroupSheet>;
 }
 
@@ -390,11 +400,20 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
   useEffect(() => { try { setHidden(JSON.parse(localStorage.getItem(hideKey) ?? '[]')); } catch { setHidden([]); } }, [hideKey]);
   const canMod = host || roster.some(m => m.id === me && m.admin);
   const canSend = !g.admins_only || canMod;
+  const [confirmDlg, setConfirmDlg] = useState<BixConfirmState | null>(null);
   const delMine = (m: Msg) => { const n = [...hidden, m.id].slice(-500); setHidden(n); try { localStorage.setItem(hideKey, JSON.stringify(n)); } catch { /* optional */ } setMenu(null); };
-  const delAll = async (m: Msg) => {
-    if (!confirm('Hapus pesan ini untuk semua anggota?')) return;
-    const { error } = await supabase.rpc('bix_group_delete_message' as never, { p_id: m.id } as never);
-    setMenu(null); if (error) setErr('Gagal menghapus pesan.'); else void load();
+  const delAll = (m: Msg) => {
+    setMenu(null);
+    setConfirmDlg({
+      title: 'Hapus pesan untuk semua?',
+      body: 'Pesan ini akan dihapus bagi seluruh anggota grup.',
+      confirmLabel: 'Hapus',
+      tone: 'danger',
+      onConfirm: async () => {
+        const { error } = await supabase.rpc('bix_group_delete_message' as never, { p_id: m.id } as never);
+        if (error) setErr('Gagal menghapus pesan.'); else void load();
+      },
+    });
   };
   const loadRoster = async () => { const { data } = await supabase.rpc('bix_group_roster', { p_group: g.id }); setRoster((data as Mem[] | null) ?? []); };
   useEffect(() => { void loadRoster(); }, [g.id, adding]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -410,10 +429,17 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
       await onChange();
     } catch (e) { setErr(e instanceof Error ? e.message : 'Gagal mengunggah foto.'); }
   };
-  const leave = async () => {
-    if (!confirm(`Keluar dari grup ${g.name}?`)) return;
-    const { error } = await supabase.from('bix_group_members').delete().eq('group_id', g.id).eq('user_id', me);
-    if (error) { setErr('Gagal keluar dari grup.'); return; } onBack();
+  const leave = () => {
+    setConfirmDlg({
+      title: `Keluar dari ${g.name}?`,
+      body: 'Anda tidak lagi menerima pesan dari grup ini sampai bergabung kembali.',
+      confirmLabel: 'Keluar',
+      tone: 'danger',
+      onConfirm: async () => {
+        const { error } = await supabase.from('bix_group_members').delete().eq('group_id', g.id).eq('user_id', me);
+        if (error) { setErr('Gagal keluar dari grup.'); return; } onBack();
+      },
+    });
   };
   const load = async () => {
     const s = qRef.current.trim();
@@ -620,5 +646,6 @@ function GroupRoom({ g, me, fresh, onBack, onChange }: { g: Group; me: string; f
     {detail && packets[detail] && <GroupSheet title={packets[detail].note || 'Angpao BIX'} description="Daftar penerima" onClose={() => setDetail(null)}><AngpaoDetail p={packets[detail]}/></GroupSheet>}
     {showMem && <MembersSheet g={g} me={me} roster={roster} onClose={() => setShowMem(false)} onAdd={() => { setShowMem(false); setAdding(true); }} onReload={() => void loadRoster()} onPhoto={() => file.current?.click()}/>}
     {adding && <AddMembers g={g} inGroup={new Set(roster.map(m => m.id))} onClose={() => setAdding(false)}/>}
+    <BixConfirmDialog state={confirmDlg} onClose={() => setConfirmDlg(null)}/>
   </section>;
 }
