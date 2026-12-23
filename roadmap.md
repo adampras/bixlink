@@ -1,3 +1,7 @@
+## BIXTOK LIVE tanpa staking
+- [x] Buka akses LIVE untuk semua member di seluruh jaringan; tetap wajib masuk dan mengikuti saklar LIVE.
+- [x] Perbarui petunjuk member/admin. Uji rollback lulus: kedua jaringan tanpa staking bisa mulai LIVE, saklar tertutup dan belum masuk ditolak. Streaming kamera di HP belum diperiksa.
+
 ## Perapian HUB dan kontrol CS
 - [x] Kontrol CS hanya untuk akun Admin 1; akses desain jaringan tidak lagi menampilkan kontrol CS.
 - [x] Hapus kedipan dan kilau bergerak; aksen warna lebih terang, kartu dan pemisah kategori lebih rapi.

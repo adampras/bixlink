@@ -175,7 +175,7 @@ function BixtokPage() {
         : <>{chOpen && tab !== 'mine' && <button type="button" className={`bxt-challenge${tag === chTag ? ' on' : ''}`} onClick={() => setTag(t => (t === chTag ? '' : chTag))}><span>🏆 Weekly challenge</span><b>{ch!.challenge_title || chTag}</b><small>{chTag}{ch!.challenge_prize ? ` · Prize: ${ch!.challenge_prize}` : ''}{ch!.challenge_ends_at ? ` · ends ${new Date(ch!.challenge_ends_at).toLocaleDateString()}` : ''}{tag === chTag ? ' · showing entries' : ' · tap to see entries'}</small></button>}{tag && tag !== chTag && <div className={chOpen && tab !== 'mine' ? 'bxt-tagbar-low' : undefined}><BixtokTagBar tag={tag} count={vids.length} trending={[]} onTag={setTag}/></div>}<Feed onTag={setTag} muted={muted} videos={vids} cfg={q.data.cfg} me={user!.id} following={following} followers={followers} onFollow={toggleFollow} onGift={id => setGiftTarget({ video: id })} onNote={setNote} liveHosts={new Map(q.data.lives.map(l => [l.host_id, l]))} onEnterLive={setRoom}/></>)}
       {section === 'inbox' && <Inbox followers={followers.size} lives={q.data.lives} mine={q.data.videos.filter(v => v.creator_id === user!.id)} onLive={setRoom} onCreate={() => setStudio(true)} onGo={k => { if (k === 'live') { setSection('home'); setTab('live'); } else setSection('profile'); }}/>}
       {section === 'profile' && <ProfilePage follow={{ following, followers }} me={user!.id} email={user!.email ?? ''} videos={q.data.videos.filter(v => v.creator_id === user!.id)} all={q.data.videos} onCreate={() => setStudio(true)} onBalance={() => setSection('balance')} onOpen={() => { setSection('home'); setTab('mine'); }} onNote={setNote}/>}
-      {section === 'balance' && <BalancePage stake={q.data.stake} cfg={q.data.cfg} onBack={() => setSection('profile')} onLive={() => { setSection('home'); setTab('live'); }}/>}
+      {section === 'balance' && <BalancePage stake={q.data.stake} onBack={() => setSection('profile')} onLive={() => { setSection('home'); setTab('live'); }}/>}
       {!studio && !room && section !== 'balance' && <nav className="bxt-nav" aria-label="BIXTOK">
         <button className={section === 'home' ? 'on' : ''} onClick={() => { if (section === 'home' && tab !== 'live') setSeed(Date.now() % 100000 || 1); else { setSection('home'); if (tab === 'live') setTab('foryou'); } }}><Home/><small>Home</small></button>
         <button className={`bxt-live-tab${section === 'home' && tab === 'live' ? ' on' : ''}`} aria-label="LIVE" onClick={() => { setSection('home'); setTab('live'); }}><span className="bxt-live-ic"><Radio size={16}/><em>LIVE</em></span><small>LIVE{q.data.lives.length > 0 ? ` · ${q.data.lives.length}` : ''}</small></button>
@@ -374,7 +374,6 @@ function AutoVideo({ src, filter, muted, paused = false }: { src: string; filter
 function LiveLobby({ data, onEnter, onNote }: { data: { cfg: Cfg; lives: Live[]; stake: number; owner1: boolean; bypass: boolean; uid: string; schedules: Sched[] }; onEnter: (l: Live) => void; onNote: (m: string) => void }) {
   const qc = useQueryClient(); const [title, setTitle] = useState(''); const [busy, setBusy] = useState(false);
   const [hidden, setHidden] = useState<string[]>([]); const shown = data.lives.filter(l => !hidden.includes(l.id)); const vipL = useVipHosts(data.lives.map(l => l.host_id));
-  const eligible = data.stake > 0 && data.stake >= Number(data.cfg.live_min_stake_usd);
   const hostMin = Number(data.cfg.live_host_min_stake_usd ?? 500);
   const [otitle, setOtitle] = useState('');
   const official = async () => { setBusy(true);
@@ -412,7 +411,7 @@ function LiveLobby({ data, onEnter, onNote }: { data: { cfg: Cfg; lives: Live[];
     <div className="bixtok-golive">
       <h2><Radio size={18}/> Community LIVE</h2>
       {!data.cfg.live_enabled ? <p className="text-xs text-muted-foreground">Go LIVE is closed by the admin right now.</p>
-       : eligible ? <form onSubmit={async e => { e.preventDefault(); setBusy(true);
+       : <form onSubmit={async e => { e.preventDefault(); setBusy(true);
           const { data: id, error } = await supabase.rpc('bixtok_start_live', { p_title: title });
           setBusy(false); if (error) return onNote(error.message);
           await qc.invalidateQueries({ queryKey: ['bixtok'] });
@@ -420,11 +419,10 @@ function LiveLobby({ data, onEnter, onNote }: { data: { cfg: Cfg; lives: Live[];
           onEnter({ id: id as string, host_id: me.user!.id, host_name: 'You', title: title || 'BIXTOK LIVE', started_at: new Date().toISOString() }); }}>
           <input className="form-input" maxLength={80} placeholder="LIVE title" value={title} onChange={e => setTitle(e.target.value)}/>
           <button className="bixtok-cta" disabled={busy}>{busy ? 'Starting…' : 'Start LIVE'}</button>
-        </form>
-       : <div><p className="text-xs text-muted-foreground">Go LIVE is open to members with an active staking package{Number(data.cfg.live_min_stake_usd) > 0 ? ` of at least $${Number(data.cfg.live_min_stake_usd).toFixed(2)}` : ''}.</p><Link to="/stake" className="bixtok-cta mt-3 inline-block">Join a staking package</Link></div>}
+        </form>}
       <p className="mt-3 text-xs text-muted-foreground">{data.stake >= hostMin
         ? <b className="text-primary">👑 VIP HOST · your ${data.stake.toFixed(0)} staking unlocks the Host badge</b>
-        : <>Community LIVE from ${Number(data.cfg.live_min_stake_usd).toFixed(0)} · VIP HOST badge from ${hostMin.toFixed(0)} staking{data.stake > 0 ? ` (you: $${data.stake.toFixed(0)})` : ''}</>}</p>
+        : <>Community LIVE is open to all members, no staking required · VIP HOST badge from ${hostMin.toFixed(0)} staking{data.stake > 0 ? ` (you: $${data.stake.toFixed(0)})` : ''}</>}</p>
     </div>
     <h3 className="mt-6 text-xs font-bold tracking-widest text-muted-foreground">LIVE NOW · {shown.length}</h3>
     <div className="bixtok-live-grid">{shown.map(l => <div key={l.id} className="relative"><button className={`w-full ${l.kind === 'official' ? 'bxt-official' : ''}`} onClick={() => onEnter(l)}><span className="bixtok-badge">{l.kind === 'official' ? 'OFFICIAL LIVE' : 'LIVE'}</span><b>{l.title}</b><small>@{l.host_name}</small>{vipL.has(l.host_id) && <VipBadge small/>}</button>
@@ -568,14 +566,14 @@ function BioEditor({ value, onClose, onSave }: { value: { bio: string; hobbies: 
   </aside></div>;
 }
 
-function BalancePage({ stake, cfg, onBack, onLive }: { stake: number; cfg: Cfg; onBack: () => void; onLive: () => void }) {
+function BalancePage({ stake, onBack, onLive }: { stake: number; onBack: () => void; onLive: () => void }) {
   const [hide, setHide] = useState(false);
   return <div className="bxt-page bxt-bal"><header className="bxt-head"><button aria-label="Back" onClick={onBack}><ArrowLeft size={20}/></button><div className="text-center"><h1>Balance</h1><small className="bxt-safe"><ShieldCheck size={12}/> Secure</small></div><Link to="/settings" aria-label="Settings"><Settings size={20}/></Link></header>
     <p className="bxt-est">Active staking (USD) <button onClick={() => setHide(h => !h)} aria-label="Toggle"><Eye size={14}/></button></p>
     <p className="bxt-amt">{hide ? '••••' : stake.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
     <CreatorEarnings/>
     <div className="bxt-coins"><Link to="/wallet"><span><Coins size={14}/> BIXP</span><b>Wallet</b><em>Get BIXP →</em></Link><Link to="/wallet"><span><Coins size={14}/> BIXCOIN</span><b>Wallet</b></Link></div>
-    <Link to="/stake" className="bxt-card"><div><b>Join a staking package</b><p>Unlock Go LIVE{Number(cfg.live_min_stake_usd) > 0 ? ` from $${Number(cfg.live_min_stake_usd).toFixed(0)}` : ''}</p></div><Gift className="bxt-gifticon"/></Link>
+    <button onClick={onLive} className="bxt-card"><div><b>Community LIVE</b><p>Open to all members, no staking required</p></div><Radio className="bxt-gifticon"/></button>
     <div className="bxt-tools">
       <button onClick={onLive}><span><Radio/></span>LIVE rewards</button>
       <Link to="/network"><span><BadgeDollarSign/></span>Monetize</Link>

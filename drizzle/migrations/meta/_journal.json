@@ -2199,6 +2199,13 @@
       "when": 1798012993254,
       "tag": "0313_hub_flagship_owner1_network",
       "breakpoints": true
+    },
+    {
+      "idx": 314,
+      "version": "7",
+      "when": 1798025252489,
+      "tag": "0314_bixtok_live_all_members_no_staking",
+      "breakpoints": true
     }
   ]
 }
