@@ -2705,6 +2705,94 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_spin_control: {
+        Row: {
+          budget_bix: number
+          enabled: boolean
+          id: number
+          owner2_open: boolean
+          segments: NonNullable<Json>
+          tiers: NonNullable<Json>
+          updated_at: string
+          updated_by: string | null
+          used_bix: number
+          vbix_cost: number
+          vbix_daily_max: number
+        }
+        ComputedFields: never
+        Insert: {
+          budget_bix?: number
+          enabled?: boolean
+          id?: number
+          owner2_open?: boolean
+          segments?: NonNullable<Json>
+          tiers?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+          used_bix?: number
+          vbix_cost?: number
+          vbix_daily_max?: number
+        }
+        Update: {
+          budget_bix?: number
+          enabled?: boolean
+          id?: number
+          owner2_open?: boolean
+          segments?: NonNullable<Json>
+          tiers?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+          used_bix?: number
+          vbix_cost?: number
+          vbix_daily_max?: number
+        }
+        Relationships: []
+      }
+      bix_spin_plays: {
+        Row: {
+          allocation_id: string | null
+          created_at: string
+          day: string
+          id: string
+          prize_bix: number
+          segment: number
+          source: string
+          user_id: string
+          vbix_spent: number
+        }
+        ComputedFields: never
+        Insert: {
+          allocation_id?: string | null
+          created_at?: string
+          day: string
+          id?: string
+          prize_bix: number
+          segment: number
+          source: string
+          user_id: string
+          vbix_spent?: number
+        }
+        Update: {
+          allocation_id?: string | null
+          created_at?: string
+          day?: string
+          id?: string
+          prize_bix?: number
+          segment?: number
+          source?: string
+          user_id?: string
+          vbix_spent?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bix_spin_plays_allocation_id_fkey"
+            columns: ["allocation_id"]
+            isOneToOne: false
+            referencedRelation: "bix_allocations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bix_stake_buys: {
         Row: {
           bix: number
@@ -7158,6 +7246,17 @@ export type Database = {
       }
       bix_settle_matching_daily: { Args: { p_day?: string }; Returns: number }
       bix_sovereign_ref: { Args: { p_code: string }; Returns: boolean }
+      bix_spin_admin_set: { Args: { p: Json }; Returns: Json }
+      bix_spin_admin_state: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_spin_day: { Args: Record<PropertyKey, never>; Returns: string }
+      bix_spin_open_for: { Args: { p_user: string }; Returns: boolean }
+      bix_spin_play: { Args: { p_source: string }; Returns: Json }
+      bix_spin_quota: {
+        Args: { p_user: string }
+        Returns: Record<string, unknown>
+      }
+      bix_spin_state: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_spin_vbix_spent: { Args: { p_user: string }; Returns: number }
       bix_stake_apy: {
         Args: { p_amount: number; p_days: number }
         Returns: number

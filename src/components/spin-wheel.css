@@ -1,0 +1,26 @@
+/* BIX SPIN — presentation only. Colours come from the theme's semantic tokens plus the gold tokens below. */
+.spw { --spw-gold: #f5c451; --spw-gold-hi: #ffe9a8; --spw-gold-lo: #a9781c; --spw-ink: #07090f; --spw-a: #0d1424; --spw-b: #16233f; }
+.spw-stage { position: relative; width: min(100%, 22rem); aspect-ratio: 1; margin-inline: auto; }
+.spw-rim { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, var(--spw-gold-lo), var(--spw-gold-hi), var(--spw-gold), var(--spw-gold-lo), var(--spw-gold-hi), var(--spw-gold), var(--spw-gold-lo)); box-shadow: 0 18px 40px -18px rgb(0 0 0 / .7), inset 0 0 0 1px rgb(255 255 255 / .35); }
+.spw-rim::after { content: ""; position: absolute; inset: 3.2%; border-radius: 50%; background: var(--spw-ink); }
+.spw-rotor { position: absolute; inset: 4.6%; border-radius: 50%; overflow: hidden; transition: transform 4.6s cubic-bezier(.12, .62, .08, 1); will-change: transform; }
+.spw-rotor svg { display: block; width: 100%; height: 100%; }
+.spw-seg { stroke: var(--spw-gold); stroke-width: .5; }
+.spw-seg-a { fill: var(--spw-a); } .spw-seg-b { fill: var(--spw-b); }
+.spw-seg-zero { fill: #23262e; }
+.spw-seg-gold { fill: #7a5410; }
+.spw-seg-grand { fill: var(--spw-gold); }
+.spw-label { fill: #fff; font: 800 13px/1 var(--font-display, ui-sans-serif), system-ui, sans-serif; text-anchor: middle; dominant-baseline: middle; font-variant-numeric: tabular-nums; }
+.spw-label-grand { fill: var(--spw-ink); }
+.spw-unit { fill: var(--spw-gold-hi); font: 700 5.5px/1 system-ui, sans-serif; text-anchor: middle; letter-spacing: .12em; }
+.spw-unit-grand { fill: var(--spw-ink); }
+.spw-pointer { position: absolute; left: 50%; top: -1.5%; width: 9%; aspect-ratio: 1 / 1.25; translate: -50% 0; background: linear-gradient(180deg, var(--spw-gold-hi), var(--spw-gold) 60%, var(--spw-gold-lo)); clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 3px 3px rgb(0 0 0 / .55)); z-index: 2; }
+.spw-hub { position: absolute; left: 50%; top: 50%; width: 27%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 2px solid var(--spw-gold-hi); background: radial-gradient(circle at 35% 30%, var(--spw-gold-hi), var(--spw-gold) 55%, var(--spw-gold-lo)); color: var(--spw-ink); font: 900 clamp(.8rem, 3.6vw, 1rem)/1 var(--font-display, ui-sans-serif), system-ui, sans-serif; letter-spacing: .08em; box-shadow: 0 6px 16px -6px rgb(0 0 0 / .8), inset 0 -3px 6px rgb(0 0 0 / .25); z-index: 2; }
+.spw-hub:disabled { filter: grayscale(.55) brightness(.85); cursor: not-allowed; }
+.spw-hub:not(:disabled):active { translate: -50% calc(-50% + 1px); }
+.spw-hub:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+.spw-chip { border: 1px solid color-mix(in oklab, var(--spw-gold) 55%, transparent); color: var(--foreground); }
+.spw-win { border-color: color-mix(in oklab, var(--spw-gold) 70%, transparent); }
+.spw-win b { color: var(--spw-gold); }
+html[data-presentation-theme="azure"] .spw-win b, html[data-color-mode="light"] .spw-win b { color: var(--spw-gold-lo); }
+@media (prefers-reduced-motion: reduce) { .spw-rotor { transition: none; } }

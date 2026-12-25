@@ -19,6 +19,7 @@ export const HUB_ITEMS = [
   { id: 'mining', to: '/mining', label: 'Mining', note: 'Rig pre-order', group: 'Ecosystem' },
   { id: 'game', to: '/game', label: 'BIXGAME', note: 'Arena · Runner', group: 'Ecosystem' },
   { id: 'arena', to: '/arena', label: 'Fox Arena', note: 'Missions', group: 'Ecosystem' },
+  { id: 'spin', to: '/spin', label: 'BIX SPIN', note: 'Daily prize wheel', group: 'Ecosystem' },
   { id: 'home', to: '/', label: 'Home', note: 'Overview', group: 'Account' },
   { id: 'profile', to: '/profile', label: 'Profile', note: 'Account', group: 'Account' },
   { id: 'settings', to: '/settings', label: 'Settings', note: 'Preferences', group: 'Account' },
@@ -33,7 +34,7 @@ export function hubOrdered<T extends { id: string }>(items: readonly T[], order:
 
 /** Matrix model: three pillars regroup the same catalog (classic groups stay untouched). */
 export const PILLARS = [
-  { id: 'daily', label: 'Layanan Ekosistem Harian', note: 'BIXTOK · BIXGO · BIX CALL · BIXMALL · BIXCARE · BIXGAME · Fox Arena', ids: ['bixtok', 'bixgo', 'call', 'nft', 'care', 'game', 'arena'] },
+  { id: 'daily', label: 'Layanan Ekosistem Harian', note: 'BIXTOK · BIXGO · BIX CALL · BIXMALL · BIXCARE · BIXGAME · Fox Arena', ids: ['bixtok', 'bixgo', 'call', 'nft', 'care', 'game', 'arena', 'spin'] },
   { id: 'finance', label: 'Finansial & Aset', note: 'Pay · Gold · Trade', ids: ['pay', 'gold', 'onchain', 'vault', 'trade', 'bixtrade', 'presale', 'boost', 'buyback', 'exchange', 'mining'] },
   { id: 'account', label: 'Akun & Preferensi', note: 'Home · Profile', ids: ['home', 'profile', 'settings'] },
 ] as const;

@@ -1,3 +1,8 @@
+## BIX SPIN
+- [x] Aturan putaran di server: jatah per tingkat staking, 50 BIXP per putaran, hadiah 0–1.000 BIX sebagai BIX aktif, kuota tersendiri, khusus jaringan Admin 1 + saklar Admin 2.
+- [x] Halaman roda /spin, menu HUB, pengaturan di panel Admin 1 (Overview).
+- [ ] Admin 1 mengisi kuota hadiah dan membuka saklar (posisi awal Tutup, kuota 0).
+
 ## Polesan Azure Pocket
 - [x] Serasikan navigasi, kartu saldo, aksen ekosistem, kotak profit dan pratinjau tema tanpa mengubah fungsi.
 - [x] Kompilasi awal OK; pemeriksaan ponsel menunjukkan dock obsidian dan tidak ada overflow. HUB/Wallet terhalang jendela Welcome yang muncul terlambat; tidak diulang. Tampilan akhir seluruh halaman belum terverifikasi.

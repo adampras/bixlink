@@ -51,6 +51,7 @@ import { Route as ReviewRouteImport } from './routes/review'
 import { Route as RiskRouteImport } from './routes/risk'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SovereignWalletRouteImport } from './routes/sovereign-wallet'
+import { Route as SpinRouteImport } from './routes/spin'
 import { Route as StakeRouteImport } from './routes/stake'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -279,6 +280,11 @@ const SovereignWalletRoute = SovereignWalletRouteImport.update({
   path: '/sovereign-wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SpinRoute = SpinRouteImport.update({
+  id: '/spin',
+  path: '/spin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StakeRoute = StakeRouteImport.update({
   id: '/stake',
   path: '/stake',
@@ -410,6 +416,7 @@ export interface FileRoutesByFullPath {
   '/risk': typeof RiskRoute
   '/settings': typeof SettingsRoute
   '/sovereign-wallet': typeof SovereignWalletRoute
+  '/spin': typeof SpinRoute
   '/stake': typeof StakeRoute
   '/studio': typeof StudioRoute
   '/terms': typeof TermsRoute
@@ -471,6 +478,7 @@ export interface FileRoutesByTo {
   '/risk': typeof RiskRoute
   '/settings': typeof SettingsRoute
   '/sovereign-wallet': typeof SovereignWalletRoute
+  '/spin': typeof SpinRoute
   '/stake': typeof StakeRoute
   '/studio': typeof StudioRoute
   '/terms': typeof TermsRoute
@@ -533,6 +541,7 @@ export interface FileRoutesById {
   '/risk': typeof RiskRoute
   '/settings': typeof SettingsRoute
   '/sovereign-wallet': typeof SovereignWalletRoute
+  '/spin': typeof SpinRoute
   '/stake': typeof StakeRoute
   '/studio': typeof StudioRoute
   '/terms': typeof TermsRoute
@@ -596,6 +605,7 @@ export interface FileRouteTypes {
     | '/risk'
     | '/settings'
     | '/sovereign-wallet'
+    | '/spin'
     | '/stake'
     | '/studio'
     | '/terms'
@@ -657,6 +667,7 @@ export interface FileRouteTypes {
     | '/risk'
     | '/settings'
     | '/sovereign-wallet'
+    | '/spin'
     | '/stake'
     | '/studio'
     | '/terms'
@@ -718,6 +729,7 @@ export interface FileRouteTypes {
     | '/risk'
     | '/settings'
     | '/sovereign-wallet'
+    | '/spin'
     | '/stake'
     | '/studio'
     | '/terms'
@@ -780,6 +792,7 @@ export interface RootRouteChildren {
   RiskRoute: typeof RiskRoute
   SettingsRoute: typeof SettingsRoute
   SovereignWalletRoute: typeof SovereignWalletRoute
+  SpinRoute: typeof SpinRoute
   StakeRoute: typeof StakeRoute
   StudioRoute: typeof StudioRoute
   TermsRoute: typeof TermsRoute
@@ -1095,6 +1108,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SovereignWalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/spin': {
+      id: '/spin'
+      path: '/spin'
+      fullPath: '/spin'
+      preLoaderRoute: typeof SpinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stake': {
       id: '/stake'
       path: '/stake'
@@ -1260,6 +1280,7 @@ const rootRouteChildren: RootRouteChildren = {
   RiskRoute: RiskRoute,
   SettingsRoute: SettingsRoute,
   SovereignWalletRoute: SovereignWalletRoute,
+  SpinRoute: SpinRoute,
   StakeRoute: StakeRoute,
   StudioRoute: StudioRoute,
   TermsRoute: TermsRoute,

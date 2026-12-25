@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Search, X } from 'lucide-react';
+import { FerrisWheel, Search, X } from 'lucide-react';
 import { PILLARS, pillarOf, type HUB_ITEMS } from '@/lib/dock-hub';
 import bixtokArt from '@/assets/hub/lux-preview/bixtok.webp.asset.json';
 import callArt from '@/assets/hub/lux-preview/call.webp.asset.json';
@@ -33,7 +33,7 @@ export function HubFlagshipPreview({ items, path, onPick }: { items: Item[]; pat
   const q = query.trim().toLowerCase();
   const tile = (item: Item, featured = false) => {
     const art = ART[item.id];
-    const body = <><span className="hfp-emblem">{art && <img src={art.url} alt="" width={256} height={256} loading={featured ? 'eager' : 'lazy'} fetchPriority={item.id === 'bixtok' ? 'high' : 'auto'} decoding="async" draggable={false}/>}</span><span className="hfp-name">{item.label}</span></>;
+    const body = <><span className="hfp-emblem">{art && <img src={art.url} alt="" width={256} height={256} loading={featured ? 'eager' : 'lazy'} fetchPriority={item.id === 'bixtok' ? 'high' : 'auto'} decoding="async" draggable={false}/>}{!art && item.id === 'spin' && <FerrisWheel size={30} strokeWidth={1.6} aria-hidden="true"/>}</span><span className="hfp-name">{item.label}</span></>;
     const cls = `hfp-tile${featured ? ' hfp-featured' : ''}${path === item.to ? ' is-active' : ''}`;
     return item.id === 'onchain' ? <a key={item.id} href={item.to} aria-label={item.label} data-service={item.id} className={cls} onClick={() => onPick(item.id)}>{body}</a> : <Link key={item.id} to={item.to} aria-label={item.label} data-service={item.id} className={cls} onClick={() => onPick(item.id)}>{body}</Link>;
   };

@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 
 type ZoomPublic = { enabled: boolean; title: string; url: string | null; schedule: string | null; rewardBix: number; terms: string; sessionKey: string; claimed: string | null };
-const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+type LooseRpc = (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+const rpc: LooseRpc = (fn, args) => (supabase as unknown as { rpc: LooseRpc }).rpc(fn, args);
 
 export function BixZoomLogo({ size = 26 }: { size?: number }) {
   return <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden>
