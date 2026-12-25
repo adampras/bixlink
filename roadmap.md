@@ -1,3 +1,7 @@
+## Azure Pocket Appearance
+- [x] Tambahkan pilihan tema biru–putih–mint, warna terpusat dan penyesuaian ekosistem tanpa mengubah fungsi.
+- [x] Kompilasi dan tiga tes tema lulus. Satu pemeriksaan layar terhenti karena akun pratinjau tidak memiliki akses Admin 1; tidak diulang. Tampilan akhir semua halaman dan penyimpanan tema global belum diuji dari akun Admin 1.
+
 ## BIXTOK LIVE tanpa staking
 - [x] Buka akses LIVE untuk semua member di seluruh jaringan; tetap wajib masuk dan mengikuti saklar LIVE.
 - [x] Perbarui petunjuk member/admin. Uji rollback lulus: kedua jaringan tanpa staking bisa mulai LIVE, saklar tertutup dan belum masuk ditolak. Streaming kamera di HP belum diperiksa.

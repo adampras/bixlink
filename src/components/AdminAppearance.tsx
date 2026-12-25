@@ -16,6 +16,7 @@ const options: { id: PresentationTheme; name: string; detail: string }[] = [
   { id: 'glass', name: 'Spectrum Clear Glass', detail: '8 category colors · Clear glass' },
   { id: 'future', name: 'BIXLINK Future Glass', detail: 'Crystal / Cyan / Gold · Transparent' },
   { id: 'matcha', name: 'Black Matcha Lux', detail: 'Obsidian / Glossy Matcha / Silver / Orange' },
+  { id: 'azure', name: 'Azure Pocket', detail: 'Electric Blue / Ice Blue / Pearl White / Mint' },
 ];
 export function AdminAppearance({ initialTheme, initialReadiness, onSaved, onMessage }: { initialTheme?: PresentationTheme | undefined; initialReadiness?: Readiness | undefined; onSaved: () => Promise<void>; onMessage: (message: string) => void }) {
   const current = resolvePresentationTheme(initialTheme);

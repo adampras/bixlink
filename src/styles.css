@@ -10345,3 +10345,132 @@ html body .bixtok-room[role="dialog"] { max-height: none; height: 100%; overflow
   --hfp-edge: color-mix(in oklch, var(--hfp-gold) 45%, transparent);
   --hfp-reflection: color-mix(in oklch, var(--hfp-ink) 22%, transparent);
 }
+
+/* Azure Pocket: reversible, presentation-only palette. No audience attributes are changed. */
+[data-presentation-theme="azure"] {
+  --azure-blue: oklch(.54 .22 260);
+  --azure-bright: oklch(.62 .21 255);
+  --azure-ice: oklch(.97 .014 245);
+  --azure-white: oklch(1 0 0);
+  --azure-ink: oklch(.23 .025 260);
+  --azure-muted: oklch(.45 .04 255);
+  --azure-mint: oklch(.52 .11 170);
+  --azure-mint-light: oklch(.91 .075 170);
+  --azure-edge: oklch(.84 .055 250);
+  --azure-raised: oklch(.94 .035 250);
+  --azure-shadow: 0 8px 28px oklch(.38 .07 255 / .09);
+  --azure-gradient: linear-gradient(160deg, oklch(.88 .07 250), var(--azure-ice) 36%, var(--azure-white) 72%);
+}
+/* Explicit surface boundaries also cover independent shops, games and body-portal dialogs. */
+[data-presentation-theme="azure"],
+html[data-presentation-theme="azure"] body :is([data-presentation-theme], .mall-cobalt, .mall-dialog, .sw-app, .ex-app, .bixgame-skin, .bixgo-lux, .bxc-lux, .bx-grp-room, .bx-grp-draft, [data-page="network"], [data-page="pay"], [role="dialog"], [role="alertdialog"]) {
+  --background: var(--azure-ice) !important;
+  --foreground: var(--azure-ink) !important;
+  --card: var(--azure-white) !important;
+  --card-foreground: var(--azure-ink) !important;
+  --popover: var(--azure-white) !important;
+  --popover-foreground: var(--azure-ink) !important;
+  --primary: var(--azure-blue) !important;
+  --primary-foreground: var(--azure-white) !important;
+  --secondary: var(--azure-raised) !important;
+  --secondary-foreground: var(--azure-ink) !important;
+  --muted: var(--azure-raised) !important;
+  --muted-foreground: var(--azure-muted) !important;
+  --accent: var(--azure-raised) !important;
+  --accent-foreground: var(--azure-blue) !important;
+  --border: var(--azure-edge) !important;
+  --input: var(--azure-edge) !important;
+  --ring: var(--azure-blue) !important;
+  --chart-1: var(--azure-blue) !important;
+  --chart-2: var(--azure-mint) !important;
+  --chart-3: var(--azure-blue) !important;
+  --chart-4: var(--azure-muted) !important;
+  --chart-5: var(--azure-mint) !important;
+  --destructive: oklch(.52 .2 25) !important;
+  --destructive-foreground: var(--azure-white) !important;
+  --line: var(--azure-edge);
+  --sh-1: var(--azure-shadow); --sh-2: var(--azure-shadow); --sh-3: var(--azure-shadow);
+  --theme-glass: linear-gradient(150deg, var(--azure-white), var(--azure-ice));
+  --theme-inset: inset 0 1px 0 var(--azure-white);
+  color-scheme: light;
+}
+html[data-presentation-theme="azure"] body { background: var(--azure-ice); color: var(--azure-ink); }
+html[data-presentation-theme="azure"] body .site-shell { background: var(--azure-gradient) !important; }
+html[data-presentation-theme="azure"] body .site-header { background: color-mix(in oklch, var(--azure-white) 94%, transparent) !important; border-color: var(--azure-edge); }
+html[data-presentation-theme="azure"] body :is(.brand-mark, .header-brand) { color: var(--azure-blue) !important; text-shadow: none; }
+html[data-presentation-theme="azure"] body :is(.hero-section, .terminal-hero, .booster-band, .settings-console, main.presale-lux, .ex-app) { background: var(--azure-gradient) !important; color: var(--azure-ink); }
+html[data-presentation-theme="azure"] body :is(.metric-panel, .stat-card, .market-panel, .package-card, .terminal-kpi, .terminal-market, .boost-engine, .boost-tier, .boost-fact, .stake-lux-card, .bix-ledger, .stake-request, .network-stat, .network-tree-panel, .network-plan, .profile-identity, .profile-referral, .profile-leader, .settings-panel, .ecosystem-column, .sovereign-card, .sov-card) {
+  background: var(--theme-glass) !important; color: var(--azure-ink); border-color: var(--azure-edge) !important; box-shadow: var(--azure-shadow) !important;
+}
+html[data-presentation-theme="azure"] body :is(.form-input, .terminal-chart, .settings-rail, .profile-code, .profile-personal-link) { background: var(--azure-white); color: var(--azure-ink); border-color: var(--azure-edge); }
+/* Blue account-summary plates, with readable white text and separate white actions. */
+html[data-presentation-theme="azure"] body :is(.wallet-summary, .terminal-balance) { background: linear-gradient(135deg, var(--azure-blue), var(--azure-bright)) !important; color: var(--azure-white); border-color: var(--azure-bright) !important; }
+html[data-presentation-theme="azure"] body :is(.wallet-summary, .terminal-balance) :is(h1, h2, h3, b, strong, p, small, .wallet-balance, .text-foreground, .text-muted-foreground) { color: var(--azure-white) !important; }
+html[data-presentation-theme="azure"] body :is(.wallet-summary, .terminal-balance) :is(button, a) { background: var(--azure-white); color: var(--azure-blue) !important; border-color: var(--azure-white); }
+html[data-presentation-theme="azure"] body :is(.wallet-summary, .terminal-balance) :is(button, a) :is(b, strong, small) { color: inherit !important; }
+/* Keep the owner's shared gold main navigation, on an intentional obsidian contrast strip. */
+html[data-presentation-theme="azure"] body nav.glass-dock { background: var(--azure-ink) !important; border-top-color: var(--azure-edge) !important; }
+/* Staking package surfaces and scoped chronograph materials. */
+html[data-presentation-theme="azure"][data-presentation-theme] {
+  --package-surface: var(--azure-white); --package-ink: var(--azure-ink); --package-muted: var(--azure-muted);
+  --package-control: var(--azure-raised); --package-border: var(--azure-edge); --package-shadow: var(--azure-shadow);
+  --package-emerald: var(--azure-mint); --package-cyan: var(--azure-blue); --package-blue: var(--azure-blue);
+  --package-indigo: var(--azure-blue); --package-violet: var(--azure-bright); --package-fuchsia: var(--azure-bright); --package-rose: var(--azure-blue);
+  --rm-chassis: var(--azure-ice); --rm-carbon: var(--azure-white); --rm-quartz: var(--azure-ink);
+  --rm-titanium: var(--azure-muted); --rm-crimson: var(--azure-blue); --rm-crimson-deep: var(--azure-blue);
+  --rm-canary: var(--azure-blue); --rm-kinetic: var(--azure-mint); --rm-line: var(--azure-edge);
+  --rm-pusher: linear-gradient(180deg, var(--azure-bright), var(--azure-blue));
+  --lq-gold: var(--azure-blue); --lq-cta-ink: var(--azure-white);
+  --svx-violet: var(--azure-blue); --svx-gold: var(--azure-blue); --svx-plat: var(--azure-mint);
+  --tree-surface: var(--azure-white); --tree-depth: var(--azure-ice); --tree-ink: var(--azure-ink); --tree-soft: var(--azure-muted);
+  --tree-gold: var(--azure-blue); --tree-real: var(--azure-mint-light); --tree-loan: var(--azure-raised);
+  --tree-free: var(--azure-white); --tree-milestone: var(--azure-ice); --tree-jade: var(--azure-mint);
+  --tree-amethyst: var(--azure-blue); --tree-platinum: var(--azure-muted);
+  --hfp-floor: var(--azure-ice); --hfp-raised: var(--azure-white); --hfp-ink: var(--azure-ink); --hfp-muted: var(--azure-muted);
+  --hfp-gold: var(--azure-blue); --hfp-violet: var(--azure-blue); --hfp-cyan: var(--azure-blue); --hfp-emerald: var(--azure-mint);
+  --hfp-edge: var(--azure-edge); --hfp-reflection: var(--azure-edge);
+  --bcl-violet: var(--azure-blue); --bcl-violet-deep: var(--azure-raised); --bcl-gold: var(--azure-blue); --bcl-gold-deep: var(--azure-blue);
+  --bcl-ink: var(--azure-ice); --bcl-glass: var(--azure-white); --bcl-platinum: var(--azure-ink); --bcl-silver: var(--azure-muted);
+  --bcl-voice-start: var(--azure-raised); --bcl-voice-end: var(--azure-ice); --bcl-line: var(--azure-edge);
+  --profit-claim-active: var(--azure-mint); --profit-claim-milestone: var(--azure-muted); --profit-claim-bonus: var(--azure-blue);
+  --profit-claim-ink: var(--azure-white); --profit-claim-soft: var(--azure-white); --profit-claim-edge: var(--azure-edge);
+}
+html[data-presentation-theme="azure"] body .duration-package { background: var(--azure-white) !important; color: var(--azure-ink) !important; border-color: var(--azure-edge) !important; }
+html[data-presentation-theme="azure"] body .duration-package-head { background: linear-gradient(130deg, var(--azure-blue), var(--azure-bright)) !important; color: var(--azure-white) !important; }
+html[data-presentation-theme="azure"] body .duration-package-head :is(h3, p, span, b) { color: var(--azure-white) !important; }
+html[data-presentation-theme="azure"] body .profit-boxes {
+  --pbx-ink: var(--azure-white); --pbx-soft: var(--azure-white); --pbx-line: var(--azure-edge);
+  --pbx-passive: var(--azure-mint); --pbx-sponsor: var(--azure-blue); --pbx-matching: oklch(.46 .16 265);
+  --pbx-wd: oklch(.4 .07 245); --pbx-weekly: oklch(.43 .1 200); --pbx-vip: oklch(.38 .11 275); --pbx-milestone: var(--azure-muted);
+}
+/* HUB: both launchers retain their existing audience and layout. */
+html[data-presentation-theme="azure"] body .hub-refined {
+  --hub-obsidian: var(--azure-ice); --hub-ink: var(--azure-ink); --hub-mint: var(--azure-mint); --hub-champagne: var(--azure-blue);
+  --hub-amethyst: var(--azure-blue); --hub-surface: var(--azure-white); --hub-reflection: var(--azure-edge);
+  background: var(--azure-gradient) !important; color: var(--azure-ink) !important;
+}
+html[data-presentation-theme="azure"] body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="flagship"] { background: var(--azure-gradient) !important; }
+/* Standalone BIXMALL, BIXGO and BIXCARE surfaces, including checkout portals. */
+html[data-presentation-theme="azure"] body :is(.mall-cobalt, .mall-dialog) {
+  --mall-floor: var(--azure-ice); --mall-surface: var(--azure-white); --mall-raised: var(--azure-raised);
+  --mall-cyan: var(--azure-blue); --mall-gold: var(--azure-blue); --mall-ink: var(--azure-ink); --mall-dim: var(--azure-muted);
+}
+html[data-presentation-theme="azure"] body .bixgo-lux { --bgl-metal: var(--azure-edge); --bgl-highlight: var(--azure-blue); --bgl-emerald: var(--azure-mint); --bgl-emerald-deep: var(--azure-mint-light); --bgl-purple: var(--azure-blue); --bgl-gold: var(--azure-blue); }
+html[data-presentation-theme="azure"] body .bixgo-lux .bgl-vehicle-photo { mix-blend-mode: normal; }
+html[data-presentation-theme="azure"] body .bxc-lux { --g: var(--azure-blue); --v: var(--azure-blue); background: var(--azure-gradient); color: var(--azure-ink); }
+html[data-presentation-theme="azure"] body :is(.bxc-card, .bxc-bal, .bxc-search, .care-card, .care-outlet-head, .care-order) { background: var(--azure-white); color: var(--azure-ink); border-color: var(--azure-edge); }
+/* BIX CALL messenger, groups, link cards and confirmation sheets. Video itself stays untouched. */
+html[data-presentation-theme="azure"] body :is(.bixcall-page, .bx-grp-room, .bx-grp-draft) {
+  --bc-gold: var(--azure-blue); --bc-violet: var(--azure-blue); --bc-ink: var(--azure-ink); --bc-dim: var(--azure-muted);
+  --gr-bg: var(--azure-ice); --gr-panel: var(--azure-white); --gr-raise: var(--azure-raised); --gr-line: var(--azure-edge);
+  --gr-ink: var(--azure-ink); --gr-muted: var(--azure-muted); --gr-gold: var(--azure-blue); --gr-violet: var(--azure-blue); --gr-mint: var(--azure-mint);
+  background: var(--azure-gradient) !important; color: var(--azure-ink) !important;
+}
+html[data-presentation-theme="azure"] body :is(.bixcall-page .comm-card, .bcl-confirm, .bc-float, .blk, .bc-theme) { background: var(--azure-white) !important; color: var(--azure-ink) !important; border-color: var(--azure-edge) !important; }
+/* BIXTOK: blue/white account pages, dark media stage for legible captions. */
+html[data-presentation-theme="azure"] body :is(.bxt-page, .bxt-bal, .bxt-inbox, .bxt-page-profile) { background: var(--azure-gradient); color: var(--azure-ink); }
+html[data-presentation-theme="azure"] body .bixtok-slide { --foreground: var(--azure-white); --muted-foreground: var(--azure-white); background: var(--azure-ink); }
+html[data-presentation-theme="azure"] body .bxt-lux .bixtok-rail button.gift svg { background: var(--azure-blue); border-color: var(--azure-edge); color: var(--azure-white); box-shadow: 0 4px 14px color-mix(in oklch, var(--azure-blue) 25%, transparent); animation: none; }
+html[data-presentation-theme="azure"] body :is(.bxt-fallback, .bxl-sheet) { background: var(--azure-ink); color: var(--azure-white); }
+/* Existing miniature renders the same palette without applying it to the rest of the page. */
+.theme-miniature[data-presentation-theme="azure"] { background: var(--azure-gradient); border-color: var(--azure-edge); }
