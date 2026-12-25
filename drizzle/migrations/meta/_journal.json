@@ -2220,6 +2220,13 @@
       "when": 1798187256092,
       "tag": "0316_bix_spin_rules_selftest",
       "breakpoints": true
+    },
+    {
+      "idx": 317,
+      "version": "7",
+      "when": 1798187473344,
+      "tag": "0317_spin_bixp_single_spend",
+      "breakpoints": true
     }
   ]
 }
