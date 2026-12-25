@@ -1,3 +1,7 @@
+## Polesan Azure Pocket
+- [x] Serasikan navigasi, kartu saldo, aksen ekosistem, kotak profit dan pratinjau tema tanpa mengubah fungsi.
+- [x] Kompilasi awal OK; pemeriksaan ponsel menunjukkan dock obsidian dan tidak ada overflow. HUB/Wallet terhalang jendela Welcome yang muncul terlambat; tidak diulang. Tampilan akhir seluruh halaman belum terverifikasi.
+
 ## Azure Pocket Appearance
 - [x] Tambahkan pilihan tema biru–putih–mint, warna terpusat dan penyesuaian ekosistem tanpa mengubah fungsi.
 - [x] Kompilasi dan tiga tes tema lulus. Satu pemeriksaan layar terhenti karena akun pratinjau tidak memiliki akses Admin 1; tidak diulang. Tampilan akhir semua halaman dan penyimpanan tema global belum diuji dari akun Admin 1.

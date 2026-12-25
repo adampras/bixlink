@@ -10353,12 +10353,17 @@ html body .bixtok-room[role="dialog"] { max-height: none; height: 100%; overflow
   --azure-ice: oklch(.97 .014 245);
   --azure-white: oklch(1 0 0);
   --azure-ink: oklch(.23 .025 260);
+  --azure-obsidian: oklch(.21 .045 260);
+  --azure-sapphire: oklch(.42 .17 265);
+  --azure-cyan: oklch(.49 .10 220);
+  --azure-silver: oklch(.76 .045 250);
   --azure-muted: oklch(.45 .04 255);
   --azure-mint: oklch(.52 .11 170);
   --azure-mint-light: oklch(.91 .075 170);
-  --azure-edge: oklch(.84 .055 250);
+  --azure-edge: oklch(.86 .04 250);
   --azure-raised: oklch(.94 .035 250);
-  --azure-shadow: 0 8px 28px oklch(.38 .07 255 / .09);
+  --azure-shadow: inset 0 1px 0 var(--azure-white), 0 2px 6px oklch(.38 .07 255 / .04), 0 12px 30px -12px oklch(.38 .07 255 / .16);
+  --azure-plate: radial-gradient(ellipse at 12% 0%, oklch(.78 .11 250 / .5), transparent 58%), linear-gradient(145deg, var(--azure-blue), var(--azure-sapphire) 70%, var(--azure-obsidian));
   --azure-gradient: linear-gradient(160deg, oklch(.88 .07 250), var(--azure-ice) 36%, var(--azure-white) 72%);
 }
 /* Explicit surface boundaries also cover independent shops, games and body-portal dialogs. */
@@ -10383,8 +10388,8 @@ html[data-presentation-theme="azure"] body :is([data-presentation-theme], .mall-
   --ring: var(--azure-blue) !important;
   --chart-1: var(--azure-blue) !important;
   --chart-2: var(--azure-mint) !important;
-  --chart-3: var(--azure-blue) !important;
-  --chart-4: var(--azure-muted) !important;
+  --chart-3: var(--azure-sapphire) !important;
+  --chart-4: var(--azure-cyan) !important;
   --chart-5: var(--azure-mint) !important;
   --destructive: oklch(.52 .2 25) !important;
   --destructive-foreground: var(--azure-white) !important;
@@ -10396,7 +10401,9 @@ html[data-presentation-theme="azure"] body :is([data-presentation-theme], .mall-
 }
 html[data-presentation-theme="azure"] body { background: var(--azure-ice); color: var(--azure-ink); }
 html[data-presentation-theme="azure"] body .site-shell { background: var(--azure-gradient) !important; }
-html[data-presentation-theme="azure"] body .site-header { background: color-mix(in oklch, var(--azure-white) 94%, transparent) !important; border-color: var(--azure-edge); }
+html[data-presentation-theme="azure"] body .sticky-top-bar { background: var(--azure-ice) !important; border-color: var(--azure-edge) !important; }
+html[data-presentation-theme="azure"] body :is(.site-header, .sticky-top-bar .site-header) { background: var(--azure-white) !important; color: var(--azure-ink); border-color: var(--azure-edge); box-shadow: 0 4px 18px -12px var(--azure-silver); transition: none; }
+html[data-presentation-theme="azure"] body .city-mq { background: var(--azure-obsidian); border-color: var(--azure-silver); }
 html[data-presentation-theme="azure"] body :is(.brand-mark, .header-brand) { color: var(--azure-blue) !important; text-shadow: none; }
 html[data-presentation-theme="azure"] body :is(.hero-section, .terminal-hero, .booster-band, .settings-console, main.presale-lux, .ex-app) { background: var(--azure-gradient) !important; color: var(--azure-ink); }
 html[data-presentation-theme="azure"] body :is(.metric-panel, .stat-card, .market-panel, .package-card, .terminal-kpi, .terminal-market, .boost-engine, .boost-tier, .boost-fact, .stake-lux-card, .bix-ledger, .stake-request, .network-stat, .network-tree-panel, .network-plan, .profile-identity, .profile-referral, .profile-leader, .settings-panel, .ecosystem-column, .sovereign-card, .sov-card) {
@@ -10404,18 +10411,19 @@ html[data-presentation-theme="azure"] body :is(.metric-panel, .stat-card, .marke
 }
 html[data-presentation-theme="azure"] body :is(.form-input, .terminal-chart, .settings-rail, .profile-code, .profile-personal-link) { background: var(--azure-white); color: var(--azure-ink); border-color: var(--azure-edge); }
 /* Blue account-summary plates, with readable white text and separate white actions. */
-html[data-presentation-theme="azure"] body :is(.wallet-summary, .terminal-balance) { background: linear-gradient(135deg, var(--azure-blue), var(--azure-bright)) !important; color: var(--azure-white); border-color: var(--azure-bright) !important; }
+html[data-presentation-theme="azure"] body :is(.site-shell [data-page="wallet"] .wallet-face.wallet-summary, .terminal-balance) { background: var(--azure-plate) !important; color: var(--azure-white); border-color: var(--azure-silver) !important; box-shadow: inset 0 1px 0 oklch(1 0 0 / .35), 0 6px 14px -8px var(--azure-sapphire), 0 18px 36px -18px var(--azure-sapphire) !important; animation: none !important; }
 html[data-presentation-theme="azure"] body :is(.wallet-summary, .terminal-balance) :is(h1, h2, h3, b, strong, p, small, .wallet-balance, .text-foreground, .text-muted-foreground) { color: var(--azure-white) !important; }
 html[data-presentation-theme="azure"] body :is(.wallet-summary, .terminal-balance) :is(button, a) { background: var(--azure-white); color: var(--azure-blue) !important; border-color: var(--azure-white); }
 html[data-presentation-theme="azure"] body :is(.wallet-summary, .terminal-balance) :is(button, a) :is(b, strong, small) { color: inherit !important; }
 /* Keep the owner's shared gold main navigation, on an intentional obsidian contrast strip. */
-html[data-presentation-theme="azure"] body nav.glass-dock { background: var(--azure-ink) !important; border-top-color: var(--azure-edge) !important; }
+html[data-presentation-theme="azure"] body nav.glass-dock.glass-dock { background: var(--azure-obsidian) !important; border-top-color: var(--azure-silver) !important; box-shadow: inset 0 1px 0 color-mix(in oklch, var(--azure-mint-light) 30%, transparent), 0 -6px 22px -12px var(--azure-sapphire); }
+html[data-presentation-theme="azure"] body nav.glass-dock::after { background: var(--azure-obsidian) !important; }
 /* Staking package surfaces and scoped chronograph materials. */
 html[data-presentation-theme="azure"][data-presentation-theme] {
   --package-surface: var(--azure-white); --package-ink: var(--azure-ink); --package-muted: var(--azure-muted);
   --package-control: var(--azure-raised); --package-border: var(--azure-edge); --package-shadow: var(--azure-shadow);
   --package-emerald: var(--azure-mint); --package-cyan: var(--azure-blue); --package-blue: var(--azure-blue);
-  --package-indigo: var(--azure-blue); --package-violet: var(--azure-bright); --package-fuchsia: var(--azure-bright); --package-rose: var(--azure-blue);
+  --package-indigo: var(--azure-sapphire); --package-violet: var(--azure-sapphire); --package-fuchsia: var(--azure-cyan); --package-rose: var(--azure-cyan);
   --rm-chassis: var(--azure-ice); --rm-carbon: var(--azure-white); --rm-quartz: var(--azure-ink);
   --rm-titanium: var(--azure-muted); --rm-crimson: var(--azure-blue); --rm-crimson-deep: var(--azure-blue);
   --rm-canary: var(--azure-blue); --rm-kinetic: var(--azure-mint); --rm-line: var(--azure-edge);
@@ -10425,11 +10433,11 @@ html[data-presentation-theme="azure"][data-presentation-theme] {
   --tree-surface: var(--azure-white); --tree-depth: var(--azure-ice); --tree-ink: var(--azure-ink); --tree-soft: var(--azure-muted);
   --tree-gold: var(--azure-blue); --tree-real: var(--azure-mint-light); --tree-loan: var(--azure-raised);
   --tree-free: var(--azure-white); --tree-milestone: var(--azure-ice); --tree-jade: var(--azure-mint);
-  --tree-amethyst: var(--azure-blue); --tree-platinum: var(--azure-muted);
+  --tree-amethyst: var(--azure-sapphire); --tree-platinum: var(--azure-cyan);
   --hfp-floor: var(--azure-ice); --hfp-raised: var(--azure-white); --hfp-ink: var(--azure-ink); --hfp-muted: var(--azure-muted);
-  --hfp-gold: var(--azure-blue); --hfp-violet: var(--azure-blue); --hfp-cyan: var(--azure-blue); --hfp-emerald: var(--azure-mint);
+  --hfp-gold: var(--azure-sapphire); --hfp-violet: var(--azure-blue); --hfp-cyan: var(--azure-cyan); --hfp-emerald: var(--azure-mint);
   --hfp-edge: var(--azure-edge); --hfp-reflection: var(--azure-edge);
-  --bcl-violet: var(--azure-blue); --bcl-violet-deep: var(--azure-raised); --bcl-gold: var(--azure-blue); --bcl-gold-deep: var(--azure-blue);
+  --bcl-violet: var(--azure-blue); --bcl-violet-deep: var(--azure-raised); --bcl-gold: var(--azure-sapphire); --bcl-gold-deep: var(--azure-sapphire);
   --bcl-ink: var(--azure-ice); --bcl-glass: var(--azure-white); --bcl-platinum: var(--azure-ink); --bcl-silver: var(--azure-muted);
   --bcl-voice-start: var(--azure-raised); --bcl-voice-end: var(--azure-ice); --bcl-line: var(--azure-edge);
   --profit-claim-active: var(--azure-mint); --profit-claim-milestone: var(--azure-muted); --profit-claim-bonus: var(--azure-blue);
@@ -10440,24 +10448,24 @@ html[data-presentation-theme="azure"] body .duration-package-head { background: 
 html[data-presentation-theme="azure"] body .duration-package-head :is(h3, p, span, b) { color: var(--azure-white) !important; }
 html[data-presentation-theme="azure"] body .profit-boxes {
   --pbx-ink: var(--azure-white); --pbx-soft: var(--azure-white); --pbx-line: var(--azure-edge);
-  --pbx-passive: var(--azure-mint); --pbx-sponsor: var(--azure-blue); --pbx-matching: oklch(.46 .16 265);
-  --pbx-wd: oklch(.4 .07 245); --pbx-weekly: oklch(.43 .1 200); --pbx-vip: oklch(.38 .11 275); --pbx-milestone: var(--azure-muted);
+  --pbx-passive: var(--azure-mint); --pbx-sponsor: var(--azure-blue); --pbx-matching: var(--azure-sapphire);
+  --pbx-wd: var(--azure-obsidian); --pbx-weekly: var(--azure-cyan); --pbx-vip: var(--azure-sapphire); --pbx-milestone: var(--azure-muted);
 }
 /* HUB: both launchers retain their existing audience and layout. */
 html[data-presentation-theme="azure"] body .hub-refined {
   --hub-obsidian: var(--azure-ice); --hub-ink: var(--azure-ink); --hub-mint: var(--azure-mint); --hub-champagne: var(--azure-blue);
-  --hub-amethyst: var(--azure-blue); --hub-surface: var(--azure-white); --hub-reflection: var(--azure-edge);
+  --hub-amethyst: var(--azure-sapphire); --hub-surface: var(--azure-white); --hub-reflection: var(--azure-edge);
   background: var(--azure-gradient) !important; color: var(--azure-ink) !important;
 }
 html[data-presentation-theme="azure"] body .hub-midnight.hub-refined.hub-aurum[data-hub-preview="flagship"] { background: var(--azure-gradient) !important; }
 /* Standalone BIXMALL, BIXGO and BIXCARE surfaces, including checkout portals. */
 html[data-presentation-theme="azure"] body :is(.mall-cobalt, .mall-dialog) {
   --mall-floor: var(--azure-ice); --mall-surface: var(--azure-white); --mall-raised: var(--azure-raised);
-  --mall-cyan: var(--azure-blue); --mall-gold: var(--azure-blue); --mall-ink: var(--azure-ink); --mall-dim: var(--azure-muted);
+  --mall-cyan: var(--azure-cyan); --mall-gold: var(--azure-sapphire); --mall-ink: var(--azure-ink); --mall-dim: var(--azure-muted);
 }
-html[data-presentation-theme="azure"] body .bixgo-lux { --bgl-metal: var(--azure-edge); --bgl-highlight: var(--azure-blue); --bgl-emerald: var(--azure-mint); --bgl-emerald-deep: var(--azure-mint-light); --bgl-purple: var(--azure-blue); --bgl-gold: var(--azure-blue); }
+html[data-presentation-theme="azure"] body .bixgo-lux { --bgl-metal: var(--azure-edge); --bgl-highlight: var(--azure-blue); --bgl-emerald: var(--azure-mint); --bgl-emerald-deep: var(--azure-mint-light); --bgl-purple: var(--azure-sapphire); --bgl-gold: var(--azure-cyan); }
 html[data-presentation-theme="azure"] body .bixgo-lux .bgl-vehicle-photo { mix-blend-mode: normal; }
-html[data-presentation-theme="azure"] body .bxc-lux { --g: var(--azure-blue); --v: var(--azure-blue); background: var(--azure-gradient); color: var(--azure-ink); }
+html[data-presentation-theme="azure"] body .bxc-lux { --g: var(--azure-sapphire); --v: var(--azure-cyan); background: var(--azure-gradient); color: var(--azure-ink); }
 html[data-presentation-theme="azure"] body :is(.bxc-card, .bxc-bal, .bxc-search, .care-card, .care-outlet-head, .care-order) { background: var(--azure-white); color: var(--azure-ink); border-color: var(--azure-edge); }
 /* BIX CALL messenger, groups, link cards and confirmation sheets. Video itself stays untouched. */
 html[data-presentation-theme="azure"] body :is(.bixcall-page, .bx-grp-room, .bx-grp-draft) {
@@ -10474,3 +10482,26 @@ html[data-presentation-theme="azure"] body .bxt-lux .bixtok-rail button.gift svg
 html[data-presentation-theme="azure"] body :is(.bxt-fallback, .bxl-sheet) { background: var(--azure-ink); color: var(--azure-white); }
 /* Existing miniature renders the same palette without applying it to the rest of the page. */
 .theme-miniature[data-presentation-theme="azure"] { background: var(--azure-gradient); border-color: var(--azure-edge); }
+
+/* Static pearl/sapphire finishing; no extra media or animated sweeps. */
+html[data-presentation-theme="azure"] body :is(.hfp-tile, .bxc-m, .care-card, .bcl-confirm) { box-shadow: var(--azure-shadow); }
+html[data-presentation-theme="azure"] body .hfp-featured { background: linear-gradient(150deg, var(--azure-white), color-mix(in oklch, var(--hfp-tone) 12%, var(--azure-ice))); }
+html[data-presentation-theme="azure"] body .hfp-emblem { background: var(--azure-obsidian); border-color: var(--azure-silver); }
+html[data-presentation-theme="azure"] body :is(.bxc-m, .bxc-m-img) { background: var(--azure-white); color: var(--azure-ink); border-color: var(--azure-edge); }
+html[data-presentation-theme="azure"] body .bxc-tile { background: var(--azure-plate); border-color: var(--azure-silver); }
+html[data-presentation-theme="azure"] body .bxc-tile::after { background: linear-gradient(to top, var(--azure-obsidian), transparent 75%); }
+html[data-presentation-theme="azure"] body .bxc-tile :is(b, .bxc-ico) { color: var(--azure-white); }
+html[data-presentation-theme="azure"] body .bxc-bal i { background: var(--azure-mint-light); color: var(--azure-ink); }
+html[data-presentation-theme="azure"] body .bxc-open { color: var(--azure-mint); border-color: var(--azure-mint); }
+html[data-presentation-theme="azure"] body .bxc-closed { color: var(--azure-muted); border-color: var(--azure-edge); }
+html[data-presentation-theme="azure"] body :is([role="dialog"], [role="alertdialog"]) { --theme-inset: inset 0 1px 0 var(--azure-white); }
+.theme-miniature[data-presentation-theme="azure"] .theme-miniature-panels > span { box-shadow: var(--azure-shadow); }
+.theme-miniature[data-presentation-theme="azure"] .theme-miniature-panels > span:first-child { background: var(--azure-plate); color: var(--azure-white); border-color: var(--azure-silver); }
+.theme-miniature[data-presentation-theme="azure"] .theme-miniature-panels > span:first-child small { color: var(--azure-white); }
+.theme-miniature[data-presentation-theme="azure"] .theme-swatches i:nth-child(3),
+.theme-miniature[data-presentation-theme="azure"] .theme-miniature-ribbon i:nth-child(3) { background: var(--azure-obsidian); }
+.theme-miniature[data-presentation-theme="azure"] .theme-miniature-ribbon i:nth-child(4) { background: var(--azure-silver); }
+
+html[data-presentation-theme="azure"] body .site-header :is(.header-icon, .header-island, .language-trigger, .mode-toggle) { background: var(--azure-white) !important; color: var(--azure-ink) !important; box-shadow: inset 0 0 0 1px var(--azure-edge) !important; }
+html[data-presentation-theme="azure"] body .site-header::before { background: var(--azure-mint); }
+html[data-presentation-theme="azure"] body .site-shell [data-page="wallet"] .wallet-face.wallet-summary :is(.text-foreground, .text-muted-foreground, .wallet-balance) { color: var(--azure-white) !important; }
