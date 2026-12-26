@@ -1110,6 +1110,34 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_loan_profit_account: {
+        Row: {
+          from_at: string
+          id: string
+          mode: string
+          set_by: string | null
+          to_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          from_at?: string
+          id?: string
+          mode: string
+          set_by?: string | null
+          to_at?: string | null
+          user_id: string
+        }
+        Update: {
+          from_at?: string
+          id?: string
+          mode?: string
+          set_by?: string | null
+          to_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       bix_loan_profit_control: {
         Row: {
           id: number
@@ -6748,6 +6776,11 @@ export type Database = {
         Returns: Json
       }
       bix_loan_package_save: { Args: { p_config: Json }; Returns: Json }
+      bix_loan_profit_account_set: {
+        Args: { p_mode: string; p_user: string }
+        Returns: Json
+      }
+      bix_loan_profit_accounts: { Args: { p_q: string }; Returns: Json }
       bix_loan_profit_exempt_sync: {
         Args: { p_user: string }
         Returns: undefined

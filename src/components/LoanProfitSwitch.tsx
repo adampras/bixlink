@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Power } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Switch } from '@/components/ui/switch';
+import { LoanProfitAccounts } from '@/components/LoanProfitAccounts';
 
 type State = { role: 'owner1' | 'owner2'; owner1_on?: boolean; owner2_on: boolean; owner2_delegated: boolean };
 type Target = 'owner1' | 'owner2' | 'delegate';
@@ -46,7 +47,8 @@ export function LoanProfitSwitch() {
       <span className={`text-[11px] font-black ${r.on ? 'text-chart-2' : 'text-muted-foreground'}`}>{r.on ? r.onText : r.offText}</span>
       <Switch checked={r.on} disabled={busy !== null} onCheckedChange={v => set(r.target, v, r.label)} aria-label={r.label}/>
     </label>)}</div>
-    <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Saat ditutup, paket dari modal bantuan/loan berhenti menambah profit pasif. Saat dibuka lagi, profit lanjut dari angka terakhir. Staking dari deposit riil tidak terpengaruh.</p>
+    <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Saat ditutup, paket dari modal bantuan/loan berhenti menambah profit pasif. Saat dibuka lagi, profit lanjut dari angka terakhir. Staking dari deposit riil tidak terpengaruh. Akun yang diatur sendiri di bawah tidak ikut saklar jaringan.</p>
     {msg && <p role="status" className="mt-1 text-xs text-primary">{msg}</p>}
+    <LoanProfitAccounts/>
   </section>;
 }
