@@ -2255,6 +2255,13 @@
       "when": 1798266443369,
       "tag": "0321_deposit_promo_loan_target_and_card_value",
       "breakpoints": true
+    },
+    {
+      "idx": 322,
+      "version": "7",
+      "when": 1798285404803,
+      "tag": "0322_loan_account_real_profit_stays_withdrawable",
+      "breakpoints": true
     }
   ]
 }
