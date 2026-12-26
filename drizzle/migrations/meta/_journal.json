@@ -2248,6 +2248,13 @@
       "when": 1798266058035,
       "tag": "0320_deposit_promo_funding_check_and_selftest",
       "breakpoints": true
+    },
+    {
+      "idx": 321,
+      "version": "7",
+      "when": 1798266443369,
+      "tag": "0321_deposit_promo_loan_target_and_card_value",
+      "breakpoints": true
     }
   ]
 }
