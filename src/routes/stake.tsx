@@ -22,6 +22,7 @@ import { revealStakingHistory } from '@/lib/interaction-comfort';
 import { useStakePromo } from '@/lib/stake-promo';
 import { useStakeModes } from '@/lib/use-stake-modes';
 import { BixStakeBuy } from '@/components/BixStakeBuy';
+import { DepositPromoCard } from '@/components/DepositPromoCard';
 
 export const Route = createFileRoute('/stake')({ validateSearch: (search: Record<string, unknown>): { pay?: 'bix' } => search['pay'] === 'bix' ? { pay: 'bix' } : {}, head: () => ({ meta: [{ title: 'Stake — BIXLINK' }, { name: 'description', content: 'Choose a BIXLINK staking package and submit a request.' }, { property: 'og:title', content: 'Stake — BIXLINK' }, { property: 'og:description', content: 'Eight BIXLINK staking packages from $10 to $10,000.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }), component: StakePage });
 
@@ -82,6 +83,7 @@ function StakePage() {
       </dl></GlowSurface>
       
       {promo.data?.enabled && <section aria-label="Promo Join Staking" className="mb-5 border-y border-chart-3/30 py-3"><h2 className="text-sm font-bold text-chart-3">PROMO JOIN STAKING</h2><div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-xs">{(cfg?.packages ?? []).filter(p => (promo.data?.amounts[p.id] ?? 0) > 0).map(p => <span key={p.id}>{p.id} <b className="numeric text-chart-3">+{promo.data?.amounts[p.id]} BIX</b></span>)}</div><p className="mt-2 text-[11px] text-muted-foreground">Hadiah untuk staking dana riil yang sukses; bukan proyeksi profit.</p></section>}
+      <DepositPromoCard userId={user?.id} onDone={refreshAll}/>
       {modes.bix && <div className="mb-5"><BixStakeBuy modes={modes} usdt={Number(bal.data ?? 0)} onBought={async () => { await Promise.allSettled([refetchModes(), refreshAll(), bixBal.refetch()]); }}/></div>}
       {skin.data && <InstitutionalStakeHeader active={activeStakes.length} principal={activeStakes.reduce((n, s) => n + Number(s.amount_usd), 0)} live={liveTotal} perDay={perDay}/>}
       {skin.data ? <StakePackageLayouts packages={cfg?.packages ?? []} layout="institutional" onStake={setChosen}/> : <StakeCalculator packages={cfg?.packages ?? []} onPick={setChosen}/>}

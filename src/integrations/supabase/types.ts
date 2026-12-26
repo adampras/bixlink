@@ -417,6 +417,73 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_deposit_promo_control: {
+        Row: {
+          budget_usd: number
+          enabled: boolean
+          id: number
+          prices: number[]
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          budget_usd?: number
+          enabled?: boolean
+          id?: number
+          prices?: number[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          budget_usd?: number
+          enabled?: boolean
+          id?: number
+          prices?: number[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      bix_deposit_promo_grants: {
+        Row: {
+          created_at: string
+          id: string
+          package_id: string
+          paid_usd: number
+          stake_id: string | null
+          subsidy_usd: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          package_id: string
+          paid_usd: number
+          stake_id?: string | null
+          subsidy_usd: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          package_id?: string
+          paid_usd?: number
+          stake_id?: string | null
+          subsidy_usd?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bix_deposit_promo_grants_stake_id_fkey"
+            columns: ["stake_id"]
+            isOneToOne: true
+            referencedRelation: "stakes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bix_deposit_quota_routes: {
         Row: {
           created_at: string
@@ -6452,6 +6519,28 @@ export type Database = {
         Returns: Json
       }
       bix_deposit_owner: { Args: { p_user: string }; Returns: string }
+      bix_deposit_promo_admin_set: {
+        Args: { p_budget: number; p_enabled: boolean }
+        Returns: Json
+      }
+      bix_deposit_promo_admin_state: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      bix_deposit_promo_open_for: { Args: { p_user: string }; Returns: boolean }
+      bix_deposit_promo_stake: {
+        Args: { p_days: number; p_package: string }
+        Returns: string
+      }
+      bix_deposit_promo_stake_subsidy: {
+        Args: { p_stake: string }
+        Returns: number
+      }
+      bix_deposit_promo_state: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      bix_deposit_promo_subsidy: { Args: { p_user: string }; Returns: number }
       bix_deposit_quota_list: {
         Args: Record<PropertyKey, never>
         Returns: Json
