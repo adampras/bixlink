@@ -9,6 +9,27 @@ import { allowanceCheck, spendableUsdt } from '@/lib/loan-allowance';
 import { BixStakeBuy } from '@/components/BixStakeBuy';
 import { DEFAULT_MODES, MODE_LABEL, bixForStake, buyShortfallUsd, openModes, type StakeMode, type StakeModes } from '@/lib/stake-modes';
 
+/** Receipt presentation only: values and status are supplied by the existing staking result. */
+export function StakeReceiptContent({ pkg, receipt, mode }: { pkg: Package; receipt: { id: string; status: string; at?: number }; mode: StakeMode }) {
+  const price = Number(pkg.price_usd);
+  return <div role="status" className="stake-receipt lux-plaque">
+    <div className="stake-rx-head">
+      <div className="lux-seal stake-rx-seal">{receipt.status === 'active' || receipt.status === 'completed' ? <CheckCircle2 size={30}/> : <Clock3 size={30}/>}</div>
+      <span className="lux-eyebrow mt-3 block">OFFICIAL STAKING RECEIPT</span>
+      <strong className="stake-rx-status lux-gold-text">{receipt.status}</strong>
+      <p className="stake-rx-pkg">{money(price)} · {pkg.id}</p>
+    </div>
+    <dl className="stake-rx-list">{[
+      ['Date & time', new Date(receipt.at ?? Date.now()).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })],
+      ['Payment', MODE_LABEL[mode]],
+      ['Lock period', `${pkg.lock_days} days`],
+      ['Ends (est.)', new Date((receipt.at ?? Date.now()) + pkg.lock_days * 864e5).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })],
+      ['Daily projection', money(price * pkg.apy / 100 / 365)],
+    ].map(([k, v]) => <div key={k} className="stake-rx-row"><dt>{k}</dt><dd className="numeric">{v}</dd></div>)}</dl>
+    <div className="stake-rx-ref"><span>Reference ID</span><code>{receipt.id}</code></div>
+  </div>;
+}
+
 export function StakeConfirmation({ pkg, usdt, bix, reference, allowance = 0, modes = DEFAULT_MODES, initialMode, onBought, close, submit }: {
   pkg: Package; usdt: number; bix: number; reference: number; allowance?: number; close: () => void;
   /** Methods the admin opened for this member; the server refuses a closed one. */
@@ -37,14 +58,14 @@ export function StakeConfirmation({ pkg, usdt, bix, reference, allowance = 0, mo
   const insufficient = open.length === 0 || spendableUsdt(usdt, allowance, check) < usdtNeed || bixReady < bixNeed - 1e-6;
   // A wrong amount may be sent without own USDT: the server then cancels the assistance package and refuses the stake.
   const blocked = !agree || check === 'terms' || (check === 'wrong' ? !agreeCancel : insufficient);
-  return <Dialog open onOpenChange={open => { if (!open && !busy) close(); }}><DialogContent className="stake-detail-dialog" onEscapeKeyDown={e => { if (busy) e.preventDefault(); }} onInteractOutside={e => { if (busy) e.preventDefault(); }}>
-    <div className="flex items-center gap-2 text-primary"><ShieldCheck size={18}/><span className="text-xs font-bold">BIXLINK · STAKING</span></div>
-    <DialogTitle className="pr-8 font-display text-2xl">{receipt ? 'Request receipt' : pkg.id}</DialogTitle>
-    <DialogDescription>{receipt ? 'Status verified from your recorded staking activity.' : `${pkg.lock_days}-day contract · review before confirming`}</DialogDescription>
+  return <Dialog open onOpenChange={open => { if (!open && !busy) close(); }}><DialogContent className="stake-detail-dialog" data-view={receipt ? 'receipt' : 'confirm'} onEscapeKeyDown={e => { if (busy) e.preventDefault(); }} onInteractOutside={e => { if (busy) e.preventDefault(); }}>
+    <div className="stake-rx-top flex items-center gap-2 text-primary"><ShieldCheck size={18}/><span className="text-xs font-bold">BIXLINK · STAKING</span></div>
+    <DialogTitle className="stake-rx-title pr-8 font-display text-2xl">{receipt ? 'Request receipt' : pkg.id}</DialogTitle>
+    <DialogDescription className="stake-rx-desc">{receipt ? 'Status verified from your recorded staking activity.' : `${pkg.lock_days}-day contract · review before confirming`}</DialogDescription>
     {receipt ? <>
-      <div role="status" className="stake-receipt lux-plaque rounded-2xl py-6 text-center">{receipt.status === 'active' || receipt.status === 'completed' ? <div className="lux-seal"><CheckCircle2 size={32}/></div> : <Clock3 className="mx-auto text-chart-3" size={36}/>}<span className="lux-eyebrow mt-3 block">OFFICIAL STAKING RECEIPT</span><strong className="mt-1 block font-display text-xl uppercase lux-gold-text">{receipt.status}</strong><p className="mt-2 text-muted-foreground">{money(price)} · {pkg.id}</p><dl className="mx-auto mt-3 grid max-w-xs gap-1 text-left text-xs">{[['Date & time', new Date(receipt.at ?? Date.now()).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })], ['Payment', MODE_LABEL[mode]], ['Lock period', `${pkg.lock_days} days`], ['Ends (est.)', new Date((receipt.at ?? Date.now()) + pkg.lock_days * 864e5).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })], ['Daily projection', money(price * pkg.apy / 100 / 365)]].map(([k, v]) => <div key={k} className="flex justify-between gap-3 border-b border-border/40 py-1"><dt className="text-muted-foreground">{k}</dt><dd className="numeric font-bold">{v}</dd></div>)}</dl><p className="mt-3 break-all font-mono text-[10px] text-muted-foreground">{receipt.id}</p></div>
+      <StakeReceiptContent pkg={pkg} receipt={receipt} mode={mode}/>
       <p className="text-xs leading-5 text-muted-foreground">Your wallet notifications track recorded status changes. Projected yield is not spendable; completion does not trigger an automatic payout.</p>
-      <Button asChild><Link to="/wallet"><Wallet size={16}/> Open wallet</Link></Button><Button variant="outline" onClick={close}>View staking history</Button>
+      <div className="stake-rx-actions"><Button asChild><Link to="/wallet"><Wallet size={16}/> Open wallet</Link></Button><Button variant="outline" onClick={close}>View staking history</Button></div>
     </> : <>
       <strong className="numeric text-3xl text-foreground">{money(price)}</strong>
       <div className={`grid gap-2 ${open.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'}`} role="radiogroup" aria-label="Payment method">{open.map(m => <Button key={m} disabled={busy} variant="outline" role="radio" aria-checked={m === mode} className={`h-auto min-h-16 min-w-0 whitespace-normal px-2 py-3 text-left text-xs sm:px-3 sm:text-sm ${m === mode ? 'border-primary bg-primary/10' : ''}`} onClick={() => { setMode(m); setAgree(false); setAgreeCancel(false); }}>{MODE_LABEL[m]}</Button>)}</div>
