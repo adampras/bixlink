@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type UIEvent } from 'react';
 import { Link } from '@tanstack/react-router';
-import { LayoutGrid, Home, CandlestickChart, Rocket, Cpu, ArrowLeftRight, Gem, Swords, Gamepad2, Clapperboard, HandCoins, Landmark, Store, Send, Search, Coins, Wrench, UserRound, Settings2, Bot, CarFront, WalletCards, PhoneCall, ShieldCheck, ArrowRight, FerrisWheel, type LucideIcon } from 'lucide-react';
+import { LayoutGrid, Home, CandlestickChart, Rocket, Cpu, ArrowLeftRight, Gem, Swords, Gamepad2, Clapperboard, HandCoins, Landmark, Store, Send, Coins, Wrench, UserRound, Settings2, Bot, CarFront, WalletCards, PhoneCall, ShieldCheck, ArrowRight, FerrisWheel, type LucideIcon } from 'lucide-react';
 import artGo from '@/assets/hub/v2-bixgo.jpg';
 import artMall from '@/assets/hub/v2-mall.jpg';
 import artCall from '@/assets/hub/v2-call.jpg';
@@ -131,8 +131,6 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
   const [entry, setEntry] = useState<Entry | undefined>();
   useEffect(() => { if (path === '/' && takeHubAfterLogin()) setOpen(true); }, [path]);
   useEffect(() => { const e = readEntry(); setEntry(e); try { if (e && !localStorage.getItem(ENTRY_SEEN)) { localStorage.setItem(ENTRY_SEEN, '1'); setOpen(true); } } catch { /* blocked */ } }, []);
-  const [q, setQ] = useState('');
-  useEffect(() => { if (!open) setQ(''); }, [open]);
   const [recent, setRecent] = useState<string[]>([]);
   useEffect(() => { if (open) { try { setRecent(JSON.parse(localStorage.getItem(RECENT_KEY) || '[]')); } catch { setRecent([]); } } }, [open]);
   const items = hubOrdered(HUB_ITEMS, order).filter(i => hubVisible(cfg, i.id));
@@ -193,7 +191,7 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
         <SovereignHubHello open={open}/>
         </div>
         {hubCsVisible(user?.id, csOwner.data) && <section className="hub-group hub-tone-gold mt-3"><button type="button" className="hub-group-head w-full" onClick={() => setCsOpen(v => !v)} aria-expanded={csOpen}><span>CS 1 · CS 2 · CS 3 control</span><em>{csOpen ? 'Close' : 'Open'}</em></button>{csOpen && <div className="mt-2"><SupportCommandCenter/></div>}</section>}
-        {!cobalt && entry && entry !== 'call' && !q.trim() && (() => { const g = GATEWAY[entry]; const it = items.find(i => i.id === g.id); return <Link to={g.to} onClick={() => pick(g.id)} className="sbg-hero mt-3">
+        {!cobalt && entry && entry !== 'call' && (() => { const g = GATEWAY[entry]; const it = items.find(i => i.id === g.id); return <Link to={g.to} onClick={() => pick(g.id)} className="sbg-hero mt-3">
           {it && ART[g.id] && <img src={ART[g.id]} alt="" className="sbg-art" draggable={false}/>}
           <span className="sbg-kicker"><i/>{g.kicker}</span>
           <span className="sbg-title">{g.title}</span>
@@ -208,11 +206,7 @@ export function DockHub({ path, cfg, order, matrix = false }: { path: string; cf
             <FloatGrid items={list} path={path} onPick={pick}/>
           </section>;
         })}
-        {!cobalt && !float.data && orbit.data && <>
-          <label className="orb-search"><Search size={15}/><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search BIXLINK services" aria-label="Search services"/></label>
-          {q.trim() ? <section className="orb-group"><h3>Results</h3><div className="orb-grid">{items.filter(i => (i.label + ' ' + i.note).toLowerCase().includes(q.trim().toLowerCase())).map((i, n) => tile(i, n))}</div></section>
-            : <OrbitPages pages={PILLARS.map(p => ({ id: p.id, g: p.label, list: items.filter(i => pillarOf(i.id) === p.id) })).filter(x => x.list.length)} render={tile}/>}
-        </>}
+        {!cobalt && !float.data && orbit.data && <OrbitPages pages={PILLARS.map(p => ({ id: p.id, g: p.label, list: items.filter(i => pillarOf(i.id) === p.id) })).filter(x => x.list.length)} render={tile}/>}
         {!cobalt && !float.data && !orbit.data && <>
         {PILLARS.map(p => { const list = items.filter(i => pillarOf(i.id) === p.id); if (!list.length) return null;
           return <section key={p.id} data-hub-category={p.id} className="hub-group mt-3">

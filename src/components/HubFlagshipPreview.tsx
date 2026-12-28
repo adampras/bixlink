@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { FerrisWheel, Search, X } from 'lucide-react';
+import { FerrisWheel } from 'lucide-react';
 import { PILLARS, pillarOf, type HUB_ITEMS } from '@/lib/dock-hub';
 import bixtokArt from '@/assets/hub/lux-preview/bixtok.webp.asset.json';
 import callArt from '@/assets/hub/lux-preview/call.webp.asset.json';
@@ -29,8 +28,6 @@ type Item = typeof HUB_ITEMS[number];
 const FEATURED = ['bixtok', 'call', 'bixgo'];
 /** Network-scoped presentation using the existing visible catalog and navigation callback. */
 export function HubFlagshipPreview({ items, path, onPick }: { items: Item[]; path: string; onPick: (id: string) => void }) {
-  const [query, setQuery] = useState('');
-  const q = query.trim().toLowerCase();
   const tile = (item: Item, featured = false) => {
     const art = ART[item.id];
     const body = <><span className="hfp-emblem">{art && <img src={art.url} alt="" width={256} height={256} loading={featured ? 'eager' : 'lazy'} fetchPriority={item.id === 'bixtok' ? 'high' : 'auto'} decoding="async" draggable={false}/>}{!art && item.id === 'spin' && <FerrisWheel size={30} strokeWidth={1.6} aria-hidden="true"/>}</span><span className="hfp-name">{item.label}</span></>;
@@ -39,10 +36,7 @@ export function HubFlagshipPreview({ items, path, onPick }: { items: Item[]; pat
   };
   const featured = FEATURED.flatMap(id => items.filter(i => i.id === id));
   return <div className="hfp" data-testid="hub-flagship-preview">
-    <div className="hfp-search"><Search size={17}/><input aria-label="Search preview services" placeholder="Search BIXLINK services" value={query} onChange={e => setQuery(e.target.value)}/>{query && <button type="button" aria-label="Clear service search" onClick={() => setQuery('')}><X size={16}/></button>}</div>
-    {q ? <section className="hfp-section" aria-label="Search results"><h3>Search results</h3><div className="hfp-grid">{items.filter(i => `${i.label} ${i.note}`.toLowerCase().includes(q)).map(i => tile(i))}</div>{!items.some(i => `${i.label} ${i.note}`.toLowerCase().includes(q)) && <p className="hfp-empty">No services found.</p>}</section> : <>
       {featured.length > 0 && <section className="hfp-section hfp-main" aria-label="Main services"><h3>Main services <span>BIXLINK ECOSYSTEM</span></h3><div className="hfp-feature-grid">{featured.map(i => tile(i, true))}</div></section>}
       {PILLARS.map(p => { const list = items.filter(i => pillarOf(i.id) === p.id && !FEATURED.includes(i.id)); if (!list.length) return null; return <section key={p.id} className="hfp-section" data-category={p.id} aria-label={p.label}><h3>{p.label}</h3><div className={`hfp-grid${p.id === 'account' ? ' hfp-account-grid' : ''}`}>{list.map(i => tile(i))}</div></section>; })}
-    </>}
   </div>;
 }
