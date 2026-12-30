@@ -2269,6 +2269,13 @@
       "when": 1798524726097,
       "tag": "0323_loan_close_covers_member_staked_loan_package",
       "breakpoints": true
+    },
+    {
+      "idx": 324,
+      "version": "7",
+      "when": 1798618164252,
+      "tag": "0324_loan_extension_until_jan31_owner1_network",
+      "breakpoints": true
     }
   ]
 }

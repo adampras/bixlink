@@ -1082,6 +1082,7 @@ export type Database = {
       bix_leaders: {
         Row: {
           cancel_reason: string | null
+          check_deadline: string | null
           created_at: string
           created_by: string | null
           expired_at: string | null
@@ -1103,6 +1104,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           cancel_reason?: string | null
+          check_deadline?: string | null
           created_at?: string
           created_by?: string | null
           expired_at?: string | null
@@ -1123,6 +1125,7 @@ export type Database = {
         }
         Update: {
           cancel_reason?: string | null
+          check_deadline?: string | null
           created_at?: string
           created_by?: string | null
           expired_at?: string | null
