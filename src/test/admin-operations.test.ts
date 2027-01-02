@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leaderTargets, reviewerLeaderSchema, nextWithdrawNotices } from '@/lib/admin-operations';
+import { idrPayout, leaderTargets, reviewerLeaderSchema, nextWithdrawNotices } from '@/lib/admin-operations';
 
 describe('Admin 2 sponsored leader rules', () => {
   it('locks the turnover target at five times the seed', () => {
@@ -27,5 +27,15 @@ describe('WD notifications', () => {
     const second = nextWithdrawNotices([fresh, old], first.seen, '2026-11-30T04:03:00.000Z');
     expect(second.fresh.map(item => item.id)).toEqual(['new']);
     expect(nextWithdrawNotices([fresh, old], second.seen, '2026-11-30T04:04:00.000Z').fresh).toEqual([]);
+  });
+});
+describe('Rupiah withdrawal payout', () => {
+  it('pays the net USDT at the rate, rounded down to whole rupiah', () => {
+    expect(idrPayout(98.5, 16250)).toBe(1600625);
+    expect(idrPayout(10.333, 16001)).toBe(165338);
+  });
+  it('pays nothing without an amount or a rate', () => {
+    expect(idrPayout(0, 16250)).toBe(0);
+    expect(idrPayout(50, 0)).toBe(0);
   });
 });

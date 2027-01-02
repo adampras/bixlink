@@ -31,7 +31,7 @@ import { DockHub } from '@/components/DockHub';
 import { useMatrix } from '@/lib/dock-hub';
 import { useDesignAccess, lockedEcosystem } from '@/lib/design-release';
 import { useAixAccess } from '@/lib/aix-design';
-import { AdminWithdrawBadge } from '@/components/AdminWithdrawAlerts';
+import { AdminDepositBadge, AdminWithdrawBadge } from '@/components/AdminWithdrawAlerts';
 
 const NAV = [
   { to: '/', label: 'HOME', icon: Home },
@@ -129,6 +129,8 @@ export function BixShell({ children }: { children: React.ReactNode }) {
   useEffect(() => { if (bellWasOpen.current && !notificationsOpen) markAllRead(); bellWasOpen.current = notificationsOpen; }, [notificationsOpen]);
   const selectedLanguage = LANGUAGES.find(item => item.code === language) ?? LANGUAGES[0];
 
+  const archived = useQuery({ queryKey: ['archived-me', user?.id], enabled: Boolean(user), staleTime: 300_000, queryFn: async () => { const { data, error } = await supabase.rpc('bix_archived_me'); if (error) throw error; return data === true; } });
+  if (user && archived.data === true) return <main data-no-translate className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center bg-background px-5 text-center text-foreground"><Lock size={40} className="text-chart-3"/><h1 className="mt-4 font-display text-xl font-black">Akun dinonaktifkan</h1><p className="mt-2 text-sm text-muted-foreground">Akun ini dinonaktifkan oleh admin. Hubungi admin atau sponsor Anda untuk mengaktifkannya kembali.</p><Button className="mt-6 rounded-full" onClick={() => void supabase.auth.signOut()}>Keluar</Button></main>;
   const mall = path === '/nft-marketplace';
   return <div data-presentation-theme={presentationTheme} style={{ ["--brand-watermark" as string]: `url(${headerMark.url})` }} className={`site-shell ${path === '/admin' ? 'admin1-shell ' : ''}min-h-screen bg-background pb-24 text-foreground xl:pb-0`}>
     {navLoading && <div className="route-progress" aria-hidden/>}<div className="sticky-top-bar"><header hidden={path === '/call' || mall} className="site-header" data-no-translate><div className="mx-auto grid grid-cols-[auto_minmax(0,1fr)] max-w-7xl items-center gap-2 px-5 py-3 xl:flex xl:justify-between md:px-8">
@@ -139,7 +141,7 @@ export function BixShell({ children }: { children: React.ReactNode }) {
         <Link to="/trade" className={`nav-link ${path === '/trade' ? 'active' : ''}`}><TrendingUp size={15}/>TRADE</Link>
       </nav>}
       <div className="header-tools">
-        {user && <AdminWithdrawBadge userId={user.id} enabled={Boolean(publicConfig?.isAdmin || reviewerRole.data)}/>}
+        {user && <AdminDepositBadge userId={user.id} enabled={Boolean(publicConfig?.isAdmin || reviewerRole.data)}/>}{user && <AdminWithdrawBadge userId={user.id} enabled={Boolean(publicConfig?.isAdmin || reviewerRole.data)}/>}
         {user && reviewerRole.data && <Button asChild title="ADMIN PANEL BIX" variant="outline" size="sm" className="header-reviewer"><Link to="/review" aria-label="ADMIN PANEL BIX"><ClipboardCheck/><span>ADMIN PANEL BIX</span></Link></Button>}
         {user && marketEnabled && <Button asChild title="Market & Updates" variant="ghost" size="icon" className="header-icon"><Link to="/market" aria-label="Market & Updates"><TrendingUp/></Link></Button>}
         <div className="header-search-slot hidden md:contents"><SiteSearch member={Boolean(user)}/></div>

@@ -7,7 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { FIAT_CUR_KEY, FIAT_PRESET_KEY, FIAT_QR_COUNTRIES, fiatCountryOpen, fiatCurrency, readFiatClosed, readFiatRules, type FiatRules } from '@/lib/fiat-gateway';
 import { useMember } from '@/lib/useMember';
 
-export type FiatRail = 'crypto' | 'fiat' | 'qris';
+export type FiatRail = 'crypto' | 'fiat' | 'qris' | 'idr';
 
 export type FiatMe = FiatRules & { open: boolean; closed: string[]; merchant: { status: string; collateral_bix: number; note: string | null } | null };
 
@@ -24,10 +24,11 @@ export function useFiatGateway(userId?: string | undefined) {
 /** true/false once the server has answered for this member's network; undefined while loading. */
 export const useFiatOpen = (userId?: string | undefined) => useFiatGateway(userId)?.open;
 
-export function FiatRailTabs({ rail, onChange, fiat = true, qris = false }: { rail: FiatRail; onChange: (r: FiatRail) => void; fiat?: boolean; qris?: boolean }) {
-  return <div className={`mt-3 grid gap-1 rounded-2xl border border-border p-1 ${fiat && qris ? 'grid-cols-3' : 'grid-cols-2'}`} role="group" aria-label="Jalur pembayaran">
+export function FiatRailTabs({ rail, onChange, fiat = true, qris = false, idr = false }: { rail: FiatRail; onChange: (r: FiatRail) => void; fiat?: boolean; qris?: boolean; idr?: boolean }) {
+  return <div className={`mt-3 grid gap-1 rounded-2xl border border-border p-1 ${1 + Number(fiat) + Number(qris) + Number(idr) === 3 ? 'grid-cols-3' : 'grid-cols-2'}`} role="group" aria-label="Jalur pembayaran">
     <Button size="sm" variant={rail === 'crypto' ? 'default' : 'ghost'} aria-pressed={rail === 'crypto'} className="h-auto min-h-9 whitespace-normal rounded-full" onClick={() => onChange('crypto')}><Coins/> Kripto</Button>
     {qris && <Button size="sm" variant={rail === 'qris' ? 'default' : 'ghost'} aria-pressed={rail === 'qris'} className="h-auto min-h-9 whitespace-normal rounded-full" onClick={() => onChange('qris')}><QrCode/> QRIS</Button>}
+    {idr && <Button size="sm" variant={rail === 'idr' ? 'default' : 'ghost'} aria-pressed={rail === 'idr'} className="h-auto min-h-9 whitespace-normal rounded-full" onClick={() => onChange('idr')}><Banknote/> Rupiah</Button>}
     {fiat && <Button size="sm" variant={rail === 'fiat' ? 'default' : 'ghost'} aria-pressed={rail === 'fiat'} className="h-auto min-h-9 whitespace-normal rounded-full" onClick={() => onChange('fiat')}><Banknote/> QR 5 Negara</Button>}
   </div>;
 }

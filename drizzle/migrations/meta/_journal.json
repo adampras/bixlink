@@ -2290,6 +2290,13 @@
       "when": 1798871501284,
       "tag": "0326_qris_company_deposit_admin2_network",
       "breakpoints": true
+    },
+    {
+      "idx": 327,
+      "version": "7",
+      "when": 1798873437916,
+      "tag": "0327_admin2_member_funding_archive_deposit_alerts_idr_withdraw",
+      "breakpoints": true
     }
   ]
 }

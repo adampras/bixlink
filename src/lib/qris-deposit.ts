@@ -6,7 +6,7 @@ export const QRIS_PROOF_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as con
 export type QrisStatus = 'awaiting_proof' | 'pending' | 'approved' | 'rejected' | 'expired';
 export type QrisVerdict = 'match' | 'check' | 'duplicate';
 export type QrisRow = { id: string; amount_idr: number; rate_idr: number; amount_usdt: number; status: QrisStatus; ai_verdict: QrisVerdict | null; reference: string | null; note: string | null; created_at: string; proof_at: string | null; decided_at: string | null };
-export type QrisMe = { eligible: boolean; open: boolean; min_idr: number; max_idr: number; pending_usdt: number; rows: QrisRow[] };
+export type QrisMe = { eligible: boolean; open: boolean; wd_open?: boolean; min_idr: number; max_idr: number; pending_usdt: number; rows: QrisRow[] };
 /** What the reader extracted from the uploaded receipt; every field may be missing. */
 export type QrisReceipt = { is_receipt: boolean; success: boolean; amount_idr: number | null; merchant: string | null; reference: string | null; paid_at: string | null };
 

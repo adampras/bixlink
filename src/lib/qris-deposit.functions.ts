@@ -1,7 +1,8 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { qrisVerdict, QRIS_PROOF_MAX_BYTES, QRIS_PROOF_TYPES, type QrisRow } from './qris-deposit';
+import { qrisVerdict, rupiah, QRIS_PROOF_MAX_BYTES, QRIS_PROOF_TYPES, type QrisRow } from './qris-deposit';
+import { idrPayout } from './admin-operations';
 import { readQrisReceipt, usdIdrRate } from './qris-deposit.server';
 
 const BUCKET = 'bix-qris-proofs';
@@ -53,4 +54,22 @@ export const listQrisQueue = createServerFn({ method: 'POST' }).middleware([requ
     const signed = paths.length ? (await supabaseAdmin.storage.from(BUCKET).createSignedUrls(paths, 600)).data ?? [] : [];
     const url = new Map(signed.map(s => [s.path, s.signedUrl]));
     return list.map(({ proof_path, ...r }) => ({ ...r, proof_url: proof_path ? url.get(proof_path) ?? null : null }));
+  });
+
+/** Rupiah withdrawal to a bank account: the database applies every existing withdrawal rule and hold; the server records the rate and the rupiah to transfer. */
+export const requestIdrWithdraw = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((d: { amount: number; bank: string; account: string; holder: string }) => z.object({ amount: z.number().min(10).max(10000), bank: z.string().trim().min(2).max(40), account: z.string().trim().min(5).max(40), holder: z.string().trim().min(3).max(60) }).parse(d))
+  .handler(async ({ context, data }) => {
+    const rate = await usdIdrRate();
+    const { data: id, error } = await context.supabase.rpc('bix_idr_withdraw_request', { p_amount: data.amount, p_bank: data.bank, p_account: data.account, p_holder: data.holder });
+    fail(error);
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const own = supabaseAdmin.from('wallet_transactions');
+    const { data: row } = await own.select('net_usd').eq('id', id as string).eq('user_id', context.userId).maybeSingle();
+    const idr = idrPayout(Number(row?.net_usd ?? 0), rate);
+    const { error: noteError } = await supabaseAdmin.from('wallet_transactions').update({ note: `Kurs ${rupiah(rate)} / USDT · transfer ${rupiah(idr)}` })
+      .eq('id', id as string).eq('user_id', context.userId).eq('type', 'withdraw').eq('status', 'pending').eq('network', 'IDR-BANK');
+    if (noteError) console.error('idr withdraw note', noteError.message);
+    try { const { dispatchWalletAlerts } = await import('@/lib/notify.server'); await dispatchWalletAlerts(supabaseAdmin); } catch (e) { console.error('notify', e instanceof Error ? e.message : 'failed'); }
+    return { id: id as string, rate, idr };
   });

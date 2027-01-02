@@ -1426,6 +1426,34 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_member_archive: {
+        Row: {
+          archived_at: string
+          archived_by: string
+          note: string | null
+          restored_at: string | null
+          restored_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string
+          archived_by: string
+          note?: string | null
+          restored_at?: string | null
+          restored_by?: string | null
+          user_id: string
+        }
+        Update: {
+          archived_at?: string
+          archived_by?: string
+          note?: string | null
+          restored_at?: string | null
+          restored_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       bix_member_products: {
         Row: {
           category: string
@@ -2562,6 +2590,7 @@ export type Database = {
           open: boolean
           updated_at: string
           updated_by: string | null
+          wd_open: boolean
         }
         ComputedFields: never
         Insert: {
@@ -2571,6 +2600,7 @@ export type Database = {
           open?: boolean
           updated_at?: string
           updated_by?: string | null
+          wd_open?: boolean
         }
         Update: {
           id?: number
@@ -2579,6 +2609,7 @@ export type Database = {
           open?: boolean
           updated_at?: string
           updated_by?: string | null
+          wd_open?: boolean
         }
         Relationships: []
       }
@@ -6368,6 +6399,7 @@ export type Database = {
       bix_agency_save: { Args: { p_config: Json }; Returns: Json }
       bix_aix_access: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_aix_set: { Args: { p_mode: string }; Returns: Json }
+      bix_archived_me: { Args: Record<PropertyKey, never>; Returns: boolean }
       bix_arena_admin_config: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -6888,6 +6920,15 @@ export type Database = {
       bix_hub_orbit_access: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_hub_orbit_mode: { Args: Record<PropertyKey, never>; Returns: string }
       bix_hub_orbit_set: { Args: { p_mode: string }; Returns: Json }
+      bix_idr_withdraw_request: {
+        Args: {
+          p_account: string
+          p_amount: number
+          p_bank: string
+          p_holder: string
+        }
+        Returns: string
+      }
       bix_in_leader_line: {
         Args: { p_leader: string; p_user: string }
         Returns: boolean
@@ -7032,6 +7073,24 @@ export type Database = {
       bix_mall_qr_visible: { Args: { p_name: string }; Returns: boolean }
       bix_mall_sellers: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_max_cap_pct: { Args: { p_usd: number }; Returns: number }
+      bix_member_archive_set: {
+        Args: { p_note?: string; p_on: boolean; p_user: string }
+        Returns: Json
+      }
+      bix_member_archived: { Args: { p_user: string }; Returns: boolean }
+      bix_member_funding: {
+        Args: { p_ids: string[] }
+        Returns: {
+          asst_stake: number
+          dep_count: number
+          kind: string
+          last_dep: string
+          loan_usd: number
+          member_id: string
+          real_dep: number
+          real_stake: number
+        }[]
+      }
       bix_member_shop_slots: { Args: { p_user: string }; Returns: number }
       bix_merchant_tier: { Args: { p_user: string }; Returns: string }
       bix_mining_conversion_status: {
@@ -7218,6 +7277,10 @@ export type Database = {
         Args: { p_amount: number; p_code: string; p_note: string }
         Returns: string
       }
+      bix_pending_deposit_alerts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       bix_pending_withdraw_alerts: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -7355,6 +7418,7 @@ export type Database = {
       }
       bix_public_home_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_qris_admin_set: { Args: { p_open: boolean }; Returns: Json }
+      bix_qris_admin_set_wd: { Args: { p_open: boolean }; Returns: Json }
       bix_qris_admin_state: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_qris_attach: {
         Args: {
@@ -7451,7 +7515,7 @@ export type Database = {
       bix_reviewer_downline: { Args: { p_reviewer: string }; Returns: string[] }
       bix_reviewer_finance: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_reviewer_members: {
-        Args: { p_limit?: number; p_q?: string }
+        Args: { p_kind?: string; p_limit?: number; p_q?: string }
         Returns: Json
       }
       bix_reviewer_passive: {

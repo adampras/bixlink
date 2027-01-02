@@ -77,7 +77,7 @@ export const getReviewerQueue = createServerFn({ method: 'GET' }).middleware([re
   // Own requests remain visible; only own withdrawals are authorized for review.
   const scope = reviewerViewScope(await reviewerScope(supabaseAdmin, context.userId), context.userId);
   const { data, error } = await supabaseAdmin.from('wallet_transactions')
-    .select('id,user_id,type,amount_usd,net_usd,fee_usd,status,tx_hash,address,network,created_at,verified_at')
+    .select('id,user_id,type,amount_usd,net_usd,fee_usd,status,tx_hash,address,network,note,created_at,verified_at')
     .in('type', ['deposit', 'withdraw']).in('user_id', scope).order('created_at', { ascending: false }).limit(200);
   if (error) throw error;
   return { reviewer: true as const, items: (data ?? []).map(({ user_id, ...row }) => ({ ...row, own: user_id === context.userId })) };

@@ -34,6 +34,7 @@ import { WalletCardBack } from '@/components/WalletCardBack';
 import { DepositFlightScanner } from '@/components/DepositFlightScanner';
 import { SecureReveal } from '@/components/SecureReveal';
 import { QrisDepositPanel, QrisPendingStrip, useQrisMe } from '@/components/QrisDeposit';
+import { IdrWithdrawPanel } from '@/components/IdrWithdraw';
 
 /** Mastercard-style emblem, embossed, top-right of the card; tapping it opens the RM 50-04 watch (Chronograph track only). */
 function CardEmblem({ chrono, onAction }: { chrono: boolean; onAction: (a: ChronoAction) => void }) {
@@ -86,7 +87,7 @@ function WalletPage() {
   const bixPrice = Number(cfg?.bixMarket.priceUsd ?? 0.84291);
   const amt = Number(amount) || 0;
   const fiatOpen = useFiatOpen(user?.id) === true; const [rail, setRail] = useState<FiatRail>('crypto');
-  const qrisOpen = useQrisMe(user?.id)?.open === true;
+  const qrisMe = useQrisMe(user?.id); const qrisOpen = qrisMe?.open === true; const idrWdOpen = qrisMe?.wd_open === true;
   const close = () => { setRail('crypto'); setModal(null); setAmount(''); setField(''); setNotice(''); setIntent(null); setClaimed(false); };
   const poll = async (id: string) => {
     const r = await checkIntent({ data: { id } });
@@ -173,8 +174,8 @@ function WalletPage() {
 
       {modal && <div className="modal-backdrop" onClick={close}><div role="dialog" aria-modal="true" className={`modal-panel${modal === 'deposit' ? ' deposit-panel' : ''}`} onClick={e => e.stopPropagation()}>
         <div className="flex justify-between"><h3 className="font-display text-2xl font-black capitalize">{modal}</h3><Button variant="ghost" size="icon" onClick={close}><X/></Button></div>
-        {(fiatOpen || (qrisOpen && modal === 'deposit')) && <FiatRailTabs rail={rail} onChange={setRail} fiat={fiatOpen} qris={qrisOpen && modal === 'deposit'}/>}
-        {qrisOpen && rail === 'qris' && modal === 'deposit' && user ? <QrisDepositPanel userId={user.id}/> : fiatOpen && rail === 'fiat' ? <FiatRailPanel kind={modal === 'deposit' ? 'deposit' : 'withdraw'}/> : <>
+        {(fiatOpen || (qrisOpen && modal === 'deposit') || (idrWdOpen && modal === 'withdraw')) && <FiatRailTabs rail={rail} onChange={setRail} fiat={fiatOpen} qris={qrisOpen && modal === 'deposit'} idr={idrWdOpen && modal === 'withdraw'}/>}
+        {idrWdOpen && rail === 'idr' && modal === 'withdraw' ? <IdrWithdrawPanel available={data?.balance ?? 0} onDone={() => { close(); void qc.invalidateQueries({ queryKey: ['my-wallet'] }); }}/> : qrisOpen && rail === 'qris' && modal === 'deposit' && user ? <QrisDepositPanel userId={user.id}/> : fiatOpen && rail === 'fiat' ? <FiatRailPanel kind={modal === 'deposit' ? 'deposit' : 'withdraw'}/> : <>
         {modal === 'deposit' ? <>
           {!intent && <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Deposit method"><Button size="sm" variant={flex ? 'default' : 'outline'} className="h-auto min-h-9 whitespace-normal rounded-full" onClick={() => { setFlex(true); setWalletCode(''); setNotice(''); }}>Any amount · TxID</Button><Button size="sm" variant={!flex ? 'default' : 'outline'} className="h-auto min-h-9 whitespace-normal rounded-full" onClick={() => { setFlex(false); setWalletCode(''); setNotice(''); }}>Auto-match · 3 unique digits</Button></div>}
           {!depWallets.length ? <p className="mt-4 text-sm text-destructive">No wallet is set for this deposit method yet. Try the other method or check back later. Please check back later.</p> : <>

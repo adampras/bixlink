@@ -15,3 +15,10 @@ export function nextWithdrawNotices(items: WithdrawNotice[], seen: WithdrawSeen 
   const ids = [...new Set([...items.map(item => item.id), ...(seen?.ids ?? [])])].slice(0, 500);
   return { fresh, seen: { since: seen?.since ?? now, ids } };
 }
+export type MemberKind = 'real' | 'loan' | 'mixed' | 'none';
+export type MemberFilter = 'all' | MemberKind | 'archived';
+export const MEMBER_KIND_LABEL: Record<MemberKind, string> = { real: 'Deposit Riil', loan: 'Pinjaman', mixed: 'Riil + Pinjaman', none: 'Belum Ada Dana' };
+export type DepositNotice = WithdrawNotice & { via: 'kripto' | 'qris' };
+export type DepositSnapshot = { allowed: boolean; owner: boolean; count: number; items: DepositNotice[] };
+/** Rupiah paid for a bank withdrawal: net USDT at the server rate, rounded down to whole rupiah. */
+export const idrPayout = (netUsd: number, rate: number) => (netUsd > 0 && rate > 0 ? Math.floor(netUsd * rate) : 0);

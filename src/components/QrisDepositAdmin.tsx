@@ -9,7 +9,7 @@ import { useMember } from '@/lib/useMember';
 import { listQrisQueue } from '@/lib/qris-deposit.functions';
 import { QRIS_VERDICT_LABEL, rupiah } from '@/lib/qris-deposit';
 
-type State = { open: boolean; pending: number };
+type State = { open: boolean; pending: number; wd_open?: boolean; wd_pending?: number };
 type Filter = 'pending' | 'approved' | 'rejected';
 const BADGE = { match: 'border-chart-2 text-chart-2', check: 'border-chart-3 text-chart-3', duplicate: 'border-destructive text-destructive' } as const;
 
@@ -33,7 +33,7 @@ export function QrisDepositAdmin() {
   const run = async (key: string, work: () => PromiseLike<{ error: { message: string } | null }>, done: string) => {
     if (busy) return;
     setBusy(key); setMsg('');
-    try { const { error } = await work(); if (error) throw new Error(error.message); setMsg(done); await Promise.all([qc.invalidateQueries({ queryKey: ['qris-admin'] }), qc.invalidateQueries({ queryKey: ['qris-queue'] })]); }
+    try { const { error } = await work(); if (error) throw new Error(error.message); setMsg(done); await Promise.all([qc.invalidateQueries({ queryKey: ['qris-admin'] }), qc.invalidateQueries({ queryKey: ['qris-queue'] }), qc.invalidateQueries({ queryKey: ['admin-pending-deposits'] })]); }
     catch (e) { setMsg(e instanceof Error && e.message ? e.message : 'Gagal disimpan.'); }
     finally { setBusy(''); }
   };
@@ -45,6 +45,12 @@ export function QrisDepositAdmin() {
       <span data-testid="qris-admin-state" className={`text-[11px] font-black ${s.open ? 'text-chart-2' : 'text-chart-3'}`}>{s.open ? 'BUKA' : 'TUTUP'}</span>
       <Switch checked={s.open} disabled={!!busy} onCheckedChange={on => void run('switch', () => supabase.rpc('bix_qris_admin_set', { p_open: on }), 'Saklar tersimpan.')} aria-label="Deposit QRIS"/>
     </label>
+    <label className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 border-t border-border py-2 text-sm">
+      <span className="min-w-0 font-bold">WD rupiah ke rekening member{s.wd_pending ? ` · ${s.wd_pending} menunggu` : ''}</span>
+      <span data-testid="idr-wd-state" className={`text-[11px] font-black ${s.wd_open ? 'text-chart-2' : 'text-chart-3'}`}>{s.wd_open ? 'BUKA' : 'TUTUP'}</span>
+      <Switch checked={s.wd_open === true} disabled={!!busy} onCheckedChange={on => void run('wd-switch', () => supabase.rpc('bix_qris_admin_set_wd', { p_open: on }), 'Saklar tersimpan.')} aria-label="WD rupiah"/>
+    </label>
+    <p className="mb-2 text-[11px] text-muted-foreground">Pengajuan WD rupiah muncul di Persetujuan Transaksi bertanda IDR-BANK. Transfer dulu ke rekening member, lalu tekan Selesai transfer.</p>
     <p className="text-[11px] text-muted-foreground">Cocokkan setiap bukti dengan mutasi rekening sebelum menyetujui. Setujui = USDT langsung masuk saldo member. Tolak = tidak ada saldo yang masuk.</p>
     <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Status">{(['pending', 'approved', 'rejected'] as const).map(f => <Button key={f} size="sm" variant={filter === f ? 'default' : 'outline'} className="rounded-full" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'pending' ? `Menunggu (${s.pending})` : f === 'approved' ? 'Disetujui' : 'Ditolak'}</Button>)}</div>
     {msg && <p role="status" className="mt-2 text-xs">{msg}</p>}

@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { reviewerLeaderSchema, type WithdrawSnapshot } from '@/lib/admin-operations';
+import { reviewerLeaderSchema, type DepositSnapshot, type MemberFilter, type MemberKind, type WithdrawSnapshot } from '@/lib/admin-operations';
 
 export const createReviewerSponsoredLeader = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
@@ -56,14 +56,26 @@ export type NetworkMember = {
   joinedAt: string | null; sponsorUsername: string | null; sponsorCode: string | null; directCount: number;
   realStakeUsd: number; assistedStakeUsd: number; leaderStatus: string | null; supportKind: string | null;
   virtualUsd: number; ownerAccess: string;
+  realDepositUsd: number; depositCount: number; lastDepositAt: string | null; loanUsd: number; kind: MemberKind;
+  archived: boolean; archivedAt: string | null;
 };
+export type NetworkMemberList = { counts: Record<MemberFilter, number>; rows: NetworkMember[] };
 export const getNetworkMembers = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { q: string }) => z.object({ q: z.string().trim().max(80) }).parse(data))
+  .inputValidator((data: { q: string; kind: MemberFilter }) => z.object({ q: z.string().trim().max(80), kind: z.enum(['all', 'real', 'loan', 'mixed', 'none', 'archived']) }).parse(data))
   .handler(async ({ context, data }) => {
-    const { data: rows, error } = await context.supabase.rpc('bix_reviewer_members', { p_q: data.q, p_limit: 200 });
+    const { data: list, error } = await context.supabase.rpc('bix_reviewer_members', { p_q: data.q, p_limit: 200, p_kind: data.kind });
     if (error) throw new Error('Daftar member belum dapat dimuat.');
-    return (rows ?? []) as unknown as NetworkMember[];
+    return list as unknown as NetworkMemberList;
+  });
+
+/** Pending deposits (crypto and QRIS) of the network the server scopes to this admin. */
+export const getPendingDepositAlerts = createServerFn({ method: 'GET' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.rpc('bix_pending_deposit_alerts');
+    if (error) throw new Error('Deposit masuk belum dapat dimuat.');
+    return data as unknown as DepositSnapshot;
   });
 
 export type DepositFraudAttempt = { id: string; createdAt: string; kind: 'lookalike' | 'not_found'; txHash: string; matchedHash: string | null; username: string; fullName: string; matchedUsername: string | null };

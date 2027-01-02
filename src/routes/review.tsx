@@ -201,7 +201,7 @@ function Review() {
               try {
                 await decide({ data: { id: item.id, status } });
                 await refresh();
-                await qc.invalidateQueries({ queryKey: ['admin-pending-withdraws'] });
+                await qc.invalidateQueries({ queryKey: ['admin-pending-withdraws'] }); await qc.invalidateQueries({ queryKey: ['admin-pending-deposits'] });
                 setMsg(status === 'approved' ? 'Disetujui.' : 'Ditolak.');
               } catch (error) { setMsg(error instanceof Error && error.message ? error.message : 'Could not update.'); }
               finally { setDeciding(null); }

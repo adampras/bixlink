@@ -521,3 +521,11 @@
 - [x] Saldo tertunda tidak bisa dipakai; masuk saldo USDT riil hanya setelah admin menyetujui; ditolak = tidak masuk.
 - [x] Panel admin kedua → Transaksi → Deposit QRIS: saklar buka/tutup (awal Tutup) dan antrean.
 - [ ] Belum diuji dengan bukti transfer sungguhan dan akun admin kedua di layar.
+
+## Panel Admin 2: member riil/pinjaman, tanda deposit, arsip, WD rupiah
+- [x] Daftar member menandai Deposit Riil / Pinjaman / Riil + Pinjaman / Belum Ada Dana dengan filter, jumlah dan rincian deposit.
+- [x] Tanda deposit masuk (hijau) di bagian atas, terpisah dari tanda WD (merah), plus pemberitahuan sekali saat ada deposit baru.
+- [x] Nonaktifkan & arsipkan akun pinjaman tanpa dana riil (bisa dipulihkan), riwayat tetap tersimpan.
+- [x] WD rupiah ke rekening: saklar di Transaksi → Deposit QRIS (awal Tutup), USDT ditahan, admin transfer manual lalu Selesai transfer.
+- [x] Aturan diuji di database (dibatalkan otomatis) dan kompilasi OK. Tampilan di HP belum diperiksa.
+- [ ] Admin 2 membuka saklar WD rupiah bila sudah siap.
