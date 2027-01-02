@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { qrisVerdict, rupiah, QRIS_PROOF_MAX_BYTES, QRIS_PROOF_TYPES, type QrisRow } from './qris-deposit';
+import { qrisVerdict, rupiah, QRIS_PAY_IMAGE_MAX_BYTES, QRIS_PROOF_MAX_BYTES, QRIS_PROOF_TYPES, type QrisPay, type QrisPayView, type QrisRow } from './qris-deposit';
 import { idrPayout } from './admin-operations';
 import { readQrisReceipt, usdIdrRate } from './qris-deposit.server';
 
@@ -34,8 +34,9 @@ export const submitQrisProof = createServerFn({ method: 'POST' }).middleware([re
     const file = await supabaseAdmin.storage.from(BUCKET).download(data.path);
     if (file.error || !file.data) throw new Error('Bukti transfer belum terunggah. Coba unggah lagi.');
     if (file.data.size > QRIS_PROOF_MAX_BYTES || !(QRIS_PROOF_TYPES as readonly string[]).includes(file.data.type)) throw new Error('Gunakan foto JPG, PNG atau WebP maksimal 5 MB');
+    const { data: payee } = await supabaseAdmin.from('bix_qris_control').select('merchant_name,bank_holder').eq('id', 1).maybeSingle();
     const receipt = await readQrisReceipt(new Uint8Array(await file.data.arrayBuffer()), file.data.type);
-    const { data: row, error } = await supabaseAdmin.rpc('bix_qris_attach', { p_user: context.userId, p_id: data.id, p_path: data.path, p_verdict: qrisVerdict(receipt, Number(mine.amount_idr)), p_ai: receipt ?? {} });
+    const { data: row, error } = await supabaseAdmin.rpc('bix_qris_attach', { p_user: context.userId, p_id: data.id, p_path: data.path, p_verdict: qrisVerdict(receipt, Number(mine.amount_idr), [payee?.merchant_name, payee?.bank_holder]), p_ai: receipt ?? {} });
     fail(error);
     return row as unknown as QrisRow;
   });
@@ -72,4 +73,50 @@ export const requestIdrWithdraw = createServerFn({ method: 'POST' }).middleware(
     if (noteError) console.error('idr withdraw note', noteError.message);
     try { const { dispatchWalletAlerts } = await import('@/lib/notify.server'); await dispatchWalletAlerts(supabaseAdmin); } catch (e) { console.error('notify', e instanceof Error ? e.message : 'failed'); }
     return { id: id as string, rate, idr };
+  });
+
+/** Current payee for the signed-in member (only while the deposit is open to them) or admin; the QR image comes as a one-hour link. */
+export const getQrisPay = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<QrisPayView | null> => {
+    const { data: me } = await context.supabase.rpc('bix_qris_me');
+    let pay = (me as unknown as { pay?: QrisPay | null } | null)?.pay ?? null;
+    if (!pay) { const { data: admin } = await context.supabase.rpc('bix_qris_admin_state'); pay = (admin as unknown as { pay?: QrisPay | null } | null)?.pay ?? null; }
+    if (!pay) return null;
+    let qrUrl: string | null = null;
+    if (pay.qr_path) {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      qrUrl = (await supabaseAdmin.storage.from(BUCKET).createSignedUrl(pay.qr_path, 3600)).data?.signedUrl ?? null;
+    }
+    return { merchant: pay.merchant, nmid: pay.nmid, custom: !!pay.qr_path, qrUrl, bankName: pay.bank_name, bankAccount: pay.bank_account, bankHolder: pay.bank_holder };
+  });
+
+const PAY_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' } as const;
+const isImage = (b: Uint8Array, mime: keyof typeof PAY_EXT) => mime === 'image/jpeg' ? b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff
+  : mime === 'image/png' ? b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47
+  : b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50;
+
+/** Admin replaces the QRIS image, merchant and bank account. The database checks the admin role and every field; the image is stored privately by the server. */
+export const saveQrisPay = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((d: { merchant: string; nmid: string; bank: string; account: string; holder: string; qr: 'keep' | 'default' | 'new'; image?: { mime: 'image/jpeg' | 'image/png' | 'image/webp'; base64: string } }) => z.object({
+    merchant: z.string().trim().max(40), nmid: z.string().trim().max(30), bank: z.string().trim().max(40), account: z.string().trim().max(40), holder: z.string().trim().max(60),
+    qr: z.enum(['keep', 'default', 'new']), image: z.object({ mime: z.enum(QRIS_PROOF_TYPES), base64: z.string().min(100).max(2_900_000) }).optional(),
+  }).parse(d))
+  .handler(async ({ context, data }) => {
+    const { data: admin, error: adminError } = await context.supabase.rpc('bix_qris_admin_state');
+    fail(adminError);
+    if (!admin) throw new Error('Akses admin dengan izin Wallet diperlukan');
+    let path: string | null = data.qr === 'default' ? 'default' : null;
+    if (data.qr === 'new') {
+      if (!data.image) throw new Error('Pilih gambar QRIS dulu');
+      let bytes: Uint8Array;
+      try { bytes = Uint8Array.from(atob(data.image.base64), c => c.charCodeAt(0)); } catch { throw new Error('Gambar QRIS tidak valid'); }
+      if (bytes.length > QRIS_PAY_IMAGE_MAX_BYTES || !isImage(bytes, data.image.mime)) throw new Error('Gunakan gambar JPG, PNG atau WebP maksimal 2 MB');
+      path = `pay/${crypto.randomUUID()}.${PAY_EXT[data.image.mime]}`;
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      const up = await supabaseAdmin.storage.from(BUCKET).upload(path, bytes, { contentType: data.image.mime });
+      if (up.error) throw new Error('Gambar QRIS gagal disimpan. Coba lagi.');
+    }
+    const { error } = await context.supabase.rpc('bix_qris_admin_set_pay', { p_merchant: data.merchant, p_nmid: data.nmid, p_qr_path: path as string, p_bank: data.bank, p_account: data.account, p_holder: data.holder });
+    fail(error);
+    return { ok: true };
   });

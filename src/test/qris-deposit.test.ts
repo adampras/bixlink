@@ -20,4 +20,9 @@ describe('company QRIS deposit', () => {
     expect(qrisVerdict({ ...good, success: false }, 160000)).toBe('check');
     expect(qrisVerdict({ ...good, is_receipt: false }, 160000)).toBe('check');
   });
+  it('reads the payee the admin has set: the new merchant or bank holder matches, the old name does not', () => {
+    expect(qrisVerdict({ ...good, merchant: 'PT Maju Jaya' }, 160000, ['Maju Jaya', null])).toBe('match');
+    expect(qrisVerdict({ ...good, merchant: 'BUDI SANTOSO' }, 160000, ['Maju Jaya', 'Budi Santoso'])).toBe('match');
+    expect(qrisVerdict(good, 160000, ['Maju Jaya', null])).toBe('check');
+  });
 });

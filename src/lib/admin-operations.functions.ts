@@ -41,6 +41,8 @@ export type NetworkFinance = {
   members: number; depositsApprovedUsd: number; depositsPendingUsd: number; depositsPendingCount: number;
   withdrawsApprovedUsd: number; withdrawsPendingUsd: number; withdrawsPendingCount: number;
   stakeRealUsd: number; stakeAssistedUsd: number; leaders: number;
+  depositsApprovedCount: number; withdrawsApprovedCount: number; withdrawsPaidUsd: number; withdrawsRejectedCount: number; idrWithdrawsApprovedUsd: number;
+  qrisApprovedUsd: number; qrisApprovedCount: number; qrisPendingUsd: number; qrisPendingCount: number;
 };
 /** Financial summary scoped in SQL: Owner 1 global, Admin 2 own downline with Wallet permission. */
 export const getNetworkFinance = createServerFn({ method: 'GET' })

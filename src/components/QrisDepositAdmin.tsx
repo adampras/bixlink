@@ -7,9 +7,10 @@ import { Switch } from '@/components/ui/switch';
 import { supabase } from '@/integrations/supabase/client';
 import { useMember } from '@/lib/useMember';
 import { listQrisQueue } from '@/lib/qris-deposit.functions';
-import { QRIS_VERDICT_LABEL, rupiah } from '@/lib/qris-deposit';
+import { QRIS_VERDICT_LABEL, rupiah, type QrisPay } from '@/lib/qris-deposit';
+import { QrisPayEditor } from '@/components/QrisPayEditor';
 
-type State = { open: boolean; pending: number; wd_open?: boolean; wd_pending?: number };
+type State = { open: boolean; pending: number; wd_open?: boolean; wd_pending?: number; pay?: QrisPay | null };
 type Filter = 'pending' | 'approved' | 'rejected';
 const BADGE = { match: 'border-chart-2 text-chart-2', check: 'border-chart-3 text-chart-3', duplicate: 'border-destructive text-destructive' } as const;
 
@@ -39,7 +40,7 @@ export function QrisDepositAdmin() {
   };
   const rows = queue.data ?? [];
   return <section data-testid="qris-admin" aria-label="Deposit QRIS" className="rounded-2xl border border-border bg-card/70 p-3">
-    <p className="flex items-center gap-2 text-[10px] font-black tracking-widest text-muted-foreground"><QrCode size={13}/> DEPOSIT QRIS · bixlink go</p>
+    <p className="flex items-center gap-2 text-[10px] font-black tracking-widest text-muted-foreground"><QrCode size={13}/> DEPOSIT QRIS · {s.pay?.merchant ?? 'bixlink go'}</p>
     <label className="mt-1 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 py-2 text-sm">
       <span className="min-w-0 font-bold">Deposit rupiah lewat QRIS resmi</span>
       <span data-testid="qris-admin-state" className={`text-[11px] font-black ${s.open ? 'text-chart-2' : 'text-chart-3'}`}>{s.open ? 'BUKA' : 'TUTUP'}</span>
@@ -51,7 +52,8 @@ export function QrisDepositAdmin() {
       <Switch checked={s.wd_open === true} disabled={!!busy} onCheckedChange={on => void run('wd-switch', () => supabase.rpc('bix_qris_admin_set_wd', { p_open: on }), 'Saklar tersimpan.')} aria-label="WD rupiah"/>
     </label>
     <p className="mb-2 text-[11px] text-muted-foreground">Pengajuan WD rupiah muncul di Persetujuan Transaksi bertanda IDR-BANK. Transfer dulu ke rekening member, lalu tekan Selesai transfer.</p>
-    <p className="text-[11px] text-muted-foreground">Cocokkan setiap bukti dengan mutasi rekening sebelum menyetujui. Setujui = USDT langsung masuk saldo member. Tolak = tidak ada saldo yang masuk.</p>
+    {s.pay && <QrisPayEditor key={JSON.stringify(s.pay)} pay={s.pay}/>}
+    <p className="mt-3 text-[11px] text-muted-foreground">Cocokkan setiap bukti dengan mutasi rekening sebelum menyetujui. Setujui = USDT langsung masuk saldo member. Tolak = tidak ada saldo yang masuk.</p>
     <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Status">{(['pending', 'approved', 'rejected'] as const).map(f => <Button key={f} size="sm" variant={filter === f ? 'default' : 'outline'} className="rounded-full" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'pending' ? `Menunggu (${s.pending})` : f === 'approved' ? 'Disetujui' : 'Ditolak'}</Button>)}</div>
     {msg && <p role="status" className="mt-2 text-xs">{msg}</p>}
     <ul className="mt-3 grid gap-2">{rows.map(r => <li key={r.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl border border-border bg-card p-3 text-xs">

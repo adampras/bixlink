@@ -10595,3 +10595,9 @@ html body .stake-detail-dialog .stake-rx-row dd { min-width: 0; margin: 0; font-
 /* HUB atelier surface tokens inherit the selected appearance. */
 :root { --hfp-metal:color-mix(in oklch,var(--hfp-ink) 56%,var(--hfp-gold)); --hfp-shadow:oklch(.06 .02 270 / .46); }
 html[data-presentation-theme="azure"] { --hfp-metal:var(--azure-white); --hfp-shadow:oklch(.38 .08 260 / .2); }
+
+/* Admin finance cards: one solid colour per kind of figure, with its own light ink so they read the same on every theme. */
+:root { --fin-ink:oklch(.99 0 0); --fin-in:oklch(.5 .13 158); --fin-out:oklch(.5 .17 22); --fin-net:oklch(.46 .15 262); --fin-idr:oklch(.5 .12 340); --fin-stake:oklch(.45 .17 300); --fin-loan:oklch(.53 .11 75); --fin-wait-in:oklch(.5 .09 200); --fin-wait-out:oklch(.53 .14 48); --fin-team:oklch(.36 .03 255); }
+.fin-card { border-radius:16px; padding:12px; color:var(--fin-ink); background:var(--fin-team); box-shadow:inset 0 1px 0 oklch(1 0 0 / .14); }
+.fin-card[data-tone="in"] { background:var(--fin-in); } .fin-card[data-tone="out"] { background:var(--fin-out); } .fin-card[data-tone="net"] { background:var(--fin-net); } .fin-card[data-tone="idr"] { background:var(--fin-idr); }
+.fin-card[data-tone="stake"] { background:var(--fin-stake); } .fin-card[data-tone="loan"] { background:var(--fin-loan); } .fin-card[data-tone="wait-in"] { background:var(--fin-wait-in); } .fin-card[data-tone="wait-out"] { background:var(--fin-wait-out); }

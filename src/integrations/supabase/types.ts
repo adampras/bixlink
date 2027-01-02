@@ -2584,29 +2584,47 @@ export type Database = {
       }
       bix_qris_control: {
         Row: {
+          bank_account: string | null
+          bank_holder: string | null
+          bank_name: string | null
           id: number
           max_idr: number
+          merchant_name: string | null
           min_idr: number
+          nmid: string | null
           open: boolean
+          qr_path: string | null
           updated_at: string
           updated_by: string | null
           wd_open: boolean
         }
         ComputedFields: never
         Insert: {
+          bank_account?: string | null
+          bank_holder?: string | null
+          bank_name?: string | null
           id?: number
           max_idr?: number
+          merchant_name?: string | null
           min_idr?: number
+          nmid?: string | null
           open?: boolean
+          qr_path?: string | null
           updated_at?: string
           updated_by?: string | null
           wd_open?: boolean
         }
         Update: {
+          bank_account?: string | null
+          bank_holder?: string | null
+          bank_name?: string | null
           id?: number
           max_idr?: number
+          merchant_name?: string | null
           min_idr?: number
+          nmid?: string | null
           open?: boolean
+          qr_path?: string | null
           updated_at?: string
           updated_by?: string | null
           wd_open?: boolean
@@ -7418,6 +7436,17 @@ export type Database = {
       }
       bix_public_home_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_qris_admin_set: { Args: { p_open: boolean }; Returns: Json }
+      bix_qris_admin_set_pay: {
+        Args: {
+          p_account: string
+          p_bank: string
+          p_holder: string
+          p_merchant: string
+          p_nmid: string
+          p_qr_path: string
+        }
+        Returns: Json
+      }
       bix_qris_admin_set_wd: { Args: { p_open: boolean }; Returns: Json }
       bix_qris_admin_state: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_qris_attach: {
@@ -7441,6 +7470,7 @@ export type Database = {
       }
       bix_qris_me: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_qris_open_for: { Args: { p_user: string }; Returns: boolean }
+      bix_qris_pay: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_qris_queue: { Args: { p_status?: string }; Returns: Json }
       bix_qris_row: {
         Args: {

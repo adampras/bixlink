@@ -2297,6 +2297,13 @@
       "when": 1798873437916,
       "tag": "0327_admin2_member_funding_archive_deposit_alerts_idr_withdraw",
       "breakpoints": true
+    },
+    {
+      "idx": 328,
+      "version": "7",
+      "when": 1798877505841,
+      "tag": "0328_qris_pay_profile_and_finance_cards",
+      "breakpoints": true
     }
   ]
 }
