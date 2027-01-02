@@ -229,7 +229,7 @@ function Review() {
 
         {tab === 'Bonus & Leader' && (perms?.referral || perms?.leaders) && <AdminWorkspace label="Bonus dan Leader" panels={[
           ...(perms?.referral ? [{ title: 'Bonus Referral', content: <AdminReferrals key={JSON.stringify(settings?.referrals)} initial={settings?.referrals} onMessage={setMsg} onSaved={refreshSettings} settingsOnly/> }] : []),
-          ...(perms?.leaders ? [{ title: 'Leader & Profit Pinjaman', content: <div className="mt-6"><ReviewerSponsoredLeader onSaved={() => setLeaderVersion(value => value + 1)}/><NetworkLeaders key={leaderVersion} onMessage={setMsg}/></div> }] : []),
+          ...(perms?.leaders ? [{ title: 'Leader & Profit Pinjaman', content: <div className="mt-6">{!perms?.wallet && <LoanProfitSwitch/>}<ReviewerSponsoredLeader onSaved={() => setLeaderVersion(value => value + 1)}/><NetworkLeaders key={leaderVersion} onMessage={setMsg}/></div> }] : []),
         ]}/>}
 
         {tab === 'Pengaturan' && <AdminWorkspace label="Pengaturan" panels={[
