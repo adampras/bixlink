@@ -50,3 +50,24 @@ export function readFiatRules(value: unknown): FiatRules {
 export const MERCHANT_STATUS: Record<string, string> = { pending: 'Menunggu persetujuan Admin 1', active: 'Merchant Resmi aktif', suspended: 'Dibekukan Admin 1', released: 'Sudah dilepas', rejected: 'Pengajuan ditolak' };
 /** Collateral is held while the merchant is applying, active or frozen. */
 export const merchantHoldsCollateral = (status: string | null | undefined) => status === 'pending' || status === 'active' || status === 'suspended';
+
+/** The five countries offered in Wallet → Deposit/Withdraw by local QR. Codes must exist in FIAT_CURRENCIES. */
+export const FIAT_QR_COUNTRIES: { code: string; country: string; flag: string }[] = [
+  { code: 'IDR', country: 'Indonesia', flag: '🇮🇩' },
+  { code: 'MYR', country: 'Malaysia', flag: '🇲🇾' },
+  { code: 'SGD', country: 'Singapura', flag: '🇸🇬' },
+  { code: 'INR', country: 'India', flag: '🇮🇳' },
+  { code: 'CNY', country: 'Tiongkok', flag: '🇨🇳' },
+];
+/** Countries an admin closed for their own network; anything unreadable means none closed. */
+export function readFiatClosed(value: unknown): string[] {
+  const v = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+  const list = v['closed'];
+  return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string').map(x => x.toUpperCase()) : [];
+}
+export const fiatCountryOpen = (closed: string[], code: string) => !closed.includes(code.toUpperCase());
+/** Flip one country in the closed list, as the admin switch sends it. */
+export const toggleFiatClosed = (closed: string[], code: string) => fiatCountryOpen(closed, code) ? [...closed, code.toUpperCase()] : closed.filter(c => c !== code.toUpperCase());
+/** Where the Wallet hands over to the Bank/QR desk: buy = deposit, sell = withdraw. */
+export const FIAT_PRESET_KEY = 'bix-fiat-preset';
+export const FIAT_CUR_KEY = 'bix-fiat-cur';

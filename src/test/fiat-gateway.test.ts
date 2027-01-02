@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fiatCurrency, fiatLaneOpen, fiatTotal, fmtFiat, merchantHoldsCollateral, readFiatGateway, readFiatRules } from '@/lib/fiat-gateway';
+import { FIAT_QR_COUNTRIES, fiatCountryOpen, readFiatClosed, toggleFiatClosed, fiatCurrency, fiatLaneOpen, fiatTotal, fmtFiat, merchantHoldsCollateral, readFiatGateway, readFiatRules } from '@/lib/fiat-gateway';
 
 describe('Bank/QRIS switch per network', () => {
   it('keeps both networks open until Admin 1 closes one', () => {
@@ -42,5 +42,22 @@ describe('Official merchant rules', () => {
   it('holds collateral while applying, active or frozen and frees it when released or rejected', () => {
     expect(['pending', 'active', 'suspended'].every(merchantHoldsCollateral)).toBe(true);
     expect(['released', 'rejected', null].some(merchantHoldsCollateral)).toBe(false);
+  });
+});
+
+describe('Fiat QR countries per network', () => {
+  it('offers exactly five countries, each with a known currency', () => {
+    expect(FIAT_QR_COUNTRIES.map(c => c.code)).toEqual(['IDR', 'MYR', 'SGD', 'INR', 'CNY']);
+    for (const c of FIAT_QR_COUNTRIES) expect(fiatCurrency(c.code).code).toBe(c.code);
+  });
+  it('keeps every country open until an admin closes it', () => {
+    expect(readFiatClosed(null)).toEqual([]);
+    expect(fiatCountryOpen(readFiatClosed({ open: true }), 'IDR')).toBe(true);
+  });
+  it('closes only the chosen country and reopens it on the next flip', () => {
+    const closed = toggleFiatClosed([], 'myr');
+    expect(fiatCountryOpen(closed, 'MYR')).toBe(false);
+    expect(fiatCountryOpen(closed, 'IDR')).toBe(true);
+    expect(toggleFiatClosed(closed, 'MYR')).toEqual([]);
   });
 });

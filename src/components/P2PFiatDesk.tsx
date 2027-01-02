@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { AlertTriangle, BadgeCheck, Banknote, CheckCircle2, Clock, Copy, QrCode, ShieldCheck, Upload, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useFiatGateway, type FiatMe } from '@/components/FiatGateway';
-import { FIAT_CURRENCIES, MERCHANT_STATUS, fiatCurrency, fiatMethodLabel, fiatTotal, fmtFiat, merchantHoldsCollateral } from '@/lib/fiat-gateway';
+import { FIAT_CURRENCIES, MERCHANT_STATUS, fiatCurrency, fiatMethodLabel, fiatTotal, fmtFiat, merchantHoldsCollateral, FIAT_PRESET_KEY } from '@/lib/fiat-gateway';
 
 // price_idr / min_idr / total_idr hold amounts in the row's own currency and amount_bix / remaining_bix the row's asset, BIX or USDT (legacy column names).
 // An ad's seller_id is its advertiser: on a 'buy' ad that member buys BIX and pays the local currency.
@@ -63,6 +63,8 @@ export function P2PFiatDesk({ userId }: { userId: string }) {
   const pickCur = (c: string) => { setCur(c); try { localStorage.setItem(CUR_KEY, c); } catch { /* storage blocked */ } };
   const [asset, setAsset] = useState<'BIX' | 'USDT'>('BIX');
   const [take, setTake] = useState<Ad | null>(null);
+  // Arriving from Wallet → QR 5 Negara: open on USDT and the side the member chose, once.
+  useEffect(() => { try { const p = localStorage.getItem(FIAT_PRESET_KEY); if (p === 'buy' || p === 'sell') { localStorage.removeItem(FIAT_PRESET_KEY); setAsset('USDT'); setTab(p); } } catch { /* storage blocked */ } }, []);
   const [open, setOpen] = useState<string | null>(null);
   const refresh = () => { qc.invalidateQueries({ queryKey: ['p2p-fiat'] }); qc.invalidateQueries({ queryKey: ['p2p-bal'] }); qc.invalidateQueries({ queryKey: ['fiat-gateway'] }); };
   const d = q.data;
@@ -98,7 +100,7 @@ export function P2PFiatDesk({ userId }: { userId: string }) {
     {closed && <p role="status" className="rounded-xl border border-chart-3/40 bg-chart-3/10 p-2 text-xs">Pembayaran Bank/QRIS sedang ditutup untuk jaringan Anda. Pesanan yang berjalan tetap bisa diselesaikan.</p>}
     {!closed && <>
       <div role="group" aria-label="Mata uang" className="flex gap-1 overflow-x-auto pb-1">
-        {FIAT_CURRENCIES.map(c => <button key={c.code} title={c.label} aria-pressed={cur === c.code} onClick={() => pickCur(c.code)} className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold ${cur === c.code ? 'border-primary bg-primary/15 text-primary' : 'border-border text-muted-foreground'}`}>{c.code}</button>)}
+        {FIAT_CURRENCIES.filter(c => !(gw?.closed ?? []).includes(c.code)).map(c => <button key={c.code} title={c.label} aria-pressed={cur === c.code} onClick={() => pickCur(c.code)} className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold ${cur === c.code ? 'border-primary bg-primary/15 text-primary' : 'border-border text-muted-foreground'}`}>{c.code}</button>)}
       </div>
       <div role="group" aria-label="Aset" className="grid grid-cols-2 gap-1 rounded-xl border border-border p-1 text-xs font-bold">
         {(['BIX', 'USDT'] as const).map(a => <button key={a} aria-pressed={asset === a} onClick={() => setAsset(a)} className={`rounded-lg py-1.5 ${asset === a ? 'bg-chart-2/20 text-chart-2' : 'text-muted-foreground'}`}>{a}{a === 'USDT' ? ' · via Merchant Resmi' : ''}</button>)}
