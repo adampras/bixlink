@@ -509,3 +509,8 @@
 - [x] Admin 1 (Users → Profit Pasif Member) and Admin 2 (Member tab): passive profit per member with claim history, approved withdrawals and cap status.
 - [x] Admin 2 cap switch, enforced by owner's answer "Hentikan di batas": claims of passive profit and bonuses stop at the package cap for the Admin 2 network; starts at Tanpa Capping. Rollback test on a real Admin 2 network member passed.
 - [ ] Not exercised: flipping the live switch, the Admin 2 account's own screen, and a real member claim at the cap.
+
+## Deposit & WD Fiat QR 5 negara
+- [x] Wallet → Deposit/Withdraw: pilihan "QR 5 Negara" (IDR, MYR, SGD, INR, CNY) yang meneruskan ke meja Merchant Resmi dengan USDT terpilih.
+- [x] Saklar mandiri (utama + per negara) di panel Admin 1 (Overview) dan panel Admin 2 (Member).
+- [ ] Menunggu database dinyalakan: terapkan `db/pending/fiat_qr_self_switch.sql` apa adanya, lalu uji saklar dan satu pesanan di layar.
