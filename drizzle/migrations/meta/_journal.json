@@ -2276,6 +2276,20 @@
       "when": 1798618164252,
       "tag": "0324_loan_extension_until_jan31_owner1_network",
       "breakpoints": true
+    },
+    {
+      "idx": 325,
+      "version": "7",
+      "when": 1798871361783,
+      "tag": "0325_fiat_qr_self_switch",
+      "breakpoints": true
+    },
+    {
+      "idx": 326,
+      "version": "7",
+      "when": 1798871501284,
+      "tag": "0326_qris_company_deposit_admin2_network",
+      "breakpoints": true
     }
   ]
 }

@@ -2554,6 +2554,90 @@ export type Database = {
         }
         Relationships: []
       }
+      bix_qris_control: {
+        Row: {
+          id: number
+          max_idr: number
+          min_idr: number
+          open: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          max_idr?: number
+          min_idr?: number
+          open?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: number
+          max_idr?: number
+          min_idr?: number
+          open?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      bix_qris_deposits: {
+        Row: {
+          ai_data: Json | null
+          ai_verdict: string | null
+          amount_idr: number
+          amount_usdt: number
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          note: string | null
+          proof_at: string | null
+          proof_path: string | null
+          rate_idr: number
+          reference: string | null
+          status: string
+          user_id: string
+          bix_qris_row: Json | null
+        }
+        ComputedFields: "bix_qris_row"
+        Insert: {
+          ai_data?: Json | null
+          ai_verdict?: string | null
+          amount_idr: number
+          amount_usdt: number
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          note?: string | null
+          proof_at?: string | null
+          proof_path?: string | null
+          rate_idr: number
+          reference?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          ai_data?: Json | null
+          ai_verdict?: string | null
+          amount_idr?: number
+          amount_usdt?: number
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          note?: string | null
+          proof_at?: string | null
+          proof_path?: string | null
+          rate_idr?: number
+          reference?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bix_quest_claims: {
         Row: {
           amount_vbix: number
@@ -6588,6 +6672,14 @@ export type Database = {
         Args: { p_amount: number; p_user: string }
         Returns: undefined
       }
+      bix_fiat_cur_allows: {
+        Args: { p_admin2: boolean; p_cfg: Json; p_code: string }
+        Returns: boolean
+      }
+      bix_fiat_cur_open: {
+        Args: { p_code: string; p_user: string }
+        Returns: boolean
+      }
       bix_fiat_currency: {
         Args: { p_code: string }
         Returns: {
@@ -6634,6 +6726,11 @@ export type Database = {
         Args: { p_merchant_only: boolean; p_min_collateral: number }
         Returns: Json
       }
+      bix_fiat_self_set: {
+        Args: { p_closed: string[]; p_open: boolean }
+        Returns: Json
+      }
+      bix_fiat_self_state: { Args: Record<PropertyKey, never>; Returns: Json }
       bix_fiat_usdt_delta: { Args: { p_user: string }; Returns: number }
       bix_fiat_usdt_in: {
         Args: { p_before: string; p_user: string }
@@ -7257,6 +7354,39 @@ export type Database = {
         }[]
       }
       bix_public_home_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_qris_admin_set: { Args: { p_open: boolean }; Returns: Json }
+      bix_qris_admin_state: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_qris_attach: {
+        Args: {
+          p_ai: Json
+          p_id: string
+          p_path: string
+          p_user: string
+          p_verdict: string
+        }
+        Returns: Json
+      }
+      bix_qris_cancel: { Args: { p_id: string }; Returns: undefined }
+      bix_qris_create: {
+        Args: { p_idr: number; p_rate: number; p_user: string }
+        Returns: Json
+      }
+      bix_qris_decide: {
+        Args: { p_approve: boolean; p_id: string; p_note?: string }
+        Returns: Json
+      }
+      bix_qris_me: { Args: Record<PropertyKey, never>; Returns: Json }
+      bix_qris_open_for: { Args: { p_user: string }; Returns: boolean }
+      bix_qris_queue: { Args: { p_status?: string }; Returns: Json }
+      bix_qris_row: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["bix_qris_deposits"]["Row"],
+            Database["public"]["Tables"]["bix_qris_deposits"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
       bix_quest_claim: {
         Args: { p_answer?: number; p_key: string }
         Returns: Json

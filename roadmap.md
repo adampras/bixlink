@@ -513,4 +513,11 @@
 ## Deposit & WD Fiat QR 5 negara
 - [x] Wallet → Deposit/Withdraw: pilihan "QR 5 Negara" (IDR, MYR, SGD, INR, CNY) yang meneruskan ke meja Merchant Resmi dengan USDT terpilih.
 - [x] Saklar mandiri (utama + per negara) di panel Admin 1 (Overview) dan panel Admin 2 (Member).
-- [ ] Menunggu database dinyalakan: terapkan `db/pending/fiat_qr_self_switch.sql` apa adanya, lalu uji saklar dan satu pesanan di layar.
+- [x] Aturan saklar mandiri diterapkan (migrasi 0325).
+- [ ] Belum diuji di layar: saklar mandiri dan satu pesanan Merchant Resmi.
+
+## Deposit QRIS resmi (bixlink go) — jaringan Admin 2
+- [x] Wallet → Deposit → QRIS: nominal rupiah, kurs saat itu, QRIS resmi (tahan untuk lihat), unggah bukti, baca otomatis (Cocok / Perlu Cek / Duplikat).
+- [x] Saldo tertunda tidak bisa dipakai; masuk saldo USDT riil hanya setelah admin menyetujui; ditolak = tidak masuk.
+- [x] Panel admin kedua → Transaksi → Deposit QRIS: saklar buka/tutup (awal Tutup) dan antrean.
+- [ ] Belum diuji dengan bukti transfer sungguhan dan akun admin kedua di layar.

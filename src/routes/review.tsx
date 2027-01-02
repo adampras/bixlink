@@ -31,6 +31,7 @@ import { ReviewerBixSupply } from '@/components/ReviewerBixSupply';
 import { CapControlSwitch } from '@/components/CapControlSwitch';
 import { BixTransferSwitch } from '@/components/BixTransferSwitch';
 import { FiatSelfSwitch } from '@/components/FiatSelfSwitch';
+import { QrisDepositAdmin } from '@/components/QrisDepositAdmin';
 import { UsdtTransferSwitch } from '@/components/UsdtTransferSwitch';
 import { ReviewerPassive } from '@/components/ReviewerPassive';
 import { AdminNavigation, type AdminGroup } from '@/components/AdminNavigation';
@@ -206,6 +207,7 @@ function Review() {
               finally { setDeciding(null); }
             }}/>)}{!list.length && <p className="text-sm text-muted-foreground">Tidak ada transaksi.</p>}</div>
           </section> },
+          { title: 'Deposit QRIS', content: <div className="mt-6"><QrisDepositAdmin/></div> },
           { title: 'Recovery & Laporan', content: <div className="mt-6"><DepositRecovery onMessage={message => { setMsg(message); void refresh(); }}/><OwnerRevenueTable/><DepositAudit onMessage={setMsg}/></div> },
         ]}/>}
 

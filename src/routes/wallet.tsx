@@ -33,6 +33,7 @@ import { CoinMark, networkName } from '@/components/deposit/CoinBadge';
 import { WalletCardBack } from '@/components/WalletCardBack';
 import { DepositFlightScanner } from '@/components/DepositFlightScanner';
 import { SecureReveal } from '@/components/SecureReveal';
+import { QrisDepositPanel, QrisPendingStrip, useQrisMe } from '@/components/QrisDeposit';
 
 /** Mastercard-style emblem, embossed, top-right of the card; tapping it opens the RM 50-04 watch (Chronograph track only). */
 function CardEmblem({ chrono, onAction }: { chrono: boolean; onAction: (a: ChronoAction) => void }) {
@@ -85,6 +86,7 @@ function WalletPage() {
   const bixPrice = Number(cfg?.bixMarket.priceUsd ?? 0.84291);
   const amt = Number(amount) || 0;
   const fiatOpen = useFiatOpen(user?.id) === true; const [rail, setRail] = useState<FiatRail>('crypto');
+  const qrisOpen = useQrisMe(user?.id)?.open === true;
   const close = () => { setRail('crypto'); setModal(null); setAmount(''); setField(''); setNotice(''); setIntent(null); setClaimed(false); };
   const poll = async (id: string) => {
     const r = await checkIntent({ data: { id } });
@@ -148,6 +150,7 @@ function WalletPage() {
         <Link to="/transfer" className="wallet-tile wallet-tile--transfer wallet-tile--square"><span className={`wallet-tile-status${transferOpen ? ' is-open' : ''}`}><i/>{transferOpen ? 'LIVE' : 'OFF'}</span><span className="wallet-tile-icon"><Send size={22}/></span><b className="wallet-tile-title">TRANSFER</b><span className="wallet-tile-sub">Member · USDT</span></Link>
       </div>
       {notice && <p role="status" className="mt-4 text-sm text-chart-2">{notice}</p>}
+      <QrisPendingStrip userId={user?.id}/>
 
       <section className="vault-swap swap-compact auric-card mt-6 rounded-[18px] border bg-card p-4"><div className="flex items-center justify-between gap-2"><div className="min-w-0"><div className="eyebrow"><ArrowLeftRight size={12}/> INTERNAL SWAP</div><h2 className="mt-1 font-display text-lg font-black">BIX / USDT</h2></div><div className="flex flex-col items-end gap-1"><span className="vault-pill numeric text-[11px] font-bold">1 BIX = ${bixPrice.toFixed(6)}</span>{!swapEnabled && <span className="inline-flex items-center gap-1 rounded-full border border-chart-3 bg-chart-3/10 px-2 py-0.5 text-[10px] font-bold text-chart-3"><Lock size={10}/> Coming soon</span>}</div></div>
         <div className="swap-balrow mt-3"><div className="min-w-0"><span>USDT</span><b className="numeric">{maskNum(money(data?.usdtBalance ?? 0))}</b></div><i aria-hidden="true"/><div className="min-w-0 text-right"><span>BIX</span><b className="numeric text-chart-3">{maskNum(`${number(Number(data?.bixBalance ?? 0), { maximumFractionDigits: 4 })}`)}</b></div></div>
@@ -170,8 +173,8 @@ function WalletPage() {
 
       {modal && <div className="modal-backdrop" onClick={close}><div role="dialog" aria-modal="true" className={`modal-panel${modal === 'deposit' ? ' deposit-panel' : ''}`} onClick={e => e.stopPropagation()}>
         <div className="flex justify-between"><h3 className="font-display text-2xl font-black capitalize">{modal}</h3><Button variant="ghost" size="icon" onClick={close}><X/></Button></div>
-        {fiatOpen && <FiatRailTabs rail={rail} onChange={setRail}/>}
-        {fiatOpen && rail === 'fiat' ? <FiatRailPanel kind={modal === 'deposit' ? 'deposit' : 'withdraw'}/> : <>
+        {(fiatOpen || (qrisOpen && modal === 'deposit')) && <FiatRailTabs rail={rail} onChange={setRail} fiat={fiatOpen} qris={qrisOpen && modal === 'deposit'}/>}
+        {qrisOpen && rail === 'qris' && modal === 'deposit' && user ? <QrisDepositPanel userId={user.id}/> : fiatOpen && rail === 'fiat' ? <FiatRailPanel kind={modal === 'deposit' ? 'deposit' : 'withdraw'}/> : <>
         {modal === 'deposit' ? <>
           {!intent && <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Deposit method"><Button size="sm" variant={flex ? 'default' : 'outline'} className="h-auto min-h-9 whitespace-normal rounded-full" onClick={() => { setFlex(true); setWalletCode(''); setNotice(''); }}>Any amount · TxID</Button><Button size="sm" variant={!flex ? 'default' : 'outline'} className="h-auto min-h-9 whitespace-normal rounded-full" onClick={() => { setFlex(false); setWalletCode(''); setNotice(''); }}>Auto-match · 3 unique digits</Button></div>}
           {!depWallets.length ? <p className="mt-4 text-sm text-destructive">No wallet is set for this deposit method yet. Try the other method or check back later. Please check back later.</p> : <>
