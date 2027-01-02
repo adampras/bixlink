@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
 import { concealOnKey, REVEAL_MAX_MS, watermarkLabel } from '@/lib/secure-reveal';
+import { usePublicConfig } from '@/lib/useMember';
 
 type Mine = { referral?: { code?: string | null } | null } | undefined;
 
@@ -13,6 +14,10 @@ type Mine = { referral?: { code?: string | null } | null } | undefined;
  */
 export function SecureReveal({ children, className = '', hint = 'Hold to reveal' }: { children: ReactNode; className?: string; hint?: string }) {
   const qc = useQueryClient();
+  const { data: config } = usePublicConfig();
+  // Reuse the authenticated server decision, including selected Admin 1 trees.
+  // Unknown networks stay shielded; this changes presentation, not access.
+  const alwaysVisible = config?.maintenanceAccess?.network === 'admin2';
   const [mark, setMark] = useState<string | null>(null);
   const byKey = useRef(false);
   const timer = useRef<number | null>(null);
@@ -50,6 +55,8 @@ export function SecureReveal({ children, className = '', hint = 'Hold to reveal'
   }, [open, conceal]);
 
   useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); }, []);
+
+  if (alwaysVisible) return <div className={className}>{children}</div>;
 
   return <div className={`secure-reveal ${className}`} data-open={open ? 'true' : 'false'} onContextMenu={e => e.preventDefault()} onCopy={e => e.preventDefault()} onDragStart={e => e.preventDefault()}>
     <div className="secure-reveal__body" aria-hidden={!open}>{children}</div>
