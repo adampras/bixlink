@@ -529,3 +529,8 @@
 - [x] WD rupiah ke rekening: saklar di Transaksi → Deposit QRIS (awal Tutup), USDT ditahan, admin transfer manual lalu Selesai transfer.
 - [x] Aturan diuji di database (dibatalkan otomatis) dan kompilasi OK. Tampilan di HP belum diperiksa.
 - [ ] Admin 2 membuka saklar WD rupiah bila sudah siap.
+
+## Paket Cepat panel admin
+- [x] Judul dan bahasa panel dirapikan; tiga kartu antrean dibedakan warnanya.
+- [x] Empat saklar dilipat di Member; saklar profit pinjaman duplikat dihapus.
+- [x] Kompilasi OK. Pemeriksaan layar dicoba sekali, terhalang jendela sambutan; tampilan panel belum terverifikasi.

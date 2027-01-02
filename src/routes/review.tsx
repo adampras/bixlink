@@ -34,13 +34,13 @@ import { FiatSelfSwitch } from '@/components/FiatSelfSwitch';
 import { QrisDepositAdmin } from '@/components/QrisDepositAdmin';
 import { UsdtTransferSwitch } from '@/components/UsdtTransferSwitch';
 import { ReviewerPassive } from '@/components/ReviewerPassive';
-import { AdminNavigation, type AdminGroup } from '@/components/AdminNavigation';
+import { AdminFold, AdminNavigation, type AdminGroup } from '@/components/AdminNavigation';
 import { AdminWorkspace } from '@/components/AdminWorkspace';
 import { useQueryClient } from '@tanstack/react-query';
 
 export const Route = createFileRoute('/review')({
   validateSearch: z.object({ tab: z.string().default('Ringkasan').catch('Ringkasan') }),
-  head: () => ({ meta: [{ title: 'ADMIN PANEL BIX — BIXLINK' }, { name: 'description', content: 'Limited BIXLINK review console.' }, { property: 'og:title', content: 'ADMIN PANEL BIX — BIXLINK' }, { property: 'og:description', content: 'Limited review console.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }),
+  head: () => ({ meta: [{ title: 'ADMIN PANEL BIX — BIXLINK' }, { name: 'description', content: 'Panel admin BIXLINK untuk meninjau transaksi dan mengelola jaringan.' }, { property: 'og:title', content: 'ADMIN PANEL BIX — BIXLINK' }, { property: 'og:description', content: 'Tinjau transaksi dan kelola jaringan BIXLINK.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }),
   component: Review,
 });
 
@@ -66,11 +66,11 @@ const REVIEW_GROUPS: ReviewerGroup[] = [
 const ALL_TABS = REVIEW_GROUPS.flatMap(group => group.tabs.map(([name]) => name));
 const TAB_DETAILS: Record<ReviewerTab, { icon: LucideIcon; description: string }> = {
   Ringkasan: { icon: LayoutDashboard, description: 'Keuangan dan pintasan pekerjaan' },
-  Transaksi: { icon: ClipboardCheck, description: 'Deposit, penarikan, recovery dan laporan' },
+  Transaksi: { icon: ClipboardCheck, description: 'Deposit, penarikan, pemulihan dan laporan' },
   Member: { icon: Contact, description: 'Daftar member, profit pasif dan capping' },
   Staking: { icon: Percent, description: 'Metode, profit harian dan paket' },
-  'BIX & Harga': { icon: Coins, description: 'Suplai, riwayat, harga dan chart' },
-  'Bonus & Leader': { icon: Crown, description: 'Referral, leader dan profit loan' },
+  'BIX & Harga': { icon: Coins, description: 'Suplai, riwayat, harga dan grafik' },
+  'Bonus & Leader': { icon: Crown, description: 'Referral, leader dan profit pinjaman' },
   Pengaturan: { icon: Settings, description: 'Wallet penerimaan dan akun member' },
 };
 
@@ -160,25 +160,25 @@ function Review() {
   const hasGrantedSection = perms ? Object.values(perms).some(Boolean) : false;
 
   return <BixShell><main className="mx-auto min-h-[75vh] max-w-7xl px-5 py-8 md:px-8">
-    <div className="eyebrow">BIXLINK</div><h1 className="mt-2 font-display text-3xl font-bold">ADMIIN PANEL</h1>
-    {state === 'loading' ? <p className="mt-8 text-muted-foreground">Checking access…</p>
-      : state === 'signin' ? <Button asChild className="mt-8 rounded-full"><Link to="/auth">Sign in</Link></Button>
-      : state === 'denied' ? <p className="mt-8 text-destructive">This account is not an ADMIN PANEL BIX account.</p>
+    <div className="eyebrow">BIXLINK</div><h1 className="mt-2 font-display text-3xl font-bold">ADMIN PANEL</h1>
+    {state === 'loading' ? <p className="mt-8 text-muted-foreground">Memeriksa akses…</p>
+      : state === 'signin' ? <Button asChild className="mt-8 rounded-full"><Link to="/auth">Masuk</Link></Button>
+      : state === 'denied' ? <p className="mt-8 text-destructive">Akun ini tidak memiliki akses panel admin.</p>
       : <>
-        <AdminNavigation groups={groups} tab={tab} onSelect={next => { if (isReviewerTab(next)) selectTab(next); }}/>
+        <AdminNavigation language="id" groups={groups} tab={tab} onSelect={next => { if (isReviewerTab(next)) selectTab(next); }}/>
         <div id="admin-content"/>
-        {perms && !hasGrantedSection && <p className="mt-6 text-sm text-muted-foreground">Owner 1 has not granted access to any sections for this account.</p>}
+        {perms && !hasGrantedSection && <p className="mt-6 text-sm text-muted-foreground">Belum ada izin pengelolaan yang dibuka untuk akun ini.</p>}
         {msg && <p role="status" className="mt-4 text-sm text-chart-2">{msg}</p>}
 
         {tab === 'Ringkasan' && <section aria-label="Ringkasan Admin" className="mt-6">
           <div className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><LayoutDashboard size={20}/></span><div className="min-w-0"><h2 className="font-display text-xl font-black">Ringkasan Admin</h2><p className="mt-1 text-sm text-muted-foreground">Pantau pekerjaan yang menunggu, lalu buka menu yang diperlukan.</p></div></div>
           {perms?.wallet && <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
             {[
-              ['Transaksi menunggu', pending.length, 'Deposit dan penarikan'],
-              ['Deposit menunggu', pendingDeposits, 'Perlu pemeriksaan deposit'],
-              ['Penarikan menunggu', pendingWithdraws, 'Perlu persetujuan penarikan'],
-            ].map(([label, count, note]) => <button key={String(label)} type="button" onClick={() => { setFilter('pending'); selectTab('Transaksi'); }} className="min-w-0 rounded-[18px] border border-chart-3/40 bg-card p-4 text-left transition-colors hover:border-chart-3">
-              <span className="block text-xs text-muted-foreground">{label}</span><b className="numeric mt-1 block text-2xl text-chart-3">{count}</b><span className="mt-1 block text-[11px] text-muted-foreground">{note}</span>
+              ['Transaksi menunggu', pending.length, 'Deposit dan penarikan', 'border-primary/40 hover:border-primary', 'text-primary'],
+              ['Deposit menunggu', pendingDeposits, 'Perlu pemeriksaan deposit', 'border-chart-2/40 hover:border-chart-2', 'text-chart-2'],
+              ['Penarikan menunggu', pendingWithdraws, 'Perlu persetujuan penarikan', 'border-destructive/40 hover:border-destructive', 'text-destructive'],
+            ].map(([label, count, note, edge, ink]) => <button key={String(label)} type="button" onClick={() => { setFilter('pending'); selectTab('Transaksi'); }} className={`min-w-0 rounded-[18px] border bg-card p-4 text-left transition-colors ${edge}`}>
+              <span className="block text-xs text-muted-foreground">{label}</span><b className={`numeric mt-1 block text-2xl ${ink}`}>{count}</b><span className="mt-1 block text-[11px] text-muted-foreground">{note}</span>
             </button>)}
           </div>}
           {perms?.wallet ? <ReviewerFinance/> : <p className="mt-5 rounded-[18px] border border-border bg-card p-4 text-sm text-muted-foreground">Ringkasan keuangan tersedia saat izin Wallet dibuka.</p>}
@@ -203,16 +203,16 @@ function Review() {
                 await refresh();
                 await qc.invalidateQueries({ queryKey: ['admin-pending-withdraws'] }); await qc.invalidateQueries({ queryKey: ['admin-pending-deposits'] });
                 setMsg(status === 'approved' ? 'Disetujui.' : 'Ditolak.');
-              } catch (error) { setMsg(error instanceof Error && error.message ? error.message : 'Could not update.'); }
+              } catch (error) { setMsg(error instanceof Error && error.message ? error.message : 'Perubahan belum dapat disimpan.'); }
               finally { setDeciding(null); }
             }}/>)}{!list.length && <p className="text-sm text-muted-foreground">Tidak ada transaksi.</p>}</div>
           </section> },
           { title: 'Deposit QRIS', content: <div className="mt-6"><QrisDepositAdmin/></div> },
-          { title: 'Recovery & Laporan', content: <div className="mt-6"><DepositRecovery onMessage={message => { setMsg(message); void refresh(); }}/><OwnerRevenueTable/><DepositAudit onMessage={setMsg}/></div> },
+          { title: 'Pemulihan & Laporan', content: <div className="mt-6"><DepositRecovery onMessage={message => { setMsg(message); void refresh(); }}/><OwnerRevenueTable/><DepositAudit onMessage={setMsg}/></div> },
         ]}/>}
 
         {tab === 'Member' && perms?.wallet && <>
-          <div className="mt-6"><LoanProfitSwitch/><UsdtTransferSwitch/><BixTransferSwitch/><FiatSelfSwitch/></div>
+          <AdminFold title="Saklar Jaringan" tone="cyan" language="id"><LoanProfitSwitch/><UsdtTransferSwitch/><BixTransferSwitch/><FiatSelfSwitch/></AdminFold>
           <AdminWorkspace label="Member" panels={[
             { title: 'Daftar Member', content: <ReviewerMembers/> },
             { title: 'Profit Pasif', content: <ReviewerPassive/> },
@@ -224,17 +224,17 @@ function Review() {
 
         {tab === 'BIX & Harga' && (perms?.wallet || perms?.market) && <AdminWorkspace label="BIX dan Harga" panels={[
           ...(perms?.wallet ? [{ title: 'Suplai & Riwayat BIX', content: <ReviewerBixSupply/> }] : []),
-          ...(perms?.market ? [{ title: 'Harga & Chart', content: <AdminBixMarket initialPrice={Number(settings?.market?.priceUsd ?? 0.84291)} initialMovement={settings?.market?.movement} ownNetwork={settings?.ownMarket === true} onMessage={setMsg} onSaved={refreshSettings}/> }] : []),
+          ...(perms?.market ? [{ title: 'Harga & Grafik', content: <AdminBixMarket initialPrice={Number(settings?.market?.priceUsd ?? 0.84291)} initialMovement={settings?.market?.movement} ownNetwork={settings?.ownMarket === true} onMessage={setMsg} onSaved={refreshSettings}/> }] : []),
         ]}/>}
 
         {tab === 'Bonus & Leader' && (perms?.referral || perms?.leaders) && <AdminWorkspace label="Bonus dan Leader" panels={[
           ...(perms?.referral ? [{ title: 'Bonus Referral', content: <AdminReferrals key={JSON.stringify(settings?.referrals)} initial={settings?.referrals} onMessage={setMsg} onSaved={refreshSettings} settingsOnly/> }] : []),
-          ...(perms?.leaders ? [{ title: 'Leader & Profit Loan', content: <div className="mt-6"><LoanProfitSwitch/><ReviewerSponsoredLeader onSaved={() => setLeaderVersion(value => value + 1)}/><NetworkLeaders key={leaderVersion} onMessage={setMsg}/></div> }] : []),
+          ...(perms?.leaders ? [{ title: 'Leader & Profit Pinjaman', content: <div className="mt-6"><ReviewerSponsoredLeader onSaved={() => setLeaderVersion(value => value + 1)}/><NetworkLeaders key={leaderVersion} onMessage={setMsg}/></div> }] : []),
         ]}/>}
 
         {tab === 'Pengaturan' && <AdminWorkspace label="Pengaturan" panels={[
-          ...(perms?.wallet ? [{ title: 'Wallet Penerimaan', content: <div className="mt-6"><ReviewerDepositWallet wallet={settings?.wallet ?? null} title="WALLET A · ANY AMOUNT (TxID)" onSaved={refreshSettings} onMessage={setMsg}/><ReviewerDepositWallet wallet={settings?.uniqueWallet ?? null} title="WALLET B · UNIQUE CODE (3 digits)" onSaved={refreshSettings} onMessage={setMsg}/><ReviewerMultiWallets onMessage={setMsg}/></div> }] : []),
-          { title: 'Akun Member', content: <div className="mt-2"><AdminCreateAccount onMessage={setMsg} title="Create member account (under your network)"/><AdminChangeEmail onMessage={setMsg}/></div> },
+          ...(perms?.wallet ? [{ title: 'Wallet Penerimaan', content: <div className="mt-6"><ReviewerDepositWallet wallet={settings?.wallet ?? null} title="WALLET A · NOMINAL BEBAS (TxID)" onSaved={refreshSettings} onMessage={setMsg}/><ReviewerDepositWallet wallet={settings?.uniqueWallet ?? null} title="WALLET B · KODE UNIK (3 digit)" onSaved={refreshSettings} onMessage={setMsg}/><ReviewerMultiWallets onMessage={setMsg}/></div> }] : []),
+          { title: 'Akun Member', content: <div className="mt-2"><AdminCreateAccount onMessage={setMsg} title="Buat akun member dalam jaringan Anda"/><AdminChangeEmail onMessage={setMsg}/></div> },
         ]}/>}
       </>}
   </main></BixShell>;
